@@ -1,7 +1,7 @@
 name: "QA e2e beta epävakaat"
 
 # Vain tutkimushaara. Ei yhdistetä. Lukuoikeus, ei retryjä.
-# Viides kierros, DIAGNOSTIIKKA: ajan jakautuminen Linux-WebKitissä.
+# Lopullinen koodi 53c51c3c3a4c831d87ac8e483eed9cb0f50e7b82.
 on:
   push:
     branches: [qa/e2e-beta-epavakaat-linux]
@@ -10,10 +10,14 @@ permissions:
   contents: read
 
 jobs:
-  diag:
-    name: "diag-486-vaiheet"
+  final:
+    name: "final ${{ matrix.suite }}"
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [webkit-practice-a, webkit-practice-b, chromium]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,12 +29,12 @@ jobs:
       - name: Check out measured revision
         run: |
           cp playwright.qa-webkit.config.ts "$RUNNER_TEMP/webkit.config.ts"
-          cp tests/e2e/zz-diag.spec.ts "$RUNNER_TEMP/zz-diag.spec.ts"
-          git checkout --detach 4ae18c4f0ac2789a07a57145e75d6b4084929fe5
+          git checkout --detach 53c51c3c3a4c831d87ac8e483eed9cb0f50e7b82
           cp "$RUNNER_TEMP/webkit.config.ts" playwright.qa-webkit.config.ts
-          cp "$RUNNER_TEMP/zz-diag.spec.ts" tests/e2e/zz-diag.spec.ts
-          sed -i "s/testMatch: \['practice.spec.ts'\]/testMatch: ['zz-diag.spec.ts']/" playwright.qa-webkit.config.ts
           git rev-parse HEAD
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
-      - run: npx playwright test -c playwright.qa-webkit.config.ts --workers=1 --retries=0 --reporter=list
+      - run: npx playwright install --with-deps chromium webkit
+      - if: startsWith(matrix.suite, 'webkit')
+        run: npx playwright test -c playwright.qa-webkit.config.ts --workers=3 --retries=0 --repeat-each=4 --reporter=line
+      - if: matrix.suite == 'chromium'
+        run: npm run check && npx playwright test --retries=0 --reporter=line
