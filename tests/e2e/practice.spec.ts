@@ -533,7 +533,9 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       devices: [] as string[], ended: null as null | (() => void) };
     Object.assign(window, { micTest: state });
     const labels: Record<string, string> = { '': 'MacBook Pron mikrofoni', builtin: 'MacBook Pron mikrofoni', 'usb-1': 'Scarlett Solo USB' };
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
+    // Korvikkeet prototyyppiin: WebKit voi luoda navigator.mediaDevices-olion uudelleen, jolloin olioon
+    // itseensä kiinnitetty korvike katoaa ja selaimen oikea lupakysely jää odottamaan.
+    Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
       const device = constraints.audio.deviceId?.exact ?? '';
       state.opens++; state.devices.push(device);
       if (state.hold) await new Promise<void>(resolve => { state.release = resolve; });
@@ -543,7 +545,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
         addEventListener: (event: string, callback: () => void) => { if (event === 'ended') state.ended = callback; } };
       return { getTracks: () => [track], getAudioTracks: () => [track] };
     } });
-    Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
+    Object.defineProperty(MediaDevices.prototype, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
       ? [{ kind: 'audioinput', deviceId: 'builtin', label: 'MacBook Pron mikrofoni' }, { kind: 'audioinput', deviceId: 'usb-1', label: 'Scarlett Solo USB' }]
       : [{ kind: 'audioinput', deviceId: '', label: '' }] });
     let analysers = 0;
