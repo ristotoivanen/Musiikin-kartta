@@ -89,8 +89,12 @@ Lopullinen koodi `5d2a230`, ajo [46163860236](https://github.com/ristotoivanen/M
 - `53c51c3`: koko `practice.spec.ts` WebKit 172/172 ja Chromium 86/86; `tsc` ja `eslint` läpi.
 - `5d2a230`: `:607` 200/200; koko `otelauta-ydinopinnot.spec.ts` ×3 192/192; `tsc` läpi.
 
+## Omistajan pikakokeilu iPhonella
+
+28.11.2026, PR:n Cloudflare-esikatselu. Omistajan ilmoitus: korjaus "näytti pikaisesti toimivan". Kokeiltuja kohtia, iOS-versiota ja toistomäärää ei eritelty, joten tämä ei ole kattava laitetesti eikä todenna, mitä `detail`-arvoa iOS Safari antaa.
+
 ## Ei testattu
 
-- Oikea iPhone / iOS Safari. Sovelluskorjaus nojaa `detail > 1` -arvoon, joka todennettiin vain Playwright-WebKitin hiiritapahtumilla. Jos iOS Safari antaa kosketusnapautukselle `detail = 1`, korjaus ei auta siellä.
+- Oikean iPhonen / iOS Safarin kattava testi (vain yllä oleva pikakokeilu). Sovelluskorjaus nojaa `detail > 1` -arvoon, joka todennettiin vain Playwright-WebKitin hiiritapahtumilla. Jos iOS Safari antaa kosketusnapautukselle `detail = 1`, korjaus ei auta siellä.
 - Oikea Android-puhelin, VoiceOver ja TalkBack.
 - Oikea mikrofoni ja kitara (muutos 4 koskee vain testikorviketta).
