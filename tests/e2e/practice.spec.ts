@@ -228,6 +228,20 @@ test.describe('harjoituskierros', () => {
     expect(errors).toEqual([]);
   });
 
+  test('kaksoispainalluksen toinen napautus ei vastaa otelaudalla', async ({ page }) => {
+    await seed(page); await page.goto('/kitaraharjoittelija.html?alku=0&loppu=0&vanha=1');
+    await startButton(page).click();
+    const { string, fret } = await noteAnswer(page);
+    // detail = 2: saman napautussarjan toinen napautus, esimerkiksi Aloita-painikkeelta alkanut.
+    await cell(page, string, fret).dispatchEvent('click', { detail: 2 });
+    await cell(page, (string + 1) % 6, 0).dispatchEvent('click', { detail: 2 });
+    await expect(cell(page, string, fret)).toBeEnabled();
+    await expect(page.getByTestId('feedback')).toBeEmpty();
+    expect((await stored(page)).recent).toHaveLength(0);
+    await cell(page, string, fret).click();
+    await expect(page.getByTestId('tally')).toContainText('Vastattu 1 · itsenäisesti heti oikein 1/1');
+  });
+
   test('harjoituksen vaihtaminen näyttää vain sen asetukset ja oikean vastaustavan', async ({ page }) => {
     await seed(page); await page.goto('/kitaraharjoittelija.html?vanha=1');
     const mode = page.getByLabel('Harjoitus', { exact: true });
@@ -469,30 +483,42 @@ test.describe('sivuston yhtenäisyys', () => {
     expect(resources).toEqual([]);
   });
 
-  test('oppaan harjoituslinkit avaavat oikeat asetukset tallennetuista valinnoista huolimatta', async ({ page }) => {
-    await page.addInitScript(storageKey => {
-      localStorage.setItem(storageKey, JSON.stringify({ version: 2, stats: {}, settings: {
-        min: 24, max: 24, box: 5, strings: [0], activity: 'degree', chordTone: '5',
-      } }));
-    }, key);
-    const links = [
-      ['osa-5#otelauta', 'Harjoittele otelaudan säveliä', 'notes'],
-      ['osa-6#caged', 'Etsi C-duurin sointusävelet', 'caged'],
-      ['osa-7#intervallit', 'Kuule ja toista sävel', 'repeat'],
-      ['osa-7#intervallit', 'Kuule ja toista intervalli', 'interval'],
-      ['osa-8#improvisointi', 'Löydä E-mollipentatonisen sävelet', 'scale'],
-      ['osa-8#pentatoniikka', 'Soita A-mollipentatoninen järjestyksessä', 'scale'],
-      ['osa-10#septimisoinnut', 'Rakenna G7 sävel kerrallaan', 'chord'],
-      ['osa-11#moodit', 'Harjoittele A-doorisen asteikon säveliä', 'scale'],
-    ];
-    for (const [part, name, mode] of links) {
-      await page.goto('/book/' + part.replace('#', '.html#'));
-      await page.getByRole('link', { name }).click();
-      await expect(page.getByLabel('Harjoitus', { exact: true })).toHaveValue(mode);
-      await expect(page.getByTestId('setup-problem')).toHaveCount(0);
-      await expect(startButton(page)).toBeEnabled();
-      await expect(page.getByRole('radio', { name: /Testaa osaamistasi/ })).toBeChecked();
-    }
+  // Yksi testi linkkiä kohti: Linux-WebKitissä jokainen äänielementtejä sisältävä opassivu latautuu noin
+  // 3 sekunnissa, joten kaikkien linkkien läpikäynti yhdessä testissä kesti 26–33 s (aikaraja 30 s).
+  const theoryLinks = [
+    ['osa-5#otelauta', 'Harjoittele otelaudan säveliä', 'notes'],
+    ['osa-6#caged', 'Etsi C-duurin sointusävelet', 'caged'],
+    ['osa-7#intervallit', 'Kuule ja toista sävel', 'repeat'],
+    ['osa-7#intervallit', 'Kuule ja toista intervalli', 'interval'],
+    ['osa-8#improvisointi', 'Löydä E-mollipentatonisen sävelet', 'scale'],
+    ['osa-8#pentatoniikka', 'Soita A-mollipentatoninen järjestyksessä', 'scale'],
+    ['osa-10#septimisoinnut', 'Rakenna G7 sävel kerrallaan', 'chord'],
+    ['osa-11#moodit', 'Harjoittele A-doorisen asteikon säveliä', 'scale'],
+  ];
+  /** Tallennetut valinnat, jotka eivät saa vaikuttaa oppaan linkin asetuksiin. */
+  const seedOtherChoices = (page: Page) => page.addInitScript(storageKey => {
+    localStorage.setItem(storageKey, JSON.stringify({ version: 2, stats: {}, settings: {
+      min: 24, max: 24, box: 5, strings: [0], activity: 'degree', chordTone: '5',
+    } }));
+  }, key);
+  async function followTheoryLink(page: Page, [part, name, mode]: string[]) {
+    await page.goto('/book/' + part.replace('#', '.html#'));
+    await page.getByRole('link', { name }).click();
+    await expect(page.getByLabel('Harjoitus', { exact: true })).toHaveValue(mode);
+    await expect(page.getByTestId('setup-problem')).toHaveCount(0);
+    await expect(startButton(page)).toBeEnabled();
+    await expect(page.getByRole('radio', { name: /Testaa osaamistasi/ })).toBeChecked();
+  }
+  for (const link of theoryLinks) {
+    test(`oppaan harjoituslinkki avaa oikeat asetukset tallennetuista valinnoista huolimatta: ${link[1]}`, async ({ page }) => {
+      await seedOtherChoices(page);
+      await followTheoryLink(page, link);
+    });
+  }
+
+  test('moodiharjoituksesta pääsee teoriaan, takaisin ja Otelautaoppaaseen', async ({ page }) => {
+    await seedOtherChoices(page);
+    await followTheoryLink(page, theoryLinks[theoryLinks.length - 1]);
     await expect(page.getByLabel('Asteikko', { exact: true })).toHaveValue('dorian');
     const theory = page.getByRole('link', { name: 'Lue tämän harjoituksen teoria: Moodit käytännössä →' });
     await expect(theory).toHaveAttribute('href', 'book/osa-11.html#moodit');
@@ -519,7 +545,9 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       devices: [] as string[], ended: null as null | (() => void) };
     Object.assign(window, { micTest: state });
     const labels: Record<string, string> = { '': 'MacBook Pron mikrofoni', builtin: 'MacBook Pron mikrofoni', 'usb-1': 'Scarlett Solo USB' };
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
+    // Korvikkeet prototyyppiin: WebKit voi luoda navigator.mediaDevices-olion uudelleen, jolloin olioon
+    // itseensä kiinnitetty korvike katoaa ja selaimen oikea lupakysely jää odottamaan.
+    Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
       const device = constraints.audio.deviceId?.exact ?? '';
       state.opens++; state.devices.push(device);
       if (state.hold) await new Promise<void>(resolve => { state.release = resolve; });
@@ -529,7 +557,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
         addEventListener: (event: string, callback: () => void) => { if (event === 'ended') state.ended = callback; } };
       return { getTracks: () => [track], getAudioTracks: () => [track] };
     } });
-    Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
+    Object.defineProperty(MediaDevices.prototype, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
       ? [{ kind: 'audioinput', deviceId: 'builtin', label: 'MacBook Pron mikrofoni' }, { kind: 'audioinput', deviceId: 'usb-1', label: 'Scarlett Solo USB' }]
       : [{ kind: 'audioinput', deviceId: '', label: '' }] });
     let analysers = 0;
