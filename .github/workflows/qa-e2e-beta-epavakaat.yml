@@ -1,7 +1,7 @@
 name: "QA e2e beta epävakaat"
 
 # Vain tutkimushaara. Ei yhdistetä. Lukuoikeus, ei retryjä.
-# Toinen kierros: täydessä WebKit-ajossa (run 46157941882) kaatunut practice:639, perustaso vastaan korjaus.
+# Kolmas kierros: lopullinen koodi 4ae18c4f0ac2789a07a57145e75d6b4084929fe5.
 on:
   push:
     branches: [qa/e2e-beta-epavakaat-linux]
@@ -10,14 +10,14 @@ permissions:
   contents: read
 
 jobs:
-  mic-639:
-    name: "practice-639 ${{ matrix.variant }}"
+  final:
+    name: "final ${{ matrix.suite }}"
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        variant: [base, fix]
+        suite: [mic-639-a, mic-639-b, webkit-practice, chromium]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,9 +29,14 @@ jobs:
       - name: Check out measured revision
         run: |
           cp playwright.qa-webkit.config.ts "$RUNNER_TEMP/webkit.config.ts"
-          git checkout --detach "${{ matrix.variant == 'base' && '9600d05f13ee20ad2a63863e838cdb5b02f140e9' || '7c5e4e48af29d32835ea5a93d7c26a720df7441d' }}"
+          git checkout --detach 4ae18c4f0ac2789a07a57145e75d6b4084929fe5
           cp "$RUNNER_TEMP/webkit.config.ts" playwright.qa-webkit.config.ts
           git rev-parse HEAD
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
-      - run: npx playwright test -c playwright.qa-webkit.config.ts -g "äänikortin valinta" --workers=2 --retries=0 --repeat-each=20 --reporter=line
+      - run: npx playwright install --with-deps chromium webkit
+      - if: startsWith(matrix.suite, 'mic-639')
+        run: npx playwright test -c playwright.qa-webkit.config.ts -g "äänikortin valinta" --workers=2 --retries=0 --repeat-each=20 --reporter=line
+      - if: matrix.suite == 'webkit-practice'
+        run: npx playwright test -c playwright.qa-webkit.config.ts --workers=3 --retries=0 --repeat-each=4 --reporter=line
+      - if: matrix.suite == 'chromium'
+        run: npm run check && npx playwright test --retries=0 --reporter=line
