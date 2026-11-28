@@ -1,8 +1,7 @@
 name: "QA e2e beta epävakaat"
 
 # Vain tutkimushaara. Ei yhdistetä. Lukuoikeus, ei retryjä.
-# Neljäs kierros, DIAGNOSTIIKKA: practice "oppaan harjoituslinkit" Linux WebKitissä.
-# --timeout=120000 vain keston mittaamiseksi (hidas vai jumissa); ei hyväksyntänäyttö.
+# Viides kierros, DIAGNOSTIIKKA: ajan jakautuminen Linux-WebKitissä.
 on:
   push:
     branches: [qa/e2e-beta-epavakaat-linux]
@@ -12,14 +11,9 @@ permissions:
 
 jobs:
   diag:
-    name: "diag-486 ${{ matrix.variant }} w${{ matrix.workers }}"
+    name: "diag-486-vaiheet"
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [base, fix]
-        workers: [1, 3]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,9 +25,12 @@ jobs:
       - name: Check out measured revision
         run: |
           cp playwright.qa-webkit.config.ts "$RUNNER_TEMP/webkit.config.ts"
-          git checkout --detach "${{ matrix.variant == 'base' && '9600d05f13ee20ad2a63863e838cdb5b02f140e9' || '4ae18c4f0ac2789a07a57145e75d6b4084929fe5' }}"
+          cp tests/e2e/zz-diag.spec.ts "$RUNNER_TEMP/zz-diag.spec.ts"
+          git checkout --detach 4ae18c4f0ac2789a07a57145e75d6b4084929fe5
           cp "$RUNNER_TEMP/webkit.config.ts" playwright.qa-webkit.config.ts
+          cp "$RUNNER_TEMP/zz-diag.spec.ts" tests/e2e/zz-diag.spec.ts
+          sed -i "s/testMatch: \['practice.spec.ts'\]/testMatch: ['zz-diag.spec.ts']/" playwright.qa-webkit.config.ts
           git rev-parse HEAD
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test -c playwright.qa-webkit.config.ts -g "oppaan harjoituslinkit" --workers=${{ matrix.workers }} --retries=0 --repeat-each=6 --timeout=120000 --reporter=list
+      - run: npx playwright test -c playwright.qa-webkit.config.ts --workers=1 --retries=0 --reporter=list
