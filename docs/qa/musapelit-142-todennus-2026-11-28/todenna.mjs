@@ -42,7 +42,8 @@ async function serve(directory, port) {
 }
 
 async function newContext(browser, device, extra = {}) {
-  const { defaultBrowserType: _unused, ...phone } = devices['iPhone 13'];
+  const phone = { ...devices['iPhone 13'] };
+  delete phone.defaultBrowserType;
   const desktop = devices[browser.browserType().name() === 'webkit' ? 'Desktop Safari' : 'Desktop Chrome'];
   return browser.newContext({ ...(device === 'phone' ? phone : desktop), ...extra });
 }
@@ -152,29 +153,41 @@ async function keyboard(browser, base) {
 }
 
 // Jokaisen rajausnäkymän jokainen pelikortti: avaa, varmista kohde, palaa selaimen Takaisin-toiminnolla.
+// Jokainen kortti saa oman sivunsa, jotta yhden kohteen virhe tai kaatuminen näkyy oikealla rivillä.
 async function navigation(browser, base, device) {
   const context = await newContext(browser, device, { viewport: { width: 320, height: 800 } });
-  const page = await context.newPage();
   const results = [];
   for (const hash of ['#pelit', '#aihe-korva', '#aihe-otelauta', '#aihe-soinnut', '#aihe-kappaleet']) {
-    await open(page, base + '/musapelit.html' + hash, 'root200', 'DejaVu Sans');
-    const count = await page.locator(`${hash} .game-card`).count();
-    for (let i = 0; i < count; i += 1) {
-      await open(page, base + '/musapelit.html' + hash, 'root200', 'DejaVu Sans');
-      const card = page.locator(`${hash} .game-card`).nth(i);
-      const href = await card.getAttribute('href');
-      const target = new URL(href, base + '/musapelit.html');
+    const list = await context.newPage();
+    await list.goto(base + '/musapelit.html' + hash);
+    const hrefs = await list.locator(`${hash} .game-card`).evaluateAll((cards) => cards.map((c) => c.getAttribute('href')));
+    await list.close();
+    for (const [i, href] of hrefs.entries()) {
+      const page = await context.newPage();
       const failures = [];
-      const onError = (error) => failures.push(error.message);
-      page.on('pageerror', onError);
-      if (device === 'phone') await card.tap(); else await card.click();
-      await page.waitForURL((url) => url.pathname.replace(/index\.html$/, '') === target.pathname.replace(/index\.html$/, ''));
-      const heading = await page.locator('h1:visible').first().textContent();
-      await page.goBack();
-      await page.waitForURL((url) => url.pathname === '/musapelit.html' && url.hash === hash);
-      const back = await page.locator(`${hash} .game-card`).nth(i).isVisible();
-      page.off('pageerror', onError);
-      results.push({ hash, href, heading: heading?.trim(), ok: Boolean(heading?.trim()) && back && failures.length === 0, failures });
+      page.on('pageerror', (error) => failures.push(error.message));
+      page.on('crash', () => failures.push('sivu kaatui'));
+      let phase = 'Musapelit';
+      let heading;
+      try {
+        await open(page, base + '/musapelit.html' + hash, 'root200', 'DejaVu Sans');
+        const card = page.locator(`${hash} .game-card`).nth(i);
+        const target = new URL(href, base + '/musapelit.html');
+        const path = (url) => url.pathname.replace(/index\.html$/, '');
+        phase = 'avaus';
+        if (device === 'phone') await card.tap(); else await card.click();
+        await page.waitForURL((url) => path(url) === path(target));
+        heading = (await page.locator('h1:visible').first().textContent())?.trim();
+        phase = 'paluu';
+        await page.goBack();
+        await page.waitForURL((url) => url.pathname === '/musapelit.html' && url.hash === hash);
+        await page.locator(`${hash} .game-card`).nth(i).waitFor({ state: 'visible' });
+        phase = 'valmis';
+      } catch (error) {
+        failures.push(error.message.split('\n')[0]);
+      }
+      results.push({ hash, href, heading, phase, ok: phase === 'valmis' && Boolean(heading) && failures.length === 0, failures });
+      await page.close().catch(() => {});
     }
   }
   await context.close();
@@ -219,8 +232,10 @@ try {
       }
     }
     report.keyboard.push(...(await keyboard(browser, variants[0].base)).map((r) => ({ browser: name, ...r })));
-    for (const device of ['desktop', 'phone']) {
-      report.navigation.push(...(await navigation(browser, variants[0].base, device)).map((r) => ({ browser: name, device, ...r })));
+    // Navigointi myös muuttamattomalla betalla, jotta mahdollinen virhe voidaan erottaa korjauksesta.
+    for (const variant of variants.slice(0, 2)) for (const device of ['desktop', 'phone']) {
+      report.navigation.push(...(await navigation(browser, variant.base, device))
+        .map((r) => ({ browser: name, variant: variant.name, device, ...r })));
     }
     await browser.close();
 
@@ -262,8 +277,9 @@ try {
     console.log(`saavutettavuuspuu (aiherajaus) korjattu = beta: ${tree('korjattu') === tree('beta')}`);
     expect(tree('korjattu') === tree('beta'), `${name}: saavutettavuuspuu muuttui`);
     console.log(report.accessibility.find((a) => a.browser === name && a.variant === 'korjattu').snapshot);
-    for (const [title, rows] of [['näppäimistö', report.keyboard], ['pelikorttien navigointi', report.navigation]]) {
-      const mine = rows.filter((r) => r.browser === name);
+    const nav = (v) => report.navigation.filter((r) => r.browser === name && r.variant === v);
+    for (const [title, mine] of [['näppäimistö', report.keyboard.filter((r) => r.browser === name)],
+      ['pelikorttien navigointi (korjattu)', nav('korjattu')], ['pelikorttien navigointi (beta)', nav('beta')]]) {
       const failed = mine.filter((r) => !r.ok);
       console.log(`${title}: ${mine.length - failed.length}/${mine.length} läpi`);
       for (const f of failed) { console.log('   ' + JSON.stringify(f)); problems.push(`${name}: ${title}`); }
