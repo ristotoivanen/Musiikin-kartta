@@ -1,7 +1,7 @@
 name: "QA e2e beta epävakaat"
 
 # Vain tutkimushaara. Ei yhdistetä. Lukuoikeus, ei retryjä.
-# Lopullinen koodi 53c51c3c3a4c831d87ac8e483eed9cb0f50e7b82.
+# Lopullinen koodi 5d2a230fee4116b8a117eb1383703c5fbf9733bb.
 on:
   push:
     branches: [qa/e2e-beta-epavakaat-linux]
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [webkit-practice-a, webkit-practice-b, chromium]
+        suite: [otelauta-607, webkit-practice, chromium-a, chromium-b]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +29,14 @@ jobs:
       - name: Check out measured revision
         run: |
           cp playwright.qa-webkit.config.ts "$RUNNER_TEMP/webkit.config.ts"
-          git checkout --detach 53c51c3c3a4c831d87ac8e483eed9cb0f50e7b82
+          git checkout --detach 5d2a230fee4116b8a117eb1383703c5fbf9733bb
           cp "$RUNNER_TEMP/webkit.config.ts" playwright.qa-webkit.config.ts
           git rev-parse HEAD
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      - if: startsWith(matrix.suite, 'webkit')
+      - if: matrix.suite == 'otelauta-607'
+        run: npx playwright test tests/e2e/otelauta-ydinopinnot.spec.ts -g "02. paikan valinta laudan alaosasta" --project=desktop --project=phone --workers=3 --retries=0 --repeat-each=100 --reporter=line
+      - if: matrix.suite == 'webkit-practice'
         run: npx playwright test -c playwright.qa-webkit.config.ts --workers=3 --retries=0 --repeat-each=4 --reporter=line
-      - if: matrix.suite == 'chromium'
+      - if: startsWith(matrix.suite, 'chromium')
         run: npm run check && npx playwright test --retries=0 --reporter=line
