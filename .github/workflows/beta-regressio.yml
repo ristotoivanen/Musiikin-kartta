@@ -153,7 +153,7 @@ jobs:
         run: npm run check:song-audio
       - name: Asenna ffmpeg näytteiden tarkistukseen
         if: ${{ !cancelled() }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+        run: sudo apt-get -o Acquire::http::Timeout=5 -o Acquire::Retries=3 update -qq && sudo apt-get -o Acquire::http::Timeout=5 -o Acquire::Retries=3 install -y -qq --no-install-recommends ffmpeg
       # Tuontiskriptit tarkistavat olemassa olevat tiedostot. Puuttuvan tiedoston ne loisivat uudelleen,
       # ja eheystarkistus näyttää sen poikkeamana. Ajetaan ennen buildia, jotta syyt eivät sekoitu.
       - name: Soitinnäytteiden tarkisteet ja muoto
@@ -194,6 +194,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      # Tavoittamaton pakettipeili maksoi ajossa 46253463399 30 s pakettia kohti eli jopa 14 min. Ei koske testien aikarajoja.
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
       - run: npx playwright install --with-deps chromium
       - name: Asenna PDF-tarkistin
         run: python3 -m pip install --disable-pip-version-check 'PyMuPDF==1.26.6'
@@ -234,6 +237,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
       - run: npx playwright install --with-deps chromium
       - name: Koko selainsarja, desktop ja phone
         run: npx playwright test --project=desktop --project=phone --shard=${{ matrix.osa }}/4 --workers=2 --retries=0 --forbid-only --reporter=line,blob
@@ -266,6 +271,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
       - run: npx playwright install --with-deps webkit
       # Yksi worker: kahdella rinnakkaisella WebKitillä hitaimmat testit osuivat 30 s:n rajaan runnerin kuormasta.
       - name: Kohdennettu WebKit, Safari-työpöytä ja iPhone-emulaatio
@@ -295,6 +302,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
       - run: npx playwright install --with-deps firefox
       - name: Kevyt Firefox-työpöytä
         run: npx playwright test --config=playwright.regressio-firefox.config.ts --workers=2 --retries=0 --forbid-only --reporter=line,blob
