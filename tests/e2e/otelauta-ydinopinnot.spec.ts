@@ -538,6 +538,9 @@ test.describe('palaute aktiivisen vastausalueen lähellä (390 × 664)', () => {
   });
 
   test('03 nimeä: palaute sävelnimipainikkeiden alla ilman vieritystä', async ({ page }) => {
+    // Arvonnan mukaan silmukka painaa Uusi tehtävä, joka vierittää sivun pehmeästi. Keskeneräinen
+    // vieritys liikuttaisi sivua vielä mittauksen jälkeen. Vähennetyllä liikkeellä vieritys on välitön.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/oppi/otelauta/perussavel-e-ja-a-kielelta.html');
     const root = exercise(page, 'perussavel');
     for (let guard = 0; guard < 12 && !(await prompt(root).textContent())!.startsWith('Mikä sävel'); guard++) {
@@ -602,11 +605,17 @@ test.describe('palaute aktiivisen vastausalueen lähellä (390 × 664)', () => {
   });
 
   test('02: paikan valinta laudan alaosasta kertoo tuloksen ruudussa ja laudan alla, ruutu ei siirry', async ({ page }) => {
-    await page.goto('/oppi/otelauta/kuule-oktaavi.html');
     const root = exercise(page, 'oktaavi');
-    await root.getByRole('button', { name: 'Yhtä korkea' }).click();
-    const places = await root.locator('button.is-paikka').evaluateAll(nodes => nodes.map(node => [node.getAttribute('data-kieli'), Number(node.getAttribute('data-nauha'))] as [string, number]));
-    const [string, fret] = places.sort((a, b) => b[1] - a[1])[0];
+    // Paikat arvotaan. Laudan alla oleva tulosrivi näkyy vain, kun valinta todella on laudan alaosassa,
+    // joten uusi arvonta, kunnes jokin paikoista on vähintään 7. nauhalla.
+    let [string, fret] = ['', 0];
+    for (let guard = 0; guard < 20 && fret < 7; guard++) {
+      await page.goto('/oppi/otelauta/kuule-oktaavi.html');
+      await root.getByRole('button', { name: 'Yhtä korkea' }).click();
+      const places = await root.locator('button.is-paikka').evaluateAll(nodes => nodes.map(node => [node.getAttribute('data-kieli'), Number(node.getAttribute('data-nauha'))] as [string, number]));
+      [string, fret] = places.sort((a, b) => b[1] - a[1])[0];
+    }
+    expect(fret).toBeGreaterThanOrEqual(7);
     const tapped = cell(root, string, fret);
     await tapped.evaluate(node => node.scrollIntoView({ block: 'center' }));
     const before = await tapped.evaluate(node => node.getBoundingClientRect().top);
