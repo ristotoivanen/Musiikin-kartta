@@ -9,47 +9,52 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  kohde:
+    name: "kohde ${{ matrix.osa }}/6"
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '22.23.5', cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - run: |
-          git status --porcelain -uall
-          sha256sum pelit/ensikeikka/assets/* assets/harjoittelija/* assets/riffikaiku/*
-          git diff --stat
-  selain:
-    name: "${{ matrix.selain }} ${{ matrix.osa }}/${{ matrix.osia }}"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { selain: webkit, osa: 1, osia: 6 }
-          - { selain: webkit, osa: 2, osia: 6 }
-          - { selain: webkit, osa: 3, osia: 6 }
-          - { selain: webkit, osa: 4, osia: 6 }
-          - { selain: webkit, osa: 5, osia: 6 }
-          - { selain: webkit, osa: 6, osia: 6 }
-          - { selain: firefox, osa: 1, osia: 3 }
-          - { selain: firefox, osa: 2, osia: 3 }
-          - { selain: firefox, osa: 3, osia: 3 }
+        osa: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22.23.5', cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.selain }}
-      - run: npx playwright test -c playwright.koe-${{ matrix.selain }}.config.ts --workers=2 --retries=0 --shard=${{ matrix.osa }}/${{ matrix.osia }} --reporter=line,json
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test -c playwright.koe-webkit-kohde.config.ts --workers=1 --retries=0 --shard=${{ matrix.osa }}/6 --reporter=line,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: tulokset.json
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: koe-${{ matrix.selain }}-${{ matrix.osa }}
+          name: koe-webkit-kohde${{ matrix.osa }}
           path: tulokset.json
+  diagnoosi:
+    name: "diagnoosi workers=${{ matrix.tyontekijoita }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tyontekijoita: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.23.5', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit firefox
+      - if: ${{ !cancelled() }}
+        run: npx playwright test -c playwright.koe-webkit.config.ts --workers=${{ matrix.tyontekijoita }} --retries=0 --repeat-each=5 --reporter=line,json responsive.spec.ts:164 navigation.spec.ts:246 soinnut-kokonaisuudet.spec.ts:1631 otelautaopas-beta.spec.ts:91 visualizer.spec.ts:347
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: tulokset-webkit.json
+      - if: ${{ !cancelled() }}
+        run: npx playwright test -c playwright.koe-firefox.config.ts --workers=${{ matrix.tyontekijoita }} --retries=0 --repeat-each=10 --reporter=line,json navigation.spec.ts:435
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: tulokset-firefox.json
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnoosi-${{ matrix.tyontekijoita }}
+          path: tulokset-*.json
