@@ -97,6 +97,11 @@ describe('työnkulku', () => {
     }
     for (const retry of tyonkulku.matchAll(/--retries=(\d+)/g)) assert.equal(retry[1], '0');
   });
+  it('vain PR-ajo tuottaa portin vaadittavaksi tarkoitetun nimen', () => {
+    const portti = tyonkulku.split(/^ {2}portti:$/m)[1];
+    assert.match(portti, /name: \$\{\{ github\.event_name == 'pull_request' && 'Beta-regressioportti' \|\| 'Beta-regressioportti \(käsin\)' \}\}/);
+    assert.match(portti, /if: \$\{\{ always\(\) \}\}/);
+  });
   it('kiinnittää actionit commitiin ja Noden täsmälliseen versioon', () => {
     for (const [, viite] of tyonkulku.matchAll(/uses: (\S+)/g)) assert.match(viite, /^actions\/[a-z-]+@[0-9a-f]{40}$/);
     assert.match(tyonkulku, /^ {2}NODE_VERSION: '\d+\.\d+\.\d+'$/m);

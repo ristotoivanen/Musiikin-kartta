@@ -376,7 +376,9 @@ jobs:
           retention-days: 30
 
   portti:
-    name: Beta-regressioportti
+    # Vain PR-ajo saa tuottaa tarkistuksen "Beta-regressioportti". Käsin käynnistetty ajo testaa pelkän haaran ilman
+    # betaa, joten sen tulos ei saa korvata samalle commitille kirjattua PR-ajon tulosta.
+    name: ${{ github.event_name == 'pull_request' && 'Beta-regressioportti' || 'Beta-regressioportti (käsin)' }}
     needs: [luokittelu, staattinen, generointi, bundlet, pdf, chromium, webkit, firefox, raportti]
     # always(): ilman tätä portti jäisi ohitetuksi, ja GitHub tulkitsee ohitetun tarkistuksen hyväksytyksi.
     if: ${{ always() }}
