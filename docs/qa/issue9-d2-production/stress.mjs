@@ -75,7 +75,7 @@ try {
   }
   await loop.check();
   for (let cycle = 0; cycle < 6; cycle++) {
-    await seek.fill('210.0');
+    await seek.fill('210');
     await expect.poll(async () => (await snapshot()).at).toBeGreaterThan(210);
     await expect.poll(async () => (await snapshot()).at).toBeLessThan(3);
   }
