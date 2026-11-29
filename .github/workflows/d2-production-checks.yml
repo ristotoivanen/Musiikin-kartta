@@ -80,8 +80,9 @@ jobs:
       - run: node docs/qa/d2-b5-b6-213/mutations.mjs
 
   webkit:
-    name: WebKit (kappaleharjoittelu)
-    runs-on: ubuntu-24.04
+    name: WebKit macOS (kappaleharjoittelu)
+    # Safari-kohteen MP3-purku ja Web Audio varmennetaan macOS:n WebKitillä.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,7 +93,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
+      - run: npx playwright install webkit
       - run: npx playwright test -c playwright.d2-webkit.config.ts --workers=3 --retries=0 --reporter=line,html
         env:
           PLAYWRIGHT_HTML_OPEN: never
