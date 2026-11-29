@@ -30,7 +30,7 @@ test('Yhteydet kertyvät harjoituksen mukaan ja valmis verkko säilyy kitaralla 
     await page.goto('/savelverkko.html?harjoitus=' + mode);
     await page.locator('#mute').click();
     await page.locator('#order').selectOption('ordered');
-    await expect(page.locator('#heading')).toContainText('C');
+    await expect(page.locator('#heading')).toContainText('KOE-RIKKI');
     if (mode === 'muisti') {
       for (const id of ['0/8','1/3','2/10','3/5','4/1','5/8']) {
         await page.locator(`.fret-note[data-id="${id}"]`).click();
