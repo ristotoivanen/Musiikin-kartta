@@ -1,0 +1,104 @@
+name: D2 production checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'harjoittelija/SongJourney.tsx'
+      - 'harjoittelija/chunkPlayer.ts'
+      - 'harjoittelija/progressiveLoad.ts'
+      - 'tests/e2e/song-*.spec.ts'
+      - '.github/workflows/d2-production-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Chromium (${{ matrix.tree }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [main, ehdokas]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.tree == 'main' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --workers=4 --retries=0 --reporter=line,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-${{ matrix.tree }}
+          path: playwright-report/
+
+  build:
+    name: Lint, Vitest ja bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:song-audio
+      - run: node tools/verify-trainer-bundle.mjs
+      - run: git diff --exit-code -- assets/harjoittelija/ kitaraharjoittelija.html
+
+  audio-reference:
+    name: B5–B6 referenssi ja mutaatiot
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg
+      - run: |
+          D2_VERIFY_FFMPEG=1 node docs/qa/d2-b5-b6-213/reference.mjs > "$RUNNER_TEMP/d2-reference.json"
+          cmp tests/e2e/fixtures/d2-audio-reference.json "$RUNNER_TEMP/d2-reference.json"
+      - run: node docs/qa/d2-b5-b6-213/mutations.mjs
+
+  webkit:
+    name: WebKit macOS (kappaleharjoittelu)
+    # Safari-kohteen MP3-purku ja Web Audio varmennetaan macOS:n WebKitillä.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npx playwright test -c playwright.d2-webkit.config.ts --workers=3 --retries=0 --reporter=line,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-kappaleharjoittelu
+          path: playwright-report/

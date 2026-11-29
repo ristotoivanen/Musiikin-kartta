@@ -163,6 +163,38 @@ toisistaan riippumatta. Lisäksi on valinnainen looppi ja aikajana.
 käynnistyy vain erillisestä Soita kappale -painalluksesta.** Mykistys- ja
 looppiasetukset säilyvät vaihdossa.
 
+### Kappaleen soitin: D2 (issue #9)
+
+Oletussoitin on **D2** (`chunkPlayer.ts`). Raidat puretaan 10 s:n paloina
+(`mp3Layout.ts`, `decodeAudioData` raakakehyksistä, selaimen dekooderiviive
+kalibroidaan latauksessa) kiinteään AudioBuffer-altaaseen (enintään 4 paikkaa ×
+3 raitaa, 46 Mt) ja soitetaan yhteisellä Web Audio -kellolla: raidat ovat
+näytetarkasti tahdissa, tauko, jatko, kelaus ja looppi ovat saumattomia, ja
+kitaran ja laulun kytkentä sekä äänenvoimakkuus ovat GainNode-tasoja.
+Raidat luetaan virtana (`progressiveLoad.ts`), joten soitto alkaa ennen koko
+latausta; soittimen alla näkyy latauksen eteneminen (`DownloadProgressLine.tsx`,
+`downloadProgress.ts`). Kelaus lataamattomaan kohtaan odottaa tavuja.
+
+Näytön lukituksen jälkeen iPhonen AudioContextin kello voi jäädä paikalleen
+tilassa `running` (PR #92, D6). `contextClock.ts` seuraa kelloa näkyvältä
+sivulta: soiton aikana pysähdys pysäyttää toiston kuuluvaan kohtaan ja pyytää
+painamaan Soita; painallus tekee `suspend()` → `resume()` -palautuksen,
+varmistaa kellon etenemisen ja jatkaa samasta kohdasta. Jos palautus ei
+onnistu, soitin ja konteksti luodaan seuraavasta painalluksesta uudelleen
+samaan kohtaan. Sivun piilotus pysäyttää toiston kuten ennenkin.
+
+Osoiteparametrit (palautus- ja testikäyttöön, eivät tavalliselle käyttäjälle):
+
+- `?soitin=vanha`: aiempi mediaelementtisoitin (`songAudio.ts`, `StemAligner`,
+  PR #155:n kylmäkäynnistys). Tarjotaan myös virheilmoituksessa, jos selain ei
+  voi purkaa ääntä D2:lle.
+- `?lataus=koko`: D2 lataa koko version ennen soittoa (ei virtalatausta).
+
+Sivun piiloutuminen tai äänisession keskeytys merkitsee kontekstin
+uusittavaksi. Seuraava Soita-painallus luo uuden kontekstin ja jatkaa
+samasta kohdasta. Vaihto kesken latauksen odottaa uutta painallusta.
+Selaintestien mittauskoukku on käytössä selaimen ilmoittaessa automaatiosta.
+
 Soittimen alla oleva **Lataa MP3** -linkki lataa valitun version valmiin
 kokonaisen MP3:n (`…-normaali-kokonainen.mp3` tai `…-akustinen-kokonainen.mp3`)
 tavallisena saman originin linkkinä `download`-attribuutilla. Tiedosto on
