@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # PR:n yhdistelmäcommit ja sen molemmat vanhemmat: ero betaan luetaan Gitistä ilman API-oikeuksia.
-          fetch-depth: 3
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -42,11 +42,6 @@ jobs:
           package-manager-cache: false
       - name: CI-skriptien omat testit
         run: node --test tools/ci/ci.test.mjs
-      - name: KOE D1 - vertaa vain viimeiseen commitiin
-        env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          git checkout -q --detach "$(git -c user.name=koe -c user.email=koe@example.invalid commit-tree 'HEAD^{tree}' -p "$PR_HEAD~1" -p "$PR_HEAD" -m koe)"
       - name: Luokittele muutos
         id: paatos
         env:
