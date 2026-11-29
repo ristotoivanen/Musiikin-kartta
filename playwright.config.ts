@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const chrome = process.env.PLAYWRIGHT_CHROME_EXECUTABLE || (existsSync(macChrome) ? macChrome : undefined);
 const dev = process.env.PRACTICE_TEST_DEV === '1';
-const url = dev ? 'http://127.0.0.1:5173' : 'http://127.0.0.1:8765';
+const staticPort = process.env.PLAYWRIGHT_STATIC_PORT ?? '8765';
+const url = dev ? 'http://127.0.0.1:5173' : `http://127.0.0.1:${staticPort}`;
 export default defineConfig({
   testDir: './tests/e2e', fullyParallel: true, timeout: 30000,
   use: { baseURL: url, trace: 'retain-on-failure',

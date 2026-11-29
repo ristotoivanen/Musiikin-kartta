@@ -38,7 +38,7 @@ Tee A1–A4, B1, B2, B5, B6, B7 ja C fyysisellä laitteella. Tarkista lisäksi
 lähtö puhelun tai muun ääntä käyttävän sovelluksen jälkeen ja MP3:n avaus
 Androidin Lataukset-näkymästä. Tee vähintään yksi kylmä käynnistys
 mobiilidatalla. Kokeile TalkBackilla pääohjaimet. Käytä samoja
-hyväksymiskriteereitä ja kirjaa niin laitteen kuin output-reitin tiedot.
+hyväksymiskriteereitä ja kirjaa laitteen ja äänireitin tiedot.
 
 ## Julkaisun jälkeinen savukoe
 

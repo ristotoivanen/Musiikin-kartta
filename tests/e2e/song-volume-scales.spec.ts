@@ -23,6 +23,10 @@ test.describe('Kappaleharjoittelijan yhteinen äänenvoimakkuus', () => {
     // Työpöydän volume-tila. Puhelinprojekti käyttää iPhonen user agentia, joten se käyttää GainNode-tilaa (testattu alla).
     test.skip(isMobile, 'Puhelinprojektissa (iPhone-tunniste) käytetään GainNode-tilaa.');
     await mockPlayback(page);
+    // Miksauskoe alkaa valmiista raidoista. Kylmää aloitusta testaa song-start-readiness.spec.ts.
+    await page.addInitScript(() => Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true, get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+    }));
     await page.goto(SONG);
     const player = page.locator('.song-player');
     const slider = player.getByRole('slider', { name: 'Äänenvoimakkuus' });
