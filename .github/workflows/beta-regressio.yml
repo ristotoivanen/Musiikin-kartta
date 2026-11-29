@@ -1,0 +1,409 @@
+name: Beta-regressio
+
+# Pysyvä regressio-CI betaan kohdistuville PR:ille (#222). Kuvaus, vanha→uusi-matriisi ja rajat:
+# docs/qa/beta-regressio-ci-222/README.md
+#
+# - Ei polkusuodatinta: jokainen PR saa tuloksen, ja luokittelu ohittaa raskaat työt vain dokumentaatiolta.
+# - Yksi lopputulos: työ "Beta-regressioportti". Se hylkää myös peruuntuneet ja puuttuvat työt.
+# - Vain lukuoikeus. Tämä työnkulku ei kirjoita haaroihin eikä julkaise mitään.
+# - Emulaatio ei korvaa fyysistä iPhone-, Android- tai kuuntelutestiä.
+
+on:
+  pull_request:
+    branches: [beta]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-regressio-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.23.5'
+
+jobs:
+  luokittelu:
+    name: Luokittelu ja CI-skriptit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      kevyt: ${{ steps.paatos.outputs.kevyt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR:n yhdistelmäcommit ja sen molemmat vanhemmat: ero betaan luetaan Gitistä ilman API-oikeuksia.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: CI-skriptien omat testit
+        run: node --test tools/ci/ci.test.mjs
+      - name: Luokittele muutos
+        id: paatos
+        env:
+          TAPAHTUMA: ${{ github.event_name }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/ci/luokittele.mjs
+
+  staattinen:
+    name: Lint, tyypit ja Vitest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: TypeScript
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: Vitest, koko yksikkötestisarja
+        if: ${{ !cancelled() }}
+        run: npm test -- --reporter=default --reporter=json --outputFile.json=test-results/vitest.json
+      - name: Yksikkötestien luvut
+        if: ${{ !cancelled() }}
+        run: |
+          node --input-type=module >> "$GITHUB_STEP_SUMMARY" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const t = JSON.parse(readFileSync('test-results/vitest.json', 'utf8'));
+          console.log(`**Vitest:** ${t.numPassedTests} läpi, ${t.numFailedTests} kaatui, ${t.numPendingTests} ohitettu, yhteensä ${t.numTotalTests}`);
+          NODE
+      - name: Tallenna yksikkötestien raportti
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-yritys-${{ github.run_attempt }}
+          path: test-results/vitest.json
+          if-no-files-found: error
+          retention-days: 14
+
+  generointi:
+    name: Generoidut sivut, CSS-versiot, linkit ja lähteet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Oppimiskartan sivut vastaavat lähteitä
+        if: ${{ !cancelled() }}
+        run: python3 tools/oppimiskartta/rakenna.py --tarkista
+      - name: Pääosioiden sivut vastaavat sisältörekisteriä
+        if: ${{ !cancelled() }}
+        run: python3 tools/oppimiskartta/rakenna-osiot.py --tarkista
+      - name: Tyylitiedostojen versiotunnisteet
+        if: ${{ !cancelled() }}
+        run: node tools/versioi-tyylit.mjs --tarkista
+      - name: Linkit, ankkurit ja lukutaulukot
+        if: ${{ !cancelled() }}
+        run: python3 tools/linkit/tarkista-linkit.py
+      - name: "#117: PDF-lähteiden kokoaminen"
+        if: ${{ !cancelled() }}
+        run: python3 tests/issue-117-pdf-sources.py
+      - name: "#151: PDF-lähdekooste ilman etusivua"
+        if: ${{ !cancelled() }}
+        run: python3 tests/issue-151-pdf.py --source-only
+      - name: Generaattorien uusinta-ajo ei muuta yhtään tiedostoa
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/oppimiskartta/rakenna.py
+          python3 tools/oppimiskartta/rakenna-osiot.py
+          node tools/versioi-tyylit.mjs
+          node tools/ci/tarkista-bundlet.mjs generaattorit
+      - name: Tallenna ero
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generointi-ero-yritys-${{ github.run_attempt }}
+          path: test-results/bundlet/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  bundlet:
+    name: Käännetyt tiedostot ja ääniaineistot
+    needs: [luokittelu]
+    if: ${{ needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Kappaleiden ja harjoitustaustojen MP3-tiedostot
+        if: ${{ !cancelled() }}
+        run: npm run check:song-audio
+      - name: Asenna ffmpeg näytteiden tarkistukseen
+        if: ${{ !cancelled() }}
+        run: sudo apt-get -o Acquire::http::Timeout=5 -o Acquire::Retries=3 update -qq && sudo apt-get -o Acquire::http::Timeout=5 -o Acquire::Retries=3 install -y -qq --no-install-recommends ffmpeg
+      # Tuontiskriptit tarkistavat olemassa olevat tiedostot. Puuttuvan tiedoston ne loisivat uudelleen,
+      # ja eheystarkistus näyttää sen poikkeamana. Ajetaan ennen buildia, jotta syyt eivät sekoitu.
+      - name: Soitinnäytteiden tarkisteet ja muoto
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/aanet/soinnut-naytteet.py tarkista
+          python3 tools/aanet/tuo-soinnut-f4.py
+          python3 tools/aanet/tuo-soinnut-a-am.py
+          python3 tools/aanet/tuo-sointipaja-34.py
+          node tools/ci/tarkista-bundlet.mjs ääniaineistot
+      - name: Koko build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Build tuottaa täsmälleen versiohallinnan tiedostot
+        if: ${{ !cancelled() }}
+        run: node tools/ci/tarkista-bundlet.mjs
+      - name: Tallenna ero
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundlet-ero-yritys-${{ github.run_attempt }}
+          path: test-results/bundlet/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  pdf:
+    name: "#151: PDF-kooste ja tarkistus"
+    needs: [luokittelu]
+    if: ${{ needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Tavoittamaton pakettipeili maksoi ajossa 46253463399 30 s pakettia kohti eli jopa 14 min. Ei koske testien aikarajoja.
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
+      - run: npx playwright install --with-deps chromium
+      - name: Asenna PDF-tarkistin
+        run: python3 -m pip install --disable-pip-version-check 'PyMuPDF==1.26.6'
+      - name: Rakenna uusi PDF lähteistä ja tarkista se
+        env:
+          ULOS: ${{ runner.temp }}/pdf
+          CHROME_NO_SANDBOX: '1'
+        run: |
+          mkdir -p "$ULOS"
+          CHROME="$(node -p "require('playwright').chromium.executablePath()")" \
+            python3 tools/pdf/rakenna-pdf.py --out "$ULOS/musiikin-kartta.pdf" --html "$ULOS/musiikin-kartta.html"
+          python3 tests/issue-151-pdf.py --pdf "$ULOS/musiikin-kartta.pdf" --html "$ULOS/musiikin-kartta.html"
+      - name: Tallenna PDF ja sivuesikatselut
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pdf-yritys-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pdf/
+          if-no-files-found: warn
+          retention-days: 14
+
+  chromium:
+    name: Chromium ${{ matrix.osa }}/4
+    needs: [luokittelu]
+    if: ${{ needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        osa: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
+      - run: npx playwright install --with-deps chromium
+      - name: Koko selainsarja, desktop ja phone
+        run: npx playwright test --project=desktop --project=phone --shard=${{ matrix.osa }}/4 --workers=2 --retries=0 --forbid-only --reporter=line,blob
+      - name: Tallenna osaraportti ja jäljet
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-chromium-${{ matrix.osa }}
+          path: blob-report/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  webkit:
+    name: WebKit ${{ matrix.osa }}/6
+    needs: [luokittelu]
+    if: ${{ needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        osa: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
+      - run: npx playwright install --with-deps webkit
+      # Yksi worker: kahdella rinnakkaisella WebKitillä hitaimmat testit osuivat 30 s:n rajaan runnerin kuormasta.
+      - name: Kohdennettu WebKit, Safari-työpöytä ja iPhone-emulaatio
+        run: npx playwright test --config=playwright.regressio-webkit.config.ts --shard=${{ matrix.osa }}/6 --workers=1 --retries=0 --forbid-only --reporter=line,blob
+      - name: Tallenna osaraportti ja jäljet
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-webkit-${{ matrix.osa }}
+          path: blob-report/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  firefox:
+    name: Firefox-savutesti
+    needs: [luokittelu]
+    if: ${{ needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-beta-regressio
+      - run: npx playwright install --with-deps firefox
+      - name: Kevyt Firefox-työpöytä
+        run: npx playwright test --config=playwright.regressio-firefox.config.ts --workers=2 --retries=0 --forbid-only --reporter=line,blob
+      - name: Tallenna osaraportti ja jäljet
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-firefox-1
+          path: blob-report/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  raportti:
+    name: Selainraportti ja testien täydellisyys
+    needs: [luokittelu, chromium, webkit, firefox]
+    # Ajetaan myös kaatuneen sarjan jälkeen, jotta jäljet ja luvut tallentuvat.
+    if: ${{ !cancelled() && needs.luokittelu.outputs.kevyt == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Hae osaraportit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: blob-*
+          path: blobit
+      - name: Yhdistä raportit ja vertaa testiluetteloon
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          set -u
+          tila=0
+          for sarja in chromium webkit firefox; do
+            asetus=playwright.config.ts
+            [ "$sarja" = chromium ] || asetus="playwright.regressio-$sarja.config.ts"
+            mkdir -p "raportti/$sarja" "osat/$sarja"
+            for osa in blobit/blob-"$sarja"-*/*.zip; do [ -e "$osa" ] && cp "$osa" "osat/$sarja/"; done
+            npx playwright test --list --config="$asetus" --reporter=json > "raportti/$sarja/luettelo.json" || tila=1
+            PLAYWRIGHT_HTML_OUTPUT_DIR="raportti/$sarja/html" PLAYWRIGHT_JSON_OUTPUT_FILE="raportti/$sarja/tulos.json" \
+              npx playwright merge-reports --reporter=html,json "osat/$sarja" || tila=1
+            node tools/ci/kooste.mjs --sarja "$sarja" --luettelo "raportti/$sarja/luettelo.json" \
+              --tulos "raportti/$sarja/tulos.json" --ulos raportti || tila=1
+          done
+          exit "$tila"
+      - name: Ajotunnisteet
+        if: ${{ !cancelled() }}
+        env:
+          TAPAHTUMA: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          BETA_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p raportti
+          {
+            echo "ajo: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "yritys: $GITHUB_RUN_ATTEMPT"
+            echo "tapahtuma: $TAPAHTUMA"
+            echo "pr: $PR"
+            echo "beta: $BETA_SHA"
+            echo "head: $HEAD_SHA"
+            echo "testattu_commit: $(git rev-parse HEAD)"
+            echo "testattu_puu: $(git rev-parse 'HEAD^{tree}')"
+            echo "runner: ${ImageOS:-} ${ImageVersion:-}"
+            echo "node: $(node --version), npm: $(npm --version), $(npx playwright --version)"
+          } | tee raportti/ajotunnisteet.txt
+      - name: Tallenna raportti
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beta-regressio-raportti-yritys-${{ github.run_attempt }}
+          path: raportti/
+          if-no-files-found: error
+          retention-days: 30
+
+  portti:
+    # Vain PR-ajo saa tuottaa tarkistuksen "Beta-regressioportti". Käsin käynnistetty ajo testaa pelkän haaran ilman
+    # betaa, joten sen tulos ei saa korvata samalle commitille kirjattua PR-ajon tulosta.
+    name: ${{ github.event_name == 'pull_request' && 'Beta-regressioportti' || 'Beta-regressioportti (käsin)' }}
+    needs: [luokittelu, staattinen, generointi, bundlet, pdf, chromium, webkit, firefox, raportti]
+    # always(): ilman tätä portti jäisi ohitetuksi, ja GitHub tulkitsee ohitetun tarkistuksen hyväksytyksi.
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Arvioi kaikkien vaadittujen töiden lopputulos
+        env:
+          TARPEET: ${{ toJSON(needs) }}
+        run: node tools/ci/portti.mjs
