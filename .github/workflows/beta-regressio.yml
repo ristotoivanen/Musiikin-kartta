@@ -148,10 +148,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - name: Koko build
-        run: npm run build
-      - name: Build tuottaa täsmälleen versiohallinnan tiedostot
-        run: node tools/ci/tarkista-bundlet.mjs
       - name: Kappaleiden ja harjoitustaustojen MP3-tiedostot
         if: ${{ !cancelled() }}
         run: npm run check:song-audio
@@ -159,7 +155,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       # Tuontiskriptit tarkistavat olemassa olevat tiedostot. Puuttuvan tiedoston ne loisivat uudelleen,
-      # ja viimeinen eheystarkistus näyttää sen poikkeamana.
+      # ja eheystarkistus näyttää sen poikkeamana. Ajetaan ennen buildia, jotta syyt eivät sekoitu.
       - name: Soitinnäytteiden tarkisteet ja muoto
         if: ${{ !cancelled() }}
         run: |
@@ -168,6 +164,12 @@ jobs:
           python3 tools/aanet/tuo-soinnut-a-am.py
           python3 tools/aanet/tuo-sointipaja-34.py
           node tools/ci/tarkista-bundlet.mjs ääniaineistot
+      - name: Koko build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Build tuottaa täsmälleen versiohallinnan tiedostot
+        if: ${{ !cancelled() }}
+        run: node tools/ci/tarkista-bundlet.mjs
       - name: Tallenna ero
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
