@@ -70,9 +70,11 @@ Kaikki ubuntu-24.04, Node 22.23.5, Playwright 1.56.1, 0 retryä, ensimmäinen yr
 | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
 | [46246429513](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46246429513) | `pull_request` | `12ff16e7` (yhdistettynä betaan `de9566b8`) | 836/836 | 1402/0/50 | 881/0/31 | 48/0/5 | 12,3 min | 87,2 |
 | [46246465034](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46246465034) | `workflow_dispatch` | `12ff16e7` | 836/836 | 1402/0/50 | 881/0/31 | 48/0/5 | 13,9 min | 85,0 |
+| [46252338802](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46252338802) | `pull_request` | `33bc94d0` (yhdistettynä betaan `370a35c2`) | 836/836 | 1402/0/50 | 941/0/31 | 48/0/5 | 13,4 min | 91,8 |
+| [46253463399](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46253463399) | `workflow_dispatch`, edellisen jälkeen | `33bc94d0` | 836/836 | 1402/0/50 | 941/0/31 | 48/0/5 | 22,6 min (pakettipeili, §6) | 137,0 |
 
-Luvut: läpi / kaatunut / ohitettu. Molemmat testasivat saman puun `57c77c56`. Koko sarjat: Chromium 1452, WebKit 912 ja Firefox 53 testiä, kaikki täsmäsivät
-testiluetteloon. Tämän jälkeen WebKit-joukko kasvoi 972 testiin (§3) ja koosteen avain korjattiin (§5). **Lopullisen HEADin kaksi ajoa on kirjattu PR-kuvaukseen**,
+Luvut: läpi / kaatunut / ohitettu. Kaksi ensimmäistä testasivat puun `57c77c56` (WebKit-luettelo 912), kaksi jälkimmäistä puun `b1811688` (WebKit 972). Chromium 1452 ja Firefox 53
+testiä; kaikki täsmäsivät testiluetteloon. `33bc94d0`:n jälkeen on muuttunut vain apt-yhteysraja ja tämä dokumentti. **Lopullisen HEADin ajot on kirjattu PR-kuvaukseen**,
 koska ne syntyvät vasta tämän tiedoston commitin jälkeen.
 
 Chromiumin luvut (1402 läpi, 50 ohitettu) ovat samat kuin #219:n varmennetuissa ajoissa. Ohitettujen testien nimilista oli ajoissa identtinen.
@@ -95,7 +97,7 @@ N2 osoittaa samalla, että muuttamaton beta olisi ollut punainen ilman §2:n gen
 
 **Kokeiden löytämät viat omassa CI:ssä, korjattu:** (1) käsin ajettu portti tuotti saman tarkistusnimen kuin PR-ajo; (2) N2:ssa ääniaineistojen eheysvaihe toisti buildin poikkeaman;
 (3) N3:n Firefox-ajossa Playwright raportoi `musapelit-142.spec.ts`:n käännetyt rivinumerot, ja rivinumeroon perustuva vertailu hylkäsi ajetut testit. Avain on nyt projekti, tiedosto ja otsikkopolku;
-korjattu vertailu antaa samasta aineistosta 53/53.
+korjattu vertailu antaa samasta aineistosta 53/53; (4) pakettipeilin häiriö venytti yhden ajon 22,6 minuuttiin.
 
 Paikallisesti lisäksi: kooste hylkäsi kadonneen shardin, kesken jääneen ajon, retryn ja puuttuvan raportin. Skriptien yhdeksän mutaatiota kaatavat `ci.test.mjs`:n
 (kaksi selvisi ensin, ja niille lisättiin testit).
@@ -104,7 +106,8 @@ Paikallisesti lisäksi: kooste hylkäsi kadonneen shardin, kesken jääneen ajon
 
 | | Seinäkello | Runner-minuutit |
 | --- | ---: | ---: |
-| Täysi PR-ajo (kuusi ajoa) | 12,3–13,9 min | 85–90 |
+| Täysi ajo, tavallinen (kuusi ajoa) | 12,3–13,9 min | 85–92 |
+| Täysi ajo, pakettipeili jumissa ([46253463399](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46253463399)) | 22,6 min | 137 |
 | Kevyt dokumentaatiopolku | 1,3 min | 1,9 |
 | Vanha #117 + #151 PR:ssä | 1,4 min | 4,8 |
 | Vanha aihekohtainen täysi QA (esim. #178 [46147255469](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46147255469), #219 [46163860236](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46163860236)) | 24–29 min | 27–68 |
@@ -113,7 +116,10 @@ Paikallisesti lisäksi: kooste hylkäsi kadonneen shardin, kesken jääneen ajon
 Tavoite alle 25 minuuttia täyttyy. Repo on julkinen, joten GitHubin vakiorunnerit eivät maksa. Todellinen raja on rinnakkaisuus: täysi ajo käyttää enimmillään 14 runneria yhtä aikaa,
 ja kahden PR:n samanaikaiset ajot jonottavat. Artefaktit noin 14 Mt ajoa kohti, säilytys 14–30 päivää.
 
-**Shardaus:** Chromium 4 × 2 workeria (5,5–9,5 min/osa), WebKit 6 × 1 worker (6,3–11,9 min/osa). Yhdellä runnerilla Chromium veisi noin 26 min, joten jako on ehto tavoitteelle.
+**Pakettipeili:** hitaassa ajossa `playwright install --with-deps` kesti kuudessa työssä 4,4–14,3 min, koska apt odotti 30 s jokaista pakettia tavoittamattomalta peililtä.
+Testien kesto ei muuttunut. Työnkulku asettaa nyt aptille 5 s:n yhteysrajan ja kolme yritystä, jolloin sama häiriö maksaisi noin 2–3 min. Se on pakettien latauksen raja, ei testien.
+
+**Shardaus:** Chromium 4 × 2 workeria (5,5–9,5 min/osa), WebKit 6 × 1 worker (6,3–12,1 min/osa). Yhdellä runnerilla Chromium veisi noin 26 min, joten jako on ehto tavoitteelle.
 Osat eivät ole täysin tasan, koska Playwright jakaa testit määrän eikä keston mukaan.
 
 ## 7. Riskit ja rajat
@@ -123,6 +129,7 @@ Osat eivät ole täysin tasan, koska Playwright jakaa testit määrän eikä kes
 - **PR muuttaa omaa työnkulkuaan.** PR-ajo käyttää PR:n versiota työnkulusta ja skripteistä, joten portti ei suojaa tahalliselta heikentämiseltä. Katselmoi `.github/`- ja `tools/ci/`-muutokset käsin.
 - **Beta liikkuu.** Ajo testaa PR:n yhdistettynä sen hetkiseen betaan. Betan muuttuessa vanha vihreä ajo ei uusiudu itsestään.
 - **Uusinta-ajo on retry.** "Re-run failed jobs" voi vihertää portin. Se näkyy yhteenvedossa, mutta GitHub ei estä sitä.
+- **Ulkoinen infrastruktuuri.** Pakettipeilin tai selainten latauspalvelun häiriö voi hidastaa tai kaataa ajon. Se näkyy punaisena, ei vihreänä.
 - **Runnerin nopeus.** Tiukin testi on WebKit `soinnut-kokonaisuudet:1631` (phone, 1200 px): enintään 23,8 s / 30 s. Seuraavaksi tiukin 18,5 s. Noin 25 % hitaampi runner voi kaataa sen. Oikea korjaus on testin jakaminen omassa tehtävässään, ei aikarajan nosto.
 - **Kohdehaaran vaihto** betaan ei käynnistä ajoa ilman uutta commitia tai PR:n avaamista uudelleen. `edited`-tapahtumaa ei käytetä, koska kuvauksen muokkaus peruuttaisi ajon.
 - **Run workflow -painike** näkyy vasta, kun työnkulku on myös `main`-haarassa. `gh workflow run … --ref` toimi tässä PR:ssä ilman sitä.
