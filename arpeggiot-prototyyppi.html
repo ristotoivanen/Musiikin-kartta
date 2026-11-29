@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="assets/otelauta.css?v=36a704ebe6">
   <link rel="stylesheet" href="assets/harjoittelija/app.css?v=41991f8ecc">
   <link rel="stylesheet" href="assets/paavalikko.css?v=4e5c7fbf95">
-  <link rel="stylesheet" href="assets/arpeggiot/app.css?v=46672cf2e9">
+  <link rel="stylesheet" href="assets/arpeggiot/app.css?v=c5a2f73654">
 </head>
 <body class="arp-page">
   <header class="site-top">
@@ -33,7 +33,7 @@
   <footer>Musiikin kartta · Arpeggiot (P0-prototyyppi) · Mitään ei tallenneta.</footer>
   <script type="module">
     const dev = import.meta.env?.DEV === true;
-    import(/* @vite-ignore */ dev ? './harjoittelija/arpeggio/main.tsx' : './assets/arpeggiot/app.js?v=922267fb7e51').catch(error => {
+    import(/* @vite-ignore */ dev ? './harjoittelija/arpeggio/main.tsx' : './assets/arpeggiot/app.js?v=92bcea8438a3').catch(error => {
       console.error('Arpeggioharjoituksen lataus epäonnistui', error);
       document.getElementById('arpeggiot').textContent = 'Harjoituksen lataus ei onnistunut. Tarkista yhteys ja lataa sivu uudelleen. Kehitysympäristössä aja npm run build.';
     });

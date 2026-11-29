@@ -6780,7 +6780,7 @@ function tp() {
             ] }),
             /* @__PURE__ */ a.jsxs("p", { className: "arp-cue" + (W[_].shift ? " arp-cue-shift" : ""), children: [
               W[_].shift && /* @__PURE__ */ a.jsx("span", { "aria-hidden": "true", children: "⇢ " }),
-              W[_].text || (f === "learn" && je ? "Viimeinen sävel. Aloita alusta tai siirry Harjoittele-tapaan." : `${yc(W[_].hand)}.`)
+              W[_].text || (f === "learn" && je ? "Viimeinen sävel. Palaa alkuun tai siirry harjoittelemaan." : `${yc(W[_].hand)}.`)
             ] })
           ] }) : J ? /* @__PURE__ */ a.jsxs("p", { className: "arp-now", children: [
             /* @__PURE__ */ a.jsxs("span", { className: "arp-count", children: [

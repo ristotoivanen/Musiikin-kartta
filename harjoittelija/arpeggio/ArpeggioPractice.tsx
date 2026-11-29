@@ -213,7 +213,7 @@ export function ArpeggioPractice() {
                 <p className="arp-place">{place(step)}{step.finger > 0 && <> · {FINGER_NAME[step.finger]}<span className="arp-unsure">{tried ? ' (kokeiltu ehdotus)' : ' (ehdotus)'}</span></>}</p>
                 <p className={'arp-cue' + (guide[active!].shift ? ' arp-cue-shift' : '')}>
                   {guide[active!].shift && <span aria-hidden="true">⇢ </span>}
-                  {guide[active!].text || (mode === 'learn' && last ? 'Viimeinen sävel. Aloita alusta tai siirry Harjoittele-tapaan.' : `${positionName(guide[active!].hand)}.`)}
+                  {guide[active!].text || (mode === 'learn' && last ? 'Viimeinen sävel. Palaa alkuun tai siirry harjoittelemaan.' : `${positionName(guide[active!].hand)}.`)}
                 </p>
               </>
               : step ? <p className="arp-now"><span className="arp-count">{active! + 1}/{steps.length}</span> <span className="arp-degree">{step.degree}</span> {ROLE[step.degree]}</p>
