@@ -1,87 +1,191 @@
-/* Arpeggiot P0 -prototyyppi. Perustyylit tulevat tiedostoista otelauta.css ja harjoittelija/app.css. */
-.arp-h1 { margin: 10px 0 8px; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; }
-.arp-h1 small { font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.arp-intro p { max-width: 740px; margin: 6px 0; }
-.arp-how { margin: 4px 0; }
-.arp-how li, .arp-text li { margin: 6px 0; }
-.arp-safety { color: var(--gold); font-size: 14px; }
-.arp-panel { margin: 12px 0; }
+/* Arpeggiot P0 -prototyyppi. Perustyylit tulevat tiedostoista otelauta.css ja harjoittelija/app.css.
+ * Mitoitus: puhelimen pystynäytössä valinnat, lauta, ohje, tabulatuuri ja painikkeet mahtuvat yhteen näkymään,
+ * eikä mikään niistä siirry, kun sävel, tapa, reitti tai taso vaihtuu. */
+.arp-page { --arp-row: 46px; --arp-dot: 36px; --arp-tab-row: 24px; }
+html:has(.arp-page) { scroll-padding-bottom: 76px; }
+.arp-page .practice-main { padding-top: 12px; min-height: calc(100vh + 120px); }
+.arp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0 0 8px; }
+.arp-head h1 { margin: 0; font-size: clamp(20px, 3vw, 30px); line-height: 1.3; }
+.arp-head small { font-size: 13px; font-weight: 500; color: var(--muted); }
 .arp button { touch-action: manipulation; }
-.arp button:focus-visible, .arp summary:focus-visible, .arp [tabindex="0"]:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
-.arp-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
-.arp-group button { min-width: 0; min-height: 48px; padding: 6px 8px; overflow-wrap: anywhere; }
-.arp-levels button { display: grid; align-content: center; justify-items: center; gap: 0; line-height: 1.2; }
-.arp-level-name { font-weight: 500; }
-.arp-check { min-height: 48px; padding: 8px 14px; margin: 4px 0; }
-.arp-levels button strong { font-size: 15px; }
-.arp-blurb { margin: 2px 0 6px; color: var(--muted); font-size: 14px; }
-.arp-group button[aria-pressed="true"] { background: var(--purple-dark); border-color: #efeaff; box-shadow: inset 0 0 0 1px #efeaff; font-weight: 700; }
-.arp-level-help { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
-.arp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
-.arp-head h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); scroll-margin-top: 12px; }
-.arp-head h2:focus { outline: none; }
-.arp-directions { grid-template-columns: repeat(2, minmax(84px, 1fr)); margin: 4px 0; }
-.arp-tones { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 4px 0 8px; padding: 0; }
-.arp-tones strong { color: var(--good); }
-.arp-tones span { color: var(--muted); font-size: 14px; }
-.arp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
-.arp-controls button { min-height: 48px; padding: 8px 14px; }
-.arp-play { min-width: 168px; }
-.arp-tempo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-.arp-tempo select { appearance: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
-.arp-now { margin: 6px 0; min-height: 1.5em; color: var(--muted); }
-.arp-now strong { color: var(--gold); }
-.arp .fret-scroll { padding-top: 2px; }
-.arp .practice-board caption { white-space: normal; margin: 4px 0; }
-.arp .note-board td, .arp .note-board th.open-fret, .arp .note-board button { height: 46px; }
-.arp .practice-board .dot { min-width: 38px; height: 38px; border-radius: 19px; padding: 0 2px; white-space: pre-line; text-align: center; font-size: 13px; line-height: 1.08; box-sizing: border-box; }
-.arp .practice-board .open-fret .dot { white-space: nowrap; min-width: 34px; height: 28px; border-radius: 14px; font-size: 12px; }
-.arp .practice-board .playing .dot { transform: none; }
-/* Vaihtunut paikka. Tieto luetaan myös tekstinä otelaudan alta ja tabulatuurista. */
-.arp-board[data-changed="4:0"] button[data-string="4"][data-fret="0"] .dot { outline: 3px dashed var(--gold); outline-offset: 1px; }
-.arp-changed-note { color: var(--gold); margin: 6px 0; }
+.arp button:focus-visible, .arp summary:focus-visible, .arp [tabindex="0"]:focus-visible { outline: 3px solid #ffe08a; outline-offset: 1px; }
+.arp button[aria-disabled="true"] { opacity: .55; cursor: default; }
+.arp-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 12px 16px 0; scroll-margin-top: 4px; }
+.arp-top { display: grid; gap: 6px; }
+/* Em-leveydet: suurennettu teksti vähentää sarakkeita, jolloin sanat eivät katkea eikä sivu levene. */
+.arp-group { --min: 5em; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min)), 1fr)); gap: 6px; }
+.arp-routes, .arp-directions { --min: 2.7em; }
+.arp-labels, .arp-levels { --min: 4.2em; }
+.arp-group button { min-width: 0; min-height: 44px; padding: 2px 4px; line-height: 1.15; }
+.arp-group button[aria-pressed="true"] { background: var(--purple-dark); border-color: #efeaff; box-shadow: inset 0 0 0 1px #efeaff; }
+.arp-modes button { font-weight: 700; }
+.arp-choose { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.arp-way { margin-left: 4px; }
+.arp-stage { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 4px 28px; align-items: start; }
+.arp-board { position: relative; overflow: hidden; min-height: calc(var(--arp-row) * 6 + 56px); }
+.arp .fret-scroll { padding-bottom: 4px; }
+.arp .practice-board caption { margin: 4px 0 0; font-size: 12px; line-height: 16px; }
+.arp .practice-board thead th { height: 30px; padding: 0; }
+.arp .note-board td, .arp .note-board th.open-fret, .arp .note-board button { height: var(--arp-row); min-height: var(--arp-row); }
+.arp .practice-board tbody th { padding-block: 0; }
+.arp .practice-board .dot { min-width: var(--arp-dot); height: var(--arp-dot); border-radius: calc(var(--arp-dot) / 2); padding: 0 2px; white-space: pre-line; text-align: center; font-size: 14px; line-height: 1.05; box-sizing: border-box; }
+.arp .practice-board .open-fret .dot { white-space: nowrap; min-width: 32px; height: 26px; border-radius: 13px; font-size: 12px; }
+.arp .practice-board .open-fret:has(.dot) .open-string-name { display: none; }
+.arp-view-memory .practice-board .dot { font-size: 12px; }
+/* Sormet erottuvat asteista myös muodolla: numerot 1, 3 ja 5 olisivat muuten samannäköisiä. */
+.arp-view-finger .practice-board .dot { border-radius: 9px; background: #17505c; color: #fff; border: 2px solid #9fdcea; }
+.arp .practice-board .playing .dot, .arp .practice-board .target .dot { background: #ffda76; color: #251900; border: 2px solid #fff; box-shadow: 0 0 0 3px #e5a431; transform: none; }
+/* Vaihtunut paikka. Tieto luetaan myös tekstinä ja tabulatuurista. */
+.arp-board[data-changed="4:0"] button[data-string="4"][data-fret="0"] .dot { outline: 2px dashed var(--gold); outline-offset: 2px; }
+.arp-route-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.arp-segment line { stroke: #d9d3ee; stroke-width: 2; }
+.arp-segment path { fill: #d9d3ee; }
+.arp-segment { opacity: .62; }
+.arp-segment-shift, .arp-segment-now { opacity: 1; }
+.arp-segment-shift line { stroke: #ffb95e; stroke-dasharray: 5 4; }
+.arp-segment-shift path { fill: #ffb95e; }
+.arp-segment-now line { stroke: #ffda76; stroke-width: 3; }
+.arp-segment-now path { fill: #ffda76; }
+.arp-order circle { fill: #efeaff; stroke: #16121f; }
+.arp-order text { fill: #16121f; font: 700 10px/1 system-ui, sans-serif; text-anchor: middle; }
+.arp-order-now circle { fill: #ffda76; }
+.arp-task { display: grid; place-items: center; min-height: calc(var(--arp-row) * 6 + 56px); margin: 0; text-align: center; font-size: clamp(24px, 6vw, 34px); font-weight: 700; }
+.arp-info { min-height: 92px; }
+.arp-info p { margin: 0; }
+.arp-now { font-size: 17px; line-height: 1.41; }
+.arp-now strong { font-size: 21px; line-height: 1; color: #ffda76; }
+.arp-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.arp-degree { font-weight: 750; color: var(--good); }
+.arp-place { font-size: 14px; line-height: 1.357; }
+.arp-unsure { color: var(--muted); }
+.arp-cue { font-size: 14px; line-height: 1.214; color: var(--muted); }
+.arp-cue-shift { color: #ffb95e; font-weight: 700; }
+.arp-error { border-left: 3px solid var(--gold); padding-left: 10px; font-size: 14px; line-height: 1.357; }
 .arp-tab-scroll { max-width: 100%; overflow-x: auto; }
-.arp-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; background: var(--bg); border-radius: 8px; }
-.arp-tab th, .arp-tab td { padding: 1px 0; min-width: 34px; height: 30px; font-size: 17px; font-weight: 500; }
-.arp-tab thead th, .arp-tab tfoot th, .arp-tab tfoot td { font-size: 13px; color: var(--muted); }
-.arp-tab tr > th:first-child { position: sticky; left: 0; min-width: 48px; padding: 0 4px; background: var(--bg); }
-.arp-tab tfoot th, .arp-tab tfoot td { border-top: 1px solid var(--line); }
-.arp-tab-note span { display: inline-grid; place-items: center; min-width: 28px; height: 28px; font-weight: 750; border-radius: 8px; }
-.arp-tab-playing span { background: #ffda76; color: #251900; }
+.arp-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; background: var(--bg); border-radius: 8px; width: 100%; max-width: 440px; table-layout: fixed; }
+.arp-tab th, .arp-tab td { padding: 0; height: var(--arp-tab-row); font-size: 16px; line-height: 1; font-weight: 500; }
+.arp-tab thead th, .arp-tab tfoot th, .arp-tab tfoot td { font-size: 12px; color: var(--muted); height: 18px; white-space: nowrap; }
+.arp-tab tr > th:first-child { position: sticky; left: 0; width: 42px; background: var(--bg); }
+.arp-tab-note span { display: inline-grid; place-items: center; min-width: 22px; height: calc(var(--arp-tab-row) - 1px); font-weight: 750; border-radius: 6px; }
+.arp-tab-active span { background: #ffda76; color: #251900; }
+.arp-tab td.arp-tab-now { color: #ffda76; font-weight: 750; }
 .arp-tab-empty { color: var(--line); }
+.arp-tab thead th.arp-tab-shift { color: #ffb95e; font-weight: 750; }
 .arp-tab-changed { color: var(--gold); }
-.arp-tab-toggle { margin: 8px 0; }
-.arp-tip { border-left: 3px solid var(--lavender); padding: 6px 12px; margin: 10px 0; }
-.arp-task { font-size: clamp(22px, 5vw, 32px); font-weight: 700; margin: 24px 0; }
-.arp-assess { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 8px; }
-.arp-assess .arp-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.arp-assess .primary, .arp-fade button { min-height: 48px; padding: 8px 16px; }
-.arp-next-text { margin: 10px 0; }
-.arp-fade { margin-top: 16px; }
-.arp-extra { border-top: 1px solid var(--line); padding: 14px 0; max-width: 780px; }
+.arp-changed-note { color: var(--gold); margin: 4px 0; font-size: 14px; line-height: 1.3; }
+.arp-fade, .arp-next { min-height: 48px; padding: 4px 14px; width: 100%; }
+.arp-next { background: var(--purple-dark); border-color: var(--lavender); color: #fff; font-weight: 700; }
+.arp-next-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; min-height: 58px; }
+.arp-next-text { flex: 1 1 10em; font-size: 14px; line-height: 1.357; }
+.arp-next-row .arp-next { flex: 0 1 7.5em; width: auto; padding: 4px 8px; }
+.arp-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px -16px 0; padding: 6px 16px max(8px, env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); border-radius: 0 0 13px 13px; }
+.arp-bar > button { flex: 1 1 4.1em; min-width: 0; min-height: 48px; padding: 2px 3px; line-height: 1.15; }
+.arp-bar .arp-forward { flex-grow: 1.25; }
+.arp-tempo { display: flex; align-items: center; gap: 2px; }
+.arp-tempo button { width: 46px; min-height: 48px; padding: 0; font-size: 22px; }
+.arp-tempo output { min-width: 44px; text-align: center; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.arp-tempo small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.arp-below { margin-top: 10px; max-width: 780px; }
+.arp-safety { color: var(--gold); font-size: 14px; margin: 6px 0; }
+.arp-below details { margin: 4px 0; }
+.arp-below li { margin: 6px 0; }
+.arp-extra { border-top: 1px solid var(--line); padding: 14px 0; }
+.arp-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.arp-controls button { min-height: 48px; padding: 8px 14px; }
 .arp-compare { border-collapse: collapse; margin: 8px 0; }
 .arp-compare caption { text-align: left; color: var(--muted); }
 .arp-compare th, .arp-compare td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
 .arp-same { color: var(--muted); }
-@media (max-width: 600px) {
-  .arp .arp-panel { padding: 8px 5px; }
-  /* Em-leveys: suurennettu teksti vähentää sarakkeita, jolloin sanat eivät katkea. */
-  .arp-group { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.1em), 1fr)); gap: 6px; }
-  .arp-group button { padding: 4px 2px; }
-  .arp-level-name { font-size: 13px; letter-spacing: -.01em; }
-  .arp-levels button { min-height: 62px; }
-  .arp-route-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .arp-assess .arp-group { grid-template-columns: minmax(0, 1fr); }
-  .arp-directions { grid-template-columns: repeat(2, minmax(4em, auto)); }
-  .arp-head { gap: 4px 8px; }
-  .arp-head h2 { font-size: clamp(18px, 5.4vw, 24px); }
-  .arp-level-4 .arp-panel { padding: 14px 10px; }
-  .arp-tab th, .arp-tab td { min-width: 24px; }
-  .arp-tab tr > th:first-child { min-width: 42px; font-size: 12px; }
-  .arp-tab tbody tr > th:first-child { font-size: 16px; }
-  .arp-tab-note span { min-width: 22px; }
-  .arp-controls { margin: 4px 0; }
-  .arp-controls .arp-play { flex: 1 1 130px; min-width: 0; }
-  .arp-controls .arp-first { flex: 1 1 130px; }
-  .arp-intro p { margin: 2px 0; }
+
+/* Puhelin pystyssä. Päävalikko tiivistyy tällä sivulla yhdelle riville, jotta harjoitus alkaa ylempää. */
+@media (max-width: 700px) {
+  .arp-page { --arp-row: 33px; --arp-dot: 30px; --arp-tab-row: 18px; }
+  .arp-page .main-nav { min-height: 44px; padding: 0 6px; }
+  .arp-page .main-nav .brand { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .arp-page .main-nav .brand:focus-visible { position: static; width: auto; height: auto; padding: 10px 0; clip-path: none; }
+  .arp-page .main-nav ul { display: grid; grid-template-columns: repeat(4, auto); width: 100%; gap: 0; }
+  .arp-page .main-nav li a { min-height: 44px; padding: 0 4px; font-size: 13px; }
+  .arp-page .practice-main { padding: 2px 8px 0; }
+  .arp-head { margin: 0 0 2px; align-items: center; }
+  .arp-head > a { display: inline-flex; align-items: center; min-height: 28px; font-size: 14px; }
+  .arp-head h1 { font-size: 16px; }
+  .arp-panel { padding: 4px 4px 0; border-radius: 10px; }
+  .arp-top { gap: 4px; }
+  .arp-group { gap: 4px; }
+  .arp-group button { font-size: 14px; }
+  .arp-choose { gap: 4px; grid-template-columns: 4fr 2fr; }
+  .arp-way { display: none; }
+  .arp-directions button { font-size: 19px; }
+  .arp-levels button { font-size: 12px; }
+  .arp-stage { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .arp-board, .arp-task { min-height: calc(var(--arp-row) * 6 + 34px); }
+  .arp .practice-board { width: 100%; }
+  .arp .practice-board caption { margin-top: 2px; line-height: 14px; }
+  .arp .practice-board thead th { height: 17px; font-size: 12px; line-height: 16px; }
+  .arp .practice-board .inlay, .arp .practice-board .string-label small { display: none; }
+  .arp-info { min-height: 82px; }
+  .arp-slot { min-height: 146px; }
+  .arp-tab { max-width: none; }
+  .arp-tab-note span { min-width: 20px; }
+  .arp-assess .arp-group button { font-size: 13px; }
+  .arp-bar { margin: 2px -4px 0; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); gap: 4px; }
+  .arp-bar > button { font-size: 14px; }
 }
+@media (max-width: 260px) { .arp-panel .arp-info { min-height: 136px; } .arp-page .main-nav ul { grid-template-columns: repeat(2, auto); } .arp-tempo { flex: 1 1 100%; justify-content: space-between; } }
+@media (max-width: 359px) { .arp-info { min-height: 102px; } .arp-labels button, .arp-modes button { font-size: 13px; } }
+/* Koko harjoitus mahtuu puhelimen näkymään vierittämättä, kun Safarin palkit ovat näkyvissä. Ei korkeusehtoa:
+ * palkkien piiloutuminen vaihtaisi mitoitusta kesken vierityksen ja näkymä hyppäisi. */
+@media (max-width: 700px) {
+  .arp-page { --arp-row: 32px; --arp-tab-row: 17px; }
+  .arp-page .main-nav { min-height: 40px; }
+  .arp-page .main-nav li a { min-height: 40px; }
+  .arp-page .practice-main { padding-top: 2px; }
+  .arp-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .arp-head > a { display: none; }
+  .arp .practice-board caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .arp-board, .arp-task { min-height: calc(var(--arp-row) * 6 + 22px); }
+  .arp-tab tfoot { display: none; }
+  .arp-slot { min-height: 124px; }
+}
+@media (max-width: 359px) { .arp-slot { min-height: 136px; } }
+/* Puhelin vaaka-asennossa: lauta vasemmalla, ohje ja tabulatuuri oikealla. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .arp-page { --arp-row: 26px; --arp-dot: 25px; --arp-tab-row: 15px; }
+  .arp-page .main-nav { min-height: 40px; }
+  .arp-page .practice-main { padding: 0 8px; max-width: none; }
+  .arp-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .arp-head > a { display: none; }
+  .arp-panel { padding: 4px 8px 0; }
+  .arp-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; }
+  .arp-top .arp-group { --min: 44px; gap: 4px; }
+  .arp-top .arp-group button { min-height: 44px; font-size: 12px; padding: 0 1px; }
+  .arp-top .arp-directions button { font-size: 18px; }
+  .arp-choose { gap: 4px; grid-template-columns: 4fr 2fr; }
+  .arp-way { display: none; }
+  .arp-stage { grid-template-columns: minmax(284px, 1fr) minmax(0, 1fr); gap: 0 14px; }
+  .arp-board, .arp-task { min-height: calc(var(--arp-row) * 6 + 22px); }
+  .arp .practice-board { width: 100%; }
+  .arp .practice-board caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .arp .practice-board thead th { height: 16px; font-size: 12px; line-height: 15px; }
+  .arp .practice-board .inlay, .arp .practice-board .string-label small { display: none; }
+  .arp .practice-board .dot { font-size: 12px; }
+  .arp-view-memory .practice-board .dot { font-size: 10px; line-height: 1; }
+  .arp-info { min-height: 98px; }
+  .arp-choose { grid-column: 1 / -1; order: 1; }
+  .arp-tab { max-width: none; }
+  .arp-tab th, .arp-tab td { font-size: 13px; }
+  .arp-tab tfoot { display: none; }
+  .arp-bar { margin: 0 -8px; padding: 3px 8px; }
+  .arp-bar > button, .arp-tempo button { min-height: 44px; }
+}
+/* iPhonen vaakanäytössä Safari jättää sivuille turva-alueet, joten leveyttä on noin 750 px. */
+@media (max-height: 480px) and (min-width: 720px) {
+  .arp-top { grid-template-columns: minmax(0, 193fr) 290px minmax(0, 232fr); gap: 6px; }
+  .arp-top .arp-group { --min: 40px; gap: 3px; }
+  .arp-top .arp-group button { font-size: 11px; letter-spacing: -.02em; }
+  .arp-info { min-height: 80px; }
+  .arp-top .arp-routes, .arp-top .arp-directions { --min: 44px; }
+  .arp-top .arp-directions button { font-size: 18px; }
+  .arp-choose { grid-column: auto; order: 0; gap: 3px; }
+}
+@media (max-height: 480px) and (min-width: 820px) { .arp-info { min-height: 78px; } .arp-top .arp-group button { font-size: 12px; } }

@@ -11,6 +11,12 @@ export type Finger = 0 | 1 | 2 | 3 | 4;
 export type Direction = 'up' | 'down';
 export type RouteId = 'R0' | 'R1' | 'R2' | 'R2a';
 
+export type Cue =
+  | { order: number; kind: 'shift'; to: number }
+  /** Sormi ulottuu aseman ulkopuolelle: ilman tätä merkintää sormi ja nauha eivät täsmää asemaan. */
+  | { order: number; kind: 'stretch'; text: string }
+  | { order: number; kind: 'note'; text: string };
+
 export type Route = {
   id: RouteId;
   version: number;
@@ -24,8 +30,11 @@ export type Route = {
   fingering: { up: readonly Finger[]; down: readonly Finger[] };
   /** Otelaudan näkyvä alue. Sama kaikilla tasoilla; B ja B2 käyttävät samaa aluetta, jotta vaihto erottuu. */
   view: { min: number; max: number };
-  /** Soittovinkit suunnittain. Näkyvät vain tasolla 1. */
-  tips: Record<Direction, string>;
+  /**
+   * Käden asema ja soitto-ohjeet suunnittain. `order` on sävelen järjestysnumero soittosuunnassa (0…n−1), ja
+   * ohje näytetään juuri sen sävelen kohdalla. Asema on etusormen nauha; asemavaihto tehdään ennen säveltä.
+   */
+  hand: Record<Direction, { start: number; cues: readonly Cue[] }>;
   /** Suunnat, joiden sormitusehdotusta omistaja on ilmoittanut käyttäneensä kitaralla. Muut ovat tarkistamattomia. */
   fingeringTried: readonly Direction[];
   variantOf?: { id: RouteId; kind: 'one-note' };
@@ -43,9 +52,9 @@ export const ROUTES: readonly Route[] = [
     steps: spots('E5 A4 A7 D7'),
     fingering: { up: [2, 1, 4, 4], down: [4, 4, 1, 2] },
     view: { min: 4, max: 8 },
-    tips: {
-      up: 'Anna edellisen sävelen vaimentua, kun siirryt seuraavaan.',
-      down: 'Anna edellisen sävelen vaimentua, kun siirryt seuraavaan.',
+    hand: {
+      up: { start: 4, cues: [{ order: 3, kind: 'note', text: 'Sama pikkusormi siirtyy viereiselle kielelle.' }] },
+      down: { start: 4, cues: [{ order: 1, kind: 'note', text: 'Sama pikkusormi siirtyy viereiselle kielelle.' }] },
     },
     fingeringTried: [],
   },
@@ -55,9 +64,12 @@ export const ROUTES: readonly Route[] = [
     steps: spots('E5 A4 A7 D5 D7 G6 B5 B8 e5'),
     fingering: { up: [2, 1, 3, 1, 3, 2, 1, 4, 1], down: [1, 4, 1, 2, 3, 1, 4, 1, 2] },
     view: { min: 4, max: 8 },
-    tips: {
-      up: 'Etusormi aloittaa 4. nauhan tasalta. Siirrä käsi yhtä nauhaa ylemmäs, kun tulet D-kielelle.',
-      down: 'Laskun sormitusta ei ole vielä kokeiltu. Käytä omaasi, jos se tuntuu luontevammalta.',
+    hand: {
+      up: { start: 4, cues: [
+        { order: 2, kind: 'stretch', text: 'Ulota nimetön 7. nauhalle, etusormi pysyy 4. nauhan kohdalla.' },
+        { order: 3, kind: 'shift', to: 5 },
+      ] },
+      down: { start: 5, cues: [{ order: 6, kind: 'shift', to: 4 }] },
     },
     fingeringTried: ['up'],
   },
@@ -67,9 +79,9 @@ export const ROUTES: readonly Route[] = [
     steps: spots('E5 A4 D2 D5 G2 B2 B5 e3 e5'),
     fingering: { up: [4, 3, 1, 4, 1, 1, 4, 2, 4], down: [4, 2, 4, 1, 1, 4, 1, 3, 4] },
     view: { min: 0, max: 5 },
-    tips: {
-      up: 'Reitti alkaa pikkusormella. G- ja B-kielen 2. nauha tulevat peräkkäin: kokeile, rullaatko etusormea vai käytätkö kahta sormea.',
-      down: 'B- ja G-kielen 2. nauha tulevat peräkkäin: kokeile, rullaatko etusormea vai käytätkö kahta sormea.',
+    hand: {
+      up: { start: 2, cues: [{ order: 5, kind: 'note', text: 'Sama etusormi: rullaa tai käytä toista sormea.' }] },
+      down: { start: 2, cues: [{ order: 4, kind: 'note', text: 'Sama etusormi: rullaa tai käytä toista sormea.' }] },
     },
     fingeringTried: [],
   },
@@ -79,9 +91,15 @@ export const ROUTES: readonly Route[] = [
     steps: spots('A0 A4 D2 D5 G2 B2 B5 e3 e5'),
     fingering: { up: [0, 3, 1, 4, 1, 1, 4, 2, 4], down: [4, 2, 4, 1, 1, 4, 1, 3, 0] },
     view: { min: 0, max: 5 },
-    tips: {
-      up: 'Vapaa A-kieli vaimenee, kun painat samalta kieleltä 4. nauhan. Tarkista, ettei mikään muu kieli jää soimaan päälle.',
-      down: 'Viimeinen sävel on vapaa A-kieli: nosta sormi 4. nauhalta niin, ettei kieli ehdi soida tahattomasti.',
+    hand: {
+      up: { start: 2, cues: [
+        { order: 1, kind: 'note', text: 'Vapaa A vaimenee, kun painat samaa kieltä.' },
+        { order: 5, kind: 'note', text: 'Sama etusormi: rullaa tai käytä toista sormea.' },
+      ] },
+      down: { start: 2, cues: [
+        { order: 4, kind: 'note', text: 'Sama etusormi: rullaa tai käytä toista sormea.' },
+        { order: 8, kind: 'note', text: 'Nosta sormi hallitusti ja anna vapaan kielen soida.' },
+      ] },
     },
     fingeringTried: [],
     variantOf: { id: 'R2', kind: 'one-note' },
