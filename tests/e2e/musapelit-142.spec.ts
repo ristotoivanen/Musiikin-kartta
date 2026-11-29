@@ -63,6 +63,55 @@ for (const width of [320, 360, 390]) {
   }
 }
 
+// Pelkkä scrollWidth ei riitä: overflow-wrap esti vaakavierityksen, mutta kutisti aiherajauksen
+// flex-lapset yhden merkin levyisiksi ("04" kahdelle riville). Sanojen pitää pysyä ehjinä ja
+// tekstin pyöristetyn reunan sisäpuolella.
+for (const width of [320, 360, 390]) {
+  for (const textSize of [100, 200]) {
+    test(`Aiherajauksen numerot ja sanat pysyvät ehjinä ${width} px / ${textSize} %`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const route of routes) {
+        await page.goto(route);
+        if (textSize === 200) {
+          await page.addStyleTag({
+            content: 'html { font-size: 200% !important; } body { font-size: 200%; }',
+          });
+        }
+        await page.evaluate(() => document.fonts.ready);
+        const problems = await page.locator('.game-filter a').evaluateAll((links) => links.flatMap((link) => {
+          const found: string[] = [];
+          const box = link.getBoundingClientRect();
+          const radius = Math.min(parseFloat(getComputedStyle(link).borderTopLeftRadius), box.height / 2, box.width / 2);
+          const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (node.parentElement?.closest('.mode-sr')) continue;
+            for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(node, word.index);
+              range.setEnd(node, word.index + word[0].length);
+              const rects = [...range.getClientRects()].filter((rect) => rect.width > 0.5);
+              if (new Set(rects.map((rect) => Math.round(rect.top))).size > 1) found.push(`katkennut: ${word[0]}`);
+              for (const rect of rects) {
+                // Tekstilaatikon ylin ja alin 18 % ovat rivin tyhjää tilaa, eivät merkkejä.
+                const inset = rect.height * 0.18;
+                for (const x of [rect.left, rect.right]) {
+                  for (const y of [rect.top + inset, rect.bottom - inset]) {
+                    const nearestX = Math.min(Math.max(x, box.left + radius), box.right - radius);
+                    const nearestY = Math.min(Math.max(y, box.top + radius), box.bottom - radius);
+                    if (Math.hypot(x - nearestX, y - nearestY) > radius + 0.5) found.push(`reunan yli: ${word[0]}`);
+                  }
+                }
+              }
+            }
+          }
+          return found;
+        }));
+        expect(problems, route).toEqual([]);
+      }
+    });
+  }
+}
+
 test('Musapelien aiherajaukset ja saavutettavat nimet säilyvät', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/musapelit.html');
