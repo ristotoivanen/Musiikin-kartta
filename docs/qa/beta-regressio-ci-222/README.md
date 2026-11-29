@@ -13,7 +13,7 @@ Vanha→uusi: [matriisi.md](matriisi.md). Ajonäyttö, kokeet, kustannukset ja p
 | Käännetyt tiedostot ja ääniaineistot | `npm run build` ei saa muuttaa yhtään tiedostoa, `app.js?v=`, MP3:t, soitinnäytteiden tarkisteet | ohitetaan |
 | #151: PDF-kooste ja tarkistus | uusi PDF Chromella, PyMuPDF-tarkistus | ohitetaan |
 | Chromium 1–4 | koko selainsarja, desktop ja phone | ohitetaan |
-| WebKit 1–6 | 28 testitiedostoa, Safari-työpöytä ja iPhone-emulaatio | ohitetaan |
+| WebKit 1–6 | 29 testitiedostoa, Safari-työpöytä ja iPhone-emulaatio | ohitetaan |
 | Firefox-savutesti | 7 testitiedostoa, työpöytä | ohitetaan |
 | Selainraportti ja testien täydellisyys | yhdistetty raportti, vertailu testiluetteloon, ajotunnisteet | ohitetaan |
 | **Beta-regressioportti** | yksi lopputulos kaikista yllä olevista | ajetaan |
