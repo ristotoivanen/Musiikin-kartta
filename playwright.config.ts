@@ -7,6 +7,8 @@ const staticPort = process.env.PLAYWRIGHT_STATIC_PORT ?? '8765';
 const url = dev ? 'http://127.0.0.1:5173' : `http://127.0.0.1:${staticPort}`;
 export default defineConfig({
   testDir: './tests/e2e', fullyParallel: true, timeout: 30000,
+  // Mutaatiovaljas lukee stdoutin JSONina. CI:n Git-diffin haku voi kirjoittaa sinne myös lokirivin.
+  captureGitInfo: process.env.D2_QA_MUTATION ? { commit: false, diff: false } : undefined,
   use: { baseURL: url, trace: 'retain-on-failure',
     // Testit eivät soita ääntä koneen kaiuttimista tai äänikortista. Oikean äänilaitteen virran
     // sulkeminen ja uudelleenavaus voi lisäksi jumittaa Chromen AudioContext-luonnin 20 sekunniksi.
