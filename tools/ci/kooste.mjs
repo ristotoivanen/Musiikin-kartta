@@ -9,15 +9,19 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-/** Playwrightin JSON-raportin testit tasaiseksi listaksi. Avain: projekti, tiedosto, rivi ja otsikkopolku. */
+/**
+ * Playwrightin JSON-raportin testit tasaiseksi listaksi. Avain on projekti, tiedosto ja otsikkopolku, joka on
+ * Playwrightissa yksikäsitteinen. Rivinumero ei kuulu avaimeen: ajossa 46249931197 Playwright raportoi yhdestä
+ * tiedostosta käännetyn koodin rivit (39, oikea 47), vaikka commit ja testit olivat samat.
+ */
 export function testit(raportti) {
   const loydetyt = [];
   const kay = (ryhma, polku) => {
     for (const spec of ryhma.specs ?? []) {
       for (const testi of spec.tests) {
         loydetyt.push({
-          avain: [testi.projectName, `${spec.file}:${spec.line}`, ...polku, spec.title].join(' › '),
-          projekti: testi.projectName, tiedosto: spec.file, tila: testi.status, tulokset: testi.results ?? [],
+          avain: [testi.projectName, spec.file, ...polku, spec.title].join(' › '),
+          tila: testi.status, tulokset: testi.results ?? [],
         });
       }
     }

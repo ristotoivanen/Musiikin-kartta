@@ -118,6 +118,15 @@ describe('selainkooste', () => {
     const tulos = vertaa(luettelo, vihrea);
     assert.deepEqual([tulos.ok, tulos.odotettu, tulos.ryhmat.lapi.length, tulos.ryhmat.ohitetut.length], [true, 3, 2, 1]);
   });
+  it('ei riipu raportoidusta rivinumerosta, mutta erottaa saman otsikon eri ryhmissä ja tiedostoissa', () => {
+    const siirretty = raportti(spec('yksi', 40, [['desktop', 'expected', ajo('passed')], ['phone', 'skipped', ajo('skipped')]]), spec('kaksi', 148, [['desktop', 'expected', ajo('passed')]]));
+    assert.equal(vertaa(luettelo, siirretty).ok, true);
+    const ryhmissa = (...nimet) => ({ suites: [{ title: 'a.spec.ts', file: 'a.spec.ts', specs: [], suites: nimet.map(title => ({ title, file: 'a.spec.ts', specs: [spec('yksi', 1, [['desktop', 'expected', ajo('passed')]])] })) }], errors: [] });
+    assert.equal(vertaa(ryhmissa('A', 'B'), ryhmissa('A', 'B')).ok, true);
+    assert.equal(vertaa(ryhmissa('A', 'B'), ryhmissa('A', 'C')).ok, false);
+    assert.equal(vertaa(ryhmissa('A', 'B'), ryhmissa('A')).ok, false);
+    assert.equal(vertaa(ryhmissa('A'), ryhmissa('A', 'A')).ok, false);
+  });
   it('hylkää kadonneen shardin, kaatuneen, epävakaan, uusitun ja ajamatta jääneen testin', () => {
     const muutettu = (...projektit) => raportti(spec('yksi', 1, projektit), spec('kaksi', 9, [['desktop', 'expected', ajo('passed')]]));
     const desktop = ['desktop', 'expected', ajo('passed')];
