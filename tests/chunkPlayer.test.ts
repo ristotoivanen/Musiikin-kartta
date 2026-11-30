@@ -471,6 +471,28 @@ describe('D2: katselmoinnin korjaukset (loopin alku, näytetaajuus, kilpailutila
     expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
   });
 
+  it('hylätyn kelauksen myöhäinen purkuvirhe ei pysäytä uutta toistoa', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(50);
+    await flush();
+    const abandoned = decodes.splice(0);
+    expect(abandoned).toHaveLength(3);
+
+    player.seek(100);
+    abandoned[0].reject(new Error('Hylätyn kelauksen purku epäonnistui'));
+    for (const decode of abandoned.slice(1)) decode.resolve();
+    await flush();
+    await settle(fake, flush);
+
+    expect(player.state).toBe('valmis');
+    expect(player.playing).toBe(true);
+    expect(sources).toHaveLength(3);
+    expect(sources[0].buffer!.data[0][0]).toBe(100 * RATE + delay);
+    expect(player.events.some(event => event.kind === 'virhe')).toBe(false);
+  });
+
   it('sama pala pyydetään kahdesti ennen purun valmistumista → yksi purku', async () => {
     const { player, flush, manual, decodes } = setup();
     await player.load(urls);

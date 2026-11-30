@@ -588,11 +588,11 @@ export class ChunkSongPlayer {
   /** Ajastaa paloja, kunnes ääntä on LOOKAHEAD_SECONDS valmiina. Vain yksi kierros kerrallaan. */
   private async pump() {
     if (this.pumping) { this.pumpQueued = true; return; }
+    const session = this.session;
+    if (!session) return;
     this.pumping = true;
     try {
-      for (;;) {
-        const session = this.session;
-        if (!session || session.ending) return;
+      while (!session.ending) {
         if (session.nextFrame !== null && session.nextFrame / this.context.sampleRate - this.context.currentTime >= LOOKAHEAD_SECONDS) return;
         let start = session.nextTimeline;
         if (start >= this.length) {
@@ -612,7 +612,7 @@ export class ChunkSongPlayer {
         this.schedule(session, slot, start);
       }
     } catch (error) {
-      this.fail(error);
+      if (this.session === session) this.fail(error);
     } finally {
       this.pumping = false;
       if (this.pumpQueued) { this.pumpQueued = false; void this.pump(); }
