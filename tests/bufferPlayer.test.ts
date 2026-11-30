@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUFFER_TRACKS, BufferSongPlayer, START_LEAD_SECONDS, releasePlaybackSession, type PlayerContext } from '../harjoittelija/bufferPlayer';
+import { BUFFER_TRACKS, BufferSongPlayer, START_LEAD_SECONDS, type PlayerContext } from '../harjoittelija/bufferPlayer';
 
 /** Väärennetty AudioContext: kello asetetaan käsin, lähteet ja purku kirjataan. */
 function fakeContext(durations = { backing: 212.2, guitar: 212.2, vocals: 212.3 }) {
@@ -176,23 +176,5 @@ describe('D1: puretut raidat AudioBufferSourceNodeilla (issue #9)', () => {
     context.getOutputTimestamp = () => ({ contextTime: context.currentTime - 0.05, performanceTime: 4990 });
     expect(player.position()).toBeCloseTo(43);
     expect(player.audiblePosition(5000)).toBeCloseTo(42.96);
-  });
-});
-
-describe('Sivun äänisessio (iOS, issue #225 A)', () => {
-  it('poistuminen palauttaa kappalesoittimen asettaman playback-tyypin oletukseen', () => {
-    const nav = { audioSession: { type: 'playback' } };
-    releasePlaybackSession(nav);
-    expect(nav.audioSession.type).toBe('auto');
-  });
-
-  it('ei koske muuhun tyyppiin eikä selaimeen, jossa äänisessiota ei ole', () => {
-    for (const type of ['auto', 'play-and-record', 'ambient']) {
-      const nav = { audioSession: { type } };
-      releasePlaybackSession(nav);
-      expect(nav.audioSession.type).toBe(type);
-    }
-    expect(() => releasePlaybackSession({})).not.toThrow();
-    expect(() => releasePlaybackSession(undefined)).not.toThrow();
   });
 });

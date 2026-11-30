@@ -282,15 +282,6 @@ export class BufferSongPlayer {
   }
 }
 
-/**
- * Palauttaa sivun äänisession oletuksen, kun kappalesoittimesta poistutaan. WebKit hylkää saman sivun mikrofonin
- * (getUserMedia → InvalidStateError), kun session tyyppi on 'playback'.
- */
-export function releasePlaybackSession(nav: unknown = globalThis.navigator) {
-  const session = (nav as { audioSession?: { type: string } } | undefined)?.audioSession;
-  if (session?.type === 'playback') session.type = 'auto';
-}
-
 /** Toistoon tarkoitettu AudioContext. iOS:n Web Audio noudattaa muuten äänetön-kytkintä (istunto 'ambient'). */
 export function createPlaybackContext(options?: AudioContextOptions): AudioContext {
   const session = (globalThis.navigator as { audioSession?: { type: string } } | undefined)?.audioSession;
