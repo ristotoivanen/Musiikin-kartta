@@ -1,0 +1,110 @@
+# Äänentoiston fyysinen hyväksyntäkoe: iPhone ja Android (#225 A)
+
+Tämä pöytäkirja korvaa julkaisuehdokkaan osalta #181:n ja #224:n erilliset laitetestit. Kokeet tekee omistaja oikeilla laitteilla.
+Emulaatio, simulaattori tai vihreä CI ei täytä yhtään riviä. Rivi, jota ei ole tehty, on **EI TESTATTU**.
+
+**Testattava versio:** julkaisuehdokkaan (RC) kiinnitetty Cloudflare-esikatselu, ei haaran liikkuva osoite.
+Jos ehdokas muuttuu `harjoittelija/`-koodin, `functions/`-koodin tai äänitiedostojen osalta, osat A–D uusitaan.
+Tämän PR:n esikatselussa voi tehdä esikokeen, mutta se ei korvaa RC:n koetta.
+
+## Ennen kokeita
+
+1. Avaa RC:n osoite Safarissa tai Chromessa: `/kitaraharjoittelija?kappale=yksi-sointu-kaksi-askelta-normaali`. Älä lisää muita parametreja.
+2. Kylmät kokeet (merkitty ❄): poista sivuston tiedot tai käytä yksityistä ikkunaa.
+3. Yksi koe kerrallaan. Kirjaa aika soittimesta ennen ja jälkeen, näkynyt viesti ja painallusten määrä.
+4. Keskeytä ja kirjaa heti, jos välilehti latautuu itsestään, ääni särkyy, raita katoaa, raidat erkanevat tai ääni jää päälle poistuttua.
+
+| Kirjaa | iPhone | Android |
+| --- | --- | --- |
+| Päiväys ja testaaja | | |
+| RC commit / tree / esikatselun osoite | | |
+| Malli ja käyttöjärjestelmä | | |
+| Selain ja versio | | |
+| Verkko (Wi-Fi / mobiilidata) | | |
+| Ääni: kaiutin / langalliset / Bluetooth (malli) | | |
+
+Merkitse jokaiselle riville **PASS / FAIL / EI TESTATTU**. ★ = pakollinen julkaisua varten molemmilla laitteilla.
+
+## A. Toisto, miksaus, kelaus ja loop (kaiutin)
+
+| Koe | Tee näin | Hyväksy kun | iPhone | Android |
+| --- | --- | --- | --- | --- |
+| A1 ★ ❄ | Soita normaali versio alusta. | Soitto alkaa ennen koko latausta, "Ladattu XX %" etenee, säestys, kitara ja laulu kuuluvat ja ovat tahdissa. | | |
+| A2 ★ ❄ | Soita akustinen versio alusta. | Kitara kuuluu introssa, kolme raitaa tahdissa. | | |
+| A3 ★ | Kitara pois/päälle ja laulu pois/päälle kolme kertaa soiton aikana. Äänenvoimakkuus 50 %, 0 %, 100 %. | Muut raidat eivät katkea tai nykäise. Säädin vaikuttaa kaikkiin. | | |
+| A4 ★ ❄ | Paina Soita ja ota **latauksen aikana** kitara pois, voimakkuus 50 % ja looppi päälle. | Soitto alkaa näillä asetuksilla. | | |
+| A5 ★ | Tauko ja jatko viisi kertaa. | Jatkuu samasta kohdasta, kaikki raidat yhtä aikaa, ei napsahdusta tai kaikua. | | |
+| A6 ★ | Kelaa nopeasti kymmeneen eri kohtaan ja jää kuuntelemaan. | Soi vain viimeinen kohta, tahdissa. Sointunäyttö seuraa kuultua. | | |
+| A7 ★ ❄ | Heti soiton alettua kelaa loppuun (lataamaton), odota "Ladataan valittua kohtaa…", kelaa takaisin alkuun. | Alku soi heti (noin 1 s). Ei jää hiljaiseksi. | | |
+| A8 ★ | Looppi päälle, kelaa noin 5 s ennen loppua, kuuntele sauma kolme kertaa. Ota looppi pois juuri ennen loppua. | Sauma ilman aukkoa tai tuplaa. Looppi pois: kappale päättyy ja painike palaa muotoon Soita. | | |
+| A9 ★ | Hyppää sointukartan osaan ja tahtiin soiton aikana. | Ääni ja korostus ovat samassa kohdassa. | | |
+| A10 ★ | Vaihda versiota soiton ja latauksen aikana. | Vanha loppuu heti. Uusi odottaa Soita-painallusta ja alkaa alusta. | | |
+| A11 | Lataa MP3 soiton aikana. | Tiedosto tallentuu, toisto jatkuu ennallaan. | | |
+| A12 ★ | Soita koko kappale alusta loppuun kuunnellen. | Ei katkoja, hidastumista, särötystä tai raitojen eriytymistä. | | |
+| A13 ★ | Poistu soittimesta ← Oppimispolut -painikkeella soiton aikana. | Ääni loppuu heti. | | |
+
+## B. Lukitus, sovellusvaihto ja keskeytykset (kaiutin)
+
+| Koe | Tee näin | Hyväksy kun | iPhone | Android |
+| --- | --- | --- | --- | --- |
+| B1 ★ | Soita 30 s, lukitse 10 s, avaa, paina Soita kerran. | Palatessa tauolla. Kaikki raidat jatkuvat samasta kohdasta noin 2 s:ssa. | | |
+| B2 ★ | Sama 60 s lukituksella. | Kuten B1. Kirjaa palautusviesti. | | |
+| B3 ★ | Seuraa B1–B2:ssa, eteneekö näyttö ilman ääntä. | Ei koskaan. Jos etenee: odota 2 s, kirjaa viesti ja paina Soita. Äänetön eteneminen ilman palautumista on FAIL. | | |
+| B4 ★ | Lukituksen jälkeen kolme nopeaa Soita-painallusta. | Yksi toisto, ei kaikua. | | |
+| B5 ★ ❄ | Lukitse 20 s, kun painikkeessa lukee **Peruuta lataus**. Avaa. | Toisto ei ala itsestään. Jos lataus on kesken, Peruuta lataus peruu sen. Seuraava Soita soittaa. | | |
+| B6 ★ | Soita, lukitse 10 s, avaa, vaihda versio, Soita. | Vain uusi versio alusta. | | |
+| B7 ★ | Siirry toiseen sovellukseen 20 s ja palaa, paina Soita. Toista kolmesti. | Yksi painallus palauttaa kohdan, raidat, mykistykset, voimakkuuden ja loopin. | | |
+| B8 ★ | Kuten B7, mutta soita toisessa sovelluksessa ääntä (musiikki tai video). | Kuten B7. Päällekkäistä ääntä ei jää. | | |
+| B9 ★ | Vastaanota puhelu (tai Siri / Assistant) soiton aikana, lopeta se, paina Soita. | Toisto pysähtyi. Yksi painallus palauttaa. | | |
+| B10 | Aloita B7:n paluu ja lukitse heti uudelleen, kun Soita on painettu (viesti "Palautetaan ääntä…", jos näkyy). | Mitään ei ala soida lukittuna. | | |
+| B11 ★ | Anna sivun olla taustalla 10 min, palaa, paina Soita. | Jatkuu tai lataa uudelleen samasta kohdasta, ei kaadu. | | |
+
+## C. Äänireitit, äänetön tila ja verkko
+
+| Koe | Tee näin | Hyväksy kun | iPhone | Android |
+| --- | --- | --- | --- | --- |
+| C1 ★ | Äänetön-kytkin päälle (iPhone) / media 0 % ja takaisin (Android). Soita. | iPhone: kappale kuuluu äänettömässä tilassa. Android: median voimakkuus toimii. | | |
+| C2 ★ | Langalliset tai Bluetooth-kuulokkeet: toista A1, A5, A6. | Kuten kaiuttimella. Kirjaa, kuuluuko ensimmäinen sekunti. | | |
+| C3 ★ ❄ | **Bluetooth, kylmä käynnistys:** yhdistä kuulokkeet, avaa sivu, paina Soita. Toista kolmesti. | Soitto alkaa. Viestit "Ääni pysähtyi", "Palautetaan ääntä…" tai "Ääntä ei saatu palautettua" ovat FAIL (kellovahti). | | |
+| C4 ★ | Irrota kuulokkeet kesken soiton, paina Soita / Tauko. | Ei katoa pysyvästi. Yksi painallus palauttaa tai ääni siirtyy kaiuttimeen. | | |
+| C5 ★ ❄ | Lentotila päälle, kun noin 30 % on ladattu. Odota. Lentotila pois, paina Soita. | Ladattu ääni soi, virhe on ymmärrettävä, jatko samasta kohdasta. | | |
+| C6 ★ ❄ | Ensimmäinen käynnistys mobiilidatalla. | Alkaa kohtuullisessa ajassa, ei katkoja. Kirjaa aika Soita-painalluksesta ääneen. | | |
+| C7 | Vaihda Wi-Fi → mobiilidata kesken latauksen. | Kuten C5. | | |
+| C8 ★ | Avaa sama osoite parametrilla `&soitin=vanha`. Soita, tauko, kelaa, mykistä. | Varasoitin toimii (pienet tahdistuserot sallitaan). Ilman parametria palataan D2:een. | | |
+
+## D. Muu äänentoisto ja käytettävyys
+
+| Koe | Tee näin | Hyväksy kun | iPhone | Android |
+| --- | --- | --- | --- | --- |
+| D1 ★ | Skaalat: "Toista asteikkoa jatkuvasti". Siirry toiseen sovellukseen 20 s, palaa, käynnistä uudelleen. | Mallisoitto kuuluu. **Uusi koe:** kontekstin uusintaa ei ole toteutettu tähän osaan, joten kirjaa tulos tarkasti. | | |
+| D2 ★ | Am-harjoitustausta: soita, kitara päälle/pois, kelaa, looppi. Sovellusvaihto ja uusi Soita. | Raidat soivat yhdessä, ääni palautuu. | | |
+| D3 ★ | Kappaleesta suoraan skaaloihin ja takaisin. | Vain yksi asia soi kerrallaan. | | |
+| D4 ★ | Vaakanäkymä: A1, A3, A6. | Säätimet käytettävissä, ei vaakavieritystä. | | |
+| D5 ★ | VoiceOver / TalkBack: Soita, Tauko, versio, kelaus, mykistykset, latauksen ilmoitus, virheviesti. | Nimet ja tilat kuuluvat, toiminnot onnistuvat. | | |
+| D6 | Teksti 200 % ja 320 px:n leveys. | Ei katkeavia säätimiä. | | |
+
+## Oikea kitara
+
+| Koe | Tee näin | Hyväksy kun | Tulos |
+| --- | --- | --- | --- |
+| E1 ★ | Vaimenna kitara ja soita mukana säkeistö ja kertosäe molemmista versioista. | Tempo, soinnut ja sointunäyttö vastaavat kuultua. Näyttö ei häiritsevästi jäljessä tai edellä. | |
+| E2 | Sama Bluetooth-kuulokkeilla. | Kirjaa, kuinka paljon näyttö poikkeaa kuullusta. | |
+
+## Päätös
+
+| | iPhone | Android |
+| --- | --- | --- |
+| Kaikki ★-rivit PASS | | |
+| Poikkeamat (rivi, havainto, aika) | | |
+| Omistajan päätös ja päiväys | | |
+
+**Hylkää heti (NO-GO):** raita katoaa, raidat erkanevat, ääni jää päälle, ääni ei palaudu, toisto alkaa itsestään, välilehti kaatuu tai latautuu uudelleen.
+B3:n ja C3:n vian puuttuminen kirjataan havaintona. Yksi laite ei kata kaikkia iOS- ja Android-versioita.
+
+## Julkaisun jälkeinen savukoe ja palautus
+
+1. Tarkista, että tuotannon `kitaraharjoittelija.html` viittaa RC:n `app.js?v=`- ja `app.css?v=`-tunnisteisiin ja että tiedostojen tiiviste vastaa niitä.
+2. Pyydä kaikista kuudesta raidasta `Range: bytes=100-199`: vastaus 206 ja täsmälleen 100 oikeaa tavua. Lataa molemmat kokonaiset MP3:t.
+3. A1, A3, A5, A8, B1, B7 molemmilla laitteilla. Vanhan profiilin äänenvoimakkuus ja sointuvihjeet säilyvät.
+4. Äänihäiriössä ohjaa väliaikaisesti osoitteeseen `?soitin=vanha` ja palauta julkaisu yhdellä revert-PR:llä. Selaintallennuksia ei tyhjennetä:
+   avaimet ovat samat molemmissa soittimissa.
