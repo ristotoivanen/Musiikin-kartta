@@ -25,7 +25,7 @@
 
 /* Harjoituskortti */
 .otelauta-harjoitus {
-  --kortin-reuna: 1rem;
+  --kortin-reuna: min(1rem, 5vw);
   margin: 1.1rem 0;
   padding: .85rem var(--kortin-reuna) 1rem;
   border-inline-start: .22rem solid var(--gold);
@@ -46,7 +46,7 @@
 .otelauta-harjoitus.study-knoppi-host .study-knoppi-sisalto { width: 100%; }
 .otelauta-johdanto {
   margin: .5rem 0 .7rem;
-  padding: .6rem .8rem;
+  padding: .6rem min(.8rem, 4vw);
   border-inline-start: 3px solid #9fe4c3;
   border-radius: 0 .5rem .5rem 0;
   background: var(--bg);
@@ -57,7 +57,7 @@
 
 .otelauta-harjoitus button {
   min-height: 44px;
-  padding: .45rem .95rem;
+  padding: .45rem min(.95rem, 4.75vw);
   border: 1px solid #71638c;
   border-radius: .55rem;
   background: #2d2444;
