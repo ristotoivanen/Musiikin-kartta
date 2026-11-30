@@ -5,48 +5,24 @@ on:
 permissions:
   contents: read
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with: { node-version: '22.23.5', cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit firefox
-      - name: GStreamerin MP3-purkimet
-        run: |
-          sudo apt-get install -y gstreamer1.0-tools > /dev/null 2>&1 || true
-          gst-inspect-1.0 --version || true
-          for f in mpg123audiodec avdec_mp3 avdec_mp3float mpegaudioparse; do echo "== $f"; gst-inspect-1.0 $f 2>&1 | grep -E "Rank|Version|Filename|No such" || true; done
-      - name: Purku (oletus)
-        run: node qa225a/purku.mjs . chromium webkit firefox
-      - name: Purku, WebKit ja pakotettu FFmpeg (avdec_mp3)
-        if: ${{ !cancelled() }}
-        env: { GST_PLUGIN_FEATURE_RANK: 'mpg123audiodec:NONE,avdec_mp3:MAX' }
-        run: node qa225a/purku.mjs . chromium webkit
-      - name: Purku, WebKit ja pakotettu mpg123
-        if: ${{ !cancelled() }}
-        env: { GST_PLUGIN_FEATURE_RANK: 'avdec_mp3:NONE,avdec_mp3float:NONE,mpg123audiodec:MAX' }
-        run: node qa225a/purku.mjs . webkit
-      - name: Mykistys
-        if: ${{ !cancelled() }}
-        run: node qa225a/mykistys.mjs . webkit
-      - name: Vanhan soittimen kaatuneet testit, trace
-        if: ${{ !cancelled() }}
-        run: npx playwright test -c qa225a/playwright.d2-webkit.config.ts song-download song-volume-scales song-start-readiness song-chords --workers=1 --reporter=list || true
   macos:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: '22.23.5', cache: npm }
       - run: npm ci
-      - run: npx playwright install webkit firefox
-      - run: node qa225a/purku.mjs . webkit firefox
+      - run: npx playwright install webkit
+      - name: Sovellusvaihdon aloituskohta, beta ja ehdokas
+        run: |
+          mkdir -p "$RUNNER_TEMP/beta" && git archive 2668ebe4bba7ce486eba7dbcbf34025d1e688d8f | tar -x -C "$RUNNER_TEMP/beta"
+          (cd "$RUNNER_TEMP/beta" && python3 -m http.server 8771 >/dev/null 2>&1 &)
+          (python3 -m http.server 8772 >/dev/null 2>&1 &)
+          sleep 2
+          node qa225a/sovellusvaihto-mittaus.mjs http://127.0.0.1:8771 beta 12
+          node qa225a/sovellusvaihto-mittaus.mjs http://127.0.0.1:8772 ehdokas 12
       - name: D2 macOS-WebKitissä
         if: ${{ !cancelled() }}
         run: npx playwright test -c qa225a/playwright.d2-webkit.config.ts --workers=3 --reporter=list
