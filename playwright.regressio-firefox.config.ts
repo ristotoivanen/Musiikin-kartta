@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: [
     'aihelista.spec.ts', 'beta-regressio-audit.spec.ts', 'betapelien-navigointi.spec.ts', 'kitaran-lahtosivu.spec.ts',
-    'musapelit-142.spec.ts', 'ydinopinnot-scroll.spec.ts', 'yhteensopivuus-117.spec.ts',
+    'musapelit-142.spec.ts', 'ydinopinnot-scroll.spec.ts', 'yhteensopivuus-117.spec.ts', 'vakautus-225.spec.ts',
   ],
   fullyParallel: true,
   timeout: 30000,
