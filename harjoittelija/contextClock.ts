@@ -15,6 +15,8 @@ export const CLOCK_PLAYING_WINDOW_MS = 1000;
 export const CLOCK_STALL_RATIO = 0.5;
 /** suspend()- ja resume()-kutsujen aikaraja palautuksessa. */
 export const RECOVERY_TIMEOUT_MS = 2000;
+/** Soita-painalluksen resume()-kutsun aikaraja. */
+export const RESUME_TIMEOUT_MS = 4000;
 
 export type ClockStatus = 'ok' | 'stalled' | 'unknown';
 interface Sample { context: number; wall: number }
@@ -67,6 +69,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
     const timer = setTimeout(() => reject(new Error(`${label}: aikaraja ${ms} ms`)), ms);
     promise.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
   });
+}
+
+/**
+ * Käynnistää kontekstin Soita-painalluksesta. Selain voi jättää resume()-lupauksen ratkeamatta (esim. keskeytynyt
+ * äänisessio), eikä Soita saa silloin jäädä odottamaan ilman palautetta. Ei heitä: kutsuja tarkistaa kontekstin tilan.
+ */
+export async function resumeContext(context: Pick<RecoverableContext, 'resume'>, timeoutMs = RESUME_TIMEOUT_MS): Promise<void> {
+  try { await withTimeout(context.resume(), timeoutMs, 'resume'); } catch { /* tila kertoo tuloksen */ }
 }
 
 /**

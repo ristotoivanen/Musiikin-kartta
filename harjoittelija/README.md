@@ -173,7 +173,10 @@ näytetarkasti tahdissa, tauko, jatko, kelaus ja looppi ovat saumattomia, ja
 kitaran ja laulun kytkentä sekä äänenvoimakkuus ovat GainNode-tasoja.
 Raidat luetaan virtana (`progressiveLoad.ts`), joten soitto alkaa ennen koko
 latausta; soittimen alla näkyy latauksen eteneminen (`DownloadProgressLine.tsx`,
-`downloadProgress.ts`). Kelaus lataamattomaan kohtaan odottaa tavuja.
+`downloadProgress.ts`). Kelaus lataamattomaan kohtaan odottaa tavuja. Odotus ei
+varaa allaspaikkaa eikä estä kelausta takaisin ladattuun kohtaan. Jos yhteys
+katkeaa, ladattu ääni soi niin kauan kuin sitä riittää, virhe näytetään ja
+seuraava Soita lataa version uudelleen ja jatkaa samasta kohdasta.
 
 Näytön lukituksen jälkeen iPhonen AudioContextin kello voi jäädä paikalleen
 tilassa `running` (PR #92, D6). `contextClock.ts` seuraa kelloa näkyvältä
@@ -183,22 +186,33 @@ varmistaa kellon etenemisen ja jatkaa samasta kohdasta. Jos palautus ei
 onnistu, soitin ja konteksti luodaan seuraavasta painalluksesta uudelleen
 samaan kohtaan. Sivun piilotus pysäyttää toiston kuten ennenkin.
 
+Sivun piiloutuminen tai äänisession keskeytys merkitsee kontekstin
+uusittavaksi: iOS voi palauttaa vanhan kontekstin tilaan, jossa kello etenee
+mutta ääntä ei kuulu. Seuraava Soita luo uuden kontekstin ja jatkaa samasta
+kohdasta samoilla asetuksilla. Jos sivu on piilossa latauksen tai palautuksen
+aikana, toisto ei ala itsestään vaan odottaa uutta painallusta. Soita-
+painalluksen `resume()` on rajattu neljään sekuntiin, jonka jälkeen käyttäjä
+saa ohjeen.
+
 Osoiteparametrit (palautus- ja testikäyttöön, eivät tavalliselle käyttäjälle):
 
 - `?soitin=vanha`: aiempi mediaelementtisoitin (`songAudio.ts`, `StemAligner`,
   PR #155:n kylmäkäynnistys). Tarjotaan myös virheilmoituksessa, jos selain ei
   voi purkaa ääntä D2:lle.
 - `?lataus=koko`: D2 lataa koko version ennen soittoa (ei virtalatausta).
-- `?diag=1`: latauksen vaiheet ja selaimen verkkoluvut soittimen alla.
-- `?valjas=1`: mittausvaljaan koukku `window.__kappaleD1` (selaintesteissä
-  koukku on aina, koska `navigator.webdriver` on tosi).
+
+Mittauskoukku `window.__kappaleD1` ja `?naytetaajuus=44100` ovat käytössä vain
+selainautomaatiossa (`navigator.webdriver`). Simulaattorin mittausvaljaan on
+asetettava `navigator.webdriver` todeksi ennen sovelluksen latausta.
+Parametreja `?diag` ja `?valjas` ei enää ole.
 
 D1-kokeilu (`bufferPlayer.ts`, koko version purku) ei ole käytössä: sen muisti
 kasvoi jokaisessa versionvaihdossa. Tiedostosta käytetään yhteisiä tyyppejä ja
 `createPlaybackContext()`-funktiota. Mittaukset: `docs/qa/ios-d2-*-2026-11-23/`.
 Testit: `tests/chunkPlayer.test.ts`, `tests/progressiveLoad.test.ts`,
 `tests/downloadProgress.test.ts`, `tests/contextClock.test.ts` ja
-`tests/e2e/song-d2*.spec.ts`. Vanhan soittimen testit käyttävät `?soitin=vanha`.
+`tests/e2e/song-d2*.spec.ts` (tuotantovalmiuden toistokokeet:
+`song-d2-tuotantovalmius.spec.ts`). Vanhan soittimen testit käyttävät `?soitin=vanha`.
 
 Soittimen alla oleva **Lataa MP3** -linkki lataa valitun version valmiin
 kokonaisen MP3:n (`…-normaali-kokonainen.mp3` tai `…-akustinen-kokonainen.mp3`)
@@ -282,7 +296,9 @@ versionvaihdossa. Mykistys hoidetaan edelleen `muted`-ominaisuudella.
 - iOS:n Web Audio noudattaa oletuksena äänetön-kytkintä. Siksi reitityksen
   yhteydessä asetetaan `navigator.audioSession.type = 'playback'` (iOS 17+),
   jotta kappale soi äänettömässäkin tilassa kuten ennen. Asetus koskee koko
-  sivua, joten myös skaalojen mallisoitto soi sen jälkeen äänettömässä tilassa.
+  sivua, ja WebKit hylkää mikrofonin (`getUserMedia` → `InvalidStateError`)
+  niin kauan kuin se on voimassa. Siksi kappalesoittimesta poistuminen
+  palauttaa tyypin `auto` (`releasePlaybackSession`).
 - Jos reititys epäonnistuu, säätimen alla kerrotaan, ettei äänenvoimakkuutta
   voi säätää, ja syy. Jos Web Audio ei käynnisty, näytetään virhe.
 - **Vahvistettu fyysisellä iPhonella** (iOS 18.7, Safari, 13.11.2026):

@@ -6,9 +6,9 @@ import {
   startLoading, trackLevel, tracksReady, waitForTracksReady, type SongTrack,
 } from './songAudio';
 import { DEFAULT_SONG_VERSION, chordAt, isSongLink, songLink, versionFromSongLink, type SongVersion } from './songChart';
-import { createPlaybackContext, type BufferPlayerState } from './bufferPlayer';
+import { createPlaybackContext, releasePlaybackSession, type BufferPlayerState } from './bufferPlayer';
 import { ChunkSongPlayer } from './chunkPlayer';
-import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, clockAdvances, recoverContext } from './contextClock';
+import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, clockAdvances, recoverContext, resumeContext } from './contextClock';
 import { DownloadProgressLine } from './DownloadProgressLine';
 
 /**
@@ -205,6 +205,8 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     setPosition(0);
     setDuration(0);
     setError('');
+    setLegacyOffer(false);
+    setRecoveryNote('');
     setVersion(next);
     rememberVersion(next);
   }
@@ -214,7 +216,8 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       const player = d1.current?.player;
       const at = Math.max(0, Math.min(seconds, duration > 0 ? duration : seconds));
       setPosition(at);
-      if (player?.state === 'valmis') player.seek(at);
+      // Uusin kelaus voittaa: valmiissa soittimessa aiempi odottava kelaus ei saa enää siirtää kohtaa.
+      if (player?.state === 'valmis') { pendingSeek.current = null; player.seek(at); }
       else pendingSeek.current = at;
       return;
     }
@@ -268,8 +271,11 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       player.onStateChange = setD1State;
       player.onWaitingChange = setD2Waiting;
       player.onError = message => {
+        // Uusi yritys lataa version uudelleen ja jatkaa katkenneesta kohdasta.
+        const at = player.position();
+        pendingSeek.current = at;
         setPlaying(false);
-        setPosition(player.position());
+        setPosition(at);
         setError(`Toisto keskeytyi (${message}). Paina Soita uudelleen.`);
       };
       player.onEnded = () => { setPlaying(false); setPosition(player.duration); };
@@ -328,7 +334,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         setError('Ääni ei käynnistynyt. Paina Soita uudelleen.');
         return false;
       }
-      const at = d1.current?.player.position() ?? 0;
+      const at = pendingSeek.current ?? d1.current?.player.position() ?? 0;
       teardownD2();
       pendingSeek.current = at;
       setPosition(at);
@@ -359,19 +365,20 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     // Palautus kesken: lisäpainallukset eivät käynnistä mitään rinnakkain.
     if (recovering.current) return;
     setRecoveryNote('');
+    const loading = d1.current?.player;
+    if (loading && (loading.state === 'ladataan' || loading.state === 'puretaan')) {
+      // Toinen painallus latauksen aikana peruu sen (myös taustakäynnin jälkeen). Mitään ei jää soimaan.
+      d1Request.current++;
+      loading.cancel();
+      return;
+    }
     if (freshContextNeeded.current && d1.current && !playing) rebuildContext();
     const created = ensureD1();
     if (!created) return;
     const { context, player } = created;
     if (playing) { setPosition(player.pause()); setPlaying(false); return; }
-    if (player.state === 'ladataan' || player.state === 'puretaan') {
-      // Toinen painallus latauksen aikana peruu sen. Mitään ei jää soimaan.
-      d1Request.current++;
-      player.cancel();
-      return;
-    }
     // resume() kutsutaan heti painalluksesta, ennen yhtään odotusta.
-    const resumed = context.state === 'running' ? Promise.resolve() : context.resume().catch(() => {});
+    const resumed = context.state === 'running' ? Promise.resolve() : resumeContext(context);
     setError('');
     setLegacyOffer(false);
     const request = ++d1Request.current;
@@ -406,6 +413,11 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     if (clockStalled.current || clockWatch.current.status() === 'stalled') {
       if (!await recoverClock(context, request)) return;
       if (request !== d1Request.current) return;
+      // Sivu piiloutui palautuksen aikana: toisto ei saa alkaa itsestään taustalla.
+      if (freshContextNeeded.current) {
+        setRecoveryNote('Soitin oli taustalla. Paina Soita jatkaaksesi samasta kohdasta.');
+        return;
+      }
     }
     if (pendingSeek.current !== null) { player.seek(pendingSeek.current); pendingSeek.current = null; }
     let at = player.position();
@@ -521,6 +533,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       mixer.current?.close();
       // D2: lataus perutaan, lähteet pysäytetään, puskurit ja konteksti vapautetaan.
       teardownD2();
+      releasePlaybackSession();
     };
   }, []);
 

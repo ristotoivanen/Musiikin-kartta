@@ -493,6 +493,50 @@ describe('D2: katselmoinnin korjaukset (loopin alku, näytetaajuus, kilpailutila
     expect(player.events.some(event => event.kind === 'virhe')).toBe(false);
   });
 
+  it('loop pois aivan lopussa: kappale päättyy, vaikka viimeinen pala soi loppuun ennen lopetuksen päättämistä', async () => {
+    const { player, sources, flush, context } = setup();
+    let ended = 0;
+    player.onEnded = () => { ended++; };
+    await player.load(urls);
+    player.setLoop(true);
+    player.play(player.duration - 1); await flush();
+    const last = sources[0], end = last.stopAt!;
+    expect(sources).toHaveLength(6);
+    context.currentTime = end - 0.1;
+    player.setLoop(false); await flush();
+    expect(sources.slice(3).every(s => s.stopped)).toBe(true);
+    // Loppu tulee ennen seuraavaa ajastuskierrosta.
+    context.currentTime = end + 0.01;
+    last.onended!(); await flush();
+    expect(ended).toBe(1);
+    expect(player.playing).toBe(false);
+    expect(player.position()).toBe(player.duration);
+  });
+
+  it('loop pois loopin alun purun aikana: kappale päättyy, vaikka viimeinen pala soi loppuun ennen purun valmistumista', async () => {
+    const fake = setup(), { player, sources, flush, context, manual, decodes } = fake;
+    let ended = 0;
+    player.onEnded = () => { ended++; };
+    await player.load(urls);
+    // Alkupala poistuu altaasta, joten loopin alku puretaan uudelleen.
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); }
+    player.setLoop(true);
+    manual();
+    const before = sources.length;
+    player.play(player.duration - 1); await flush();
+    decodes.splice(0).forEach(d => d.resolve()); await flush();
+    expect(sources.length).toBe(before + 3);
+    expect(decodes).toHaveLength(3);
+    const tail = sources[before];
+    context.currentTime = tail.stopAt! + 0.01;
+    tail.onended!(); await flush();
+    player.setLoop(false);
+    await settle(fake, flush);
+    expect(ended).toBe(1);
+    expect(player.playing).toBe(false);
+    expect(sources.length).toBe(before + 3);
+  });
+
   it('sama pala pyydetään kahdesti ennen purun valmistumista → yksi purku', async () => {
     const { player, flush, manual, decodes } = setup();
     await player.load(urls);
@@ -623,6 +667,73 @@ describe('Ensilataus (kokeilu): virtalataus D2:n syötteenä', () => {
     expect(message).toBe('yhteys katkesi');
     expect(player.state).toBe('virhe');
     expect(player.playing).toBe(false);
+  });
+
+  it('kelaus lataamattomasta kohdasta takaisin ladattuun soi heti eikä jää odottamaan lataamattoman kohdan tavuja', async () => {
+    const { player, sources, flush } = await startPartial();
+    const waits: boolean[] = [];
+    player.onWaitingChange = waiting => { waits.push(waiting); };
+    player.play(0); await flush();
+    player.seek(150); await flush();
+    expect(player.waiting).toBe(true);
+    player.seek(2); await flush();
+    const live = sources.filter(s => s.started && !s.stopped);
+    expect(live.map(s => s.started![1])).toEqual([2, 2, 2]);
+    expect(player.waiting).toBe(false);
+    expect(waits).toEqual([true, false]);
+  });
+
+  it('tauko odotuksen aikana: jatko ladatusta kohdasta soi, eikä hylätty odotus varaa allaspaikkoja', async () => {
+    const { player, sources, flush } = await startPartial();
+    for (const at of [60, 90, 120, 150, 180]) { player.play(at); await flush(); expect(player.waiting).toBe(true); }
+    player.pause();
+    expect(player.waiting).toBe(false);
+    player.play(2); await flush();
+    expect(sources.filter(s => s.started && !s.stopped)).toHaveLength(3);
+    expect(player.events.some(e => e.kind === 'allas-taynna')).toBe(false);
+  });
+
+  it('kaksi perättäistä odotusta: aiemman kohdan tavut eivät poista uudemman kohdan odotustilaa, ja vain uudempi soi', async () => {
+    const { player, sources, net, clock, flush } = await startPartial();
+    player.play(60); await flush();
+    player.seek(180); await flush();
+    expect(player.waiting).toBe(true);
+    const sent = () => Object.values(net.state)[0].sent;
+    for (let i = 0; i < 400 && sent() < mp3.length * 0.6; i++) { net.push(65536); clock.t += 100; await macro(); await flush(); }
+    // Kohdan 60 s tavut ovat saapuneet, kohdan 180 s eivät.
+    expect(player.waiting).toBe(true);
+    expect(sources.filter(s => s.started)).toHaveLength(0);
+    for (let i = 0; i < 400 && player.waiting; i++) { net.push(65536); clock.t += 100; await macro(); await flush(); }
+    const started = sources.filter(s => s.started);
+    expect(started).toHaveLength(3);
+    expect(started[0].buffer!.data[0][0]).toBe(180 * RATE + delay);
+  });
+
+  it('hylätyn odotuksen virhe ei pysäytä uutta toistoa, mutta ladattu alku soi virran katkettuakin', async () => {
+    const { player, sources, net, flush } = await startPartial();
+    let message = '';
+    player.onError = m => { message = m; };
+    player.play(150); await flush();
+    player.seek(2);
+    net.state['g.mp3'].c.error(new Error('yhteys katkesi'));
+    await macro(); await flush();
+    expect(message).toBe('');
+    expect(player.playing).toBe(true);
+    expect(sources.filter(s => s.started && !s.stopped)).toHaveLength(3);
+  });
+
+  it('virran katkeaminen kesken soiton säilyttää soivan kohdan uutta yritystä varten', async () => {
+    const { player, net, advance, context, flush } = await startPartial();
+    let at = -1;
+    player.onError = () => { at = player.position(); };
+    player.play(1); await flush();
+    const start = context.currentTime;
+    net.state['g.mp3'].c.error(new Error('yhteys katkesi'));
+    for (let t = 0.5; t < 30 && player.state !== 'virhe'; t += 0.5) { await advance(start + t); await macro(); await flush(); }
+    expect(player.state).toBe('virhe');
+    // Seuraavaa palaa tarvitaan LOOKAHEAD_SECONDS ennen ladatun äänen loppua: kohta on siinä, ei soiton alussa.
+    expect(at).toBeGreaterThan(1 + SEGMENT_SECONDS - 1 - LOOKAHEAD_SECONDS - 0.6);
+    expect(player.position()).toBe(at);
   });
 
   it('downloadStatus (vain luku): todelliset tavut ja koko latauksen aikana, valmis lopussa, nollautuu vapautuksessa', async () => {
