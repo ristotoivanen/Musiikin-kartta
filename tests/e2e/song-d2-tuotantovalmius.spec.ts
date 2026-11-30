@@ -256,6 +256,38 @@ test.describe('Äänikontekstin palautuminen', () => {
     expect(await position(page)).toBeLessThan(minutes * 60 + seconds + 5);
   });
 
+  test('suljetun vanhan kontekstin myöhäinen keskeytys ei pysäytä eikä uusi nykyistä kontekstia', async ({ page }) => {
+    test.setTimeout(60000);
+    await hideable(page);
+    await page.addInitScript(() => {
+      const all: AudioContext[] = [];
+      (window as unknown as { __kontekstit: AudioContext[] }).__kontekstit = all;
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor(options?: AudioContextOptions) { super(options); all.push(this); }
+      };
+    });
+    await page.goto(SONG);
+    const play = page.locator('.song-play');
+    await play.click();
+    await expect(play).toHaveText(/Tauko/, { timeout: 30000 });
+    await setHidden(page, true);
+    await setHidden(page, false);
+    await play.click();
+    await expect(play).toHaveText(/Tauko/, { timeout: 30000 });
+    // iOS voi ilmoittaa keskeytyksestä vasta, kun vanha konteksti on jo suljettu ja uusi soi.
+    await page.evaluate(() => {
+      const old = (window as unknown as { __kontekstit: AudioContext[] }).__kontekstit[0];
+      Object.defineProperty(old, 'state', { configurable: true, get: () => 'interrupted' });
+      old.dispatchEvent(new Event('statechange'));
+    });
+    await expect(play).toHaveText(/Tauko/);
+    await play.click();
+    await play.click();
+    await expect(play).toHaveText(/Tauko/);
+    expect(await page.evaluate(() => (window as unknown as { __kontekstit: AudioContext[] }).__kontekstit.length)).toBe(2);
+  });
+
   test('ratkeamaton resume() näyttää ohjeen eikä jätä Soita-painallusta ilman palautetta', async ({ page }) => {
     await page.addInitScript(() => {
       AudioContext.prototype.resume = () => new Promise(() => {});
