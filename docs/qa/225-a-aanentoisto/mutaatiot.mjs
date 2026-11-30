@@ -46,7 +46,8 @@ try {
 export default { ...base, projects: base.projects!.filter(p => p.name === 'desktop'), use: { ...base.use, trace: 'off' as const, baseURL: 'http://127.0.0.1:${port}' },
   webServer: { command: 'python3 -m http.server ${port} --bind 127.0.0.1', url: 'http://127.0.0.1:${port}', reuseExistingServer: false, stderr: 'ignore' as const } };
 `);
-  const run = (script, args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, FORCE_COLOR: '0' } });
+  const run = (script, args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, FORCE_COLOR: undefined, NO_COLOR: '1' } });
+  const plain = text => text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
   const build = () => { const r = run('node_modules/vite/bin/vite.js', ['build', '--logLevel', 'error']); if (r.status) throw new Error('käännös: ' + r.stderr + r.stdout); };
   const test = target => (target === unit
     ? run('node_modules/vitest/vitest.mjs', ['run', ...unit])
@@ -59,7 +60,7 @@ export default { ...base, projects: base.projects!.filter(p => p.name === 'deskt
     writeFileSync(path, source.replace(from, to));
     if (target !== unit) build();
     const result = test(target);
-    const executed = target === unit ? /Tests\s+\d+ failed/.test(result.stdout) : /\b1 failed\b/.test(result.stdout);
+    const executed = target === unit ? /Tests\s+\d+ failed/.test(plain(result.stdout)) : /\b1 failed\b/.test(plain(result.stdout));
     const rejected = result.status === 1 && executed;
     console.log(JSON.stringify({ mutaatio: name, hylatty: rejected, testi: target === unit ? 'vitest' : target.join(': ') }));
     if (!rejected) { process.exitCode = 1; console.error(result.stdout.slice(-1500), result.stderr.slice(-500)); }
