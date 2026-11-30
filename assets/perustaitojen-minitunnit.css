@@ -62,6 +62,8 @@
 #perustaitojen-minitunnit .minitunti-content .clap-nav > :is(button:first-child, button:last-child) {grid-row:1}
 #perustaitojen-minitunnit .minitunti-content .clap-nav > button:last-child {grid-column:3}
 #perustaitojen-minitunnit .minitunti-content .clap-nav > .clap-middle {grid-column:1 / -1;grid-row:2}
+/* Sama lihavointi molemmissa tiloissa: valinta ei vaihda rivimäärää eikä siirrä alla olevia ohjaimia. */
+#perustaitojen-minitunnit .minitunti-content .clap-nav #clap-all {padding-inline:min(.7rem,8px);font-weight:700}
 }
 @media(max-width:22rem){
 #perustaitojen-minitunnit .minitunti-content .panel {padding:.75rem min(.75rem,3.75vw)}
