@@ -6,7 +6,7 @@ import {
   startLoading, trackLevel, tracksReady, waitForTracksReady, type SongTrack,
 } from './songAudio';
 import { DEFAULT_SONG_VERSION, chordAt, isSongLink, songLink, versionFromSongLink, type SongVersion } from './songChart';
-import { createPlaybackContext, releasePlaybackSession, type BufferPlayerState } from './bufferPlayer';
+import { createPlaybackContext, type BufferPlayerState } from './bufferPlayer';
 import { ChunkSongPlayer } from './chunkPlayer';
 import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, clockAdvances, recoverContext, resumeContext } from './contextClock';
 import { DownloadProgressLine } from './DownloadProgressLine';
@@ -533,7 +533,6 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       mixer.current?.close();
       // D2: lataus perutaan, lähteet pysäytetään, puskurit ja konteksti vapautetaan.
       teardownD2();
-      releasePlaybackSession();
     };
   }, []);
 

@@ -296,9 +296,11 @@ versionvaihdossa. Mykistys hoidetaan edelleen `muted`-ominaisuudella.
 - iOS:n Web Audio noudattaa oletuksena äänetön-kytkintä. Siksi reitityksen
   yhteydessä asetetaan `navigator.audioSession.type = 'playback'` (iOS 17+),
   jotta kappale soi äänettömässäkin tilassa kuten ennen. Asetus koskee koko
-  sivua, ja WebKit hylkää mikrofonin (`getUserMedia` → `InvalidStateError`)
-  niin kauan kuin se on voimassa. Siksi kappalesoittimesta poistuminen
-  palauttaa tyypin `auto` (`releasePlaybackSession`).
+  sivua, joten myös skaalojen mallisoitto soi sen jälkeen äänettömässä tilassa.
+  WebKit hylkää silloin saman sivulatauksen mikrofonin (`getUserMedia` →
+  `InvalidStateError`). Nyt mikrofoni avautuu vain `?tila=`-linkeistä eli eri
+  sivulatauksessa. Jos se tuodaan kappalesoittimen kanssa samaan sivuun,
+  tyyppi on palautettava arvoon `auto` soittimesta poistuttaessa.
 - Jos reititys epäonnistuu, säätimen alla kerrotaan, ettei äänenvoimakkuutta
   voi säätää, ja syy. Jos Web Audio ei käynnisty, näytetään virhe.
 - **Vahvistettu fyysisellä iPhonella** (iOS 18.7, Safari, 13.11.2026):

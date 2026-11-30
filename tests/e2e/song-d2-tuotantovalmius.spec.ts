@@ -266,26 +266,6 @@ test.describe('Äänikontekstin palautuminen', () => {
     await expect(page.getByRole('alert')).toHaveText(/Ääni ei käynnistynyt .*Paina Soita uudelleen/, { timeout: 20000 });
     await expect(page.locator('.song-play')).toHaveText(/Soita kappale/);
   });
-
-  test('kappalesoittimesta poistuminen palauttaa äänisession, jotta saman sivun mikrofoni toimii', async ({ page }) => {
-    test.setTimeout(60000);
-    // WebKit hylkää getUserMedian, kun tyyppi on 'playback'. Sama sääntö jäljitellään selaimissa, joissa äänisessiota ei ole.
-    await page.addInitScript(() => {
-      Object.defineProperty(Navigator.prototype, 'audioSession', { configurable: true,
-        value: Object.assign(new EventTarget(), { type: 'auto', state: 'inactive' }) });
-    });
-    const type = () => page.evaluate(() => (navigator as unknown as { audioSession: { type: string } }).audioSession.type);
-    for (const query of ['', '?soitin=vanha']) {
-      await page.goto('/kitaraharjoittelija.html' + query);
-      await page.getByRole('button', { name: /Kappaleharjoittelu/ }).click();
-      await page.locator('.song-play').click();
-      if (query === '') await expect(page.locator('.song-play')).toHaveText(/Tauko/, { timeout: 30000 });
-      if (query === '') expect(await type()).toBe('playback');
-      await page.getByRole('button', { name: '← Oppimispolut' }).click();
-      await expect(page.getByRole('button', { name: /Kappaleharjoittelu/ })).toBeVisible();
-      expect(await type()).toBe('auto');
-    }
-  });
 });
 
 test.describe('Julkinen käyttö: diagnostiikka, testikoukut ja palautusvaihtoehdot', () => {
