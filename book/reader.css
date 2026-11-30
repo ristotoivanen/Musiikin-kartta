@@ -18,12 +18,16 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 1rem/1.7 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Suurennetulla tekstillä näyttöä pidempi sana katkeaa näytön reunan sijaan. Ei muuta taulukoiden sarakkeita. */
+  overflow-wrap: break-word;
 }
 a { color: var(--accent); text-underline-offset: .18em; }
 a:hover { color: var(--text); }
 :focus-visible { outline: 2px solid #75e5c6; outline-offset: 3px; }
 [id] { scroll-margin-top: 1.25rem; }
-.frame { width: min(100% - 2rem, 64rem); margin-inline: auto; }
+/* Sivusuuntaiset sisennykset muodossa min(rem, vw): tekstin suurentaminen ei vie tilaa tekstiltä.
+ * 1rem = 5vw leveydellä 320 px, joten tavallinen tekstikoko näyttää ennallaan. */
+.frame { width: min(100% - min(2rem, 10vw), 64rem); margin-inline: auto; }
 .site-footer {
   display: flex;
   justify-content: space-between;
@@ -83,7 +87,7 @@ p { margin-block: .75rem; }
 .sequence { font-weight: 700; }
 .note, .listen, .practice {
   margin: 1.1rem 0;
-  padding: .85rem 1rem;
+  padding: .85rem min(1rem, 5vw);
   background: var(--panel);
   border-radius: .65rem;
 }
@@ -105,7 +109,7 @@ p { margin-block: .75rem; }
 .aste-5 { --c: var(--aste-5); } .aste-6 { --c: var(--aste-6); } .aste-7 { --c: var(--aste-7); }
 .et-answers button[data-aste] { border-bottom: 3px solid var(--c); }
 /* Korvaharjoitukset (assets/korvatreeni.js). */
-.ear-trainer { margin: 1.1rem 0; padding: .85rem 1rem; background: var(--panel); border: 1px solid var(--line); border-inline-start: .22rem solid var(--gold); border-radius: .65rem; }
+.ear-trainer { margin: 1.1rem 0; padding: .85rem min(1rem, 5vw); background: var(--panel); border: 1px solid var(--line); border-inline-start: .22rem solid var(--gold); border-radius: .65rem; }
 .ear-trainer h3 { margin: 0 0 .55rem; font-size: 1.05rem; }
 .ear-trainer > p:last-child { margin-bottom: 0; }
 .et-bar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; }
@@ -116,6 +120,7 @@ p { margin-block: .75rem; }
 .et-bar .et-new { background: #4b2fd6; border-color: #6d4aff; font-weight: 700; }
 .et-bar button:disabled { opacity: .5; cursor: default; }
 .et-level, .et-score { color: var(--muted); font-size: .9rem; }
+.et-level, .et-bar select { min-width: 0; max-width: 100%; }
 .et-prompt { margin: .75rem 0 0; }
 .et-answers { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0 .3rem; }
 .et-answers button { min-width: 3.2rem; font-weight: 700; }
@@ -144,7 +149,7 @@ p { margin-block: .75rem; }
 /* Luvun avaus: kuuntele tai soita ennen selitystä. */
 .try-first {
   margin: 0 0 1.5rem;
-  padding: .85rem 1rem;
+  padding: .85rem min(1rem, 5vw);
   background: var(--panel);
   border-radius: .65rem;
   border-inline-start: .22rem solid var(--accent);
@@ -164,10 +169,10 @@ thead th { background: var(--panel); }
 .fret-map { table-layout: fixed; }
 .fret-map th:first-child { width: 29%; }
 .fret-map th:not(:first-child), .fret-map td { text-align: center; }
-.fret-map td { background: var(--panel); border-inline-start: 1px solid var(--line); }
+.fret-map td { background: var(--panel); border-inline-start: 1px solid var(--line); padding-inline: min(.6rem, 3vw); }
 .fret-map .tonic {
   display: inline-block;
-  min-width: 1.7em;
+  min-width: min(1.7em, 100%);
   border-radius: 50%;
   background: var(--gold);
   color: var(--bg);

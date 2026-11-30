@@ -32,7 +32,7 @@
 .study-unit-number { color: var(--accent); font-variant-numeric: tabular-nums; }
 .study-unit-title { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .study-unit-count { margin-left: auto; color: var(--muted); font-size: .875rem; font-weight: 600; }
-.study-unit-body { padding: 0 1rem 1rem; }
+.study-unit-body { padding: 0 min(1rem, 5vw) 1rem; }
 .study-unit-goal { margin: 0 0 .75rem; color: var(--muted); }
 .study-unit-body .study-start { margin: 0 0 .5rem; }
 .study-unit-body > .study-group h2 { font-size: 1.05rem; margin-block: 1.25rem .5rem; }
@@ -40,7 +40,7 @@
 /* ⓘ Knoppitieto: vapaaehtoinen lisätieto sisältökortin oikeassa yläkulmassa (#116, 19.11.2026).
  * Oletuksena suljettu natiivi details. Avaaminen ei vaikuta ääneen eikä suorituksiin. */
 .study-knoppi-host { position: relative; }
-.study-knoppi-host > h2:first-child { padding-inline-end: 2.75rem; }
+.study-knoppi-host > h2:first-child { padding-inline-end: 44px; }
 .study-knoppi { margin: .5rem 0 0; }
 .study-knoppi > summary {
   position: absolute; top: .25rem; right: .25rem; display: grid; place-items: center;
@@ -59,13 +59,13 @@
 .study-knoppi > summary:focus-visible { outline: 2px solid #75e5c6; outline-offset: 1px; }
 .study-knoppi-sisalto {
   position: relative;
-  width: min(100%, 420px); padding: .75rem .875rem;
+  width: min(100%, 420px); padding: .75rem min(.875rem, 4.375vw);
   border: 1px solid #71638c; border-radius: .7rem; background: var(--bg);
 }
 /* 44 px sulkukohde on avatun lisätiedon oikeassa yläkulmassa.
  * Otsikko varaa sille tilan, eikä tekstin tarvitse peittyä. */
 .study-knoppi-sisalto > h3:first-child {
-  padding-inline-end: 3rem;
+  padding-inline-end: 48px;
   min-block-size: 2.75rem;
 }
 .study-knoppi-close {
@@ -83,7 +83,7 @@
 
 @media (max-width: 600px) {
   .study-unit > summary { padding-left: .75rem; }
-  .study-unit-body { padding: 0 .75rem .875rem; }
+  .study-unit-body { padding: 0 min(.75rem, 3.75vw) .875rem; }
 }
 @media print {
   .study-unit > summary::after, .study-knoppi > summary, .study-knoppi-close { display: none; }
@@ -103,7 +103,7 @@
 .study-page--focus h1.study-focus-title { font-size:clamp(1.5rem,1.2rem + 1.25vw,2rem); line-height:1.2; margin-block:0 1.15rem; }
 .study-page--focus .study-knoppi { margin-bottom:.5rem; }
 .study-page--focus .done-row { margin-block:1rem 2rem; }
-@media(max-width:600px){ .study-page--focus { padding-inline:clamp(.5rem,2vw,.85rem); } }
+@media(max-width:600px){ .study-page--focus { padding-inline:clamp(min(.5rem,2.5vw),2vw,.85rem); } }
 
 /* Pitkän inline-oppitunnin alalaidan sulku. Näkyy vasta, kun JS on alustettu. */
 .study-inline > summary { scroll-margin-top: 1rem; }

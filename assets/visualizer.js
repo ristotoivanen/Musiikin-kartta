@@ -94,7 +94,11 @@ import { createChordsBeta } from './soinnut-beta.js';
     scrollHint.hidden = board.hidden || board.scrollWidth <= board.clientWidth + 1;
   }
 
+  // Safari hylkää yli 100 osoitteen päivitystä 10 sekunnissa (SecurityError). Päivitys ei saa keskeyttää
+  // otteen piirtämistä: näkymä vaihtuu aina, ja estynyt osoite kirjoitetaan hetken kuluttua.
+  let urlRetry = 0;
   function syncUrl() {
+    clearTimeout(urlRetry);
     const url = new URL(location.href);
     url.searchParams.set('toonikka', CHROM[rootPC]);
     url.searchParams.set('asteikko', scaleId);
@@ -113,7 +117,12 @@ import { createChordsBeta } from './soinnut-beta.js';
       ['kielet', 'nro'].forEach(name => url.searchParams.delete(name));
     }
     url.hash = view === 'octaves' ? 'oktaavit' : view === 'chords' ? 'soinnut' : betaNav ? 'asteikot' : '';
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (url.href === location.href) return;
+    try {
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      urlRetry = setTimeout(syncUrl, 1000);
+    }
   }
 
   function setView(next, updateUrl = true) {

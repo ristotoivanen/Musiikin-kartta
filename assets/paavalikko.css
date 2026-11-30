@@ -112,3 +112,8 @@
   outline: 2px solid #75e5c6;
   outline-offset: 2px;
 }
+
+/* Nopeasti toistettu napautus ohjaimessa ei zoomaa sivua puhelimessa (#210). Sääntö koskee vain ohjaimia:
+ * nipistyszoomaus, vieritys ja tekstin suurennus toimivat kaikkialla, myös ohjainten päällä.
+ * :where() ei nosta tarkkuutta, joten sivujen omat touch-action-säännöt säilyvät. */
+:where(button, summary, select, label:has(input), [role="button"]) { touch-action: manipulation; }

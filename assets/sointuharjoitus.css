@@ -6,7 +6,7 @@
 .sointu-toiminnot { display: flex; flex-wrap: wrap; gap: .5rem; margin: .85rem 0 .35rem; }
 .sointuharjoitus button {
   min-height: 44px;
-  padding: .45rem .95rem;
+  padding: .45rem min(.95rem, 4.75vw);
   border: 1px solid #71638c;
   border-radius: .55rem;
   background: #2d2444;
@@ -32,11 +32,11 @@
 .sointu-asteikko button.is-selected::after { content: "✓"; content: "✓" / ""; position: absolute; top: 2px; right: 5px; font-size: .7rem; }
 .sointu-valinta {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .75rem;
-  margin: .5rem 0; padding: .6rem .8rem; border-radius: .55rem; background: var(--bg);
+  margin: .5rem 0; padding: .6rem min(.8rem, 4vw); border-radius: .55rem; background: var(--bg);
 }
 .sointu-valinta strong { font-variant-numeric: tabular-nums; }
 .sointu-maara { color: var(--muted); font-size: .9rem; }
-.sointu-selitys { margin-top: .8rem; padding: .8rem .9rem; border: 1px solid #76988d; border-radius: .6rem; background: #1b3030; }
+.sointu-selitys { margin-top: .8rem; padding: .8rem min(.9rem, 4.5vw); border: 1px solid #76988d; border-radius: .6rem; background: #1b3030; }
 .sointu-selitys h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .sointu-kaava { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: .7rem 0; }
 .sointu-kaava > div { min-width: 0; padding: .55rem .3rem; border: 1px solid #7b6c97; border-radius: .55rem; background: var(--panel); text-align: center; }
@@ -66,7 +66,7 @@
 .sointu-kuvake { width: 19px; height: 19px; flex: 0 0 19px; display: inline-block; vertical-align: middle; }
 .sointu-rivi { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sointu-tehtava {
-  min-width: 0; margin-block: .85rem; padding: .65rem .75rem;
+  min-width: 0; margin-block: .85rem; padding: .65rem min(.75rem, 3.75vw);
   border: 1px solid var(--line); border-radius: .55rem;
 }
 .sointu-tehtava h3, .sointu-ydin .study-knoppi h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
