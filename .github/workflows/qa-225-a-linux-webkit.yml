@@ -25,14 +25,17 @@ jobs:
       - name: Purku, WebKit ja pakotettu FFmpeg (avdec_mp3)
         if: ${{ !cancelled() }}
         env: { GST_PLUGIN_FEATURE_RANK: 'mpg123audiodec:NONE,avdec_mp3:MAX' }
-        run: node qa225a/purku.mjs . webkit
+        run: node qa225a/purku.mjs . chromium webkit
       - name: Purku, WebKit ja pakotettu mpg123
         if: ${{ !cancelled() }}
         env: { GST_PLUGIN_FEATURE_RANK: 'avdec_mp3:NONE,avdec_mp3float:NONE,mpg123audiodec:MAX' }
         run: node qa225a/purku.mjs . webkit
-      - name: Vanha soitin
+      - name: Mykistys
         if: ${{ !cancelled() }}
-        run: node qa225a/vanha.mjs . webkit chromium
+        run: node qa225a/mykistys.mjs . webkit
+      - name: Vanhan soittimen kaatuneet testit, trace
+        if: ${{ !cancelled() }}
+        run: npx playwright test -c qa225a/playwright.d2-webkit.config.ts song-download song-volume-scales song-start-readiness song-chords --workers=1 --reporter=list || true
   macos:
     runs-on: macos-15
     timeout-minutes: 30

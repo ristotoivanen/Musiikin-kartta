@@ -48,8 +48,18 @@ for (const name of names) {
       let energy = 0; for (let j = at; j < at + n; j++) energy += R[j] * R[j]; res.signaaliRms = Math.sqrt(energy / n);
       // Missä kohdassa raakapala alkaa vastata: jaksoittainen virhe parhaalla viiveellä.
       res.jaksot = []; for (let k = 0; k < 12; k++) res.jaksot.push(+diff(R, F, k * 1152 + 0, Math.max(0, base + k * 1152 - best.d), 1152).max.toExponential(1));
+      res.nayte = Array.from(R.slice(20000, 20064), v => Math.round(v * 1e6));
+      res.etsi = Array.from(R.slice(19000, 21200), v => Math.round(v * 1e6));
       return res;
     }, origin + `/assets/audio/kappaleet/yksi-sointu-kaksi-askelta-normaali/yksi-sointu-kaksi-askelta-normaali-${track}.mp3`);
+    if (out.etsi) {
+      // Absoluuttinen viive suhteessa Chromiumin (FFmpeg) raakapurkuun, jonka viive 529 on varmennettu PCM-referenssillä.
+      globalThis.vertailu ??= {};
+      if (name === 'chromium') globalThis.vertailu[track] = out.etsi.slice(800, 1400);
+      const ref = globalThis.vertailu[track]; let best = null;
+      if (ref) for (let lag = 0; lag + ref.length <= out.etsi.length; lag++) { let e = 0; for (let i = 0; i < ref.length; i++) e = Math.max(e, Math.abs(ref[i] - out.etsi[lag + i])); if (!best || e < best.e) best = { siirto: lag - 800, e }; }
+      out.siirtoChromiumiin = best; delete out.etsi; delete out.nayte;
+    }
     console.log(track, JSON.stringify(out));
   }
   await browser.close();
