@@ -57,7 +57,7 @@ export interface ChunkPlayerOptions {
 }
 
 /** Raidan tavut ja kehysrakenne. Virtalatauksessa ready() odottaa, että tavut [0, end) ovat saapuneet. */
-interface TrackData { bytes: Uint8Array; layout: Mp3Layout; ready?: (end: number) => Promise<void>; has?: (end: number) => boolean }
+interface TrackData { bytes: Uint8Array; layout: Mp3Layout; ready?: (end: number, signal?: AbortSignal) => Promise<void>; has?: (end: number) => boolean }
 interface Slot {
   buffers: Record<BufferTrack, AudioBuffer>;
   gen: number; start: number; length: number;
@@ -66,7 +66,7 @@ interface Slot {
 interface Scheduled { slot: Slot; frame: number; timelineStart: number; length: number; sources: AudioBufferSourceNode[]; done: boolean }
 interface Session { id: number; items: Scheduled[]; nextFrame: number | null; nextTimeline: number; ending: boolean;
   /** Seuraavan palan tavut eivät ole vielä saapuneet (virtalataus): istuntoa pumpataan uudelleen, kun ne ovat. */
-  awaitingBytes: boolean }
+  byteWait?: AbortController }
 interface Pending { gen: number; start: number; length: number; promise: Promise<Slot | null> }
 
 export class ChunkSongPlayer {
@@ -245,16 +245,17 @@ export class ChunkSongPlayer {
   /** Peruu kesken olevan latauksen tai ensimmäisen palan purun. */
   cancel() {
     if (this.state !== 'ladataan' && this.state !== 'puretaan') return;
-    this.loadToken++;
-    this.controller?.abort();
-    this.controller = null;
-    this.record('peruttu');
-    this.setState('tyhja');
+    this.release();
   }
 
   /** Pysäyttää toiston ja unohtaa version (versionvaihto). Allas säilyy uudelleenkäyttöä varten. */
   release() {
-    this.cancel();
+    if (this.controller) {
+      this.loadToken++;
+      this.controller.abort();
+      this.controller = null;
+      this.record('peruttu');
+    }
     this.stopSession();
     this.abortStreams();
     this.setWaiting(false);
@@ -287,7 +288,7 @@ export class ChunkSongPlayer {
     this.stopSession();
     const grid = this.grid;
     const start = Math.max(0, Math.min(Math.round(at * this.rate / grid) * grid, this.length - grid));
-    this.session = { id: ++this.sessionId, items: [], nextFrame: null, nextTimeline: start, ending: false, awaitingBytes: false };
+    this.session = { id: ++this.sessionId, items: [], nextFrame: null, nextTimeline: start, ending: false };
     this.offset = start / this.rate;
     this.timer = this.setIntervalImpl(() => { void this.pump(); }, PUMP_INTERVAL_MS);
     void this.pump();
@@ -413,7 +414,7 @@ export class ChunkSongPlayer {
       }
       progressive.useLayout(layout);
       if (progressive.error) throw progressive.error;
-      return [track, { bytes: progressive.bytes, layout, ready: (end: number) => progressive.waitForBytes(end), has: (end: number) => progressive.has(end) }] as const;
+      return [track, { bytes: progressive.bytes, layout, ready: (end: number, signal?: AbortSignal) => progressive.waitForBytes(end, signal), has: (end: number) => progressive.has(end) }] as const;
     }));
     return Object.fromEntries(entries) as Record<BufferTrack, TrackData>;
   }
@@ -585,11 +586,11 @@ export class ChunkSongPlayer {
   }
 
   /** Palan puuttuvien tavujen odotus tai null, jos kaikkien raitojen tavut ovat jo saapuneet. */
-  private missingBytes(data: Record<BufferTrack, TrackData>, start: number, length: number): (() => Promise<unknown>) | null {
+  private missingBytes(data: Record<BufferTrack, TrackData>, start: number, length: number): ((signal?: AbortSignal) => Promise<unknown>) | null {
     const ends = BUFFER_TRACKS.map(track =>
       planEnd(data[track].layout, planSegment(data[track].layout, start, length, this.decoderDelay ?? 0).endFrame));
     if (BUFFER_TRACKS.every((track, i) => data[track].has?.(ends[i]) ?? true)) return null;
-    return () => Promise.all(BUFFER_TRACKS.map((track, i) => data[track].ready?.(ends[i])));
+    return signal => Promise.all(BUFFER_TRACKS.map((track, i) => data[track].ready?.(ends[i], signal)));
   }
 
   /**
@@ -602,11 +603,12 @@ export class ChunkSongPlayer {
     if (!data || this.slots.some(slot => slot.ready && covers(slot)) || this.pending.some(covers)) return false;
     const missing = this.missingBytes(data, start, Math.min(this.segmentLength, this.length - start));
     if (!missing) return false;
-    session.awaitingBytes = true;
+    const wait = new AbortController();
+    session.byteWait = wait;
     this.setWaiting(true);
-    missing().then(() => {
+    missing(wait.signal).then(() => {
       if (this.session !== session) return;
-      session.awaitingBytes = false;
+      session.byteWait = undefined;
       this.setWaiting(false);
       void this.pump();
     }, error => { if (this.session === session) this.fail(error); });
@@ -623,7 +625,7 @@ export class ChunkSongPlayer {
     if (!session) return;
     this.pumping = true;
     try {
-      while (!session.ending && !session.awaitingBytes) {
+      while (!session.ending && !session.byteWait) {
         if (session.nextFrame !== null && session.nextFrame / this.context.sampleRate - this.context.currentTime >= LOOKAHEAD_SECONDS) return;
         let start = session.nextTimeline;
         if (start >= this.length) {
@@ -729,6 +731,7 @@ export class ChunkSongPlayer {
   private stopSession() {
     const session = this.session;
     this.session = null;
+    session?.byteWait?.abort();
     this.setWaiting(false);
     if (this.timer !== null) { this.clearIntervalImpl(this.timer); this.timer = null; }
     for (const item of session?.items ?? []) this.stopItem(item);
@@ -738,6 +741,7 @@ export class ChunkSongPlayer {
     // Kohta säilyy, jotta uusi yritys jatkaa siitä, missä ääni katkesi.
     const at = this.position();
     this.stopSession();
+    this.abortStreams();
     this.offset = at;
     this.error = error instanceof Error ? error.message : String(error);
     this.record('virhe', { message: this.error });

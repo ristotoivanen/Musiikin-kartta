@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { restartAndMeasure } from './helpers/d2-restart';
 
 /**
  * Issue #9, D2: näytön lukituksen jälkeinen palautus. Fyysisellä iPhonella (PR #92, D6) AudioContext jäi tilaan
@@ -66,14 +67,10 @@ test('D2-lukitus: pysähtynyt kello tilassa running pysäyttää toiston kohtaan
   expect(stopped.playing).toBe(false);
   expect(Math.abs(stopped.position - frozenAt)).toBeLessThan(0.05);
   const sessionsBefore = stopped.soitot;
-  await play.click();
-  await expect(play).toHaveText(/Tauko/, { timeout: 10000 });
+  await restartAndMeasure(page, play, frozenAt, 2000);
   expect((await clockState(page)).suspendit).toBe(1);
   await expect(page.getByRole('alert')).toHaveCount(0);
-  const resumed = (await hook(page))!;
-  expect(resumed.soitot).toBe(sessionsBefore + 1);
-  expect(resumed.position).toBeGreaterThanOrEqual(frozenAt - 0.05);
-  expect(resumed.position).toBeLessThan(frozenAt + 1.5);
+  expect((await hook(page))!.soitot).toBe(sessionsBefore + 1);
   await expect.poll(async () => (await hook(page))!.position, { timeout: 10000 }).toBeGreaterThan(frozenAt + 1);
 });
 
@@ -106,11 +103,7 @@ test('D2-lukitus: epäonnistunut palautus antaa selkeän viestin, ja seuraava So
   expect(await hook(page)).toBeNull();
   // Laitteella uusi konteksti toimii; testissä kello vapautetaan ennen uutta painallusta.
   await page.evaluate(() => { (window as unknown as { __kello: { seis: boolean } }).__kello.seis = false; });
-  await play.click();
-  await expect(play).toHaveText(/Tauko/, { timeout: 30000 });
-  const restarted = (await hook(page))!;
-  expect(restarted.position).toBeGreaterThanOrEqual(saved - 0.05);
-  expect(restarted.position).toBeLessThan(saved + 3);
+  await restartAndMeasure(page, play, saved, 5000);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
@@ -124,12 +117,8 @@ test('D2-lukitus: sivun piilotus pysäyttää kohtaan, ja paluun jälkeen Soita 
   await page.waitForTimeout(1500);
   expect(Math.abs((await hook(page))!.position - saved)).toBeLessThan(0.01);
   await page.evaluate(() => { (window as unknown as { __piilossa: boolean }).__piilossa = false; document.dispatchEvent(new Event('visibilitychange')); });
-  await play.click();
-  await expect(play).toHaveText(/Tauko/, { timeout: 10000 });
+  await restartAndMeasure(page, play, saved, 5000);
   expect((await clockState(page)).suspendit).toBe(0);
-  const resumed = (await hook(page))!;
-  expect(resumed.position).toBeGreaterThanOrEqual(saved - 0.05);
-  expect(resumed.position).toBeLessThan(saved + 1);
 });
 
 test('D2-lukitus: versionvaihto kesken palautuksen ei käynnistä vanhaa versiota, uusi versio soi seuraavasta painalluksesta', async ({ page }) => {

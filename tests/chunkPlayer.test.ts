@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { ProgressiveTrack } from '../harjoittelija/progressiveLoad';
 import { START_LEAD_SECONDS } from '../harjoittelija/bufferPlayer';
 import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
 import { parseMp3, planSegment, SAMPLES_PER_FRAME } from '../harjoittelija/mp3Layout';
@@ -707,6 +708,42 @@ describe('Ensilataus (kokeilu): virtalataus D2:n syötteenä', () => {
     const started = sources.filter(s => s.started);
     expect(started).toHaveLength(3);
     expect(started[0].buffer!.data[0][0]).toBe(180 * RATE + delay);
+  });
+
+  it('hylätyt kelaukset vapauttavat odotuksensa pysähtyneestä virrasta', async () => {
+    const { player, net, flush } = await startPartial();
+    const wait = vi.spyOn(ProgressiveTrack.prototype, 'waitForBytes');
+    let completed = 0;
+    try {
+      for (const at of [60, 90, 120, 150, 180]) {
+        player.play(at); await flush();
+        expect(player.waiting).toBe(true);
+      }
+      for (const { value } of wait.mock.results) void (value as Promise<void>).then(
+        () => { completed++; }, () => { completed++; },
+      );
+      player.pause(); await flush();
+      expect(wait).toHaveBeenCalledTimes(15);
+      expect(completed, 'Vanhojen istuntojen odotukset ratkeavat ilman uusia verkkotavuja').toBe(15);
+      expect(Object.values(net.state).every(entry => !entry.aborted)).toBe(true);
+    } finally { wait.mockRestore(); player.release(); }
+  });
+
+  it('alkulatauksen peruminen vapauttaa keskeneräiset pakatut raidat', async () => {
+    const clock = { t: 0 }, net = streamingFiles(files);
+    const { player, flush } = setup(8842, { fetch: net.fetch, progressive: true, clock });
+    const loading = player.load(progressiveUrls);
+    await macro();
+    net.push(300000);
+    await macro(); await flush();
+    expect(player.state).toBe('ladataan');
+    expect(player.compressedBytes).toBeGreaterThan(0);
+    player.cancel();
+    await expect(loading).resolves.toBe('peruttu');
+    expect(Object.values(net.state).every(entry => entry.aborted)).toBe(true);
+    expect(player.compressedBytes).toBe(0);
+    expect(player.downloadStatus).toEqual({ received: 0, total: null, complete: false });
+    expect(player.duration).toBe(0);
   });
 
   it('hylätyn odotuksen virhe ei pysäytä uutta toistoa, mutta ladattu alku soi virran katkettuakin', async () => {

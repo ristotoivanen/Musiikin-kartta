@@ -115,10 +115,23 @@ export class ProgressiveTrack {
   }
 
   /** Valmis, kun tavut [0, end) ovat saapuneet (ja ennustetun rakenteen kehysotsakkeet tarkistettu niiltä osin). */
-  waitForBytes(end: number): Promise<void> {
+  waitForBytes(end: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) return Promise.reject(signal.reason);
     if (this.error) return Promise.reject(this.error);
     if (this.done || this.received >= end) return Promise.resolve();
-    return new Promise((resolve, reject) => this.waiters.push({ need: end, resolve, reject }));
+    return new Promise((resolve, reject) => {
+      const waiter: Waiter = {
+        need: end,
+        resolve: () => { signal?.removeEventListener('abort', abort); resolve(); },
+        reject: error => { signal?.removeEventListener('abort', abort); reject(error); },
+      };
+      const abort = () => {
+        this.waiters = this.waiters.filter(current => current !== waiter);
+        waiter.reject(signal!.reason);
+      };
+      this.waiters.push(waiter);
+      signal?.addEventListener('abort', abort, { once: true });
+    });
   }
 
   has(end: number): boolean { return this.done || this.received >= end; }

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { restartAndMeasure } from './helpers/d2-restart';
 
 /**
  * Issue #9, PR #181 B7: sovellusvaihdon jälkeen iPhonen D2-konteksti voi soittaa äänettömästi (kello etenee, ääntä ei
@@ -65,12 +66,9 @@ test('D2-sovellusvaihto: paluun jälkeen Soita luo uuden kontekstin ja jatkaa sa
   await background(page, 1000);
   await expect(play).toHaveText(/Soita kappale/);
   const saved = (await hook(page))!.position;
-  await play.click();
-  await expect(play).toHaveText(/Tauko/, { timeout: 30000 });
+  await restartAndMeasure(page, play, saved, 5000);
   expect(await contexts(page)).toEqual({ luotu: 2, suljettu: 1 });
   const after = (await hook(page))!;
-  expect(after.position).toBeGreaterThanOrEqual(saved - 0.05);
-  expect(after.position).toBeLessThan(saved + 1.5);
   expect(after.soitot).toBe(1);
   expect(after.looping).toBe(true);
   await expect.poll(async () => (await hook(page))!.levels, { timeout: 5000 }).toEqual([0.425, 0, 0.39]);

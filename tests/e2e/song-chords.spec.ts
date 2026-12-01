@@ -19,7 +19,9 @@ async function setSongTime(page: Page, seconds: number) {
 }
 
 test('akustisen kappaleen soinnut seuraavat aikajanaa ja tahtiin voi hypätä', async ({page}) => {
-  await page.goto(ACOUSTIC_LINK);
+  // Testi ohjaa aikajanaa itse. MP3-metadatan haku ei kuulu sointukartan kokeeseen.
+  await page.route('**/*.mp3', route => route.abort());
+  await page.goto(ACOUSTIC_LINK, { waitUntil: 'domcontentloaded' });
   await openChart(page);
   const panel=page.locator('.song-chord-panel');
   await expect(panel.getByRole('heading',{name:'Harjoituskartta'})).toBeVisible();
