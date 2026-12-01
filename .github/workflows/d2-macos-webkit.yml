@@ -30,7 +30,7 @@ concurrency:
 jobs:
   d2:
     name: D2 ja varasoitin
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       PLAYWRIGHT_JSON_OUTPUT_FILE: d2-raportti.json
