@@ -1,0 +1,69 @@
+name: QA 225 A2 Linux-WebKit
+on:
+  push:
+    branches: [qa/225-a2-linux-webkit]
+permissions:
+  contents: read
+jobs:
+  tutkimus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with: { node-version: '22.23.5', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Dekooderin vertailu ilman sovellusta
+        run: |
+          git log -2 --format='%H %T %s'
+          node docs/qa/225-a-aanentoisto/purku.mjs "$PWD" chromium webkit | tee purku.log
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const rows = [...readFileSync('purku.log', 'utf8').matchAll(/^(?:kitara|saestys) (\{.*\})$/gm)].map(match => JSON.parse(match[1]));
+          assert.equal(rows.length, 4);
+          for (const row of rows.slice(0, 2)) {
+            assert.equal(row.koko.n, 10184328);
+            assert.equal(row.parasViive, 529);
+          }
+          for (const row of rows.slice(2)) {
+            assert.equal(row.koko.n, 10185984);
+            assert.equal(row.parasViive, -576);
+            assert.equal(row.siirtoChromiumiin.siirto, 0);
+            assert.ok(row.siirtoChromiumiin.e <= 32);
+          }
+          JS
+      - name: Todellinen D2-virhe ja varasoittimen linkki
+        run: |
+          python3 tools/playwright-server.py >/dev/null 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          import { devices, expect, webkit } from '@playwright/test';
+          const browser = await webkit.launch();
+          try {
+            for (const profile of ['Desktop Safari', 'iPhone 13']) {
+              const { defaultBrowserType, ...options } = devices[profile];
+              const page = await browser.newPage(options);
+              await page.goto('http://127.0.0.1:8765/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaali');
+              await page.locator('.song-play').click();
+              await expect(page.getByRole('alert')).toContainText('Soitin ei voi purkaa kappaleen ääntä', { timeout: 30000 });
+              const link = page.locator('a[href*="soitin=vanha"]');
+              await expect(link).toBeVisible();
+              await link.click();
+              await expect(page.locator('.song-player audio')).toHaveCount(3);
+              await page.locator('.song-play').click();
+              await expect(page.locator('.song-play')).toHaveText(/Tauko/, { timeout: 20000 });
+              const time = () => page.locator('.song-player audio').first().evaluate(audio => audio.currentTime);
+              await expect.poll(time, { timeout: 10000 }).toBeGreaterThan(1);
+              console.log(profile, await time(), await page.locator('.song-player audio').evaluateAll(elements => elements.map(audio => ({ muted: audio.muted, ready: audio.readyState }))));
+              await page.close();
+            }
+          } finally { await browser.close(); }
+          JS
+      - name: Kelaus ja mykistys ilman sovellusta
+        if: ${{ !cancelled() }}
+        run: |
+          node docs/qa/225-a-aanentoisto/vanha.mjs "$PWD" webkit
+          node docs/qa/225-a-aanentoisto/mykistys.mjs "$PWD" webkit
