@@ -24,6 +24,7 @@ Lisälöydös: `otelautaopas-beta:91` ei ollut WebKitin aikaraja, kuten #222 luo
 | `32e03ebf` | **#210**: `touch-action: manipulation` vain ohjaimille yhteisessä `paavalikko.css`:ssä, tarkkuus 0. Sivua, tekstiä ja otelaudan pohjaa ei rajata. Sävelverkon lauta esti aiemmin myös nipistyksen (`pan-x pan-y`); nyt nipistys toimii siinäkin |
 | `d30a204b`, `289fe73f`, `17a1b8a8` | **200 %:n teksti** (uusi P1, §3) |
 | `336f8fe4` | Regressiot `vakautus-225.spec.ts`, lisätty WebKit- ja Firefox-listoihin (yksi tiedostonimi kumpaankin) |
+| testin jako | `soinnut-kokonaisuudet` "v0.5 sopii …" kahtia osoitteiden mukaan (§6). Osoitteet, koot, väitteet ja aikaraja ennallaan |
 
 Muut muuttuneet tiedostot ovat generoituja tyylitunnisteita. Sisältöä, ääniä, pedagogiikkaa, tallennusavaimia, URL:eja tai ankkureita ei muutettu. D2-soittimeen ei koskettu.
 
@@ -63,7 +64,8 @@ Aiemmat testit mittasivat vaakavieritystä, eivät luettavuutta. Beta, 320 px / 
 
 - `npm run check`: lint, tyypit, Vitest 836/836, build ei muuta tiedostoja.
 - Koko Chromium-sarja, WebKit-portti ja Firefox: lopullinen CI, ks. PR-kuvaus.
-- macOS-WebKit, koko sarja ilman Riffikaikua (mikrofonilupa): beta 23 kaatunutta, haara 18 (välivaihe `336f8fe4`), ei uusia. Jäljellä: moottorin kaatuminen 2, Safarin sarkainoletus 9 (Linux-WebKit läpi), CDP vain Chromiumissa 6, `song-volume-scales:22` 1 (§7).
+- **Ajo [46713849570](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46713849570) (`f2d422e9`): 15/16 selain- ja tarkistustyötä läpi, WebKit 6/6 kaatui 30 s:n aikarajaan** testissä `soinnut-kokonaisuudet:1631` (phone, 1200 px), jonka #222 nimesi tiukimmaksi. Parimittaus samalla runnerilla, beta ja haara vuorotellen ([ajo 46716647708](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46716647708)): Xeon 8573C beta 27,4–28,3 s, haara 27,7–28,2 s; Xeon 6975P-C beta 21,7–22,5 s, haara 21,8–22,8 s; macOS 4,1 / 4,1 s. **Syy on runnerin konetyyppi, ei muutos.** Aikarajaa ei nostettu eikä ajoa vihreytetty uusinnalla, vaan testi jaettiin kahtia (#222:n ehdotus).
+- macOS-WebKit, koko sarja ilman Riffikaikua (mikrofonilupa): beta 23 kaatunutta, haara 18 (`f2d422e9`, 1428 läpi), ei uusia. Jäljellä: moottorin kaatuminen 2, Safarin sarkainoletus 9 (Linux-WebKit läpi), CDP vain Chromiumissa 6, `song-volume-scales:22` 1 (§7).
 - Firefox, **koko sarja** Linuxissa näennäisellä äänilaitteella (`289fe73f`, [ajo 46498481975](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/46498481975)): 742 läpi, 20 kaatui (ilman äänilaitetta 123). Luokittelu: `page.reload()` 1, liukulukuvertailu 0,00003 px 2, CDP 3, D2 ja sen äänimittaus 5, Kitaraharjoittelijan toistonseuranta 9 (§7).
 - Linux-WebKit, portin ulkopuoliset kahdeksan tiedostoa (sama ajo): 395 läpi, 5 kaatui: moottorin kaatuminen 2, 73 osoitteen aikaraja 2, `responsive:184` 1 (macOS läpi). **`visualizer`, `otelautaopas-beta` ja `navigation` läpi kokonaan.**
 - Mutaatiot: jokaisen korjatun tiedoston palauttaminen betan versioon kaataa vähintään yhden uuden testin. Kiertotesti kaatuu versiolla `289fe73f`.
@@ -85,8 +87,13 @@ Aiemmat testit mittasivat vaakavieritystä, eivät luettavuutta. Beta, 320 px / 
 
 **Fyysiset kokeet, ei tehty:** iPhone/Safari ja Android/Chrome, erityisesti (1) kaksoisnapautus Rytmin, Sointujen, Otelaudan ja Sävelkorvan painikkeissa ja nipistyszoom samoissa kohdissa sekä Sävelverkon laudalla, (2) Takaisin aiheesta etusivulle, (3) etusivu 200 %:n sivuzoomilla ja suurella järjestelmätekstillä, (4) kääntäminen kesken harjoituksen, (5) VoiceOver ja TalkBack, (6) äänet oikealla laitteella. Simulaattorin napautuskoe jäi tekemättä, koska laitelupaa ei annettu.
 
-## 8. Yhteensopivuus
+## 8. Yhteensopivuus ja paketti C
 
-Koeyhdistäminen ilman ristiriitoja: paketti A (`claude/225-a-aanentoisto`), #178 ja #221. #220 korvautuu tällä. Yhdistämisen jälkeen aja `npm run build` (tyylitunnisteet).
+- **C-5** (Ensikeikan kaatuminen): selainmoottorin virhe ilman sovelluskoodia, ei toistu iOS 27.2:n Safarissa (simulaattori). Fyysinen laite avoin.
+- **C-6** (seiskasointu): raja tuli BETA-näkymässä vastaan jo 50 painalluksella 10 sekunnissa, ja näppäimen pohjassa pitäminen voi ylittää sen. Korjattu.
+- **C-1** (vanha JavaScript välimuistissa) on yhä avoin **P0**, eikä sitä tehty tässä: C:n suunnitelma ajoittaa K1:n viimeiseksi A:n ja B:n jälkeen. Tämä paketti muuttaa versioimattomia tiedostoja `assets/visualizer.js` ja `assets/oppimiskartta.js`. Uusi HTML toimii myös niiden vanhojen versioiden kanssa, joten uutta riippuvuutta ei synny, mutta korjaukset näkyvät palaavalle kävijälle vasta välimuistin vanhennuttua (enintään 4 h), ellei K1 kata myös näitä.
+- **C-3** (Rytmi 03:n keskeneräisyysteksti, K3) tehdään vasta tämän jälkeen, koska generoidut sivut ovat samat.
+
+Koeyhdistäminen ilman ristiriitoja: paketti A (#227, `claude/225-a-aanentoisto`), A2 (#228), #178 ja #221. #220 korvautuu tällä. Yhdistämisen jälkeen aja `npm run build` (tyylitunnisteet).
 
 Skriptit: `skriptit/`. Useimmat olettavat palvelimen `python3 tools/playwright-server.py` ja vertailut betan puun portissa 8931.
