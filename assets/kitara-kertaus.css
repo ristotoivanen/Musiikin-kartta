@@ -223,7 +223,7 @@
    sävelten kirjasinkoko sekä nauhojen ja kielten yhteinen geometria säilyvät. */
 @media (max-width: 430px) {
   .recap-neck-section {
-    margin-inline: calc(-1 * min(.625rem, 3.125vw));
+    margin-inline: calc(-1 * min(.625rem, 10px));
     padding-inline: 8px;
   }
 }
