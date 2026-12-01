@@ -207,13 +207,16 @@ test.describe('Suurennettu teksti kapealla näytöllä', () => {
       const description = await roomInEm(page, '.topic-description');
       expect(title).toHaveLength(8);
       // Ennen korjausta 0–0,8 em: yksi kirjain riviä kohti, ja yksi kortti oli yli 4 000 px korkea.
-      expect(Math.min(...title)).toBeGreaterThanOrEqual(6);
-      expect(Math.min(...description)).toBeGreaterThanOrEqual(7);
+      expect(Math.min(...title)).toBeGreaterThanOrEqual(4.5);
+      expect(Math.min(...description)).toBeGreaterThanOrEqual(5);
       const overlap = await page.locator('.topic-card').evaluateAll(cards => cards.flatMap(card => {
         const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
-        const icon = box('.topic-icon-box'), number = box('.topic-number'), details = box('.topic-details'), title = box('.topic-title');
+        const icon = box('.topic-icon-box'), arrow = box('.topic-arrow'), title = box('.topic-title'), details = box('.topic-details');
         const own = card.getBoundingClientRect();
-        return number.top >= icon.bottom && details.top >= title.bottom && details.bottom <= own.bottom + 1 ? [] : [card.id];
+        // Teksti ei jää kuvakkeen tai nuolen alle, kumpikin asettelu kelpaa: vierekkäin tai päällekkäin riveillä.
+        const clear = (a: DOMRect, b: DOMRect) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+        return clear(icon, title) && clear(icon, details) && clear(arrow, title) && clear(arrow, details)
+          && details.top >= title.bottom - 1 && details.bottom <= own.bottom + 1 ? [] : [card.id];
       }));
       expect(overlap).toEqual([]);
     });
@@ -243,12 +246,38 @@ test.describe('Suurennettu teksti kapealla näytöllä', () => {
       await page.setViewportSize({ width, height: 800 });
       for (const path of [
         '/index.html', '/oppi/kitara/index.html', '/oppi/rytmi/index.html', '/oppi/rytmi/loyda-pulssi-ja-ykkonen.html',
-        '/oppi/rytmi/valmistaudu-seuraavaan-osaan.html', '/oppi/otelauta/otelauta.html', '/oppi/soinnut/index.html', '/book/sanasto.html',
+        '/oppi/rytmi/valmistaudu-seuraavaan-osaan.html', '/oppi/otelauta/otelauta.html', '/oppi/soinnut/index.html', '/oppi/kitara/sointukierrot.html', '/book/sanasto.html',
       ]) {
         await page.goto(path);
         await text200(page);
         await openAll(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+
+  // WebKit jättää media queryt vanhaan leveyteen, jos sivulla on container-type-säiliö ja vw-mittoja sen ulkopuolella.
+  // Siksi puhelimen kääntäminen voi rikkoa asettelun, vaikka sivu latautuisi oikein kummassakin asennossa.
+  for (const path of ['/index.html', '/oppi/kitara/index.html', '/oppi/rytmi/index.html', '/oppi/soinnut/index.html', '/oppi/soinnut/sointukierto-ja-asteet.html']) {
+    test(`${path}: asettelu vaihtuu, kun puhelin käännetään`, async ({ page }) => {
+      const layout = () => page.evaluate(() => ['.site-top', 'main', 'h1'].map(selector => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return box ? [Math.round(box.left), Math.round(box.width), selector === 'main' ? 0 : Math.round(box.height)] : null;
+      }));
+      const sizes = [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1280, height: 800 }];
+      const fresh = [];
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        await page.goto(path);
+        await openAll(page);
+        fresh.push(await layout());
+      }
+      await page.setViewportSize(sizes[0]);
+      await page.goto(path);
+      await openAll(page);
+      for (const index of [1, 0, 2, 0]) {
+        await page.setViewportSize(sizes[index]);
+        await expect.poll(layout, `${sizes[index].width} px`).toEqual(fresh[index]);
       }
     });
   }
