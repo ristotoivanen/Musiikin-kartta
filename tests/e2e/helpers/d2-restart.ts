@@ -31,7 +31,7 @@ export async function restartAndMeasure(page: Page, play: Locator, saved: number
   });
   await expect.poll(measurement, { message: 'D2 restart must schedule playback and reach the scheduled time' }).not.toBeNull();
   const result = (await measurement())!;
-  await test.info().attach('D2 restart', { body: JSON.stringify(result), contentType: 'application/json' });
+  await test.info().attach('D2 restart', { body: JSON.stringify({ saved, ...result }), contentType: 'application/json' });
   expect(Math.abs(result.offset - saved), 'D2 restart must start at the saved offset').toBeLessThan(0.001);
   expect(result.latencyMs, 'D2 restart must schedule timely playback after the click').toBeLessThan(maxLatencyMs);
 }

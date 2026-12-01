@@ -148,8 +148,8 @@ describe('D2: Soita-painalluksen resume() aikarajalla', () => {
     await vi.advanceTimersByTimeAsync(RESUME_TIMEOUT_MS - 1);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(2);
+    expect(done, 'resume() must settle when its deadline expires').toBe(true);
     await pending;
-    expect(done).toBe(true);
     await expect(resumeContext(fakeContext({ resumeFails: new Error('estetty') }).context)).resolves.toBeUndefined();
   });
 });
