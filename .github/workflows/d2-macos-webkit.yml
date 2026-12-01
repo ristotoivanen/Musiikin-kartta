@@ -1,24 +1,8 @@
-name: Äänentoisto (macOS-WebKit)
+name: QA 225 A2 macOS-WebKit Intel
 
 on:
-  pull_request:
-    branches: [beta]
-    paths:
-      - '.github/workflows/d2-macos-webkit.yml'
-      - 'playwright.regressio-d2-macos.config.ts'
-      - 'kitaraharjoittelija.html'
-      - 'harjoittelija/**'
-      - 'functions/**'
-      - 'assets/harjoittelija/**'
-      - 'assets/audio/**'
-      - 'tests/e2e/song-*.spec.ts'
-      - 'tests/e2e/helpers/**'
-      - 'tests/e2e/fixtures/**'
-      - 'tools/playwright-server.py'
-      - 'package*.json'
-  workflow_dispatch:
   push:
-    branches: [codex/225-a2-macos-webkit]
+    branches: [qa/225-a2-macos-intel]
 
 permissions:
   contents: read
@@ -30,7 +14,7 @@ concurrency:
 jobs:
   d2:
     name: D2 ja varasoitin
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       PLAYWRIGHT_JSON_OUTPUT_FILE: d2-raportti.json
