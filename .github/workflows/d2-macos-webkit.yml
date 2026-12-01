@@ -56,6 +56,7 @@ jobs:
         run: npx playwright test -c playwright.regressio-d2-macos.config.ts --forbid-only --reporter=list,json,html
         env:
           PLAYWRIGHT_HTML_OPEN: never
+          DEBUG: pw:webserver
       - name: Säilytä raportti ja epäonnistumisten tracet
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

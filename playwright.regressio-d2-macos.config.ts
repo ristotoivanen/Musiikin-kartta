@@ -15,9 +15,9 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {
-    command: 'python3 tools/playwright-server.py',
-    url: 'http://127.0.0.1:8765',
+    command: 'python3 -u tools/playwright-server.py',
+    port: 8765,
     reuseExistingServer: false,
-    stderr: 'ignore',
+    stderr: 'pipe',
   },
 });
