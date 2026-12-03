@@ -168,3 +168,34 @@ test('D2: latauksen aikana tehdyt miksaus- ja loop-muutokset säilyvät käynnis
     releaseTracks();
   }
 });
+
+test('sointukartan tahtimerkinnät täyttävät WCAG AA:n kontrastin myös nykyisessä tahdissa', async ({ page }) => {
+  await page.goto('/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-akustinen');
+  await page.locator('details.song-chart-collapse > summary').click();
+  const panel = page.locator('.song-chord-panel');
+  // Akustisen version kertosäkeessä on basson kulun selitys (small), jotta myös sen kontrasti mitataan.
+  await panel.getByRole('combobox', { name: 'Harjoiteltava osa' }).selectOption('chorus1');
+  await expect(panel.locator('.song-measure small')).toHaveCount(1);
+  const noted = await panel.locator('.song-measure').evaluateAll(measures => measures.findIndex(m => m.querySelector('small')));
+  expect(noted).toBeGreaterThan(0);
+  const ratios = () => page.evaluate(() => {
+    const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+    const lum = (c: number[]) => c.slice(0, 3).reduce((sum, v, i) => {
+      const x = v / 255, l = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      return sum + [0.2126, 0.7152, 0.0722][i] * l;
+    }, 0);
+    const background = (e: Element) => { for (let x: Element | null = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c.length < 4 || c[3] > 0) return c; } return [0, 0, 0]; };
+    return [...document.querySelectorAll('.song-measure .song-measure-number, .song-measure small')].map(e => {
+      const [a, b] = [lum(rgb(getComputedStyle(e).color)), lum(background(e))].sort((x, y) => y - x);
+      return { active: !!e.closest('.song-measure.active'), small: e.tagName === 'SMALL', ratio: (a + 0.05) / (b + 0.05) };
+    });
+  });
+  for (const bar of [0, noted]) {
+    await panel.locator('.song-measure').nth(bar).click();
+    await expect(panel.locator('.song-measure').nth(bar)).toHaveAttribute('aria-pressed', 'true');
+    const measured = await ratios();
+    expect(measured.some(r => r.active)).toBe(true);
+    expect(measured.some(r => r.small)).toBe(true);
+    for (const r of measured) expect(r.ratio, JSON.stringify(r)).toBeGreaterThanOrEqual(4.5);
+  }
+});
