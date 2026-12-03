@@ -11,9 +11,14 @@ const FULL = {
   acoustic: ROOT + 'yksi-sointu-kaksi-askelta-akustinen/yksi-sointu-kaksi-askelta-akustinen-kokonainen.mp3',
 };
 
-/** Ei oikeaa äänentoistoa: play- ja pause-kutsut lasketaan raidoittain. */
+/** Valmiit testiraidat: play- ja pause-kutsut lasketaan ilman oikeaa äänentoistoa. */
 async function mockPlayback(page: Page) {
   await page.addInitScript(() => {
+    // Oikea play() käynnistäisi datan haun. Valetoisto tarvitsee valmiin raidan
+    // myös kylmällä välimuistilla. Kylmäkäynnistyksen testaa song-start-readiness.
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true, get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+    });
     HTMLMediaElement.prototype.play = function () {
       this.dataset.playCount = String(Number(this.dataset.playCount ?? '0') + 1);
       return Promise.resolve();
