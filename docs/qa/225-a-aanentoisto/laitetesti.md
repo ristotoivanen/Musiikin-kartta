@@ -90,6 +90,31 @@ Merkitse jokaiselle riville **PASS / FAIL / EI TESTATTU**. ★ = pakollinen julk
 | E1 ★ | Vaimenna kitara ja soita mukana säkeistö ja kertosäe molemmista versioista. | Tempo, soinnut ja sointunäyttö vastaavat kuultua. Näyttö ei häiritsevästi jäljessä tai edellä. | |
 | E2 | Sama Bluetooth-kuulokkeilla. | Kirjaa, kuinka paljon näyttö poikkeaa kuullusta. | |
 
+## F. Firefox työpöydällä, oikea äänilaite
+
+Tausta (#225 A2, 3.12.2026): Linux-CI:n näennäisellä äänilaitteella (PulseAudio null-sink) Firefox 142:n `resume()` kesti 2 064–2 066 ms,
+kun D2:n palautus sallii 2 000 ms. Oikealla äänilaitteella viivettä ei ole mitattu. Tee koe Firefoxin uusimmalla versiolla macOS:llä ja
+mahdollisuuksien mukaan Windowsilla tai Linuxilla. Kirjaa käyttöjärjestelmä, Firefoxin versio ja äänilaite.
+
+| Koe | Tee näin | Hyväksy kun | Tulos |
+| --- | --- | --- | --- |
+| F1 ★ ❄ | Avaa kappalelinkki ja paina Soita. | Ääni alkaa ennen koko latausta, eikä viestiä "Ääni ei käynnistynyt" näy. | |
+| F2 ★ | Mittaa samalla välilehdellä kehittäjätyökalujen konsolissa (Cmd/Ctrl+Alt+K) liitteen koodilla. | Jokainen `resumeMs` < 2 000 ja `etenee` vähintään 150. Kirjaa luvut. | |
+| F3 ★ | Soita, tauko, kelaa, looppi, mykistykset (A3, A5, A6, A8). | Kuten A-osassa. | |
+| F4 ★ | Soita, siirry toiseen välilehteen 20 s, palaa ja paina Soita. Vaihda sitten äänilaite (esim. kuulokkeet) kesken soiton ja paina Tauko ja Soita. | Toisto ei ala itsestään. Yksi painallus jatkaa samasta kohdasta. Jos näkyy "Ääntä ei saatu palautettua", seuraava painallus soittaa samasta kohdasta. Kirjaa viesti. | |
+
+Liite F2 (ei ääntä: vahvistus 0):
+
+```js
+const c = new AudioContext(); await c.resume(); const g = c.createGain(); g.gain.value = 0;
+const o = c.createOscillator(); o.connect(g); g.connect(c.destination); o.start();
+const odota = ms => new Promise(r => setTimeout(r, ms)); const tulos = [];
+for (let i = 0; i < 5; i++) { await odota(500); await c.suspend(); const t = performance.now(); await c.resume();
+  const resumeMs = Math.round(performance.now() - t), k = c.currentTime; await odota(300);
+  tulos.push({ resumeMs, etenee: Math.round((c.currentTime - k) * 1000) }); }
+console.table(tulos); c.close();
+```
+
 ## Päätös
 
 | | iPhone | Android |
