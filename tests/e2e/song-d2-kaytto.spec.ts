@@ -131,3 +131,40 @@ test('D2: MP3-lataus kesken toiston ja mykistettynä ei muuta soittimen tilaa', 
   expect(after.levels).toEqual([0.85, 0, 0]);
   await expect(player.getByRole('button', { name: '■ Tauko' })).toBeVisible();
 });
+
+test('D2: latauksen aikana tehdyt miksaus- ja loop-muutokset säilyvät käynnistyksessä', async ({ page }) => {
+  let releaseTracks!: () => void;
+  const held = new Promise<void>(resolve => { releaseTracks = resolve; });
+  await page.route('**/*-normaali-*.mp3', async route => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto('/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaali');
+    const button = page.locator('.song-play');
+    const guitar = page.getByLabel('Kitara kuuluu');
+    const vocals = page.getByLabel('Laulu kuuluu');
+    const loop = page.getByLabel('Soita looppina');
+    const volume = page.getByRole('slider', { name: 'Äänenvoimakkuus' });
+
+    await button.click();
+    await expect(button).toHaveText(/Peruuta lataus/);
+    await guitar.uncheck();
+    await guitar.check();
+    await guitar.uncheck();
+    await vocals.uncheck();
+    await volume.fill('25');
+    await volume.fill('50');
+    await loop.check();
+    releaseTracks();
+
+    await expect(button).toHaveText(/Tauko/, { timeout: 30000 });
+    await levelsEventually(page, [0.425, 0, 0]);
+    await page.getByRole('slider', { name: 'Siirry kappaleessa' }).fill('211.5');
+    await expect.poll(async () => (await hook(page))!.position, { timeout: 15000 }).toBeGreaterThan(211);
+    await expect.poll(async () => (await hook(page))!.position, { timeout: 15000 }).toBeLessThan(3);
+    expect((await hook(page))!.playing).toBe(true);
+  } finally {
+    releaseTracks();
+  }
+});

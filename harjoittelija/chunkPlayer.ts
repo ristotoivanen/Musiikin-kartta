@@ -1,5 +1,5 @@
 /**
- * D2-kokeilu (issue #9): kappaleen kolme raitaa puretaan 10 s:n paloina ja soitetaan kiinteästä AudioBuffer-altaasta.
+ * D2 (issue #9): kappaleen kolme raitaa puretaan 10 s:n paloina ja soitetaan kiinteästä AudioBuffer-altaasta.
  *
  * D1 (bufferPlayer.ts) piti koko version purettuna (244–269 Mt). WebKit ei myöskään vapauta AudioBufferia, joka on
  * ollut soitetun AudioBufferSourceNoden puskurina, ennen AudioContextin sulkemista (mitattu, docs/qa/…/paatosloki.md).
@@ -48,8 +48,8 @@ export interface ChunkPlayerOptions {
   /** Purkuun käytettävä konteksti, jos MP3:n näytetaajuus poikkeaa soittokontekstista. */
   decoderFor?: (sampleRate: number) => Pick<PlayerContext, 'decodeAudioData'>;
   /**
-   * KOKEILU (ensilataus): raidat luetaan virtana ja toisto voi alkaa ennen koko tiedoston latausta (progressiveLoad.ts).
-   * Oletuksena pois: koko tiedosto ladataan ensin kuten hyväksytyssä D2:ssa.
+   * Raidat luetaan virtana ja toisto voi alkaa ennen koko tiedoston latausta (progressiveLoad.ts).
+   * Oletuksena pois: koko tiedosto ladataan ensin.
    */
   progressive?: boolean;
   /** Odotusväli aloitussäännön tarkistukselle (testit). */
@@ -57,14 +57,16 @@ export interface ChunkPlayerOptions {
 }
 
 /** Raidan tavut ja kehysrakenne. Virtalatauksessa ready() odottaa, että tavut [0, end) ovat saapuneet. */
-interface TrackData { bytes: Uint8Array; layout: Mp3Layout; ready?: (end: number) => Promise<void>; has?: (end: number) => boolean }
+interface TrackData { bytes: Uint8Array; layout: Mp3Layout; ready?: (end: number, signal?: AbortSignal) => Promise<void>; has?: (end: number) => boolean }
 interface Slot {
   buffers: Record<BufferTrack, AudioBuffer>;
   gen: number; start: number; length: number;
   ready: boolean; filling: boolean; users: number; used: number;
 }
 interface Scheduled { slot: Slot; frame: number; timelineStart: number; length: number; sources: AudioBufferSourceNode[]; done: boolean }
-interface Session { id: number; items: Scheduled[]; nextFrame: number | null; nextTimeline: number; ending: boolean }
+interface Session { id: number; items: Scheduled[]; nextFrame: number | null; nextTimeline: number; ending: boolean;
+  /** Seuraavan palan tavut eivät ole vielä saapuneet (virtalataus): istuntoa pumpataan uudelleen, kun ne ovat. */
+  byteWait?: AbortController }
 interface Pending { gen: number; start: number; length: number; promise: Promise<Slot | null> }
 
 export class ChunkSongPlayer {
@@ -243,16 +245,17 @@ export class ChunkSongPlayer {
   /** Peruu kesken olevan latauksen tai ensimmäisen palan purun. */
   cancel() {
     if (this.state !== 'ladataan' && this.state !== 'puretaan') return;
-    this.loadToken++;
-    this.controller?.abort();
-    this.controller = null;
-    this.record('peruttu');
-    this.setState('tyhja');
+    this.release();
   }
 
   /** Pysäyttää toiston ja unohtaa version (versionvaihto). Allas säilyy uudelleenkäyttöä varten. */
   release() {
-    this.cancel();
+    if (this.controller) {
+      this.loadToken++;
+      this.controller.abort();
+      this.controller = null;
+      this.record('peruttu');
+    }
     this.stopSession();
     this.abortStreams();
     this.setWaiting(false);
@@ -375,7 +378,7 @@ export class ChunkSongPlayer {
   }
 
   /**
-   * KOKEILU (ensilataus): käynnistää raitojen virtalatauksen ja palauttaa rakenteen heti, kun alkutavut riittävät
+   * Käynnistää raitojen virtalatauksen ja palauttaa rakenteen heti, kun alkutavut riittävät
    * ennustukseen. Jos ennustus ei ole varma (tai virtaa ei ole), raita ladataan kokonaan ennen jäsennystä.
    */
   private async loadProgressive(urls: Record<BufferTrack, string>, controller: AbortController, started: number): Promise<Record<BufferTrack, TrackData>> {
@@ -411,7 +414,7 @@ export class ChunkSongPlayer {
       }
       progressive.useLayout(layout);
       if (progressive.error) throw progressive.error;
-      return [track, { bytes: progressive.bytes, layout, ready: (end: number) => progressive.waitForBytes(end), has: (end: number) => progressive.has(end) }] as const;
+      return [track, { bytes: progressive.bytes, layout, ready: (end: number, signal?: AbortSignal) => progressive.waitForBytes(end, signal), has: (end: number) => progressive.has(end) }] as const;
     }));
     return Object.fromEntries(entries) as Record<BufferTrack, TrackData>;
   }
@@ -546,14 +549,11 @@ export class ChunkSongPlayer {
     const started = this.now();
     try {
       const decoder = this.decoder();
-      // Virtalataus: odotetaan palan tavut. Toisto ilmoittaa odotuksesta, jos tavuja ei vielä ole.
-      const plans = BUFFER_TRACKS.map(track => planSegment(data[track].layout, start, length, this.decoderDelay ?? 0));
-      const ends = plans.map((plan, i) => planEnd(data[BUFFER_TRACKS[i]].layout, plan.endFrame));
-      if (BUFFER_TRACKS.some((track, i) => data[track].has && !data[track].has!(ends[i]))) {
-        if (this.session) this.setWaiting(true);
-        try { await Promise.all(BUFFER_TRACKS.map((track, i) => data[track].ready?.(ends[i]))); }
+      // Latauksen ensimmäinen pala odottaa tavujaan tässä. Soiva istunto odottaa ne jo ennen paikan varaamista (awaitBytes).
+      const missing = this.missingBytes(data, start, length);
+      if (missing) {
+        try { await missing(); }
         catch (error) { if (gen !== this.gen) { slot.filling = false; slot.gen = -1; return null; } throw error; }
-        if (this.session) this.setWaiting(false);
       }
       const decoded = await Promise.all(BUFFER_TRACKS.map(async track => {
         const { bytes, layout } = data[track];
@@ -585,14 +585,47 @@ export class ChunkSongPlayer {
     }
   }
 
-  /** Ajastaa paloja, kunnes ääntä on LOOKAHEAD_SECONDS valmiina. Vain yksi kierros kerrallaan. */
+  /** Palan puuttuvien tavujen odotus tai null, jos kaikkien raitojen tavut ovat jo saapuneet. */
+  private missingBytes(data: Record<BufferTrack, TrackData>, start: number, length: number): ((signal?: AbortSignal) => Promise<unknown>) | null {
+    const ends = BUFFER_TRACKS.map(track =>
+      planEnd(data[track].layout, planSegment(data[track].layout, start, length, this.decoderDelay ?? 0).endFrame));
+    if (BUFFER_TRACKS.every((track, i) => data[track].has?.(ends[i]) ?? true)) return null;
+    return signal => Promise.all(BUFFER_TRACKS.map((track, i) => data[track].ready?.(ends[i], signal)));
+  }
+
+  /**
+   * Virtalataus: odotetaanko kohdasta start alkavan palan tavuja. Odotus ei pidä pumppua eikä allaspaikkaa varattuna,
+   * joten kelaus jo ladattuun kohtaan soi heti. Vain odottanut istunto jatkaa (tai kaatuu) odotuksen päätyttyä.
+   */
+  private awaitBytes(session: Session, start: number): boolean {
+    const data = this.data, gen = this.gen;
+    const covers = (p: { gen: number; start: number; length: number }) => p.gen === gen && start >= p.start && start < p.start + p.length;
+    if (!data || this.slots.some(slot => slot.ready && covers(slot)) || this.pending.some(covers)) return false;
+    const missing = this.missingBytes(data, start, Math.min(this.segmentLength, this.length - start));
+    if (!missing) return false;
+    const wait = new AbortController();
+    session.byteWait = wait;
+    this.setWaiting(true);
+    missing(wait.signal).then(() => {
+      if (this.session !== session) return;
+      session.byteWait = undefined;
+      this.setWaiting(false);
+      void this.pump();
+    }, error => { if (this.session === session) this.fail(error); });
+    return true;
+  }
+
+  /**
+   * Ajastaa istunnon paloja, kunnes ääntä on LOOKAHEAD_SECONDS valmiina. Vain yksi kierros kerrallaan. Hylätyn istunnon
+   * (kelaus, tauko, versionvaihto) kesken jäänyt purku ei ajasta mitään, eikä sen virhe pysäytä uutta toistoa.
+   */
   private async pump() {
     if (this.pumping) { this.pumpQueued = true; return; }
+    const session = this.session;
+    if (!session) return;
     this.pumping = true;
     try {
-      for (;;) {
-        const session = this.session;
-        if (!session || session.ending) return;
+      while (!session.ending && !session.byteWait) {
         if (session.nextFrame !== null && session.nextFrame / this.context.sampleRate - this.context.currentTime >= LOOKAHEAD_SECONDS) return;
         let start = session.nextTimeline;
         if (start >= this.length) {
@@ -600,19 +633,25 @@ export class ChunkSongPlayer {
             session.ending = true;
             // Loopin alku valmiiksi, jotta loopin kytkeminen aivan lopussa ei jätä purkuaikaista taukoa.
             this.obtain(0).catch(() => this.record('alku-esipurku-virhe'));
+            this.endIfFinished(session);
             return;
           }
           start = 0;
         }
+        if (this.awaitBytes(session, start)) return;
         const slot = await this.obtain(start);
         if (this.session !== session) return;
         if (!slot) { this.record('allas-taynna'); return; }
         // Loop kytkettiin pois purun aikana: loopin alkua ei enää ajasteta.
-        if (start === 0 && session.nextTimeline >= this.length && !this.looping) { session.ending = true; return; }
+        if (start === 0 && session.nextTimeline >= this.length && !this.looping) {
+          session.ending = true;
+          this.endIfFinished(session);
+          return;
+        }
         this.schedule(session, slot, start);
       }
     } catch (error) {
-      this.fail(error);
+      if (this.session === session) this.fail(error);
     } finally {
       this.pumping = false;
       if (this.pumpQueued) { this.pumpQueued = false; void this.pump(); }
@@ -673,26 +712,37 @@ export class ChunkSongPlayer {
     // Viimeksi soinut pala jää aikajanan laskentaa varten, vanhemmat poistetaan.
     const index = session.items.indexOf(item);
     if (index > 0) session.items.splice(0, index);
-    if (session.ending && session.items[session.items.length - 1] === item) {
-      this.stopSession();
-      this.offset = this.duration;
-      this.record('loppu');
-      this.onEnded?.();
-      return;
-    }
-    void this.pump();
+    if (!this.endIfFinished(session)) void this.pump();
+  }
+
+  /**
+   * Kappale päättyy, kun viimeinen ajastettu pala on soinut eikä uutta ajasteta. Viimeinen pala voi soida loppuun jo
+   * ennen kuin lopetus on päätetty (loop pois aivan lopussa), joten tämä tarkistetaan myös lopetusta päätettäessä.
+   */
+  private endIfFinished(session: Session): boolean {
+    if (this.session !== session || !session.ending || !session.items[session.items.length - 1]?.done) return false;
+    this.stopSession();
+    this.offset = this.duration;
+    this.record('loppu');
+    this.onEnded?.();
+    return true;
   }
 
   private stopSession() {
     const session = this.session;
     this.session = null;
+    session?.byteWait?.abort();
     this.setWaiting(false);
     if (this.timer !== null) { this.clearIntervalImpl(this.timer); this.timer = null; }
     for (const item of session?.items ?? []) this.stopItem(item);
   }
 
   private fail(error: unknown) {
+    // Kohta säilyy, jotta uusi yritys jatkaa siitä, missä ääni katkesi.
+    const at = this.position();
     this.stopSession();
+    this.abortStreams();
+    this.offset = at;
     this.error = error instanceof Error ? error.message : String(error);
     this.record('virhe', { message: this.error });
     this.setState('virhe');

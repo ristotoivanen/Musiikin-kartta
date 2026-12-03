@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, RECOVERY_TIMEOUT_MS, clockAdvances, recoverContext } from '../harjoittelija/contextClock';
+import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, RECOVERY_TIMEOUT_MS, RESUME_TIMEOUT_MS, clockAdvances, recoverContext, resumeContext } from '../harjoittelija/contextClock';
 
 describe('D2: kontekstin kellon seuranta (lukituksen jälkeinen pysähdys, PR #92 D6)', () => {
   it('yksi näyte tai liian lyhyt väli antaa unknown', () => {
@@ -125,5 +125,31 @@ describe('D2: kontekstin palautus suspend → resume', () => {
     expect(await clockAdvances(() => ctx, { ms: 300, now: () => wall, wait: tick })).toBe(true);
     const frozen = async (ms: number) => { wall += ms; };
     expect(await clockAdvances(() => ctx, { ms: 300, now: () => wall, wait: frozen })).toBe(false);
+  });
+});
+
+describe('D2: Soita-painalluksen resume() aikarajalla', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('kutsuu resume()a heti samassa eleessä ja odottaa sen valmistumista', async () => {
+    const { context, calls } = fakeContext();
+    context.state = 'suspended';
+    const pending = resumeContext(context);
+    expect(calls).toEqual(['resume']);
+    await pending;
+    expect(context.state).toBe('running');
+  });
+
+  it('ratkeamaton resume() ei jätä Soita-painallusta odottamaan, eikä hylätty resume() heitä', async () => {
+    vi.useFakeTimers();
+    const hanging = fakeContext({ hang: 'resume' });
+    let done = false;
+    const pending = resumeContext(hanging.context).then(() => { done = true; });
+    await vi.advanceTimersByTimeAsync(RESUME_TIMEOUT_MS - 1);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(done, 'resume() must settle when its deadline expires').toBe(true);
+    await pending;
+    await expect(resumeContext(fakeContext({ resumeFails: new Error('estetty') }).context)).resolves.toBeUndefined();
   });
 });
