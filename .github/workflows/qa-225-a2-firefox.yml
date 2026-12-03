@@ -22,10 +22,10 @@ jobs:
           sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
           pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
       - name: Kellon eteneminen suspend/resume-kierroksen jälkeen
-        run: node qa225a2/kello.mjs firefox chromium
+        run: node qa225a2/kello.mjs firefox chromium firefox
       - name: Kappaletestit Firefoxissa
         if: ${{ !cancelled() }}
-        run: npx playwright test -c qa225a2/playwright.firefox.config.ts --workers=1 --reporter=list,json --output=ff-tulokset > qa225a2/tulos.json || true
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225a2/tulos.json npx playwright test -c qa225a2/playwright.firefox.config.ts --workers=1 --reporter=list,json --output=ff-tulokset || true
       - name: Kaatuneiden virheet ja ilmoitukset
         if: ${{ !cancelled() }}
         run: |
