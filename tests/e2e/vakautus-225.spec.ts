@@ -77,6 +77,32 @@ test.describe('Osoitteen päivitysraja (#222, havainto 2)', () => {
     await expect(page).toHaveURL(/toonikka=C/);
     expect(await page.evaluate(() => (window as unknown as { __url: { calls: number } }).__url.calls)).toBe(1);
   });
+
+  for (const view of ['asteikot', 'oktaavit', 'soinnut']) {
+    test(`Perus-tasolle siirtyminen tallentaa näkyvän valinnan kerran (${view})`, async ({ page }) => {
+      await blockUrlUpdates(page);
+      await page.goto(`/otelautaopas-beta.html?toonikka=A%E2%99%AD&asteikko=dorian&taso=laaja#${view}`);
+      const basic = page.getByRole('button', { name: 'Perus', exact: true });
+      const advanced = page.getByRole('button', { name: 'Laaja', exact: true });
+      const root = page.locator('#beta-roots button[data-root="7"]');
+      await expect(advanced).toHaveAttribute('aria-pressed', 'true');
+      await setBlocked(page, false);
+
+      await basic.click();
+      await expect(basic).toHaveAttribute('aria-pressed', 'true');
+      await expect(root).toHaveAttribute('aria-pressed', 'true');
+      const url = new URL(page.url());
+      expect(url.hash).toBe(`#${view}`);
+      expect(url.searchParams.get('toonikka')).toBe('G');
+      expect(url.searchParams.get('asteikko')).toBe('mp');
+      expect(url.searchParams.has('taso')).toBe(false);
+      expect(await page.evaluate(() => (window as unknown as { __url: { calls: number } }).__url.calls)).toBe(1);
+
+      await page.reload();
+      await expect(basic).toHaveAttribute('aria-pressed', 'true');
+      await expect(root).toHaveAttribute('aria-pressed', 'true');
+    });
+  }
 });
 
 test.describe('Paluu etusivun aihekorttiin (#222, havainto 3)', () => {
