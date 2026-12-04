@@ -1627,11 +1627,16 @@ test.describe('Ydinopinnot v0.5 + sointuasteet ja vihjeet', () => {
     });
   }
 
-  for (const width of [320, 360, 375, 390, 768, 1200]) {
-    test(`v0.5 sopii ${width} px:iin myös 200 % tekstillä ja avattu ⓘ ei siirrä päätoimintoja`, async ({ page }) => {
+  // Kaksi testiä leveyttä kohti: yhtenä testinä Linux-WebKit vei hitaalla runnerilla 28 s / 30 s myös
+  // muuttamattomalla betalla (#225, docs/qa/vakautus-225-b). Osoitteet, koot ja väitteet ovat samat.
+  const ydinUrls = {
+    'aihesivulla': [topicPath + '#ydinopinnot', ...ydinPages.map(([slug]) => topicPath + '#valinta-' + slug)],
+    'omilla sivuilla': ydinPages.map((_, index) => ydinPath(index)),
+  };
+  for (const width of [320, 360, 375, 390, 768, 1200]) for (const [place, urls] of Object.entries(ydinUrls)) {
+    test(`v0.5 sopii ${width} px:iin myös 200 % tekstillä ja avattu ⓘ ei siirrä päätoimintoja ${place}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      const inline = ydinPages.map(([slug]) => topicPath + '#valinta-' + slug);
-      for (const url of [topicPath + '#ydinopinnot', ...inline, ...ydinPages.map((_, index) => ydinPath(index))]) {
+      for (const url of urls) {
         await page.goto(url);
         for (const size of ['100%', '200%']) {
           await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);

@@ -244,7 +244,7 @@ h3 {
   transform: translate(-50%, -50%);
   padding: 0;
   user-select: none;
-  touch-action: pan-x pan-y;
+  touch-action: manipulation; /* Lauta on täynnä painikkeita: pan-x pan-y esti nipistyszoomauksen koko laudalla (#210). */
   -webkit-tap-highlight-color: transparent;
 }
 .fret-note:before {

@@ -10,6 +10,21 @@
       if (!link?.matches('.topic-card, .study-choice')) return;
       link.focus({ preventScroll: true });
       link.scrollIntoView({ block: 'nearest' });
+      return link;
+    }
+
+    // WebKit voi vierittää osoitteen ankkuriin vielä kortin palauttamisen jälkeen (noin 60 ms), jolloin
+    // fokusoitu kortti jäisi näkymän ulkopuolelle. Kortti pidetään hetken näkyvissä, kunnes käyttäjä koskee sivuun.
+    function keepVisible(link) {
+      const inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+      const onScroll = () => { if (document.activeElement === link) link.scrollIntoView({ block: 'nearest' }); };
+      const stop = () => {
+        window.removeEventListener('scroll', onScroll);
+        inputs.forEach(type => window.removeEventListener(type, stop, true));
+      };
+      window.addEventListener('scroll', onScroll);
+      inputs.forEach(type => window.addEventListener(type, stop, true));
+      setTimeout(stop, 1000);
     }
 
     // Selaimen paluu löytää lähtökohdan myös, kun URL:ssa on jonkin toisen aiheen ankkuri.
@@ -17,7 +32,10 @@
     window.addEventListener('pageshow', event => {
       const returning = event.persisted || navigation?.type === 'back_forward';
       const entry = returning ? history.state?.returnTopic : null;
-      requestAnimationFrame(() => focusEntry(entry ?? (onMap ? location.hash.slice(1) : '')));
+      requestAnimationFrame(() => {
+        const link = focusEntry(entry ?? (onMap ? location.hash.slice(1) : ''));
+        if (entry && link) keepVisible(link);
+      });
     });
     if (onMap) window.addEventListener('hashchange', () => focusEntry(location.hash.slice(1)));
 

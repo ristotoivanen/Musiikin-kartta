@@ -25,7 +25,7 @@
 
 /* Harjoituskortti */
 .otelauta-harjoitus {
-  --kortin-reuna: 1rem;
+  --kortin-reuna: min(1rem, 16px);
   margin: 1.1rem 0;
   padding: .85rem var(--kortin-reuna) 1rem;
   border-inline-start: .22rem solid var(--gold);
@@ -46,7 +46,7 @@
 .otelauta-harjoitus.study-knoppi-host .study-knoppi-sisalto { width: 100%; }
 .otelauta-johdanto {
   margin: .5rem 0 .7rem;
-  padding: .6rem .8rem;
+  padding: .6rem min(.8rem, 12.8px);
   border-inline-start: 3px solid #9fe4c3;
   border-radius: 0 .5rem .5rem 0;
   background: var(--bg);
@@ -57,7 +57,7 @@
 
 .otelauta-harjoitus button {
   min-height: 44px;
-  padding: .45rem .95rem;
+  padding: .45rem min(.95rem, 15.2px);
   border: 1px solid #71638c;
   border-radius: .55rem;
   background: #2d2444;
@@ -247,6 +247,10 @@
   .study-inline-body > .otelauta-harjoitus { --kortin-reuna: .5rem; }
   .study-inline-body > :is(.otelauta-huomautus, .done-row, .study-inline-link) { margin-inline: .5rem; }
   .otelauta-nimet { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+}
+@media (max-width: 18em) {
+  .otelauta-harjoitus { --kortin-reuna: 8px; }
+  .otelauta-johdanto { padding-inline: 8px; }
 }
 @media (forced-colors: active) {
   .otelauta-merkki:not(:empty) { border: 2px solid CanvasText; forced-color-adjust: auto; }
