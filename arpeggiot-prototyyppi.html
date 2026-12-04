@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arpeggiot, P0-prototyyppi: opettele A7-soinnun reitti sävel kerrallaan, harjoittele mallin kanssa ja soita muistista.">
+  <meta name="robots" content="noindex">
+  <title>Arpeggiot (prototyyppi) – Musiikin kartta</title>
+  <link rel="stylesheet" href="assets/otelauta.css?v=36a704ebe6">
+  <link rel="stylesheet" href="assets/harjoittelija/app.css?v=41991f8ecc">
+  <link rel="stylesheet" href="assets/paavalikko.css?v=4e5c7fbf95">
+  <link rel="stylesheet" href="assets/arpeggiot/app.css?v=c5a2f73654">
+</head>
+<body class="arp-page">
+  <header class="site-top">
+    <nav class="main-nav" aria-label="Päävalikko">
+      <a class="brand" href="index.html">Musiikin <span>kartta</span></a>
+      <ul>
+        <li><a href="index.html">Opi &amp; oivalla</a></li>
+        <li><a href="musapelit.html">Musapelit</a></li>
+        <li><a href="kitaratreeni.html" aria-current="true">Kitaratreeni</a></li>
+        <li><a href="soittopakki.html">Soittopakki</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="practice-main" id="sisalto">
+    <div class="arp-head">
+      <a href="kitaratreeni.html#aihe-soinnut">← Kitaratreeni</a>
+      <h1>A7-arpeggiot <small>prototyyppi</small></h1>
+    </div>
+    <div id="arpeggiot"><p>Ladataan harjoitusta…</p><noscript><p>Harjoitus tarvitsee JavaScriptin. Soinnun sävelistä kertoo <a href="oppi/soinnut/septimisoinnut.html">Septimisoinnut</a>.</p></noscript></div>
+  </main>
+  <footer>Musiikin kartta · Arpeggiot (P0-prototyyppi) · Mitään ei tallenneta.</footer>
+  <script type="module">
+    const dev = import.meta.env?.DEV === true;
+    import(/* @vite-ignore */ dev ? './harjoittelija/arpeggio/main.tsx' : './assets/arpeggiot/app.js?v=92bcea8438a3').catch(error => {
+      console.error('Arpeggioharjoituksen lataus epäonnistui', error);
+      document.getElementById('arpeggiot').textContent = 'Harjoituksen lataus ei onnistunut. Tarkista yhteys ja lataa sivu uudelleen. Kehitysympäristössä aja npm run build.';
+    });
+  </script>
+</body>
+</html>
