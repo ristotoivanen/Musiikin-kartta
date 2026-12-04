@@ -13,6 +13,7 @@ export default defineConfig({
     // Aihesivut ja Ydinopinnot
     'rytmi-ydinopinnot.spec.ts', 'savelnimet-ydinopinnot.spec.ts', 'otelauta-ydinopinnot.spec.ts', 'soinnut-kokonaisuudet.spec.ts',
     'kitaran-lahtosivu.spec.ts', 'kitaran-minitunnit.spec.ts', 'intervallimuisti.spec.ts', 'aihelista.spec.ts', 'osiot.spec.ts',
+    'savelkorva-ydinopinnot.spec.ts',
     // Ääni, mikrofoni ja pelit
     'practice.spec.ts', 'riffikaiku.spec.ts', 'ensikeikka.spec.ts', 'sointipaja-prototype.spec.ts', 'sointipaja-challenge.spec.ts',
     'savelverkko.spec.ts', 'song-chords.spec.ts', 'song-start-readiness.spec.ts', 'learning-paths.spec.ts', 'mode-paths.spec.ts',
