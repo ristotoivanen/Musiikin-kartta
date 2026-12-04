@@ -94,8 +94,30 @@
   .topic-card .topic-details { grid-column:2; grid-row:2; padding-inline-start:calc(1.6rem + .6rem); }
   .topic-card .topic-arrow { grid-row:1 / -1; }
   @media (max-width:470px) { .topic-card { --number-size:3.75rem; gap:.25rem .75rem; } .topic-card .topic-heading { column-gap:.4rem; } .topic-card .topic-details { padding-inline-start:calc(1.6rem + .4rem); } }
+
+  /* Suurennettu teksti: sarakkeet, välit ja reunat eivät kasva tekstin mukana, ja otsikko siirtyy numeron alle,
+     kun tilaa on alle 9rem. Muuten rem-mitoitetut sarakkeet kutistavat tekstin kirjaimen levyiseksi. */
+  .topic-card { --number-size: min(4rem, 64px); grid-template-columns: var(--number-size) minmax(0, 1fr) min(1.6rem, 25.6px); column-gap: min(1.125rem, 18px); padding-inline: min(1.25rem, 20px); }
+  .topic-card .topic-arrow { font-size: min(1.5625rem, 25px); }
+  .topic-card .topic-heading { display: flex; flex-wrap: wrap; }
+  .topic-card .topic-number { flex: 0 0 1.6rem; }
+  .topic-card .topic-title { flex: 1 1 clamp(0px, (9rem - 100%) * 999, 100%); min-width: 0; }
+  .topic-card .topic-details { padding-inline-start: clamp(0px, (100% - 9rem) * 999, 2.2rem); }
+  @media (max-width: 470px) {
+    .topic-card { --number-size: min(3.75rem, 60px); column-gap: min(.75rem, 12px); padding-inline: min(.875rem, 14px); }
+    .topic-card .topic-details { padding-inline-start: clamp(0px, (100% - 9rem) * 999, 2rem); }
+  }
+  /* Sivuzoom tai selaimen suuri oletuskirjasin (em = selaimen oletuskoko): kuvake ja nuoli otsikon yläpuolelle. */
+  @media (max-width: 18em) {
+    .topic-card { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 8px; }
+    .topic-card .topic-icon-box { grid-area: 1 / 1; align-self: start; }
+    .topic-card .topic-arrow { grid-area: 1 / 2; align-self: start; min-height: 60px; line-height: 60px; }
+    .topic-card .topic-heading { grid-area: 1 / 1 / auto / -1; padding-block-start: 68px; }
+    .topic-card .topic-details { grid-area: 2 / 1 / auto / -1; }
+    .topic-title, .topic-description { hyphens: auto; }
+  }
 </style>
-<link rel="stylesheet" href="assets/paavalikko.css?v=4e5c7fbf95">
+<link rel="stylesheet" href="assets/paavalikko.css?v=08e3425c1c">
 <script defer src="assets/oppimiskartta.js"></script>
 <link rel="stylesheet" href="assets/oppimisikonit.css?v=edb55767ea">
 </head>

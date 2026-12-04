@@ -19,7 +19,7 @@ export default defineConfig({
     'melodic-pilots.spec.ts',
     // Mobiili, vieritys, fokus, saavutettavuus ja tallennus
     'ydinopinnot-scroll.spec.ts', 'ydinopinnot-yhteinen-ui.spec.ts', 'sointipaja-mobiiliasettelu.spec.ts', 'musapelit-142.spec.ts',
-    'kitaran-otelaudan-geometria-144.spec.ts', 'betapelien-navigointi.spec.ts', 'ensikeikka-paluu-teema.spec.ts', 'beta-regressio-audit.spec.ts',
+    'kitaran-otelaudan-geometria-144.spec.ts', 'betapelien-navigointi.spec.ts', 'ensikeikka-paluu-teema.spec.ts', 'beta-regressio-audit.spec.ts', 'vakautus-225.spec.ts',
   ],
   fullyParallel: true,
   timeout: 30000,
