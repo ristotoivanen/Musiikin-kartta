@@ -94,7 +94,11 @@ import { createChordsBeta } from './soinnut-beta.js';
     scrollHint.hidden = board.hidden || board.scrollWidth <= board.clientWidth + 1;
   }
 
+  // Safari hylkää yli 100 osoitteen päivitystä 10 sekunnissa (SecurityError). Päivitys ei saa keskeyttää
+  // otteen piirtämistä: näkymä vaihtuu aina, ja estynyt osoite kirjoitetaan hetken kuluttua.
+  let urlRetry = 0;
   function syncUrl() {
+    clearTimeout(urlRetry);
     const url = new URL(location.href);
     url.searchParams.set('toonikka', CHROM[rootPC]);
     url.searchParams.set('asteikko', scaleId);
@@ -113,7 +117,12 @@ import { createChordsBeta } from './soinnut-beta.js';
       ['kielet', 'nro'].forEach(name => url.searchParams.delete(name));
     }
     url.hash = view === 'octaves' ? 'oktaavit' : view === 'chords' ? 'soinnut' : betaNav ? 'asteikot' : '';
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (url.href === location.href) return;
+    try {
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      urlRetry = setTimeout(syncUrl, 1000);
+    }
   }
 
   function setView(next, updateUrl = true) {
@@ -127,8 +136,7 @@ import { createChordsBeta } from './soinnut-beta.js';
     scaleSettings.hidden = next !== 'scale' || (betaNav && level === 'basic');
     chordSettings.hidden = next !== 'chords';
     octaveSettings.hidden = next !== 'octaves';
-    if (updateUrl) syncUrl();
-    render();
+    render({ updateUrl });
   }
 
   function renderScale() {
@@ -358,8 +366,7 @@ import { createChordsBeta } from './soinnut-beta.js';
       else if (button.dataset.root !== undefined) { rootPC = Number(button.dataset.root); chordsBeta?.rootChanged(); }
       else if (button.dataset.scale) scaleId = button.dataset.scale;
       else return;
-      syncUrl();
-      render();
+      render({ updateUrl: true });
     });
   }
 
@@ -378,17 +385,17 @@ import { createChordsBeta } from './soinnut-beta.js';
     betaNav.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scale === scaleId)));
   }
 
-  function render() {
+  function render({ updateUrl = false } = {}) {
     if (betaNav) applyBetaLevel();
     rootSelect.value = String(rootPC);
     scaleSelect.value = scaleId;
     Object.entries(legends).forEach(([name, element]) => { element.hidden = name !== view; });
-    if (view === 'chords' && chordsBeta) {
-      chordsBeta.render();
-      if (ready) syncUrl();
-    } else if (view === 'chords') renderChords();
+    if (view === 'chords' && chordsBeta) chordsBeta.render();
+    else if (view === 'chords') renderChords();
     else if (view === 'octaves') renderOctaves();
     else renderScale();
+    // Perus-taso ja sointuotteen valinta tarkentuvat piirtäessä. Kirjoita osoitteeseen vain näkyvä tila.
+    if (updateUrl || (ready && view === 'chords' && chordsBeta)) syncUrl();
   }
 
   CHROM.forEach((name, index) => rootSelect.add(new Option(name, String(index))));
@@ -416,13 +423,11 @@ import { createChordsBeta } from './soinnut-beta.js';
     rootPC = Number(rootSelect.value);
     chordsBeta?.rootChanged();
     gripIndex.full = 0; gripIndex.triad = 0;
-    syncUrl();
-    render();
+    render({ updateUrl: true });
   });
   scaleSelect.addEventListener('change', () => {
     scaleId = scaleSelect.value;
-    syncUrl();
-    render();
+    render({ updateUrl: true });
   });
   fretCountSelect.addEventListener('change', render);
   viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));

@@ -4,7 +4,7 @@
 #perustaitojen-minitunnit .minitunti-content h2 {font-size:1.35rem;line-height:1.3;margin:0 0 .5rem}
 #perustaitojen-minitunnit .minitunti-content p {margin:.5rem 0}
 #perustaitojen-minitunnit .minitunti-content a {color:var(--accent)}
-#perustaitojen-minitunnit .minitunti-content .panel {background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0;min-width:0}
+#perustaitojen-minitunnit .minitunti-content .panel {background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem min(1rem,16px);margin:1rem 0;min-width:0}
 #perustaitojen-minitunnit .minitunti-content .muted {color:var(--muted);font-size:.9rem}
 #perustaitojen-minitunnit .minitunti-content .choices {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
 #perustaitojen-minitunnit .minitunti-content .choices button {flex:1 1 9rem;min-width:0}
@@ -57,8 +57,18 @@
 #perustaitojen-minitunnit .minitunti-content #status {min-height:1.5em;margin-top:.4rem}
 #perustaitojen-minitunnit .minitunti-content [hidden] {display:none!important}
 #perustaitojen-minitunnit .minitunti-content audio {width:100%}
+/* Sama lihavointi molemmissa tiloissa: valinta ei vaihda rivimäärää eikä siirrä alla olevia ohjaimia suurennetulla tekstillä. */
+#perustaitojen-minitunnit .minitunti-content .clap-nav {gap:min(.5rem,8px)}
+#perustaitojen-minitunnit .minitunti-content .clap-nav #clap-all {padding-inline:min(.7rem,11.2px);font-weight:650;hyphens:auto}
+/* Sivuzoom tai selaimen suuri oletuskirjasin: nuolet ensimmäiselle riville, kuvion nimi omalle rivilleen. */
+@media(max-width:18em){
+#perustaitojen-minitunnit .minitunti-content .panel {padding-inline:8px}
+#perustaitojen-minitunnit .minitunti-content .clap-nav > :is(button:first-child, button:last-child) {grid-row:1}
+#perustaitojen-minitunnit .minitunti-content .clap-nav > button:last-child {grid-column:3}
+#perustaitojen-minitunnit .minitunti-content .clap-nav > .clap-middle {grid-column:1 / -1;grid-row:2}
+}
 @media(max-width:22rem){
-#perustaitojen-minitunnit .minitunti-content .panel {padding:.75rem}
+#perustaitojen-minitunnit .minitunti-content .panel {padding:.75rem min(.75rem,12px)}
 #perustaitojen-minitunnit .minitunti-content .beat {padding:.4rem .05rem}
 #perustaitojen-minitunnit .minitunti-content .beat b {font-size:1.05rem}
 #perustaitojen-minitunnit .minitunti-content .beat small, #perustaitojen-minitunnit .minitunti-content .beat .mark {font-size:.65rem}
