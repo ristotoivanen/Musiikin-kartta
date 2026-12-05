@@ -125,7 +125,15 @@ export class RiffStore {
     this.data = decodeRiffData(raw);
   }
   private save() {
-    try { this.storage?.setItem(RIFF_STORAGE_KEY, JSON.stringify(this.data)); } catch { /* tallennus ei ole pelin edellytys */ }
+    if (!this.storage) return;
+    try {
+      let raw: unknown;
+      try { raw = JSON.parse(this.storage.getItem(RIFF_STORAGE_KEY) ?? 'null'); } catch { raw = null; }
+      const previous = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      if ('version' in previous && previous.version !== 1) return;
+      // Uudemman harjoituksen tiedot eivät kuulu vanhan pelin käyttöliittymään. Säilytä ne kirjoituksessa.
+      this.storage.setItem(RIFF_STORAGE_KEY, JSON.stringify({ ...previous, ...this.data }));
+    } catch { /* tallennus ei ole pelin edellytys */ }
   }
   setInput(input: AnswerInput) { if (this.data.input !== input) { this.data.input = input; this.save(); } }
   setFullBoard(on: boolean) { if (this.data.fullBoard !== on) { this.data.fullBoard = on; this.save(); } }
