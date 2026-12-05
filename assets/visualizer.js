@@ -1,6 +1,6 @@
 /* Otelautakartta: vain visualisointi, ei harjoitustehtäviä tai ääniraitoja. */
-import { getSeventhVoicings, hasSeventhVoicing } from './seventh-voicings.js';
-import { createChordsBeta } from './soinnut-beta.js';
+import { getSeventhVoicings, hasSeventhVoicing } from './seventh-voicings.js?v=d0b8b7d9df';
+import { createChordsBeta } from './soinnut-beta.js?v=47b6e3d0e6';
 
 (() => {
   'use strict';

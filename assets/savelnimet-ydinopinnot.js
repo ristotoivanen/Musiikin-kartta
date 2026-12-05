@@ -1,6 +1,6 @@
 import {
   chordSequence, createPlayer, intervalPair, intervalPlan, melodyPlan, riffPlan, routePlan, transferPlan,
-} from './savelnimet-aanet.js';
+} from './savelnimet-aanet.js?v=8b4049cf96';
 
 const intervals = {
   3: { note: 'F', name: 'Pieni terssi', detail: 'Kolme puoliaskelta. D, E ja F ovat kolme sävelnimeä.' },
