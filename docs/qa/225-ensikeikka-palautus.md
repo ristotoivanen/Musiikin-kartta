@@ -8,9 +8,20 @@ Alkuperäinen toisto käyttää samassa selainprofiilissa saman originin koontej
 
 Main kirjoittaa saman `[1,2,3]`-arvon myös silloin, kun käyttäjä ensin valitsee **Aloita alusta** ja tekee sitten kappaleet 1–3. Suljettu RC-välilehti ei näe välivaihetta, sillä mainin nollaus poistaa avaimen. Erillinen kopio, toinen LocalStorage-avain tai IndexedDB suojaisi kappaleen 6 ylikirjoitukselta, mutta main ei voisi tyhjentää kopiota. Automaattinen yhdistäminen palauttaisi tarkoituksella poistettuja suorituksia. Pelkän puuttuvan avaimen tarkistus ei riitä, jos käyttäjä ehtii tehdä uuden tallenteen.
 
+### Muut selaintallennukset
+
+| Tieto | Mainin ja RC:n vertailu |
+| --- | --- |
+| Riffikaiun harjoituskuittaukset | Mainin kirjoittaja korvaa avaimen `musiikin-kartta:riffikaiku:v1` ilman RC:n `practice`-kenttää. Chromiumissa ja WebKitissä RC:ssä tehty kuittaus säilyi mainin avaamisessa ja katosi, kun mainissa valittiin Virtuaalikitara. Kenttään kuuluvat myös viimeksi harjoiteltu vaihe ja mikrofonin kuulemat kerrat. Palautukseen tarvitaan Riffikaiulle oma suojaus. |
+| Teorian lukumerkinnät | Molemmat versiot käyttävät `musiikin-kartta:luvut`-avaimen tunnistelistaa. Tuore main-sivu lukee koko listan, myös sille tuntemattomat tunnisteet. Auki jäänyt vanha lukusivu voi sen sijaan kirjoittaa lataushetkellä lukemansa listan ja kadottaa toisen välilehden myöhemmän muutoksen. |
+| Kitaraharjoittelijan tulokset ja asetukset | V1–V3-migraatio, V3-kirjoittaja, skaala- ja moodipolkujen avaimet, sointuvihjeet ja kappaleen äänenvoimakkuuden tallennusmuoto ovat samat tarkistetuissa versioissa. Lähdevertailussa ei löytynyt Ensikeikan vikaa vastaavaa formaattieroa. |
+| Uuden aihelistan näkymä ja sointuhaasteen ennätykset | Uuden version avaimet ovat erillisiä, eikä main kirjoita niihin. |
+
 ## Valmisteltu palautuskohde
 
 Käytä ensimmäisenä palautuskohteena main-pohjaista koontia, johon on vaihdettu Ensikeikan kirjoituslogiikka. Vanha käyttöliittymä ja sen kappaleet 1–5 säilyvät. Vanha jo julkaistu Cloudflare-deployment voi edelleen tuhota uudempia suorituksia. Myös selaimen auki jäänyt, korjaamaton main-välilehti voi kirjoittaa vanhalla tavalla. Ensimmäisen käyttöönoton suunnitelmassa pitää huomioida nämä vanhat välilehdet ja testata sama origin sekä lämmin välimuisti ennen hyväksyntää.
+
+Jos julkaisuvirhe voidaan rajata muualle sivustoon, korjaa se uudella julkaisulla, joka säilyttää yhteensopivan Ensikeikan koonnin. Varhaisessa käyttöönotossa yhteensopivan vanhan version voi julkaista ennen toisen keikan käyttöönottoa, jolloin valmistellusta koonnista tulee palautuskohde. Jo ladatun historiallisen välilehden JavaScriptiä kumpikaan menettely ei vaihda kesken istunnon.
 
 Sekä uudempi Ensikeikka että valmisteltu palautuskoonti käyttävät samaa tallennusmoduulia. Kirjoitus lukee tuoreen tallenteen, lisää käyttäjän juuri suorittaman käytettävissä olevan kappaleen ja säilyttää muut tunnisteet. **Aloita alusta** poistaa saman avaimen ja kaikki keikkojen suoritukset kummassakin versiossa. Mukana olevat Chromium, WebKit ja Firefox sarjallistavat operaatiot originin Web Locks -lukolla. Selaimet ilman Web Locks -tukea voivat tallentaa normaalisti yksittäisestä välilehdestä, ja yhtäaikaisten kirjoitusten sarjallistaminen jää tällöin takaamatta. Estetyssä tai täydessä tallennustilassa peli etenee välilehden muistissa ja kertoo, ettei tallennus onnistunut. Epäonnistuneen nollauksen jälkeen levylle jäänyt arvo voi näkyä uudelleen latauksessa.
 
@@ -36,5 +47,7 @@ for browser in chromium webkit firefox; do
 done
 npx vitest run tests/ensikeikka-progress.test.ts
 ```
+
+Selainmatriisi palvelee koonnit samasta paikallisesta HTTP-originista. HTML tarkistetaan jokaisella versiovaihdolla ja JS sekä CSS saavat neljän tunnin välimuistiajan. Testi laskee JS-bundlejen HTTP-vastaukset ja tarkistaa, että paluu samalle versiolle käyttää jo välimuistissa olevaa bundlea. Säilymisvaatimuksen negatiivisen kontrollin saa ajamalla saman komennon kolmantena argumenttina `../225-l4-historical` valmistellun palautuskoonnin sijaan. Tällöin säilymisväitteen pitää hylätä vanhan kirjoittajan tuottama `[1,2,3]`-tallenne.
 
 Tarkista, että palautuskoonnin diffi mainiin rajautuu yhteiseen tallennusmoduuliin, vanhan pelin kytkentään ja Ensikeikan generoituun hakemistoon. Kiinnitä koonnin lähdecommit, Git-puu ja artefaktin manifesti. Aja julkaisukanavan samat rajaus- ja eheystarkistukset sekä hyväksyntäkokeet kuin lopulliselle RC:lle. Valmistele omistajan hyväksymä tapa julkaista tämä artefakti uudelleen tuotannon samaan originiin, jos julkaisu täytyy perua. Varmista ennen mahdollista tuotantojulkaisua, että valmistellun artefaktin käyttöönotto onnistuu käytettävillä Cloudflare-oikeuksilla. Kytke tämä pöytäkirja lopullisen RC:n palautusohjeeseen. #234:n julkaisualueen kokoajan ja Pages Functionsin yhteensopivuus täytyy varmistaa myös palautuskoonnilla ennen käyttöönottoa.
