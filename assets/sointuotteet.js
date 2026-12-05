@@ -2,7 +2,7 @@
 // Puhdas laskenta ilman DOMia. Piirto tehdään yhteisellä otelautakomponentilla
 // (globalThis.MusicMapFretboard, assets/otelauta.js); tämä moduuli ei piirrä eikä laske otelautaa.
 // Otteet ovat taulukoita kielillä 1–6 eli ohuesta e-kielestä paksuun E-kieleen (null = ei soiteta).
-import { getSeventhVoicings } from './seventh-voicings.js';
+import { getSeventhVoicings } from './seventh-voicings.js?v=d0b8b7d9df';
 
 const board = () => globalThis.MusicMapFretboard;
 

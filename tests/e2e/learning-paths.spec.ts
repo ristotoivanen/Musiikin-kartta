@@ -14,6 +14,13 @@ test.describe('Uudet oppimispolut', () => {
     await expect(page.getByRole('button', { name: 'Avaa kaikki harjoitukset' })).toHaveCount(0);
   });
 
+  test('sävelkorvan polun Ensikeikka-kortti kertoo koko kappalemäärän', async ({ page }) => {
+    await page.goto('/kitaraharjoittelija.html?polku=otelauta');
+    const game = page.getByRole('link', { name: /Ensikeikka \(beta\)/ });
+    await expect(game).toContainText('9 kappaletta');
+    await expect(game).toHaveAttribute('href', 'pelit/ensikeikka/');
+  });
+
   test('mallikappale avautuu normaalina versiona, ja kitaran sekä laulun saa erikseen pois ilman toiston katkaisua', async ({ page }) => {
     await page.addInitScript(() => {
       // Kirjataan käynnistetyt ja pysäytetyt raidat: pois kytketty raita pysäytetään, ei mykistetä soimaan.

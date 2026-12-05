@@ -6899,7 +6899,11 @@ function sv({ onBack: r, onNotes: i }) {
         /* @__PURE__ */ a.jsx("span", { className: "learning-number", "aria-hidden": "true", children: "03" }),
         /* @__PURE__ */ a.jsxs("span", { className: "learning-card-body", children: [
           /* @__PURE__ */ a.jsx("strong", { children: "Ensikeikka (beta)" }),
-          /* @__PURE__ */ a.jsx("span", { children: "Kuuntele kappaleita ja löydä melodian kotisävel viiden kappaleen ensikeikassa." }),
+          /* @__PURE__ */ a.jsxs("span", { children: [
+            "Kuuntele pelin ",
+            9,
+            " kappaletta ja löydä melodian kotisävel."
+          ] }),
           /* @__PURE__ */ a.jsx("small", { children: "Avaa peli" })
         ] }),
         /* @__PURE__ */ a.jsx("span", { className: "learning-arrow", "aria-hidden": "true", children: "→" })
