@@ -1,7 +1,8 @@
 # Rajattu julkaisualue Cloudflare Pagesissa (#225 L1)
 
-Tila: **prototyyppi, ei käytössä.** Cloudflare-asetuksia ei ole muutettu. Käyttöönotto vaatii omistajan
-hyväksynnän ja kuivaharjoituksen erillisessä Pages-testiprojektissa (kohta 4).
+Tila: **prototyyppi, ei käytössä.** Cloudflare-asetuksia ei ole muutettu. Arkkitehtuuri (Git-integraatio ja
+rajattu `dist/`) on omistajan hyväksymä tavoitetila. Käyttöönotto vaatii kokeen erillisessä Pages-testiprojektissa
+`musiikin-kartta-julkaisukoe` (kohta 4) ja katselmoinnin.
 
 ## 1. Periaate
 
@@ -12,8 +13,8 @@ kuten ennenkin kehityksessä (`npm run build`) ja committoidaan. Pages ei kään
 - `tools/julkaisu/kokoa-julkaisu.py` kokoaa julkaisualueen ja kirjoittaa `julkaisu-manifesti.json`:n.
 - `tools/julkaisu/julkaisualue.json` luettelee juuren tiedostot, lisenssiliitteet ja vain esikatseluun
   kuuluvat sivut. Hakemistojen säännöt ovat kokoajassa.
-- `tools/julkaisu/tarkista-julkaisu.py` vertaa julkaistua sivustoa manifestiin HTTP:n yli.
-- `tests/julkaisualue-225.py` sisältää kokoajan regressiot.
+- `tools/julkaisu/tarkista-julkaisu.py` vertaa julkaistua sivustoa manifestiin ja Gitiin HTTP:n yli.
+- `tests/julkaisualue-225.py` ja `tests/julkaisutarkistus-225.py` sisältävät regressiot.
 
 Profiili valitaan Pagesissa haarasta: `CF_PAGES_BRANCH == main` (tai `JULKAISU_TUOTANTOHAARA`) on
 **tuotanto**, kaikki muut haarat ovat **esikatselu**. Ero:
@@ -29,7 +30,9 @@ se on poistettu (K4). Kokoaja varmistaa, ettei sivu voi päätyä tuotantoon.
 
 ## 2. Mitä julkaistaan
 
-Vain Gitiin committoidut tavalliset tiedostot (ei symlinkkejä):
+Vain Gitiin committoidut tavalliset tiedostot (ei symlinkkejä). Lähteen on aina oltava Git-työpuu tai
+nimetty commit: ilman Gitiä kokoaja ei julkaise mitään. Pagesissa jokaisen julkaistavan tiedoston tavut
+verrataan HEAD-commitin blobiin.
 
 - `julkaisualue.json`:n juuritiedostot ja lisenssiliitteet. Jokaisen on oltava olemassa.
 - `book/`, `oppi/`: `.html`, `.css`, `.svg`
@@ -37,12 +40,17 @@ Vain Gitiin committoidut tavalliset tiedostot (ei symlinkkejä):
 - `pelit/ensikeikka/index.html` ja `pelit/ensikeikka/assets/*.css|js`
 - `images/`: kuvatiedostot
 
-Ei koskaan: piste-alkuiset polut, `docs/`, `tests/`, `tools/`, `auditoinnit/`, `reviews/`, `functions/`,
-lähdehakemistot, `.map`, `.ts`, `.tsx`, `.py`, `.json` tai muu kuin luetteloitu Markdown.
+Ehdottomat kiellot koskevat myös `julkaisualue.json`:n luetteloita, joten virheellinen sallintalista hylkää
+kokoamisen eikä julkaise kiellettyä tiedostoa: piste- tai alaviiva-alkuiset polut (myös Pagesin `_headers`,
+`_redirects`, `_routes.json`, `_worker.js`), `docs/`, `tests/`, `tools/`, `auditoinnit/`, `reviews/`,
+`functions/`, lähdehakemistot sekä muut kuin julkiset tiedostotyypit (HTML, CSS, JS, kuvat, äänet, PDF,
+`LICENSE`). Markdown- ja tekstitiedostot julkaistaan vain lisenssiluettelon kautta ja vain
+`assets/audio/`-lisenssiliitteinä tai `THIRD-PARTY-NOTICES.txt`-tiedostoina.
 
 Pages Functions (`functions/assets/audio/[[path]].ts`, äänten Range-vastaukset) käännetään edelleen
 **repon juuren** `functions/`-hakemistosta. Cloudflaren ohjeen mukaan hakemisto on projektin juuressa,
-ei staattisessa tuloshakemistossa.
+ei staattisessa tuloshakemistossa. Kokoaja varmistaa, että levyn `functions/` vastaa commitia (ei muutettuja
+eikä committoimattomia tiedostoja), ja kirjaa manifestin `functions`-osioon tiedostojen tiivisteet ja reitit.
 
 ## 3. Turvallinen epäonnistuminen
 
@@ -52,7 +60,9 @@ Kokoaja palauttaa koodin 1 eikä luo `dist/`:iä, jos
 - tuotantoprofiilin puussa on vain esikatseluun kuuluva sivu tai tuotantosivu viittaa siihen
 - julkaistava HTML-, CSS- tai JS-tiedosto viittaa paikalliseen kohteeseen, jota ei julkaista
 - tiedosto on yli 25 MiB tai tiedostoja on yli 19 000
-- työpuun tavut eroavat HEAD-commitista tai `CF_PAGES_COMMIT_SHA` ei vastaa HEADia
+- lähde ei ole Git-työpuu, työpuun tavut eroavat HEAD-commitista, `functions/`-hakemistossa on muuttuneita
+  tai committoimattomia tiedostoja tai `CF_PAGES_COMMIT_SHA` ei vastaa HEADia
+- `--vertaa`-manifesti eroaa (tiedostot tai Functions): vertailu tehdään ennen kuin tulos ilmestyy
 - tuloshakemisto on olemassa, ei ole `.gitignore`ssa tai on repon juuri
 - Pagesissa haaraa ei tunneta
 
@@ -76,7 +86,6 @@ vaiheessa B. Tuotantohaaraksi esimerkiksi `julkaisu/koe`. Tarkista:
 | Build system version | nykyinen, v2 tai v3, Python ≥ 3.11 riittää |
 | Production branch | `main` (ennallaan) |
 | Ympäristömuuttuja, Production ja Preview | `SKIP_DEPENDENCY_INSTALL=1` (Pages ei asenna npm-riippuvuuksia turhaan) |
-| Ympäristömuuttuja, valinnainen | `JULKAISU_VAADI_GIT=1`, kun testiprojekti on osoittanut, että klooni sisältää `.git`:n |
 
 Muut asetukset (custom domainit, Browser Cache TTL, Web Analytics, Functions) pysyvät ennallaan.
 
@@ -85,6 +94,10 @@ Muut asetukset (custom domainit, Browser Cache TTL, Web Analytics, Functions) py
 1. Tämä muutos katselmoidaan ja yhdistetään betaan (beta julkaisee vielä koko juuren vanhoilla asetuksilla).
 2. Sama muutos tulee RC-haaraan. Kuivaharjoitus:
    `python3 tools/julkaisu/kokoa-julkaisu.py --revision <RC> --profiili tuotanto --tulos /tmp/julkaisu --manifesti /tmp/m.json`
+
+Tarkistimen tulos: exit 0 HYVÄKSYTTY, 1 HYLÄTTY (sisältö, Range-tavut, Functionin otsakkeet, vuoto tai
+manifesti eroaa), 2 KESKEYTYI (verkkovirhe, aikakatkaisu, vieras uudelleenohjaus, puuttuva vertailuaineisto).
+Molemmat nollasta poikkeavat ovat hylkäyksiä. Range-vastaukset verrataan Gitin alkuperäisen tiedoston tavuihin.
 3. Vaihe A testiprojektissa, tarkistin vihreä.
 4. Omistaja vaihtaa vaiheen B asetukset **juuri ennen** RC → main -yhdistämistä. Mainin uudelleenbuildi
    ennen yhdistämistä epäonnistuisi turvallisesti, koska mainista puuttuu kokoaja, ja vanha tuotanto jäisi voimaan.

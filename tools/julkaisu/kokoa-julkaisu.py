@@ -11,12 +11,12 @@ dist/. Paikallinen kuivaharjoitus kokoaa nimetyn Git-commitin:
 
     python3 tools/julkaisu/kokoa-julkaisu.py --revision <commit> --profiili tuotanto --tulos /tmp/julkaisu
 
-Kokoaminen epäonnistuu (exit 1) ennen kuin yhtään tiedostoa ilmestyy tulokseen, jos jokin tarkistus
-ei läpäise. Pagesissa epäonnistunut build ei korvaa voimassa olevaa julkaisua.
+Lähteen on aina oltava Gitillä varmennettavissa: julkaistaan vain commitin tiedostoja, ja työpuun
+tavujen on vastattava commitia. Kokoaminen epäonnistuu (exit 1) ennen kuin tuloshakemisto ilmestyy,
+jos jokin tarkistus ei läpäise. Pagesissa epäonnistunut build ei korvaa voimassa olevaa julkaisua.
 
-Julkaistaan vain Gitiin committoituja tiedostoja hakemistosääntöjen ja tools/julkaisu/julkaisualue.json:n
-mukaan. Pages Functions käännetään repon juuren functions/-hakemistosta, joten sitä ei kopioida
-julkaisualueelle. Lisäksi tulokseen kirjoitetaan julkaisu-manifesti.json.
+Pages Functions käännetään repon juuren functions/-hakemistosta. Kokoaja ei kopioi sitä
+julkaisualueelle, mutta varmistaa sen tavut commitia vasten ja kirjaa ne manifestiin.
 """
 
 import argparse
@@ -38,62 +38,73 @@ from urllib.parse import unquote, urlsplit
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = 'tools/julkaisu/julkaisualue.json'
 MANIFEST = 'julkaisu-manifesti.json'
+FUNCTIONS = 'functions'
 PROFILES = ('tuotanto', 'esikatselu')
 ASSET_TYPES = {'.css', '.js', '.svg', '.png', '.jpg', '.webp'}
 AUDIO_TYPES = {'.mp3', '.m4a', '.ogg', '.wav'}
 IMAGE_TYPES = {'.svg', '.png', '.jpg', '.webp'}
-# Puolustus syvyyssuunnassa: näitä ei julkaista, vaikka jokin sääntö muuttuisi virheellisesti.
-FORBIDDEN_SUFFIXES = {'.map', '.ts', '.tsx', '.py', '.mjs', '.cjs', '.json', '.yml', '.yaml', '.sh', '.patch', '.fixture'}
+# Julkaisualueella sallitut tiedostotyypit. Tarkistus koskee myös julkaisualue.json:n luetteloita.
+PUBLIC_TYPES = ASSET_TYPES | AUDIO_TYPES | {'.html', '.pdf'}
+NOTICE_TYPES = {'.md', '.txt'}          # vain lisenssiluettelon kautta ja vain alla olevissa paikoissa
+NOTICE_AUDIO = re.compile(r'^(README|LAHTEET|(?:[A-Z]+-)?LISENSSI|LICENSE[A-Za-z0-9.-]*)\.(md|txt)$')
+NO_SUFFIX = {'LICENSE'}                 # vain juuressa
 FORBIDDEN_TOP = {'docs', 'tests', 'tools', 'auditoinnit', 'reviews', 'functions', 'node_modules', 'harjoittelija',
-                 'riffikaiku', 'ensikeikka', 'dist'}
+                 'riffikaiku', 'ensikeikka', 'dist', 'scripts', 'src'}
 MAX_FILE_BYTES = 25 * 1024 * 1024   # Pagesin yksittäisen tiedoston raja 25 MiB
 MAX_FILES = 19000                   # Ilmaisen tason raja 20 000, jätetään marginaali
-SAFE_NAME = re.compile(r'^[A-Za-z0-9._-]+$')
+SAFE_PART = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+FUNCTION_PART = re.compile(r'^(?:\[\[?[A-Za-z0-9_]+\]?\]|[A-Za-z0-9][A-Za-z0-9._-]*)(?:\.(?:ts|js))?$')
 
 
 class JulkaisuVirhe(Exception):
     """Tarkistus ei läpäissyt; mitään ei julkaista."""
 
 
-def git(*args, cwd=REPO, check=True):
-    return subprocess.run(['git', *args], cwd=cwd, check=check, capture_output=True).stdout
+def git(*args, cwd=REPO):
+    return subprocess.run(['git', *args], cwd=cwd, check=True, capture_output=True).stdout
 
 
-def git_available(root):
+def git_toplevel(root):
     try:
         out = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=root, capture_output=True, text=True)
     except FileNotFoundError:
-        return False
-    return out.returncode == 0 and Path(out.stdout.strip()).resolve() == Path(root).resolve()
+        return None
+    return Path(out.stdout.strip()).resolve() if out.returncode == 0 else None
 
 
 def blob_sha1(data):
     return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
 
 
-# --- Lähteet ----------------------------------------------------------------------------------------
+def tree_entries(commit, root):
+    entries = {}
+    for entry in git('ls-tree', '-r', '-z', '--full-tree', commit, cwd=root).split(b'\0'):
+        if not entry:
+            continue
+        meta, raw = entry.split(b'\t', 1)
+        mode, kind, sha = meta.decode().split()
+        entries[raw.decode('utf-8')] = (mode, kind, sha)
+    return entries
+
+
+# --- Lähteet: aina Gitillä varmennettu ------------------------------------------------------------
 
 class GitSource:
     """Nimetty commit Gitin objekteista. Työpuuta ei lueta."""
 
-    def __init__(self, revision, root=REPO):
+    def __init__(self, revision, root):
         self.root = root
         self.commit = git('rev-parse', '--verify', '--end-of-options', revision + '^{commit}', cwd=root).decode().strip()
         self.kuvaus = f'git {self.commit}'
-        self.entries = {}
-        for entry in git('ls-tree', '-r', '-z', '--full-tree', self.commit, cwd=root).split(b'\0'):
-            if not entry:
-                continue
-            meta, raw = entry.split(b'\t', 1)
-            mode, kind, sha = meta.decode().split()
-            self.entries[raw.decode('utf-8')] = (mode, kind, sha)
-        self._data = None
+        self.entries = tree_entries(self.commit, root)
 
     def read(self, path):
-        return git('cat-file', 'blob', f'{self.commit}:{path}', cwd=self.root)
+        data = git('cat-file', 'blob', f'{self.commit}:{path}', cwd=self.root)
+        if blob_sha1(data) != self.entries[path][2]:
+            raise JulkaisuVirhe(f'{path}: Gitin objekti ei vastaa puuta.')
+        return data
 
     def read_many(self, paths):
-        """Lukee valitut tiedostot yhdellä git archive -ajolla."""
         if not paths:
             return {}
         out = subprocess.run(['git', 'archive', '--format=tar', self.commit, '--', *sorted(paths)],
@@ -103,55 +114,52 @@ class GitSource:
             for member in archive:
                 if member.isfile():
                     data[member.name] = archive.extractfile(member).read()
+        for path, content in data.items():
+            if blob_sha1(content) != self.entries[path][2]:
+                raise JulkaisuVirhe(f'{path}: arkistoitu sisältö ei vastaa Gitin puuta.')
         return data
+
+    def untracked_functions(self):
+        return []
 
 
 class WorktreeSource:
-    """Kloonattu työpuu (Pages-build). Julkaistaan vain HEADiin committoituja tiedostoja, ja niiden
-    tavujen on vastattava committia. Ilman Gitiä luetaan tiedostojärjestelmä, ellei Gitiä vaadita."""
+    """Kloonattu työpuu (Pages-build). Julkaistaan vain HEADiin committoituja tiedostoja, ja jokaisen
+    luetun tiedoston tavujen on vastattava commitin blobia. Ilman Gitiä ei koota mitään."""
 
-    def __init__(self, root, output, require_git):
+    def __init__(self, root):
         self.root = Path(root).resolve()
-        self.output = Path(output).resolve()
-        self.entries = {}
-        self.has_git = git_available(self.root)
+        top = git_toplevel(self.root)
+        if top != self.root:
+            raise JulkaisuVirhe('Lähdettä ei voi varmentaa Gitillä: repon juuri ei ole Git-työpuu. '
+                                'Julkaisualue kootaan vain Gitillä varmennettavasta lähteestä.')
+        self.commit = git('rev-parse', 'HEAD', cwd=self.root).decode().strip()
         expected = os.environ.get('CF_PAGES_COMMIT_SHA')
-        if self.has_git:
-            self.commit = git('rev-parse', 'HEAD', cwd=self.root).decode().strip()
-            if expected and expected != self.commit:
-                raise JulkaisuVirhe(f'CF_PAGES_COMMIT_SHA {expected} ei vastaa työpuun HEADia {self.commit}.')
-            for entry in git('ls-tree', '-r', '-z', '--full-tree', 'HEAD', cwd=self.root).split(b'\0'):
-                if not entry:
-                    continue
-                meta, raw = entry.split(b'\t', 1)
-                mode, kind, sha = meta.decode().split()
-                self.entries[raw.decode('utf-8')] = (mode, kind, sha)
-            self.kuvaus = f'työpuu, HEAD {self.commit}'
-        else:
-            if require_git:
-                raise JulkaisuVirhe('Gitiä ei löytynyt, mutta JULKAISU_VAADI_GIT=1.')
-            if not expected:
-                raise JulkaisuVirhe('Ilman Gitiä commit on annettava ympäristömuuttujassa CF_PAGES_COMMIT_SHA.')
-            self.commit = expected
-            self.kuvaus = f'tiedostojärjestelmä, CF_PAGES_COMMIT_SHA {expected}'
-            for path in sorted(self.root.rglob('*')):
-                rel = path.relative_to(self.root)
-                if rel.parts[0] == '.git' or path == self.output or self.output in path.parents:
-                    continue
-                if path.is_symlink():
-                    self.entries[rel.as_posix()] = ('120000', 'blob', None)
-                elif path.is_file():
-                    self.entries[rel.as_posix()] = ('100644', 'blob', None)
+        if expected and expected != self.commit:
+            raise JulkaisuVirhe(f'CF_PAGES_COMMIT_SHA {expected} ei vastaa työpuun HEADia {self.commit}.')
+        self.entries = tree_entries('HEAD', self.root)
+        self.kuvaus = f'työpuu, HEAD {self.commit}'
 
     def read(self, path):
-        data = (self.root / path).read_bytes()
-        mode, kind, sha = self.entries[path]
-        if sha is not None and blob_sha1(data) != sha:
+        target = self.root / path
+        if target.is_symlink() or not target.is_file():
+            raise JulkaisuVirhe(f'{path}: työpuussa ei ole tavallista tiedostoa.')
+        data = target.read_bytes()
+        if blob_sha1(data) != self.entries[path][2]:
             raise JulkaisuVirhe(f'{path}: työpuun tavut eivät vastaa commitia {self.commit} (muuttiko build tiedostoa?).')
         return data
 
     def read_many(self, paths):
         return {path: self.read(path) for path in paths}
+
+    def untracked_functions(self):
+        """Pages kääntää functions/-hakemiston levyltä, joten sinne ei saa olla tullut muita tiedostoja."""
+        base = self.root / FUNCTIONS
+        if not base.exists():
+            return []
+        tracked = {p for p in self.entries if p.startswith(FUNCTIONS + '/')}
+        return sorted(p.relative_to(self.root).as_posix() for p in base.rglob('*')
+                      if (p.is_file() or p.is_symlink()) and p.relative_to(self.root).as_posix() not in tracked)
 
 
 # --- Säännöt ------------------------------------------------------------------------------------------
@@ -191,51 +199,100 @@ def directory_rule(path):
     return False
 
 
+def path_violation(path, config):
+    """Ehdoton julkaisukelpoisuus. Koskee jokaista valittua polkua riippumatta siitä, miten se valittiin,
+    joten virheellisesti muutettu sallintalista ei voi ohittaa kieltoja."""
+    pure = PurePosixPath(path)
+    parts = pure.parts
+    suffix = pure.suffix.lower()
+    if not parts or any(not SAFE_PART.match(part) for part in parts):
+        return 'kielletty tai turvaton polun osa (piste- tai alaviiva-alkuinen, erikoismerkki)'
+    if parts[0] in FORBIDDEN_TOP:
+        return f'hakemisto {parts[0]}/ ei kuulu julkaisuun'
+    if len(parts) == 1 and pure.name in NO_SUFFIX:
+        return None
+    if suffix in NOTICE_TYPES:
+        if path not in config['lisenssit']:
+            return f'{suffix}-tiedosto julkaistaan vain lisenssiluettelon kautta'
+        audio_notice = parts[:2] == ('assets', 'audio') and NOTICE_AUDIO.match(pure.name)
+        bundle_notice = pure.name == 'THIRD-PARTY-NOTICES.txt' and len(parts) == 3 and parts[0] in ('assets', 'pelit')
+        return None if audio_notice or bundle_notice else 'lisenssiliite ei ole sallitussa paikassa tai nimessä'
+    if suffix not in PUBLIC_TYPES:
+        return f'tiedostotyyppi {suffix or "(ei päätettä)"} ei kuulu julkaisuun'
+    return None
+
+
 def select(source, config, profile):
     listed = set(config['juuritiedostot']) | set(config['lisenssit'])
     preview_only = set(config['vain_esikatselu'])
     errors = []
     selected = []
+    for path in sorted(listed | preview_only):
+        problem = path_violation(path, config)
+        if problem:
+            errors.append(f'{CONFIG}: {path}: {problem}.')
     for path, (mode, kind, _sha) in sorted(source.entries.items()):
         parts = PurePosixPath(path).parts
         if kind != 'blob':
             continue  # alimoduulit eivät kuulu julkaisuun
-        is_root_html = len(parts) == 1 and path.endswith('.html')
         if path in preview_only:
             if profile == 'tuotanto':
                 errors.append(f'{path}: merkitty vain esikatseluun, mutta tuotantoprofiilin lähteessä se on mukana.')
                 continue
-            include = True
         elif path in listed:
-            include = True
-        elif is_root_html:
+            pass
+        elif len(parts) == 1 and path.endswith('.html'):
             errors.append(f'{path}: juuren HTML-sivu puuttuu {CONFIG}:n luettelosta. Lisää se tai poista sivu.')
             continue
-        else:
-            include = len(parts) > 1 and directory_rule(path)
-        if not include:
+        elif len(parts) == 1 or not directory_rule(path):
             continue
         if mode not in ('100644', '100755'):
             errors.append(f'{path}: ei tavallinen tiedosto (tila {mode}).')
             continue
-        if any(part.startswith('.') for part in parts) or not all(SAFE_NAME.match(part) for part in parts):
-            errors.append(f'{path}: kielletty tai turvaton polun osa.')
-            continue
-        suffix = PurePosixPath(path).suffix.lower()
-        if path not in listed and path not in preview_only and (suffix in FORBIDDEN_SUFFIXES or parts[0] in FORBIDDEN_TOP):
-            errors.append(f'{path}: kielletty tiedostotyyppi tai hakemisto.')
-            continue
-        if suffix == '.md' and path not in config['lisenssit']:
-            errors.append(f'{path}: Markdown julkaistaan vain lisenssiluettelon kautta.')
+        problem = path_violation(path, config)
+        if problem:
+            errors.append(f'{path}: {problem}.')
             continue
         selected.append(path)
-    present = set(selected)
-    for path in sorted(listed - present):
+    for path in sorted(listed - set(selected)):
         if path not in source.entries:
             errors.append(f'{path}: luettelossa, mutta puuttuu lähteestä.')
     if len(selected) > MAX_FILES:
         errors.append(f'Julkaisualueella {len(selected)} tiedostoa, raja {MAX_FILES}.')
     return selected, errors
+
+
+def function_route(path):
+    """functions/assets/audio/[[path]].ts -> /assets/audio/* (Pagesin tiedostoreititys)."""
+    parts = list(PurePosixPath(path).with_suffix('').parts[1:])
+    route = []
+    for part in parts:
+        if part.startswith('[[') and part.endswith(']]'):
+            route.append('*')
+        elif part.startswith('[') and part.endswith(']'):
+            route.append(':' + part[1:-1])
+        elif part != 'index':
+            route.append(part)
+    return '/' + '/'.join(route)
+
+
+def collect_functions(source):
+    paths = sorted(p for p, (_m, kind, _s) in source.entries.items() if p.startswith(FUNCTIONS + '/') and kind == 'blob')
+    errors = []
+    for path in paths:
+        mode = source.entries[path][0]
+        if mode not in ('100644', '100755'):
+            errors.append(f'{path}: Functions-tiedosto ei ole tavallinen tiedosto (tila {mode}).')
+        elif not all(FUNCTION_PART.match(part) for part in PurePosixPath(path).parts[1:]):
+            errors.append(f'{path}: odottamaton Functions-polku.')
+    extra = source.untracked_functions()
+    if extra:
+        errors.append('functions/-hakemistossa on committoimattomia tiedostoja, jotka Pages kääntäisi: ' + ', '.join(extra))
+    if errors:
+        raise JulkaisuVirhe('\n'.join(errors))
+    data = source.read_many(paths)
+    return {p: {'sha256': hashlib.sha256(b).hexdigest(), 'git': blob_sha1(b), 'koko': len(b), 'reitti': function_route(p)}
+            for p, b in sorted(data.items())}
 
 
 # --- Viitetarkistus -----------------------------------------------------------------------------------
@@ -304,7 +361,7 @@ def served(target, files):
     return target in files or target + '.html' in files or target + '/index.html' in files
 
 
-def check_references(data):
+def check_references(data, routes):
     files = set(data)
     missing = {}
     for path, content in data.items():
@@ -312,7 +369,6 @@ def check_references(data):
         if suffix not in ('.html', '.css', '.js'):
             continue
         text = content.decode('utf-8', errors='replace')
-        refs = []
         if suffix == '.html':
             parser = _Refs()
             parser.feed(text)
@@ -325,11 +381,9 @@ def check_references(data):
             refs = [m for m in JS_IMPORT.findall(text) if m.startswith(('./', '../', '/'))]
         for ref in refs:
             target = resolve(path, ref)
-            if target is None or target.startswith('..'):
-                if target is not None:
-                    missing.setdefault(target, set()).add(path)
+            if target is None:
                 continue
-            if not served(target, files):
+            if target.startswith('..') or not served(target, files):
                 missing.setdefault(target, set()).add(path)
     return missing
 
@@ -348,7 +402,7 @@ def choose_profile(arg):
     raise JulkaisuVirhe('Anna --profiili tuotanto tai --profiili esikatselu (CF_PAGES ei ole asetettu).')
 
 
-def check_output(output, root, git_ok):
+def check_output(output, root):
     output = Path(output).resolve()
     root = Path(root).resolve()
     if output == root or output in root.parents:
@@ -357,23 +411,31 @@ def check_output(output, root, git_ok):
         rel = output.relative_to(root).as_posix()
         if '/' in rel:
             raise JulkaisuVirhe(f'Repon sisäisen tuloshakemiston on oltava suoraan juuressa (esim. dist), ei {rel}.')
-        if git_ok:
-            tracked = git('ls-files', '--', rel, cwd=root).strip()
-            ignored = subprocess.run(['git', 'check-ignore', '-q', rel + '/'], cwd=root).returncode == 0
-            if tracked or not ignored:
-                raise JulkaisuVirhe(f'Tuloshakemiston {rel}/ on oltava .gitignoressa eikä se saa sisältää Gitin tiedostoja.')
-        elif rel != 'dist':
-            raise JulkaisuVirhe('Ilman Gitiä repon sisäinen tuloshakemisto voi olla vain dist.')
-    if output.exists():
+        tracked = git('ls-files', '--', rel, cwd=root).strip()
+        ignored = subprocess.run(['git', 'check-ignore', '-q', rel + '/'], cwd=root).returncode == 0
+        if tracked or not ignored:
+            raise JulkaisuVirhe(f'Tuloshakemiston {rel}/ on oltava .gitignoressa eikä se saa sisältää Gitin tiedostoja.')
+    if output.exists() or output.is_symlink():
         raise JulkaisuVirhe(f'Tuloshakemisto on jo olemassa: {output}')
     return output
 
 
-def build(source, profile, output):
+def compare_manifest(expected, manifest):
+    """Vertailu ennen kuin tulos julkaistaan hakemistoksi."""
+    for key in ('tiedostot', 'functions'):
+        if expected.get(key) != manifest[key]:
+            a, b = set(expected.get(key) or {}), set(manifest[key])
+            changed = sorted(p for p in a & b if expected[key][p] != manifest[key][p])
+            raise JulkaisuVirhe(f'Manifestin {key} eroaa vertailusta: vain vertailussa {sorted(a - b)[:5]}, '
+                                f'vain uudessa {sorted(b - a)[:5]}, muuttuneet {changed[:5]}')
+
+
+def build(source, profile, output, expected=None, manifest_copy=None):
     config = load_config(source)
     selected, errors = select(source, config, profile)
     if errors:
         raise JulkaisuVirhe('\n'.join(errors))
+    functions = collect_functions(source)
     data = source.read_many(selected)
     if set(data) != set(selected):
         raise JulkaisuVirhe('Lähteestä luetut polut eivät vastaa valintaa: '
@@ -381,7 +443,7 @@ def build(source, profile, output):
     too_big = [p for p, b in data.items() if len(b) > MAX_FILE_BYTES]
     if too_big:
         raise JulkaisuVirhe('Yli 25 MiB:n tiedostot: ' + ', '.join(too_big))
-    missing = check_references(data)
+    missing = check_references(data, functions)
     if missing:
         lines = [f'{target} <- {", ".join(sorted(pages)[:3])}' for target, pages in sorted(missing.items())]
         raise JulkaisuVirhe('Julkaisualueelta puuttuvat viitatut kohteet:\n' + '\n'.join(lines))
@@ -390,20 +452,24 @@ def build(source, profile, output):
                        and any(name.encode() in b for name in config['vain_esikatselu']))
         if leaks:
             raise JulkaisuVirhe('Tuotantosivut viittaavat vain esikatseluun kuuluvaan sivuun: ' + ', '.join(leaks))
+    if MANIFEST in data:
+        raise JulkaisuVirhe(f'{MANIFEST} on varattu manifestille.')
     manifest = {
-        'versio': 1,
+        'versio': 2,
         'profiili': profile,
         'commit': source.commit,
         'tiedostoja': len(data),
         'tavuja': sum(len(b) for b in data.values()),
         'tiedostot': {p: {'sha256': hashlib.sha256(b).hexdigest(), 'git': blob_sha1(b), 'koko': len(b)}
                       for p, b in sorted(data.items())},
+        'functions': functions,
     }
-    if MANIFEST in data:
-        raise JulkaisuVirhe(f'{MANIFEST} on varattu manifestille.')
+    if expected is not None:
+        compare_manifest(expected, manifest)
     text = (json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + '\n').encode('utf-8')
     output.parent.mkdir(parents=True, exist_ok=True)
     staged = Path(tempfile.mkdtemp(prefix='.julkaisu-', dir=output.parent))
+    copy_tmp = None
     try:
         for path, content in data.items():
             target = staged / path
@@ -414,10 +480,22 @@ def build(source, profile, output):
         written = {p.relative_to(staged).as_posix() for p in staged.rglob('*') if p.is_file()}
         if written != set(data) | {MANIFEST}:
             raise JulkaisuVirhe('Kirjoitetut tiedostot eivät vastaa manifestia.')
+        if manifest_copy:
+            copy_tmp = Path(str(manifest_copy) + '.kesken')
+            copy_tmp.write_bytes(text)
+        # Viimeinen askel: hyväksytty tulos ilmestyy vasta tässä, kokonaisena.
         staged.rename(output)
     except BaseException:
         shutil.rmtree(staged, ignore_errors=True)
+        if copy_tmp:
+            copy_tmp.unlink(missing_ok=True)
         raise
+    if copy_tmp:
+        try:
+            os.replace(copy_tmp, manifest_copy)
+        except BaseException:
+            shutil.rmtree(output, ignore_errors=True)
+            raise
     return manifest, text
 
 
@@ -427,10 +505,9 @@ def main(argv=None):
     parser.add_argument('--profiili', choices=PROFILES, help='Pakollinen Pagesin ulkopuolella')
     parser.add_argument('--tulos', help='Uusi tuloshakemisto (Pagesissa oletus dist)')
     parser.add_argument('--manifesti', help='Kirjoita manifestin kopio myös tähän tiedostoon')
-    parser.add_argument('--vertaa', help='Epäonnistu, jos tiedostoluettelo eroaa tästä manifestista')
-    parser.add_argument('--repo', default=str(REPO), help=argparse.SUPPRESS)
+    parser.add_argument('--vertaa', help='Hylkää, jos tiedostot tai Functions eroavat tästä manifestista')
     args = parser.parse_args(argv)
-    root = Path(args.repo).resolve()
+    root = REPO
     try:
         profile = choose_profile(args.profiili)
         on_pages = os.environ.get('CF_PAGES') == '1'
@@ -438,27 +515,18 @@ def main(argv=None):
         if not output_arg:
             raise JulkaisuVirhe('Anna --tulos (Pagesin ulkopuolella).')
         output_path = Path(output_arg) if Path(output_arg).is_absolute() else root / output_arg
-        if args.revision:
-            source = GitSource(args.revision, root)
-        else:
-            source = WorktreeSource(root, output_path, os.environ.get('JULKAISU_VAADI_GIT') == '1')
-        output = check_output(output_path, root, git_available(root))
-        manifest, text = build(source, profile, output)
-        if args.manifesti:
-            Path(args.manifesti).write_bytes(text)
-        if args.vertaa:
-            expected = json.loads(Path(args.vertaa).read_text(encoding='utf-8'))
-            if expected.get('tiedostot') != manifest['tiedostot']:
-                a, b = set(expected.get('tiedostot', {})), set(manifest['tiedostot'])
-                changed = sorted(p for p in a & b if expected['tiedostot'][p] != manifest['tiedostot'][p])
-                raise JulkaisuVirhe(f'Manifesti eroaa vertailusta: vain vertailussa {sorted(a - b)[:5]}, '
-                                    f'vain uudessa {sorted(b - a)[:5]}, muuttuneet {changed[:5]}')
-    except (JulkaisuVirhe, subprocess.CalledProcessError, json.JSONDecodeError) as error:
+        expected = json.loads(Path(args.vertaa).read_text(encoding='utf-8')) if args.vertaa else None
+        source = GitSource(args.revision, root) if args.revision else WorktreeSource(root)
+        output = check_output(output_path, root)
+        manifest, text = build(source, profile, output, expected, args.manifesti)
+    except (JulkaisuVirhe, subprocess.CalledProcessError, json.JSONDecodeError, OSError) as error:
         print(f'JULKAISUALUE HYLÄTTY: {error}', file=sys.stderr)
         return 1
     digest = hashlib.sha256(text).hexdigest()
     print(f'Julkaisualue: profiili {profile}, lähde {source.kuvaus}')
     print(f'{manifest["tiedostoja"]} tiedostoa, {manifest["tavuja"]} tavua -> {output}')
+    for path, meta in manifest['functions'].items():
+        print(f'Function {meta["reitti"]}: {path} sha256 {meta["sha256"]}')
     print(f'{MANIFEST} sha256 {digest}')
     return 0
 

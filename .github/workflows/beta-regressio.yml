@@ -124,9 +124,11 @@ jobs:
           python3 tools/oppimiskartta/rakenna-osiot.py
           node tools/versioi-tyylit.mjs
           node tools/ci/tarkista-bundlet.mjs generaattorit
-      - name: "Julkaisualue (#225 L1): kokoajan regressiot"
+      - name: "Julkaisualue (#225 L1): kokoajan ja tarkistimen regressiot"
         if: ${{ !cancelled() }}
-        run: python3 tests/julkaisualue-225.py
+        run: |
+          python3 tests/julkaisualue-225.py
+          python3 tests/julkaisutarkistus-225.py
       - name: "Julkaisualue (#225 L1): esikatselu- ja tuotantokokoaminen"
         if: ${{ !cancelled() }}
         run: |
