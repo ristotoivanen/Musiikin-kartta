@@ -24,7 +24,7 @@ function storage(initial: string | null) {
     removeItem: vi.fn(() => { raw = null; }),
   };
   let queue = Promise.resolve();
-  vi.stubGlobal('window', { localStorage });
+  vi.stubGlobal('window', { localStorage, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   vi.stubGlobal('navigator', {
     locks: { request: (_key: string, change: () => void) => {
       const result = queue.then(change);
@@ -90,5 +90,54 @@ it('kirjoittaa virheellisen tallenteen tilalle validin tallenteen käyttäjän s
   expect(store.read()).toEqual({ completed: [], saved: true });
   expect(disk.setItem).not.toHaveBeenCalled();
   expect(await store.complete(1, nextIn(firstGig, 1))).toEqual({ completed: [1], saved: true });
+  expect(disk.getItem()).toEqual(v1([1]));
+});
+
+
+it('säilyttää tallentamattoman suorituksen ja varoituksen toisen välilehden kirjoituksen yli', async () => {
+  const disk = storage(v1([1, 2]));
+  const write = disk.setItem.getMockImplementation()!;
+  disk.setItem.mockImplementationOnce(() => { throw new DOMException('Täynnä', 'QuotaExceededError'); });
+  const store = createProgressStore(allSongs);
+  const changed = vi.fn();
+  store.subscribe(changed);
+  const sync = vi.mocked(window.addEventListener).mock.calls[0][1] as (event: Partial<StorageEvent>) => void;
+  const key = 'musiikin-kartta:ensikeikka';
+  await store.complete(3, nextIn(firstGig, 3));
+  write(key, v1([1, 2, 6]));
+  sync({ key, newValue: v1([1, 2, 6]), storageArea: window.localStorage });
+  expect(changed).toHaveBeenLastCalledWith({ completed: [1, 2, 3], saved: false });
+  expect(store.read()).toEqual({ completed: [1, 2, 3], saved: false });
+  disk.removeItem();
+  sync({ key, newValue: null, storageArea: window.localStorage });
+  expect(changed).toHaveBeenLastCalledWith({ completed: [], saved: false });
+  expect(await store.complete(1, nextIn(firstGig, 1))).toEqual({ completed: [1], saved: true });
+  expect(disk.getItem()).toEqual(v1([1]));
+});
+
+it('tallentaa muistissa kertyneet suoritukset, kun kirjoitus onnistuu samaan lähtötilaan', async () => {
+  const disk = storage(v1([1, 2]));
+  disk.setItem.mockImplementationOnce(() => { throw new DOMException('Täynnä', 'QuotaExceededError'); });
+  const store = createProgressStore(firstGig);
+  expect(await store.complete(3, nextIn(firstGig, 3))).toEqual({ completed: [1, 2, 3], saved: false });
+  expect(await store.complete(4, nextIn(firstGig, 4))).toEqual({ completed: [1, 2, 3, 4], saved: true });
+  expect(disk.getItem()).toEqual(v1([1, 2, 3, 4]));
+});
+
+it('säilyttää tuntemattoman version myös nollatessa', async () => {
+  const future = '{"version":2,"completed":[10]}';
+  const disk = storage(future);
+  const store = createProgressStore(firstGig);
+  expect(await store.complete(1, nextIn(firstGig, 1))).toEqual({ completed: [1], saved: false });
+  expect(await store.reset()).toEqual({ completed: [], saved: false });
+  expect(disk.getItem()).toBe(future);
+});
+
+it('jatkaa muistissa, kun Web Locks hylkää pyynnön ennen kirjoitusta', async () => {
+  const disk = storage(v1([1]));
+  vi.stubGlobal('navigator', { locks: { request: () => Promise.reject(new DOMException('Estetty', 'SecurityError')) } });
+  const store = createProgressStore(firstGig);
+  expect(await store.complete(2, nextIn(firstGig, 2))).toEqual({ completed: [1, 2], saved: false });
+  expect(await store.reset()).toEqual({ completed: [], saved: false });
   expect(disk.getItem()).toEqual(v1([1]));
 });

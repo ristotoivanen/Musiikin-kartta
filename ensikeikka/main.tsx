@@ -256,7 +256,7 @@ function Ensikeikka() {
       <nav className="game-navigation" aria-label="Muut toiminnot">
         {completed.length > 0 && <button onClick={resetProgress}>Aloita alusta</button>}
       </nav>
-      {saveFailed && <p role="status">Selain ei voinut tallentaa muutosta. Näytetty eteneminen on käytössä tällä sivulla.</p>}
+      {saveFailed && <p role="status">Selain ei voinut tallentaa muutosta. Tallentamaton eteneminen voi kadota, kun suljet sivun.</p>}
     </main>
   );
 }
