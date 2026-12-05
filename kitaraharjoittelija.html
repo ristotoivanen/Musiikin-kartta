@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="assets/otelauta.css?v=36a704ebe6">
   <link rel="stylesheet" href="assets/harjoittelija/app.css?v=aac1d741c9">
   <link rel="stylesheet" href="assets/paavalikko.css?v=08e3425c1c">
-<script defer src="assets/oppimiskartta.js"></script>
-<script defer src="assets/oppimistapa.js"></script>
+<script defer src="assets/oppimiskartta.js?v=31610c3b46"></script>
+<script defer src="assets/oppimistapa.js?v=d2013a797f"></script>
 </head>
 <body>
   <header class="site-top">
@@ -27,7 +27,7 @@
   <footer>Musiikin kartta · Harjoitustiedot vain omassa selaimessasi.</footer>
   <script type="module">
     const dev = import.meta.env?.DEV === true;
-    import(/* @vite-ignore */ dev ? './harjoittelija/main.tsx' : './assets/harjoittelija/app.js?v=9a4f4810fd95').catch(error => {
+    import(/* @vite-ignore */ dev ? './harjoittelija/main.tsx' : './assets/harjoittelija/app.js?v=6356e246dd39').catch(error => {
       console.error('Harjoittelijan lataus epäonnistui', error);
       document.getElementById('guitar-practice').textContent = 'Harjoittelijan lataus ei onnistunut. Tarkista yhteys ja lataa sivu uudelleen. Kehitysympäristössä aja npm run build.';
     });

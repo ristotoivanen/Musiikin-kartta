@@ -312,7 +312,9 @@ test.describe('Julkinen käyttö: diagnostiikka, testikoukut ja palautusvaihtoeh
         constructor(options?: AudioContextOptions) { super(options); rates.push(options?.sampleRate); }
       };
     });
-    await page.goto(SONG + '&diag=1&valjas=1&naytetaajuus=22050&soitin=d1');
+    // Sama tuettu testitaajuus myös julkisessa kokeessa, jotta WebDriver-rajauksen
+    // poistaminen näkyisi todellisena taajuusmuutoksena.
+    await page.goto(SONG + '&diag=1&valjas=1&naytetaajuus=44100&soitin=d1');
     await page.locator('.song-play').click();
     await expect(page.locator('.song-play')).toHaveText(/Tauko/, { timeout: 30000 });
     expect(await page.evaluate(() => '__kappaleD1' in window)).toBe(false);
