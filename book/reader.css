@@ -1,0 +1,355 @@
+:root {
+  color-scheme: dark;
+  --bg: #16121f;
+  --panel: #221b31;
+  --text: #efeaff;
+  --muted: #beb5d3;
+  --accent: #b5a3ff;
+  --gold: #f0a13c;
+  --line: #453854;
+  /* Asteiden värit sointujen tehtävien mukaan: toonika lämmin, subdominantti vihreä, dominantti sininen. */
+  --aste-1: #f0a13c; --aste-6: #ff8a73; --aste-3: #ff9fc0;
+  --aste-4: #6fd08c; --aste-2: #3fcbb5;
+  --aste-5: #6aa9ff; --aste-7: #a596ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.7 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 2px solid #75e5c6; outline-offset: 3px; }
+[id] { scroll-margin-top: 1.25rem; }
+/* Sivusuuntaiset sisennykset muodossa min(rem, px): tekstin suurentaminen ei vie tilaa tekstiltä, ja tavallinen
+ * tekstikoko näyttää ennallaan. Älä vaihda px:ää vw-yksiköksi: WebKit jättää silloin asettelun vanhaan leveyteen
+ * puhelinta käännettäessä, jos sivulla on container-type-säiliö (esim. .sointu-kierto-alue). */
+.frame { width: min(100% - min(2rem, 32px), 64rem); margin-inline: auto; }
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding-block: 1rem;
+}
+.hero {
+  background: linear-gradient(140deg, #2a2044, var(--bg) 74%);
+  border-block: 1px solid var(--line);
+  padding-block: clamp(2.5rem, 6vw, 5.25rem);
+}
+.part-number, .chapter-number {
+  margin: 0 0 .4rem;
+  color: var(--gold);
+  font-size: .83rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+h1, h2, h3 { line-height: 1.2; }
+h1 { margin: 0; max-width: 19ch; font-size: clamp(2.4rem, 7vw, 4.3rem); }
+h2 { margin: 0 0 1rem; font-size: clamp(1.7rem, 4vw, 2.25rem); }
+h3 { margin: 1.75rem 0 .65rem; font-size: 1.2rem; }
+p { margin-block: .75rem; }
+/* Suurennetulla tekstillä näyttöä pidempi sana katkeaa reunan sijaan. Taulukoiden ja laulukartan sanat pysyvät ehjinä. */
+body { overflow-wrap: break-word; }
+.reading-layout :is(table, .form-map) { overflow-wrap: normal; }
+.lead { max-width: 56ch; color: var(--muted); font-size: 1.14rem; }
+.primary-link {
+  display: inline-block;
+  margin-top: .6rem;
+  padding: .52rem .9rem;
+  border-radius: .5rem;
+  background: #4b2fd6;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.primary-link:hover { background: #5a3de7; }
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 44rem);
+  align-items: start;
+  gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: 2rem 3rem;
+}
+.contents {
+  position: sticky;
+  top: 1rem;
+  padding: .9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--panel);
+}
+.contents h2 { font-size: 1.07rem; margin: .15rem 0 .55rem; }
+.contents ol { margin: 0; padding-left: 1.35rem; }
+.contents a { display: block; padding-block: .24rem; }
+.chapter + .chapter { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.sequence { font-weight: 700; }
+.note, .listen, .practice {
+  margin: 1.1rem 0;
+  padding: .85rem min(1rem, 16px);
+  background: var(--panel);
+  border-radius: .65rem;
+}
+.note, .practice { border-inline-start: .22rem solid var(--gold); }
+.listen { border: 1px solid var(--line); }
+.listen strong { display: block; }
+.listen audio { display: block; width: min(100%, 25rem); margin-top: .65rem; }
+.note p:last-child, .practice p:last-child, details p:last-child { margin-bottom: 0; }
+.practice h3 { margin: 0 0 .55rem; font-size: 1.05rem; }
+.practice ol { padding-left: 1.35rem; margin-block: .4rem; }
+/* Asteen numero väreineen (luku 5). */
+.aste {
+  display: inline-block; min-width: 1.6em; padding: 0 .3em; border-radius: .35em;
+  font-weight: 750; line-height: 1.35; text-align: center; color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+}
+.aste-1 { --c: var(--aste-1); } .aste-2 { --c: var(--aste-2); } .aste-3 { --c: var(--aste-3); } .aste-4 { --c: var(--aste-4); }
+.aste-5 { --c: var(--aste-5); } .aste-6 { --c: var(--aste-6); } .aste-7 { --c: var(--aste-7); }
+.et-answers button[data-aste] { border-bottom: 3px solid var(--c); }
+/* Korvaharjoitukset (assets/korvatreeni.js). */
+.ear-trainer { margin: 1.1rem 0; padding: .85rem min(1rem, 16px); background: var(--panel); border: 1px solid var(--line); border-inline-start: .22rem solid var(--gold); border-radius: .65rem; }
+.ear-trainer h3 { margin: 0 0 .55rem; font-size: 1.05rem; }
+.ear-trainer > p:last-child { margin-bottom: 0; }
+.et-bar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; }
+.et-bar select, .et-bar button, .et-answers button {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .75rem; cursor: pointer;
+}
+.et-bar .et-new { background: #4b2fd6; border-color: #6d4aff; font-weight: 700; }
+.et-bar button:disabled { opacity: .5; cursor: default; }
+.et-level, .et-score { color: var(--muted); font-size: .9rem; }
+.et-level, .et-bar select { min-width: 0; max-width: 100%; }
+.et-prompt { margin: .75rem 0 0; }
+.et-answers { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0 .3rem; }
+.et-answers button { min-width: 3.2rem; font-weight: 700; }
+.et-answers button:disabled { cursor: default; }
+.et-answers button.is-correct { border-color: #3fbf7f; background: #1d3b2c; }
+.et-answers button.is-wrong { border-color: #e06666; opacity: .55; text-decoration: line-through; }
+.et-feedback { min-height: 1.5em; margin: .2rem 0; }
+.et-feedback.is-correct { color: #79e0ab; }
+.et-feedback.is-wrong { color: #ffaaaa; }
+.et-fallback { color: var(--muted); font-style: italic; }
+/* Edistymisen merkintä (assets/edistyminen.js). */
+.done-row { margin: 1.4rem 0 0; }
+.done-toggle {
+  font: inherit; font-size: .9rem; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .85rem; cursor: pointer;
+}
+.done-toggle[aria-pressed="true"] { border-color: #3fbf7f; color: #79e0ab; }
+.contents li.is-done > a::after { content: " ✓"; color: #79e0ab; }
+.contents .progress-note { margin: .5rem 0 0; color: var(--muted); font-size: .85rem; }
+.contents .progress-note:empty { display: none; }
+/* Osan lopun harjoitusrutiini. */
+.routine { margin-top: 3rem; border-inline-start-color: var(--accent); }
+.routine h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.routine ol li { margin-block: .35rem; }
+.contents .contents-extra { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); }
+/* Luvun avaus: kuuntele tai soita ennen selitystä. */
+.try-first {
+  margin: 0 0 1.5rem;
+  padding: .85rem min(1rem, 16px);
+  background: var(--panel);
+  border-radius: .65rem;
+  border-inline-start: .22rem solid var(--accent);
+}
+.try-first > p { margin: 0; }
+.try-first .listen { margin: .75rem 0 0; padding: .75rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+summary { color: var(--accent); cursor: pointer; padding-block: .2rem; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .96rem; }
+caption { text-align: left; font-weight: 700; margin-bottom: .35rem; }
+th, td { padding: .42rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { background: var(--panel); }
+.sources { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 2rem; color: var(--muted); }
+.sources h2 { font-size: 1.15rem; }
+.sources ul { padding-left: 1.35rem; }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+/* Otelautakartta: kielet riveinä, nauhat sarakkeina, kotisävel kultaisena. */
+.fret-map { table-layout: fixed; }
+.fret-map th:first-child { width: 29%; }
+.fret-map th:not(:first-child), .fret-map td { text-align: center; }
+.fret-map td { background: var(--panel); border-inline-start: 1px solid var(--line); }
+.fret-map .tonic {
+  display: inline-block;
+  min-width: min(1.7em, 28px);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 750;
+}
+/* Sointukaaviot: tools/kaaviot/sointukaavio.py piirtää kaikki samalla tyylillä. */
+.shape-set { margin: 1rem 0; }
+.shape-label { margin: 0 0 .4rem; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.chord-diagrams { display: flex; flex-wrap: wrap; gap: .6rem; }
+.chord-diagram {
+  margin: 0;
+  padding: .45rem .5rem .2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  text-align: center;
+}
+.chord-diagram figcaption { color: var(--accent); font-weight: 700; }
+.chord-diagram svg { display: block; width: 6.75rem; height: auto; }
+.chord-diagram text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; }
+.chord-diagram .fret, .chord-diagram .string { stroke: var(--muted); stroke-width: 1; }
+.chord-diagram .nut { stroke: var(--text); stroke-width: 3; }
+.chord-diagram .fret-label { fill: var(--muted); font-size: 11px; text-anchor: end; }
+.chord-diagram .marker { fill: var(--muted); font-size: 12px; }
+.chord-diagram .open { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.chord-diagram .root-open { stroke: var(--gold); stroke-width: 1.8; }
+.chord-diagram .tone, .chord-diagram .barre { fill: var(--accent); }
+.chord-diagram .root { fill: var(--gold); }
+.chord-diagram .finger { fill: var(--muted); font-size: 11px; }
+.chord-diagram code { display: block; margin: .05rem 0 .15rem; color: var(--muted); font-size: .78rem; }
+.note .chord-diagrams, .practice .chord-diagrams, details .chord-diagrams, .try-first .chord-diagrams, .diagram .chord-diagrams { margin: .75rem 0; }
+/* Sanasto */
+.glossary { margin: 0; }
+.glossary dt { margin-top: 1.1rem; font-weight: 700; color: var(--text); }
+.glossary dd { margin: .2rem 0 0; }
+.glossary .ref { color: var(--muted); font-size: .92rem; }
+.contents.letters ul { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin: 0; padding: 0; list-style: none; }
+.glossary-letter { margin-top: 2rem; padding-top: .5rem; border-top: 1px solid var(--line); color: var(--accent); }
+/* Osien kaaviot: kappaleen kartta, kvinttiympyrä ja tahtitaulukot. */
+.diagram { margin: 1rem 0 1.35rem; }
+.diagram figcaption { margin-bottom: .55rem; font-weight: 700; }
+.form-map { display: grid; gap: .6rem; }
+.form-map li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  padding: .55rem;
+}
+.form-map { grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; }
+.form-map li { border-top: 3px solid var(--accent); }
+.form-map .chorus { border-top-color: var(--gold); }
+.form-map .ending { border-top-color: #75e5c6; }
+.form-map strong, .form-map span { display: block; }
+.form-map span { color: var(--muted); font-size: .88rem; }
+.fifths-wheel { display: block; width: min(100%, 24rem); height: auto; margin: .4rem auto; }
+.fifths-rim { fill: none; stroke: #71638c; stroke-width: 2; }
+.fifths-highlight { fill: var(--panel); stroke: var(--gold); stroke-width: 2; }
+.fifths-tonic { fill: #4b2fd6; stroke: var(--accent); stroke-width: 2; }
+.fifths-keys { fill: var(--text); font-size: 23px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.fifths-center { fill: var(--muted); font-size: 17px; text-anchor: middle; }
+.bar-chart td { font-weight: 700; text-align: center; }
+.bar-chart th[scope="col"]:not(:first-child) { text-align: center; }
+@media (max-width: 550px) {
+  .form-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.count-grid th, .count-grid td { padding-inline: .25rem; }
+.count-grid td { font-size: 1.1rem; }
+/* Tabulatuurit ja E- ja A-kielen sävelet. */
+.tab text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; }
+.tab { margin: 1rem 0; }
+.tab figcaption { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.tab svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: .4rem;
+  padding: .25rem .4rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.tab line { stroke: var(--muted); stroke-width: 1; }
+.tab .tab-mask { fill: var(--panel); }
+.tab .tab-num { fill: var(--text); font-size: 11px; font-weight: 600; }
+.tab .tab-name { fill: var(--accent); font-size: 11px; font-weight: 700; }
+.tab .tab-string { fill: var(--muted); font-size: 10px; }
+.fret-notes { max-width: 22rem; }
+.fret-notes th, .fret-notes td { text-align: center; }
+@media (max-width: 760px) {
+  .reading-layout { grid-template-columns: minmax(0, 1fr); }
+  .contents { position: static; }
+}
+/* Sivuzoom tai selaimen suuri oletuskirjasin (em = selaimen oletuskoko): kapein näkymä käyttää reunat tekstille. */
+@media (max-width: 18em) {
+  .frame { width: calc(100% - 20px); }
+  .note, .listen, .practice, .ear-trainer, .try-first { padding-inline: 10px; }
+}
+@media (min-width: 381px) {
+  .fret-map td { padding-inline: min(.6rem, 9.6px); }
+}
+@media (max-width: 380px) {
+  th, td { padding-inline: .3rem; font-size: .875rem; }
+}
+
+/* Tulostus: vaalea paperiversio. Kaaviot käyttävät samoja väri-
+   muuttujia, joten muuttujien vaihto riittää useimmille kuville. */
+@page {
+  size: A4;
+  margin: 16mm 16mm 18mm;
+  @bottom-right { content: counter(page); font: 8pt system-ui, sans-serif; color: #6b6478; }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --text: #1b1726;
+    --muted: #575067;
+    --accent: #4a33c4;
+    --gold: #b36a00;
+    --line: #cbc4d8;
+    --aste-1: #b36a00; --aste-6: #c2412d; --aste-3: #b8436e;
+    --aste-4: #1f8a45; --aste-2: #0f7f70;
+    --aste-5: #2a5fc0; --aste-7: #5a46c8;
+    font-size: 10pt;
+  }
+  body { background: #fff; line-height: 1.5; }
+  .site-footer, .primary-link, .contents, audio { display: none; }
+  .frame { width: auto; margin: 0; }
+  .hero { background: none; border: 0; padding-block: 0 .5rem; }
+  .reading-layout { display: block; padding: 0; }
+  h1 { font-size: 26pt; }
+  h2 { font-size: 16pt; }
+  h3 { font-size: 12pt; }
+  .lead { font-size: 11.5pt; }
+  .chapter + .chapter { margin-top: 2rem; padding-top: 1rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    color: var(--muted);
+    font-size: .85em;
+    overflow-wrap: anywhere;
+  }
+  thead th { border-bottom: 1.5px solid var(--text); }
+
+  /* Kuunteluesimerkki: soittimen tilalle viittaus verkkoversioon. */
+  .listen { border-inline-start: .22rem solid var(--accent); }
+  .listen figcaption::after {
+    content: "Ääniesimerkki on oppaan verkkoversiossa.";
+    display: block;
+    margin-top: .3rem;
+    color: var(--muted);
+    font-size: .9em;
+  }
+
+  /* Vastaukset ja lisätehtävät näkyviin. */
+  details { margin-top: .6rem; padding-top: .4rem; border-top: 1px dashed var(--line); }
+  details:not([open])::details-content { content-visibility: visible; }
+  summary { list-style: none; color: var(--muted); font-size: .9em; font-weight: 700; cursor: auto; }
+  summary::-webkit-details-marker { display: none; }
+
+  /* Pidä otsikot ja kuvat ehjinä. */
+  h2, h3, .chapter-number, .part-number, caption, figcaption, .shape-label, summary, .glossary dt, .glossary-letter { break-after: avoid; }
+  table, figure, .note, .shape-set, .chord-diagram, .tab, svg, .ear-trainer { break-inside: avoid; }
+  .try-first > p { break-after: avoid; }
+  .try-first .listen { border-inline-start: 0; }
+  p, li { orphans: 3; widows: 3; }
+
+  /* Sivukohtaisten kaavioiden kiinteät värit. */
+  svg .fifths-tonic { fill: #e4ddff; }
+  .form-map li.ending { border-top-color: #1f8f73; }
+  .fret-map .tonic { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .chapter:has(> .glossary) { columns: 2; column-gap: 8mm; }
+  .chapter:has(> .glossary) > h2 { column-span: all; }
+  .glossary-letter { margin: .9rem 0 .2rem; padding-top: .3rem; }
+  .glossary dt { margin-top: .5rem; }
+  .glossary dd { break-before: avoid; break-inside: avoid; }
+}

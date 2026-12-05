@@ -1,0 +1,81 @@
+/* Leveä taulukko vierii omalla alueellaan. Reunavarjo näkyy, kun siinä suunnassa on lisää sisältöä. */
+.intervallitaulukon-vieritys {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--muted) var(--panel);
+  background:
+    linear-gradient(to right, var(--bg) 60%, transparent) left / 1rem 100% local no-repeat,
+    linear-gradient(to left, var(--bg) 60%, transparent) right / 1rem 100% local no-repeat,
+    linear-gradient(to right, var(--muted), transparent) left / .45rem 100% scroll no-repeat,
+    linear-gradient(to left, var(--muted), transparent) right / .45rem 100% scroll no-repeat;
+}
+.intervallitaulukon-vieritys .intervallitaulukko {
+  table-layout: auto;
+  overflow-wrap: normal;
+  margin-block: 0;
+}
+.intervallitaulukko th, .intervallitaulukko td {
+  padding-inline: .3em;
+}
+.intervallitaulukko thead th:first-child { width: 2.15em; }
+
+@media print {
+  .intervallitaulukon-vieritys {
+    overflow: visible;
+    background: none;
+  }
+}
+
+.intervallikysely input, :is(.intervallikysely, .intervallikortit, .intervallivalinta) button {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: .35em .65em;
+  border: 1px solid var(--muted);
+  border-radius: .35em;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.intervallikysely label span { display: block; font-weight: 700; }
+.intervallikysely input { display: block; width: 100%; margin-block: .35em .6em; }
+:is(.intervallikysely, .intervallikortit, .intervallivalinta) button { cursor: pointer; color: var(--accent); overflow-wrap: anywhere; }
+:is(.intervallikysely, .intervallikortit, .intervallivalinta) :is(input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.intervallikysely [data-palaute], .intervallivalinta [data-valinta-palaute]):empty { margin: 0; }
+
+/* Pitkät sanat, kuten puolisävelaskelta, eivät saa leventää sivua suurella tekstikoolla. */
+.intervallikortit, .intervallivalinta { overflow-wrap: break-word; hyphens: auto; }
+
+/* Opettelukortit: yksi kortti kerrallaan. */
+.intervallikortti { margin-block: .6rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); }
+.intervallikortti p { margin-block: .35rem; }
+.intervallikortti-numero { color: var(--muted); font-size: .9em; }
+.intervallikortti-nimi { font-size: 1.15em; }
+.intervallikortti-etaisyys { font-weight: 700; }
+.intervallikortit-selaus { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .6rem; }
+:is(.intervallikortit, .intervallivalinta) button[aria-disabled="true"] { opacity: .55; cursor: default; }
+.intervallikortit button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Etäisyys kuvana: 13 ruutua priimistä oktaaviin. */
+.intervallimatka { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; max-inline-size: 26rem; margin-block: .5rem; }
+.intervallimatka span { block-size: 1rem; border: 1px solid var(--line); border-radius: 2px; }
+.intervallimatka .lahto { border-color: var(--muted); background: var(--muted); }
+.intervallimatka .kuljettu { background: color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); }
+.intervallimatka .kohde { background: var(--gold); border-color: var(--gold); }
+
+/* Tuettu monivalinta. */
+.intervallivalinta fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.intervallivalinta legend { box-sizing: border-box; inline-size: 100%; padding: 0; font-weight: 700; }
+.intervallivalinta legend [data-valinta-numero] { display: block; font-weight: 400; color: var(--muted); }
+.intervallivalinta-vaihtoehdot { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; margin-block: .6rem; }
+.intervallivalinta-vaihtoehdot label { display: flex; min-inline-size: 0; align-items: center; gap: .5rem; min-block-size: 44px; padding: .3em .65em; border: 1px solid var(--muted); border-radius: .35em; background: var(--bg); cursor: pointer; overflow-wrap: break-word; }
+.intervallivalinta-vaihtoehdot input { inline-size: 1.15em; block-size: 1.15em; flex: none; margin: 0; accent-color: var(--accent); }
+.intervallivalinta-vaihtoehdot label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intervallivalinta-vaihtoehdot label.oikea { border-color: #3fbf7f; box-shadow: inset .3rem 0 0 #3fbf7f; }
+.intervallivalinta-vaihtoehdot label.vaara { border-color: #e06666; box-shadow: inset .3rem 0 0 #e06666; }
+.intervallivalinta-vaihtoehdot .vaihtoehto { flex: 1; min-inline-size: 0; }
+.intervallivalinta-vaihtoehdot .merkinta { font-weight: 700; }
+.intervallivalinta fieldset:disabled label { cursor: default; }
+.intervallivalinta-painikkeet { display: flex; flex-wrap: wrap; gap: .5rem; }
+.intervallivalinta-vihje { padding-inline-start: .65rem; border-inline-start: .2rem solid var(--accent); }
