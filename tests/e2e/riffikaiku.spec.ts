@@ -19,16 +19,36 @@ const midiOf = (f: number) => Math.round(69 + 12 * Math.log2(f / 440));
 type Audio = { opens: number; stops: number; frequency: number; amplitude: number; noise: number; fail: string;
   ended: null | (() => void); tones: number[]; outputConnections: number; requested: string[];
   /** Selain estää automaattisen toiston: äänikonteksti pysyy keskeytettynä. */
-  suspended: boolean };
-async function mockAudio(page: Page, options: { fail?: string } = {}) {
-  await page.addInitScript(({ fail }) => {
-    const state = { opens: 0, stops: 0, frequency: 0, amplitude: .1, noise: 0, fail, ended: null as null | (() => void), tones: [] as number[], outputConnections: 0, requested: [] as string[], suspended: false };
+  suspended: boolean;
+  /** WebKitin äänisession malli (#225 V4): prosessin ohitus, sivun asettamat tyypit ja ohitus pyynnön hetkellä. */
+  sessionOverride: string; sessionSets: string[]; typeAtRequest: string[] };
+/**
+ * session: WebKitin malli. Sivu lukee tyypiksi 'auto', mutta edellisen sivun ohitus (inherited) on voimassa,
+ * ja getUserMedia hylätään ennen lupaa, ellei ohitus ole sallittu kaappaukselle (captureAllowed).
+ */
+async function mockAudio(page: Page, options: { fail?: string; session?: { inherited: string; captureAllowed?: string[] } } = {}) {
+  await page.addInitScript(({ fail, session }) => {
+    const state = { opens: 0, stops: 0, frequency: 0, amplitude: .1, noise: 0, fail, ended: null as null | (() => void), tones: [] as number[], outputConnections: 0, requested: [] as string[], suspended: false,
+      sessionOverride: session?.inherited ?? '', sessionSets: [] as string[], typeAtRequest: [] as string[] };
     Object.assign(window, { riffTest: state });
+    if (session) {
+      let pageType = 'auto';
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: {
+        get type() { return pageType; },
+        set type(value: string) { pageType = value; state.sessionOverride = value; state.sessionSets.push(value); },
+      } });
+    }
     const devices: Record<string, { label: string; channels: number }> = {
       builtin: { label: 'MacBook Pron mikrofoni', channels: 1 }, 'usb-1': { label: 'Scarlett Solo 4th Gen', channels: 2 } };
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
       const id = constraints.audio.deviceId?.exact ?? 'builtin';
       state.opens++; state.requested.push(constraints.audio.deviceId?.exact ?? '');
+      if (session) {
+        state.typeAtRequest.push(state.sessionOverride);
+        if (!(session.captureAllowed ?? ['auto', 'play-and-record']).includes(state.sessionOverride)) {
+          throw new DOMException('AudioSession category is not compatible with audio capture.', 'InvalidStateError');
+        }
+      }
       if (state.fail) throw new DOMException('mock', state.fail);
       if (!devices[id]) throw new DOMException('mock', 'OverconstrainedError');
       const track = { label: devices[id].label, stop: () => state.stops++, getSettings: () => ({ deviceId: id, channelCount: devices[id].channels }),
@@ -75,7 +95,7 @@ async function mockAudio(page: Page, options: { fail?: string } = {}) {
         } };
       }
     } });
-  }, { fail: options.fail ?? '' });
+  }, { fail: options.fail ?? '', session: options.session ?? null });
 }
 const audio = (page: Page) => page.evaluate(() => { const s = (window as unknown as { riffTest: Audio }).riffTest; return { ...s, ended: null }; });
 const setMic = (page: Page, patch: Partial<Audio>) => page.evaluate(p => { Object.assign((window as unknown as { riffTest: Audio }).riffTest, p); }, patch);
@@ -703,6 +723,43 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(page.getByTestId('mic-bar')).toContainText('Mikrofoni ei ole käytössä.');
     await stepButton(page, /Opettele/).click();
     await expect(page.getByTestId('learn-notes')).toContainText('B3 – B-kieli, vapaa kieli');
+  });
+
+  test('iOS: edellisen sivun toistotyyppi ei estä mikrofonia; sulkeminen ja uusi avaus toimivat (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback' } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 1, typeAtRequest: ['auto'], sessionSets: ['auto'] });
+    await page.getByRole('button', { name: 'Sulje mikrofoni' }).click();
+    await expect(page.getByTestId('mic-bar')).toContainText('Mikrofoni ei ole käytössä.');
+    expect(await audio(page)).toMatchObject({ stops: 1, sessionOverride: 'auto' });
+    await page.getByRole('button', { name: 'Ota mikrofoni uudelleen käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 2, typeAtRequest: ['auto', 'auto'] });
+  });
+
+  test('iOS: jos auto ei kelpaa, toinen yritys play-and-record ei jää voimaan mikrofonin jälkeen (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback', captureAllowed: ['play-and-record'] } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 2, typeAtRequest: ['auto', 'play-and-record'] });
+    await page.getByRole('button', { name: 'Sulje mikrofoni' }).click();
+    await expect(page.getByTestId('mic-bar')).toContainText('Mikrofoni ei ole käytössä.');
+    expect((await audio(page)).sessionOverride).toBe('auto');
+  });
+
+  test('iOS: pysyvä äänisession ristiriita neuvoo uuden välilehden eikä uudelleenlatausta (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback', captureAllowed: [] } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('riff-error')).toContainText('Avaa sivu uudessa välilehdessä');
+    await expect(page.getByTestId('riff-error')).not.toContainText('Lataa sivu uudelleen');
+    expect((await audio(page)).sessionOverride).toBe('auto');
   });
 
   test('mikrofonin irtoaminen ja taustavälilehti: mikrofoni suljetaan, syy näkyy, eteneminen säilyy', async ({ page }) => {

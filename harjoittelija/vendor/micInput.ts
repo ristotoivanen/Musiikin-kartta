@@ -2,7 +2,9 @@
 // Adapted from FretEcho (MIT, see FretEcho-LICENSE.txt). Musiikin kartan muutokset:
 // kaksikanavainen äänikortti avataan molemmilla kanavilla, laitteen nimi ja kanavamäärä
 // palautetaan käyttöliittymälle, äänikontekstin käynnistymiselle on aikaraja ja kutsuja
-// voi antaa sivun yhteisen äänikontekstin, jota ei suljeta mikrofonin mukana.
+// voi antaa sivun yhteisen äänikontekstin, jota ei suljeta mikrofonin mukana. iOS Safarin
+// äänisessio valmistellaan ennen getUserMediaa ja palautetaan mikrofonin mukana (#225 V4).
+import { claimCaptureSession, isAudioSessionCaptureError, type CaptureSessionClaim } from '../audioSession';
 
 export interface MicStream {
   context: AudioContext;
@@ -40,7 +42,16 @@ export async function openMic(deviceId?: string, provide?: () => AudioContext): 
     },
     video: false,
   };
-  const stream = await navigator.mediaDevices.getUserMedia(constraints);
+  // Toiselta sivulta periytynyt toistotyyppi estäisi kaappauksen ilman lupakyselyä (ks. audioSession.ts).
+  const session = claimCaptureSession();
+  let stream: MediaStream;
+  try { stream = await requestStream(constraints, session); }
+  catch (error) { session.release(); throw error; }
+  if (session.released) {
+    // Lupa myönnettiin vasta sivulta poistumisen jälkeen (esim. välimuistista palautettu sivu): ei kuuntelua.
+    stream.getTracks().forEach(t => t.stop());
+    throw new MicSetupError('Mikrofonin avaus keskeytyi, koska sivulta poistuttiin. Avaa mikrofoni uudelleen.');
+  }
   let context: AudioContext | undefined;
   try {
     context = provide ? provide() : new AudioContext();
@@ -66,12 +77,27 @@ export async function openMic(deviceId?: string, provide?: () => AudioContext): 
         stream.getTracks().forEach((t) => t.stop());
         source.disconnect();
         if (!provide) activeContext.close().catch(() => {});
+        session.release();
       },
     };
   } catch (error) {
     stream.getTracks().forEach(t => t.stop());
     if (!provide) await context?.close().catch(() => {});
+    session.release();
     throw error;
+  }
+}
+
+/**
+ * WebKit hylkää ristiriitaisen äänisession heti, ennen lupakyselyä. Toinen yritys tyypillä
+ * play-and-record ei siis tuo toista kyselyä. Muut virheet (esim. evätty lupa) välitetään sellaisenaan.
+ */
+async function requestStream(constraints: MediaStreamConstraints, session: CaptureSessionClaim): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (error) {
+    if (!isAudioSessionCaptureError(error) || !session.retryWithPlayAndRecord()) throw error;
+    return navigator.mediaDevices.getUserMedia(constraints);
   }
 }
 
