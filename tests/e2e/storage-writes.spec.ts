@@ -67,6 +67,21 @@ test('L43-AUD-03/06: leimaamaton muutos, LocalStoragen tyhjennys ja IDB:n poisto
   expect((await append(other, 'IDB:n poiston jälkeen')).entries).toEqual(['tyhjennyksen jälkeen', 'IDB:n poiston jälkeen']);
 });
 
+test('L43-AUD-06: tuore kuittaus ei syrjäytä eri tallennusversiota', async ({ context, page }) => {
+  const other = await context.newPage();
+  await Promise.all([open(page), open(other)]);
+  await append(page, 'eka');
+  await append(page, 'toka');
+  const future = '{"version":99,"writeRevision":1,"entries":["tuntematon"]}';
+  await other.evaluate(({ key, future }) => localStorage.setItem(key, future), { key, future });
+  const seen = await other.evaluate(async key => {
+    let input: string | null = null;
+    await (window as AuditWindow).writeStored(key, () => localStorage.getItem(key), raw => { input = raw; return undefined; }, navigator.locks);
+    return input;
+  }, key);
+  expect(seen).toBe(future);
+});
+
 test('L43-AUD-04: apply-poikkeus välittyy ja jo tehtyä kirjoitusta ei toisteta', async ({ page }) => {
   await open(page);
   const interrupted = await append(page, 'osittainen', { failAfterWrite: true });

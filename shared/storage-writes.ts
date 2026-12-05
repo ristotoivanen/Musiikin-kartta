@@ -29,11 +29,12 @@ function connect(): Promise<IDBDatabase | null> {
   return opening;
 }
 
-function revisionOf(raw: string | null): number | undefined {
+function metadata(raw: string | null): { revision?: number; version?: unknown } {
   try {
-    const n = raw === null ? undefined : JSON.parse(raw)?.[stamp];
-    return Number.isSafeInteger(n) && n > 0 ? n : undefined;
-  } catch { return undefined; }
+    const value = JSON.parse(raw ?? 'null');
+    const stampValue = value?.[stamp];
+    return { version: value?.version, revision: Number.isSafeInteger(stampValue) && stampValue > 0 ? stampValue : undefined };
+  } catch { return {}; }
 }
 
 export function tagged<T extends object>(data: T, revision?: number) {
@@ -80,12 +81,13 @@ export async function writeStored(key: string, read: Read, apply: Apply, locks?:
           try {
             const last = request.result as Receipt | undefined;
             const local = read();
-            const seen = revisionOf(local);
+            const { revision: seen, version } = metadata(local);
             const now = Date.now();
             const recent = last && now >= last.writtenAt && now - last.writtenAt <= bridgeMs;
             // Tyhjä tallenne voi olla tarkoituksellinen poisto. Vanha tuntematon
             // leimaamaton kirjoitus on aina uusi lähtötila, ellei se ole edeltäjä.
-            const stale = recent && local !== null && (seen !== undefined ? seen < last.revision : local === last.predecessor);
+            const stale = recent && local !== null && (seen === undefined ? local === last.predecessor
+              : seen < last.revision && version === metadata(last.raw).version);
             const revision = Math.max(last?.revision ?? 0, seen ?? 0) + 1;
             const raw = write(stale ? last.raw : local, revision);
             if (raw !== undefined) {
@@ -102,7 +104,7 @@ export async function writeStored(key: string, read: Read, apply: Apply, locks?:
     });
     if (!applied) {
       const raw = read();
-      write(raw, (revisionOf(raw) ?? 0) + 1);
+      write(raw, (metadata(raw).revision ?? 0) + 1);
     }
   }
   if (!locks) return ordered();
