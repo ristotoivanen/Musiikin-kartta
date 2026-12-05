@@ -298,6 +298,35 @@ describe('iOS:n äänisessio ja mikrofonin avaus (#225 V4)', () => {
     expect(micError(error)).not.toContain('Lataa sivu uudelleen');
   });
 
+  it('Microphone (Riffikaiku ja Kitaraharjoittelija): katoava laite, keskeytys ja peruttu lupakysely palauttavat sivun tyypin', async () => {
+    fakeClock();
+    for (const path of ['ended', 'interrupted', 'cancelled'] as const) {
+      const session = webkitAudioSession({ pageType: 'playback' });
+      const fake = fakeMic();
+      Object.assign(fake.context, { createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }) });
+      let grant = () => {};
+      vi.stubGlobal('navigator', { audioSession: session.audioSession, mediaDevices: { getUserMedia: () => {
+        session.checkCapture();
+        return new Promise(resolve => { grant = () => resolve({ getTracks: () => [fake.track], getAudioTracks: () => [fake.track] }); });
+      } } });
+      const microphone = new Microphone(device => openMic(device, () => fake.context as unknown as AudioContext));
+      const lost = vi.fn();
+      const opening = microphone.start('', {}, lost);
+      expect(session.model.override).toBe('auto');
+      if (path === 'cancelled') {
+        microphone.stop(); grant();
+        expect(await opening).toBeNull();
+      } else {
+        grant();
+        expect(await opening).not.toBeNull();
+        if (path === 'ended') fake.state.ended?.();
+        else { fake.context.state = 'interrupted'; fake.state.stateChanged?.(); }
+        expect(lost).toHaveBeenCalledOnce();
+      }
+      expect(session.model).toMatchObject({ override: 'playback', pageType: 'playback' });
+    }
+  });
+
   it('kontekstin epäonnistuminen vapauttaa myös äänisession', async () => {
     const session = webkitAudioSession({ pageType: 'playback' });
     stubSafari(session, granted);

@@ -40,21 +40,31 @@ export type CaptureSessionClaim = {
   release(): void;
 };
 
-/** Valmistelee äänisession mikrofonille. Kutsu juuri ennen getUserMediaa ja vapauta mikrofonin mukana. */
-export function claimCaptureSession(nav: unknown = globalThis.navigator): CaptureSessionClaim {
+type PageEvents = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+
+/**
+ * Valmistelee äänisession mikrofonille. Kutsu juuri ennen getUserMediaa ja vapauta mikrofonin mukana.
+ * Sivulta poistuminen (pagehide) vapauttaa myös: lupakyselyä odottava tai sulkematta jäänyt mikrofoni
+ * ei saa jättää play-and-record-ohitusta seuraavien sivujen äänentoistolle.
+ */
+export function claimCaptureSession(nav: unknown = globalThis.navigator,
+  page: PageEvents | undefined = globalThis as unknown as PageEvents): CaptureSessionClaim {
   const session = audioSessionOf(nav);
   if (!session) return { retryWithPlayAndRecord: () => false, release: () => {} };
   // Tämän sivun oma valinta. Toiselta sivulta periytynyt ohitus ei näy tässä (luetaan 'auto').
   const previous = session.type;
   setType(session, 'auto');
   let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    page?.removeEventListener?.('pagehide', release);
+    // play-and-record ei saa jäädä seuraavien sivujen toistolle; muuten sivun oma valinta takaisin.
+    setType(session, !previous || previous === 'play-and-record' ? 'auto' : previous);
+  };
+  page?.addEventListener?.('pagehide', release);
   return {
     retryWithPlayAndRecord: () => !released && setType(session, 'play-and-record'),
-    release: () => {
-      if (released) return;
-      released = true;
-      // play-and-record ei saa jäädä seuraavien sivujen toistolle; muuten sivun oma valinta takaisin.
-      setType(session, !previous || previous === 'play-and-record' ? 'auto' : previous);
-    },
+    release,
   };
 }

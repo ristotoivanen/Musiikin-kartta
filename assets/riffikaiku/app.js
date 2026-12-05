@@ -6010,18 +6010,19 @@ function xa(o, i) {
     return !1;
   }
 }
-function xh(o = globalThis.navigator) {
-  const i = kh(o);
-  if (!i) return { retryWithPlayAndRecord: () => !1, release: () => {
+function xh(o = globalThis.navigator, i = globalThis) {
+  const l = kh(o);
+  if (!l) return { retryWithPlayAndRecord: () => !1, release: () => {
   } };
-  const l = i.type;
-  xa(i, "auto");
-  let u = !1;
-  return {
-    retryWithPlayAndRecord: () => !u && xa(i, "play-and-record"),
-    release: () => {
-      u || (u = !0, xa(i, !l || l === "play-and-record" ? "auto" : l));
-    }
+  const u = l.type;
+  xa(l, "auto");
+  let d = !1;
+  const h = () => {
+    d || (d = !0, i?.removeEventListener?.("pagehide", h), xa(l, !u || u === "play-and-record" ? "auto" : u));
+  };
+  return i?.addEventListener?.("pagehide", h), {
+    retryWithPlayAndRecord: () => !d && xa(l, "play-and-record"),
+    release: h
   };
 }
 const wh = 4e3;

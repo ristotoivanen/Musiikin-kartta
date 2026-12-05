@@ -7268,18 +7268,19 @@ function Cl(r, i) {
     return !1;
   }
 }
-function bv(r = globalThis.navigator) {
-  const i = Mv(r);
-  if (!i) return { retryWithPlayAndRecord: () => !1, release: () => {
+function bv(r = globalThis.navigator, i = globalThis) {
+  const o = Mv(r);
+  if (!o) return { retryWithPlayAndRecord: () => !1, release: () => {
   } };
-  const o = i.type;
-  Cl(i, "auto");
-  let u = !1;
-  return {
-    retryWithPlayAndRecord: () => !u && Cl(i, "play-and-record"),
-    release: () => {
-      u || (u = !0, Cl(i, !o || o === "play-and-record" ? "auto" : o));
-    }
+  const u = o.type;
+  Cl(o, "auto");
+  let d = !1;
+  const h = () => {
+    d || (d = !0, i?.removeEventListener?.("pagehide", h), Cl(o, !u || u === "play-and-record" ? "auto" : u));
+  };
+  return i?.addEventListener?.("pagehide", h), {
+    retryWithPlayAndRecord: () => !d && Cl(o, "play-and-record"),
+    release: h
   };
 }
 const _v = 4e3;

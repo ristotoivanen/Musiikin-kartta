@@ -40,6 +40,27 @@ describe('iOS Safarin äänisessio ennen mikrofonia (#225 V4)', () => {
     expect(claim.retryWithPlayAndRecord()).toBe(false);
   });
 
+  it('sivulta poistuminen kesken lupakyselyn vapauttaa play-and-record-varatilan', () => {
+    const { model, audioSession } = webkitAudioSession({ inherited: 'playback', captureAllowed: ['play-and-record'] });
+    const page = new EventTarget();
+    const claim = claimCaptureSession({ audioSession }, page);
+    claim.retryWithPlayAndRecord();
+    expect(model.override).toBe('play-and-record');
+    page.dispatchEvent(new Event('pagehide'));
+    expect(model).toMatchObject({ override: 'auto', sets: ['auto', 'play-and-record', 'auto'] });
+    claim.release();
+    page.dispatchEvent(new Event('pagehide'));
+    expect(model.sets).toHaveLength(3);
+  });
+
+  it('tavallinen vapautus poistaa sivulta poistumisen kuuntelijan', () => {
+    const { model, audioSession } = webkitAudioSession({ pageType: 'playback' });
+    const page = new EventTarget();
+    claimCaptureSession({ audioSession }, page).release();
+    page.dispatchEvent(new Event('pagehide'));
+    expect(model.sets).toEqual(['auto', 'playback']);
+  });
+
   it('ilman rajapintaa tai asetuksen poikkeuksella mikrofonia ei estetä', () => {
     const none = claimCaptureSession({});
     expect(none.retryWithPlayAndRecord()).toBe(false);
