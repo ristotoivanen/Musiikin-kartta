@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = re.compile(r'''(<script\b[^>]*?\ssrc\s*=\s*)(["'])([^"'?#]+\.js)(?:\?v=[0-9a-f]+)?\2''')
+TRAINER_BUNDLE = 'assets/harjoittelija/app.js'
+TRAINER_IMPORT = re.compile(r"(['\"]\./assets/harjoittelija/app\.js)(?:\?v=[0-9a-f]+)?(?=['\"])")
 
 
 def versioned_scripts(page, html, outputs=None):
@@ -22,17 +24,20 @@ def versioned_scripts(page, html, outputs=None):
         script = href.lstrip('/') if href.startswith('/') else posixpath.normpath(
             posixpath.join(posixpath.dirname(page), href)
         )
-        if script == 'assets/harjoittelija/app.js':
-            digest_length = 12  # Sama tunniste kuin betan koonnissa.
-        elif re.fullmatch(r'assets/[a-zA-Z0-9_.-]+\.js', script):
-            digest_length = 10
-        else:
+        if not re.fullmatch(r'assets/[a-zA-Z0-9_.-]+\.js', script):
             return match.group()
         source = outputs[script].encode('utf-8') if script in outputs else (ROOT / script).read_bytes()
-        version = hashlib.sha256(source).hexdigest()[:digest_length]
+        version = hashlib.sha256(source).hexdigest()[:10]
         return f'{prefix}{quote}{href}?v={version}{quote}'
 
-    return SRC.sub(replace, html)
+    html = SRC.sub(replace, html)
+    if page == 'kitaraharjoittelija.html':
+        # Sivun tuotantobundle ladataan inline-moduulista, kehitystila käyttää TSX-lähdettä.
+        version = hashlib.sha256((ROOT / TRAINER_BUNDLE).read_bytes()).hexdigest()[:12]
+        html, count = TRAINER_IMPORT.subn(lambda match: f'{match[1]}?v={version}', html)
+        if count != 1:
+            raise ValueError(f'{page}: odotettiin yksi tuotantobundlen viite, löytyi {count}')
+    return html
 
 
 def main():
