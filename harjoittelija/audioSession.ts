@@ -20,12 +20,31 @@
  * Palautuksen omistajuus: sivulla on yksi yhteinen omistaja. Päällekkäiset avaukset (esimerkiksi
  * laitteen vaihto lupakyselyn aikana) palauttavat tyypin vasta viimeisen vapautuksen jälkeen.
  * Jos jokin muu toiminto on mikrofonin aikana vaihtanut tyypin, sen valinta jää voimaan.
+ *
+ * Rajoitus (V4-AUD-03): upotetussa kehyksessä, jonka Permissions-Policy estää mikrofonin, WebKit ei
+ * muuta tyyppiä eikä heitä virhettä. Silloin periytynyt ohitus jää voimaan ja kaappaus hylätään.
+ * Sivuston nykyiset mikrofonisivut eivät ole upotettuja kehyksiä.
  */
 type AudioSessionLike = { type: string };
 
-/** WebKitin virhe, kun äänisession tyyppi estää kaappauksen. Sama nimi voi tulla myös muusta syystä. */
-export function isAudioSessionCaptureError(error: unknown): boolean {
-  return (error as { name?: unknown } | null)?.name === 'InvalidStateError';
+/** WebKitin viesti äänisession ristiriidasta: "AudioSession category is not compatible with audio capture." */
+const SESSION_CONFLICT_MESSAGE = /audio\s*session|category/i;
+/** getUserMedian saman nimen muut syyt, esim. WebKitin "Document is not fully active". */
+const OTHER_INVALID_STATE_MESSAGE = /fully active|not active|inactive|focus|detached/i;
+
+/**
+ * Onko virhe WebKitin äänisession ristiriita (V4-AUD-01)? Sama nimi `InvalidStateError` tulee myös
+ * muista syistä, joten tunnistus vaatii lisäksi Audio Session API:n (muissa selaimissa ristiriitaa ei
+ * synny) ja ettei viesti kerro muusta tunnetusta syystä. Tunnettu viesti tunnistetaan suoraan. Tuntematon
+ * viesti hyväksytään vain Audio Session API:a tukevassa selaimessa, koska Safari-versiot voivat muotoilla
+ * tekstin toisin. Väärä tulkinta maksaa korkeintaan yhden ylimääräisen yrityksen ennen lupakyselyä.
+ */
+export function isAudioSessionCaptureError(error: unknown, nav: unknown = globalThis.navigator): boolean {
+  const e = error as { name?: unknown; message?: unknown } | null;
+  if (e?.name !== 'InvalidStateError' || !audioSessionOf(nav)) return false;
+  const message = typeof e.message === 'string' ? e.message : '';
+  if (SESSION_CONFLICT_MESSAGE.test(message)) return true;
+  return !OTHER_INVALID_STATE_MESSAGE.test(message);
 }
 
 function audioSessionOf(nav: unknown): AudioSessionLike | undefined {

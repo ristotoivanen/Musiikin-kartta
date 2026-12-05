@@ -288,6 +288,41 @@ describe('iOS:n äänisessio ja mikrofonin avaus (#225 V4)', () => {
     expect(session.model).toMatchObject({ override: 'playback', pageType: 'playback' });
   });
 
+  it('V4-AUD-01: "Document is not fully active" ei ole äänisession ristiriita: ei varayritystä eikä Safari-ohjetta', async () => {
+    const session = webkitAudioSession({ pageType: 'playback' });
+    const { getUserMedia, typeAtRequest } = stubSafari(session, () => { throw new DOMException('Document is not fully active', 'InvalidStateError'); });
+    const error = await openMic().catch((cause: unknown) => cause);
+    expect(error).toMatchObject({ name: 'InvalidStateError', message: 'Document is not fully active' });
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(typeAtRequest).toEqual(['auto']);
+    expect(session.model.sets).toEqual(['auto', 'playback']);
+    expect(micError(error)).not.toContain('Safari ei avannut');
+    expect(micError(error)).toContain('Mikrofonia ei voitu käynnistää');
+  });
+
+  it('V4-AUD-01: ilman Audio Session API:a InvalidStateError ei käynnistä varayritystä eikä Safari-ohjetta', async () => {
+    const getUserMedia = vi.fn().mockRejectedValue(new DOMException('AudioSession category is not compatible with audio capture.', 'InvalidStateError'));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    const error = await openMic().catch((cause: unknown) => cause);
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(micError(error)).not.toContain('Safari ei avannut');
+  });
+
+  it('V4-AUD-01: toisen Safari-version erilainen ristiriitaviesti johtaa yhä varayritykseen', async () => {
+    const session = webkitAudioSession({ inherited: 'playback' });
+    let calls = 0;
+    const { getUserMedia, typeAtRequest } = stubSafari(session, () => {
+      if (calls++ === 0) throw new DOMException('The audio session could not be configured for capture.', 'InvalidStateError');
+      return granted();
+    });
+    vi.stubGlobal('AudioContext', runningContext());
+    const mic = await openMic();
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(typeAtRequest).toEqual(['auto', 'play-and-record']);
+    mic.stop();
+    expect(session.model.override).toBe('auto');
+  });
+
   it('pysyvä ristiriita: virhe välitetään, tyyppi palautetaan ja ohje ei neuvo uudelleenlatausta', async () => {
     const session = webkitAudioSession({ inherited: 'playback', captureAllowed: [] });
     stubSafari(session, granted);

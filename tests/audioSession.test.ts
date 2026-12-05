@@ -103,9 +103,42 @@ describe('iOS Safarin äänisessio ennen mikrofonia (#225 V4)', () => {
     expect(() => claim.release()).not.toThrow();
   });
 
-  it('tunnistaa WebKitin kaappausristiriidan', () => {
-    expect(isAudioSessionCaptureError(new DOMException('x', 'InvalidStateError'))).toBe(true);
-    expect(isAudioSessionCaptureError(new DOMException('x', 'NotAllowedError'))).toBe(false);
-    expect(isAudioSessionCaptureError(null)).toBe(false);
+  // V4-AUD-01: sama nimi InvalidStateError tulee getUserMediasta myös muista syistä. Viestit WebKitin
+  // MediaDevices.cpp:stä (r. 164 ja 172) ja simulaattorin Safari 27.2:sta.
+  const safari = { audioSession: { type: 'auto' } };
+  it.each([
+    ['AudioSession category is not compatible with audio capture.', true, true],
+    ['Document is not fully active', true, false],
+    ['Document is not fully active or does not have focus', true, false],
+    // Toinen Safari-versio voi muotoilla viestin toisin: Audio Session API:a tukevassa selaimessa tunnistetaan.
+    ['The audio session could not be configured for capture.', true, true],
+    ['', true, true],
+    // Ilman Audio Session API:a (Chrome, Firefox, vanha Safari) ristiriitaa ei voi syntyä.
+    ['AudioSession category is not compatible with audio capture.', false, false],
+  ])('InvalidStateError "%s", Audio Session API %s → äänisession ristiriita %s', (message, api, expected) => {
+    expect(isAudioSessionCaptureError(new DOMException(message, 'InvalidStateError'), api ? safari : {})).toBe(expected);
+  });
+
+  it('V4-AUD-02: 200 avausta ja sulkemista ei jätä pagehide-kuuntelijoita eikä muuta sivun tyyppiä', () => {
+    const { model, audioSession } = webkitAudioSession({ pageType: 'playback' });
+    const page = new EventTarget();
+    let listeners = 0;
+    const counted = {
+      addEventListener: (type: string, fn: EventListenerOrEventListenerObject) => { listeners++; page.addEventListener(type, fn); },
+      removeEventListener: (type: string, fn: EventListenerOrEventListenerObject) => { listeners--; page.removeEventListener(type, fn); },
+    };
+    for (let i = 0; i < 200; i++) {
+      const claim = claimCaptureSession({ audioSession }, counted);
+      if (i % 3 === 0) claim.retryWithPlayAndRecord();
+      if (i % 5 === 0) page.dispatchEvent(new Event('pagehide')); else claim.release();
+      claim.release();
+    }
+    expect(listeners).toBe(0);
+    expect(model).toMatchObject({ override: 'playback', pageType: 'playback' });
+  });
+
+  it('muut virhenimet eivät ole äänisession ristiriitoja', () => {
+    expect(isAudioSessionCaptureError(new DOMException('AudioSession category', 'NotAllowedError'), safari)).toBe(false);
+    expect(isAudioSessionCaptureError(null, safari)).toBe(false);
   });
 });
