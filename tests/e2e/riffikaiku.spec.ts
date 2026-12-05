@@ -113,6 +113,7 @@ const count = (page: Page) => page.getByTestId('count');
 const feedback = (page: Page) => page.getByTestId('feedback');
 const cell = (page: Page, string: number, fret: number) => page.locator(`.riff-board .practice-board button[data-string="${string}"][data-fret="${fret}"]`);
 const stored = (page: Page, key = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
+const storedPractice = (page: Page) => stored(page, 'musiikin-kartta:riffikaiku:harjoitus:v1');
 async function press(target: Locator, touch: boolean) { if (touch) await target.tap(); else await target.click(); }
 const turn = (page: Page) => expect(status(page)).toContainText('Sinun vuorosi', { timeout: 8000 });
 const calibrated = (page: Page) => expect(page.getByTestId('calibrating')).toHaveCount(0, { timeout: 5000 });
@@ -470,6 +471,50 @@ test.describe('Riffikaiku-peli – virtuaalikitara', () => {
   });
 });
 
+test('L4.2: Riffiharjoitus säilyttää kuittauksen vanhan kirjoituksen ja rinnakkaisen kuittauksen yli', async ({ page, context }) => {
+  const path = '/riffikaiku.html?tila=harjoitus';
+  const practiceKey = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+  const legacy = { version: 1, practice: { marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: { riff: 'b-kaari', step: 'recall' } } };
+  await page.goto(path);
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [KEY, JSON.stringify(legacy)]);
+  await page.reload();
+  await expect.poll(() => storedPractice(page)).toMatchObject(legacy.practice);
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ version: 1, input: 'board' })), KEY);
+  await page.reload();
+  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
+  await expect(page.getByTestId('continue-practice')).toContainText('Ensimmäinen kaiku (Kokeile muistista)');
+
+  const other = await context.newPage();
+  await other.goto(path);
+  await page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' }).click();
+  await other.locator('.riff-set-item').filter({ hasText: 'Kaksi samaa' }).click();
+  await page.evaluate(k => new Promise<void>(ready => {
+    void navigator.locks.request(k, () => new Promise<void>(release => {
+      Object.assign(window, { releasePractice: release });
+      ready();
+    }));
+  }), practiceKey);
+  try {
+    await Promise.all([
+      page.getByTestId('mark-practiced').click(), other.getByTestId('mark-practiced').click(),
+    ]);
+    await expect.poll(() => page.evaluate(async k =>
+      ((await navigator.locks.query()).pending ?? []).filter(lock => lock.name === k).length, practiceKey)).toBe(2);
+  } finally {
+    await page.evaluate(() => (window as unknown as { releasePractice: () => void }).releasePractice());
+  }
+  await expect.poll(() => storedPractice(page).then(data => data.marked)).toMatchObject({ 'g-toisto': expect.any(Number) });
+  await expect.poll(() => storedPractice(page).then(data => Object.keys(data.marked))).toEqual(['g-toisto']);
+  await expect.poll(() => storedPractice(page).then(data => data.heard)).toEqual({ 'b-kaari': 2 });
+  // Vanhan JSON-kentän uudelleenkirjoittaminen ei herätä peruttua kuittausta.
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [KEY, JSON.stringify(legacy)]);
+  await page.reload();
+  await expect(page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' })).not.toContainText('harjoiteltu (itse kuitattu)');
+  await other.evaluate(() => localStorage.clear());
+  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 0/6 riffiä');
+  expect(await storedPractice(page)).toBeNull();
+});
+
 test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
   test.setTimeout(60000);
   const stepButton = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Harjoittelun vaiheet' }).getByRole('button', { name });
@@ -529,9 +574,8 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
     await expect(page.getByRole('button', { name: /Kaksi samaa/ })).toContainText('harjoiteltu (itse kuitattu)');
     await expect(page.getByTestId('continue-practice')).toContainText('Hyppy alas (Kuuntele)');
-    const data = await stored(page);
-    expect(Object.keys(data.practice.marked)).toEqual(['g-toisto']);
-    expect(data.results).toEqual([]); expect(data.run.board.passed).toEqual([]);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['g-toisto']);
+    expect(await stored(page)).toBeNull();
     expect((await audio(page)).opens).toBe(0);
   });
 
@@ -574,8 +618,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(feedback(page)).toContainText('Mikrofoni kuuli koko riffin oikeassa järjestyksessä: B3 – C4 – D4 – C4');
     expect(await marksOf(page)).toEqual(['found', 'found', 'found', 'found']);
     const data = await stored(page);
-    expect(data.practice.heard).toEqual({ 'b-kaari': 1 });
-    expect(data.practice.marked).toEqual({});
+    await expect.poll(() => storedPractice(page)).toMatchObject({ heard: { 'b-kaari': 1 }, marked: {} });
     expect(data.stats.mic).toEqual({}); expect(data.results).toEqual([]);
     await page.getByRole('button', { name: 'Soita uudelleen' }).click();
     await expect(count(page)).toHaveText('Tunnistettu 0/4');
@@ -740,7 +783,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     expect(await audio(page)).toMatchObject({ opens: 2, stops: 2 });
     await hideTab(page, false);
     await page.getByTestId('mark-practiced').click();
-    expect(Object.keys((await stored(page)).practice.marked)).toEqual(['b-kaari']);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['b-kaari']);
   });
 
   test('vanhat tulokset: mikrofonipelin läpäisyt säilyvät, mutta eivät ole kuittauksia; v3-data ennallaan', async ({ page }) => {
