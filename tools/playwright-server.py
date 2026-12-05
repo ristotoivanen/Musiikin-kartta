@@ -4,12 +4,19 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from os import getcwd, getpid
 from socket import SOMAXCONN
+from socketserver import TCPServer
 from sys import stderr
 
 
 class PlaywrightServer(ThreadingHTTPServer):
     # http.serverin oletusjono voi täyttyä selainten ladatessa ensimmäiset varat yhtä aikaa.
     request_queue_size = SOMAXCONN
+
+    def server_bind(self):
+        # HTTPServer tekee getfqdn()-käänteishaun ennen listen()-kutsua.
+        # Numero-osoitteeseen sidottu paikallispalvelin ei tarvitse nimihakua.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
 
 
 if __name__ == '__main__':
