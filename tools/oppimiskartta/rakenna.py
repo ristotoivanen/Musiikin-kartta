@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from textwrap import dedent, indent
 from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
+from script_versions import versioned_scripts
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -925,14 +926,15 @@ def pages():
     home = block('oppimiskartta:kortit', home_grid(topics))
     home = block('oppimiskartta:aloitus', '    ' + link(start, 'Kuuntele pulssi', ' data-return-topic="aihe-rytmi"'))
     home = block('oppimiskartta:reitit', map_routes)
-    home = re.sub(r'(?<=src=")assets/edistyminen\.js(?:\?v=[a-f0-9]+)?(?=")',
-                  versioned_url('assets/edistyminen.js', 'index.html'), home)
     output['index.html'] = home
     script_path = 'assets/oppimiskartta.js'
     script = (ROOT / script_path).read_text(encoding='utf-8')
     routes = {topic['anchor']: topic['path'] for topic in topics}
     output[script_path] = replace_block(script, '// oppimiskartta:aiheet', '// /oppimiskartta:aiheet',
                                         '  const topicPaths = ' + json.dumps(routes) + ';', script_path)
+    for name in output:
+        if name.endswith('.html'):
+            output[name] = versioned_scripts(name, output[name], output)
     return output
 
 
