@@ -53,10 +53,25 @@ jobs:
             node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === 'webkit'))"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Testaa mitattava toisto
-        run: npx playwright test -c playwright.regressio-d2-macos.config.ts --forbid-only --reporter=list,json,html
+        run: |
+          if lsof -nP -iTCP:8765 -sTCP:LISTEN; then
+            echo '::error::D2-testipalvelimen portti 8765 on jo käytössä.'
+            exit 1
+          fi
+          npx playwright test -c playwright.regressio-d2-macos.config.ts --forbid-only --reporter=list,json,html
         env:
           PLAYWRIGHT_HTML_OPEN: never
           DEBUG: pw:webserver
+          no_proxy: 127.0.0.1
+      - name: Kirjaa portti ja runnerin tila epäonnistuessa
+        if: ${{ failure() && !cancelled() }}
+        run: |
+          command -v python3
+          python3 --version
+          sysctl hw.ncpu hw.memsize
+          uptime
+          df -h .
+          lsof -nP -iTCP:8765 -sTCP:LISTEN || true
       - name: Säilytä raportti ja epäonnistumisten tracet
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
