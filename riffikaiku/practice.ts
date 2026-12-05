@@ -86,6 +86,7 @@ export class RiffPractice {
 
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getState = () => this.state;
+  refreshProgress = () => { this.set({ progress: this.progressCopy() }); };
   private set(patch: Partial<PracticeState>) { this.state = { ...this.state, ...patch }; this.listeners.forEach(l => l()); }
   private progressCopy(): PracticeData {
     const p = this.store.data.practice;

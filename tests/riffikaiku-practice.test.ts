@@ -387,7 +387,9 @@ describe('tallennus: harjoitus ja peli erillään', () => {
     expect(t.practice.legacyMicPasses()).toBe(3);
     t.practice.openRiff(FIRST.id); t.practice.toggleMarked();
     const saved = JSON.parse(storage.map.get('musiikin-kartta:riffikaiku:v1')!);
-    expect(saved).toMatchObject({ version: 1, structure: 'kotitreenit', levels: { mic: [1], board: [] }, practice: { marked: { [FIRST.id]: expect.any(Number) } } });
+    expect(saved).toMatchObject({ version: 1, structure: 'kotitreenit', levels: { mic: [1], board: [] } });
+    const savedPractice = JSON.parse(storage.map.get('musiikin-kartta:riffikaiku:harjoitus:v1')!);
+    expect(savedPractice.marked).toEqual({ [FIRST.id]: expect.any(Number) });
     expect(saved.stats.mic[FIRST.id]).toMatchObject({ done: 1, passed: 1 });
   });
 });
