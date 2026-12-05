@@ -9,6 +9,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--mute-audio', '--disable-audio-output'] } } },
     { name: 'phone', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium', launchOptions: { args: ['--mute-audio', '--disable-audio-output'] } } },
+    { name: 'vanhat-osoitteet', testMatch: 'visualizer.spec.ts', grep: /vanha harjoitustaustaosoite|vanha oktaavilinkki/, use: { ...devices['Desktop Chrome'] } },
     { name: 'phone-webkit', testMatch: ['ensikeikka.spec.ts', 'storage-writes.spec.ts'], use: { ...devices['iPhone 13'] } },
   ],
   webServer: { command: 'python3 tools/playwright-server.py', url, reuseExistingServer: false },
