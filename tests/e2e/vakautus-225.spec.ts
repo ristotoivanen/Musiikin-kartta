@@ -179,6 +179,27 @@ test.describe('Historia ja suorat osoitteet (#222, havainnot 1 ja 4)', () => {
     }
     expect(await page.evaluate(() => localStorage.getItem('musiikin-kartta:ensikeikka'))).toBe('{"version":1,"completed":[1,2,3,4,5]}');
   });
+
+  test('L4: Ensikeikan nollaus näkyy auki olevassa välilehdessä', async ({ page, context }) => {
+    const path = '/pelit/ensikeikka/#keikkalista';
+    const key = 'musiikin-kartta:ensikeikka';
+    await page.goto(path);
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ version: 1, completed: [1, 2, 6] })), key);
+    await page.reload();
+    const second = await context.newPage();
+    try {
+      await second.goto(path);
+      await expect(second.getByText('1 / 4 kappaletta suoritettu')).toBeVisible();
+      page.once('dialog', dialog => dialog.accept());
+      await page.getByRole('button', { name: 'Aloita alusta' }).click();
+      await expect(second.getByText('0 / 4 kappaletta suoritettu')).toBeVisible();
+      await second.reload();
+      await expect(second.getByText('0 / 5 kappaletta suoritettu')).toBeVisible();
+      expect(await second.evaluate(k => localStorage.getItem(k), key)).toBeNull();
+    } finally {
+      await second.close();
+    }
+  });
 });
 
 test.describe('Kaksoisnapautuszoom (#210)', () => {
