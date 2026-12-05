@@ -124,6 +124,22 @@ jobs:
           python3 tools/oppimiskartta/rakenna-osiot.py
           node tools/versioi-tyylit.mjs
           node tools/ci/tarkista-bundlet.mjs generaattorit
+      - name: "Julkaisualue (#225 L1): kokoajan ja tarkistimen regressiot"
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/julkaisualue-225.py
+          python3 tests/julkaisutarkistus-225.py
+      - name: "Julkaisualue (#225 L1): esikatselu- ja tuotantokokoaminen"
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/julkaisu/kokoa-julkaisu.py --revision HEAD --profiili esikatselu --tulos "$RUNNER_TEMP/julkaisu-esikatselu"
+          if git cat-file -e HEAD:otelautaopas-beta.html 2>/dev/null; then
+            echo "Puussa on vain esikatseluun kuuluva sivu, joten tuotantoprofiilia ei koota."
+          else
+            python3 tools/julkaisu/kokoa-julkaisu.py --revision HEAD --profiili tuotanto \
+              --tulos "$RUNNER_TEMP/julkaisu-tuotanto" --manifesti "$RUNNER_TEMP/julkaisu-manifesti.json"
+            { echo '### Julkaisualueen manifesti'; echo; echo '```'; sha256sum "$RUNNER_TEMP/julkaisu-manifesti.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Tallenna ero
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -163,6 +179,7 @@ jobs:
           python3 tools/aanet/tuo-soinnut-f4.py
           python3 tools/aanet/tuo-soinnut-a-am.py
           python3 tools/aanet/tuo-sointipaja-34.py
+          python3 tools/aanet/kitara.py --tarkista
           node tools/ci/tarkista-bundlet.mjs ääniaineistot
       - name: Koko build
         if: ${{ !cancelled() }}
