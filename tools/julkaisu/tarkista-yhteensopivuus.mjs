@@ -143,7 +143,7 @@ try {
   };
   await remove();
   await other.getByRole('button', { name: 'Lopeta harjoitus' }).click();
-  await expect(other.getByRole('button', { name: 'Aloita harjoitus', exact: true })).toBeVisible();
+  await expect(other.getByRole('button', { name: 'Aloita uusi kierros', exact: true })).toBeVisible();
   assert.equal((await read(trainer)).sessions.length, 0);
   assert.ok((await read(trainer)).replacedAt > 0);
   await open(page, a, trainerPath);

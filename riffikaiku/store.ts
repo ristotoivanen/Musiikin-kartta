@@ -266,7 +266,7 @@ export class RiffStore {
       // jossa ennätystä ei vielä seurattu) aloittaa seurannan, mutta ei ole ”uusi ennätys”.
       const newBest = prev.best !== undefined && result.wrong < prev.best;
       const best = prev.best === undefined ? result.wrong : Math.min(prev.best, result.wrong);
-      stats[result.riff] = { done: prev.done + 1, passed: (prev.passed ?? 0) + (passed ? 1 : 0),
+      stats[result.riff] = { ...prev, done: prev.done + 1, passed: (prev.passed ?? 0) + (passed ? 1 : 0),
         solo: prev.solo + (solo ? 1 : 0), lastAt: result.at, best };
       data.results = [...data.results, { ...result, level: result.level ?? levelOf(result.riff)?.number }].slice(-300);
       let levelComplete = false;
