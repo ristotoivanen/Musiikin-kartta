@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { SongPlayer, initialAttempt, type Attempt } from './GigPlayer';
 import { gigs as songs, type Gig as SongId } from './song-demo-score';
 import { followingSong, setlistProgress } from './setlist';
-import { clearProgress, loadProgress, saveProgress } from './progress';
+import { completedPrefix, createProgressStore } from './progress';
 import './style.css';
 
 const area = {
@@ -19,8 +19,11 @@ function Ensikeikka() {
   const [songsOpen, setSongsOpen] = useState(window.location.hash === '#settilista');
   const [visit, setVisit] = useState<Visit | null>(null);
   const [attempts, setAttempts] = useState<Partial<Record<SongId, Attempt>>>({});
-  const [completedSongs, setCompletedSongs] = useState(() => loadProgress(show.songs));
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [store] = useState(() => createProgressStore(show.songs));
+  const [progress, setProgress] = useState(() => store.read());
+  const completedSongs = completedPrefix(progress.completed, show.songs);
+  const saveFailed = !progress.saved;
+  useEffect(() => store.subscribe(setProgress), [store]);
   const [practice, setPractice] = useState(initialAttempt);
   const focusView = useRef(listOpen);
   const { complete: showComplete, count: showSongCount, next } = setlistProgress(show.songs, completedSongs);
@@ -62,17 +65,13 @@ function Ensikeikka() {
     window.scrollTo(0, 0);
   }
 
-  function recordSong(song: SongId) {
-    const saved = loadProgress(show.songs);
-    const completed = show.songs.filter(id => id === song || completedSongs.includes(id) || saved.includes(id));
-    setCompletedSongs(completed);
-    setSaveFailed(!saveProgress(completed));
+  async function recordSong(song: SongId) {
+    setProgress(await store.complete(song, saved => setlistProgress(show.songs, completedPrefix(saved, show.songs)).next === song));
   }
 
-  function resetProgress() {
+  async function resetProgress() {
     if (!window.confirm('Aloitetaanko Ensikeikka alusta? Suoritusmerkinnät tyhjennetään tästä selaimesta.')) return;
-    setSaveFailed(!clearProgress());
-    setCompletedSongs([]);
+    setProgress(await store.reset());
     setAttempts({});
     setSongsOpen(false);
     window.scrollTo(0, 0);
@@ -182,7 +181,7 @@ function Ensikeikka() {
         </button>
         {completedSongs.length > 0 && <button onClick={resetProgress}>Aloita alusta</button>}
       </nav>
-      {saveFailed && <p role="status">Selain ei voinut tallentaa muutosta. Näytetty eteneminen on käytössä tällä sivulla.</p>}
+      {saveFailed && <p role="status">Selain ei voinut tallentaa muutosta. Tallentamaton eteneminen voi kadota, kun suljet sivun.</p>}
     </main>
   );
 }

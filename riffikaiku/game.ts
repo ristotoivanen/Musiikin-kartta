@@ -502,9 +502,15 @@ export class RiffGame {
     const riff = this.state.riff;
     const passed = this.practice!.finish();
     const failed = this.practice!.failedAttempts;
+    const round = this.round;
     this.store.record({ riff: riff.id, input: checker.input, hint: checker.hintUsed, passed,
       wrong: checker.wrongCount, octave: checker.octaveCount,
-      replays: this.replays, ms: Math.max(0, Math.round(this.clock() - (this.roundStart ?? this.clock()))), at: Date.now() });
+      replays: this.replays, ms: Math.max(0, Math.round(this.clock() - (this.roundStart ?? this.clock()))), at: Date.now() }, () => {
+      if (this.round === round && this.state.phase === 'listening') this.showResult(riff, checker, passed, failed);
+    });
+  }
+
+  private showResult(riff: Riff, checker: SequenceChecker, passed: boolean, failed: number) {
     this.set({ completedLevels: this.store.completedLevels(checker.input), unlockedLevels: this.store.unlockedLevels(checker.input), failedAttempts: failed });
     if (riff.id === TUTORIAL.id) {
       this.practice = null;
