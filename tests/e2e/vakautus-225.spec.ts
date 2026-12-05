@@ -202,6 +202,35 @@ test.describe('Historia ja suorat osoitteet (#222, havainnot 1 ja 4)', () => {
   });
 });
 
+test('L4.2: kaksi auki olevaa välilehteä säilyttää lukumerkinnät ja poiston', async ({ page, context }) => {
+  const key = 'musiikin-kartta:luvut';
+  const other = await context.newPage();
+  const url = '/book/osa-1.html';
+  await Promise.all([page.goto(url), other.goto(url)]);
+  const first = page.locator('#pulssi-ja-komppi .done-toggle');
+  const second = other.locator('#sointukierrot .done-toggle');
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(second).toHaveAttribute('aria-pressed', 'false');
+
+  // Käynnistä molemmat DOM-tapahtumat myös silloin, kun testiselaimessa on vain yksi aktiivinen ikkuna.
+  await Promise.all([first.dispatchEvent('click'), second.dispatchEvent('click')]);
+  const status = (tab: typeof page, id: string) => tab.evaluate(k => localStorage.getItem(k), key + ':v1:' + id);
+  await expect.poll(() => status(page, 'pulssi-ja-komppi')).toBe('1');
+  await expect.poll(() => status(other, 'sointukierrot')).toBe('1');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sointukierrot .done-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(other.locator('#pulssi-ja-komppi .done-toggle')).toHaveAttribute('aria-pressed', 'true');
+
+  await first.click();
+  await expect(other.locator('#pulssi-ja-komppi .done-toggle')).toHaveAttribute('aria-pressed', 'false');
+  // Historiallinen välilehti kirjoittaa vanhan listan uudelleen omasta muististaan.
+  await other.evaluate(k => localStorage.setItem(k, JSON.stringify(['pulssi-ja-komppi'])), key);
+  await page.reload();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#sointukierrot .done-toggle')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test.describe('Kaksoisnapautuszoom (#210)', () => {
   const pages = [
     '/index.html', '/kitaratreeni.html', '/otelautaharjoittelija.html', '/otelautaopas-beta.html', '/savelverkko.html',

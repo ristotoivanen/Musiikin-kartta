@@ -12,6 +12,7 @@
 (() => {
   const KEY = 'musiikin-kartta:luvut';
   const OLD_KEY = 'musiikin-kartta:tehdyt';
+  const MARK_PREFIX = KEY + ':v1:';
   const TOPIC_VIEW_KEY = 'musiikin-kartta:aihenakyma';
   const PARTS = [
     { slug: 'osa-1', name: 'Osa 1', chapters: [['pulssi-ja-komppi', 1, 'Pulssi ja komppi'], ['sointukierrot', 2, 'Neljä otetta ja ensimmäinen kappale']],
@@ -60,26 +61,55 @@
       return null;
     }
   }
+
   function load() {
     if (memoryOnly) return memory;
     try {
-      const saved = localStorage.getItem(KEY);
-      const recent = storedList(saved);
-      if (recent) {
-        memory = new Set(recent);
-      } else {
-        const old = storedList(localStorage.getItem(OLD_KEY)) ?? [];
-        memory = new Set(old.flatMap(key => Object.hasOwn(MOVED, key) ? MOVED[key] : []));
-        // Virheellinen tallenne säilyy, kunnes käyttäjä itse muuttaa lukumerkintää.
-        if (saved === null && memory.size) localStorage.setItem(KEY, JSON.stringify([...memory]));
+      const raw = localStorage.getItem(KEY);
+      const old = storedList(localStorage.getItem(OLD_KEY)) ?? [];
+      const recent = storedList(raw);
+      const done = new Set(recent ?? old.flatMap(key => Object.hasOwn(MOVED, key) ? MOVED[key] : []));
+      if (raw === null && done.size) saveLegacyList(done);
+      // Ainekohtainen arvo on ensisijainen, myös silloin kun merkintä on poistettu.
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(MARK_PREFIX)) continue;
+        const id = key.slice(MARK_PREFIX.length);
+        const value = localStorage.getItem(key);
+        if (value === '1') done.add(id);
+        if (value === '0') done.delete(id);
       }
+      memory = done;
     } catch { /* tallennus ei käytössä */ }
     return memory;
   }
-  function save(done) {
-    memory = done;
-    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch { memoryOnly = true; }
+
+  function saveLegacyList(done) {
+    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch { /* Yhteensopivuuskopio on valinnainen. */ }
   }
+
+  function saveMark(id, on) {
+    const done = load();
+    if (on) done.add(id); else done.delete(id);
+    memory = done;
+    if (memoryOnly) return;
+    try {
+      // Eri sisältöjen merkinnät eivät kirjoita samaa avainta.
+      localStorage.setItem(MARK_PREFIX + id, on ? '1' : '0');
+      saveLegacyList(done);
+    } catch {
+      memoryOnly = true;
+    }
+  }
+
+  function onReadingChange(refresh) {
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    window.addEventListener('storage', event => {
+      if (event.key === KEY || event.key === OLD_KEY || event.key === null || event.key.startsWith(MARK_PREFIX)) refresh();
+    });
+  }
+
+  window.musiikinKartanLukumerkinnat = { load, onReadingChange };
 
   const ALL = PARTS.flatMap(part => part.chapters.map(([id, num, title]) => ({ part, id, num, title })));
   const nextChapter = done => ALL.find(({ id }) => !done.has(id));
@@ -196,22 +226,13 @@
     }
     for (const { id, button } of entries) {
       button.addEventListener('click', () => {
-        const done = load();
-        if (done.has(id)) done.delete(id); else done.add(id);
-        save(done);
+        saveMark(id, button.getAttribute('aria-pressed') !== 'true');
         refresh();
       });
       button.disabled = false;
     }
     refresh();
     onReadingChange(refresh);
-  }
-
-  function onReadingChange(refresh) {
-    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
-    window.addEventListener('storage', event => {
-      if (event.key === KEY || event.key === OLD_KEY || event.key === null) refresh();
-    });
   }
 
   function showTopicProgress(status, count, total) {
