@@ -4,7 +4,7 @@ import { SongPlayer, initialAttempt, type Attempt, type Update } from './GigPlay
 import { area, gigOf, songs } from './catalog';
 import { areaComplete, followingSong, gigStatus, songAccess, type SongMode } from './setlist';
 import { shuffledOrder } from './order';
-import { clearProgress, completedPrefix, readProgress, saveProgress, storedSongs, withCompleted } from './progress';
+import { completedPrefix, createProgressStore } from './progress';
 import type { Gig } from './tasks';
 import './style.css';
 
@@ -79,7 +79,10 @@ function focusView(view: View) {
 
 function Ensikeikka() {
   const ownReturn = useOwnReturnLink();
-  const [completed, setCompleted] = useState(() => completedFrom(storedSongs(readProgress())));
+  const [store] = useState(() => createProgressStore(order));
+  const [progress, setProgress] = useState(() => store.read());
+  const completed = completedFrom(progress.completed);
+  const saveFailed = !progress.saved;
   const latest = useRef(completed);
   latest.current = completed;
   const [view, setView] = useState<View>(() => {
@@ -92,8 +95,8 @@ function Ensikeikka() {
   // Harjoittelukierros kuuluu yhdelle kappaleelle. Uusi kierros arpoo lopetusten järjestyksen.
   const newRound = (song: number) => ({ song, attempt: { ...initialAttempt, order: shuffledOrder() } });
   const [practice, setPractice] = useState(() => newRound(view.kind === 'song' ? view.song : 0));
-  const [saveFailed, setSaveFailed] = useState(false);
   const pendingFocus = useRef(window.location.hash !== '');
+  useEffect(() => store.subscribe(setProgress), [store]);
 
   useEffect(() => {
     if (view.kind === 'song' || !pendingFocus.current) return;
@@ -138,16 +141,13 @@ function Ensikeikka() {
   const toArea = () => go('#keikkalista', { kind: 'area' });
   const toGig = (gig: number) => go(gigHash(gig), { kind: 'area', gig });
 
-  function recordSong(song: number) {
-    const saved = withCompleted(readProgress(), order, latest.current, song);
-    setCompleted(completedFrom(saved));
-    setSaveFailed(!saveProgress(saved));
+  async function recordSong(song: number) {
+    setProgress(await store.complete(song, saved => songAccess(area.gigs, song, completedFrom(saved)).play === 'progress'));
   }
 
-  function resetProgress() {
+  async function resetProgress() {
     if (!window.confirm('Aloitetaanko Ensikeikka alusta? Kaikkien keikkojen suoritusmerkinnät tyhjennetään tästä selaimesta.')) return;
-    setSaveFailed(!clearProgress());
-    setCompleted([]);
+    setProgress(await store.reset());
     setAttempts({});
     setOpenGigs([]);
     window.scrollTo(0, 0);
