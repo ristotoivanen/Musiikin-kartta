@@ -529,7 +529,7 @@ test.describe('sivuston yhtenäisyys', () => {
     await page.goBack();
     await page.getByRole('navigation', { name: 'Päävalikko' }).getByRole('link', { name: 'Soittopakki' }).click();
     await page.getByRole('link', { name: 'Avaa Otelautaopas', exact: true }).click();
-    await expect(page).toHaveURL(/otelautaopas-beta\.html$/);
+    await expect(page).toHaveURL(/otelautaharjoittelija\.html$/);
   });
 });
 

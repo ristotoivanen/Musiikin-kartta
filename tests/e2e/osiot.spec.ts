@@ -235,7 +235,7 @@ test.describe('Kolme oppimistapaa ja Soittopakki', () => {
     await expect(topic).toHaveAttribute('open', '');
     await expect(topic.getByRole('link', { name: /Etsi sama sävel kaikilta kieliltä/ })).toHaveAttribute('href', 'oppi/otelauta/etsi-sama-savel.html?tapa=kitara');
     const helper = topic.getByRole('link', { name: 'Otelautaopas · Oktaavit' });
-    await expect(helper).toHaveAttribute('href', 'otelautaopas-beta.html?toonikka=A&aihe=aihe-otelauta&tapa=kitara#oktaavit');
+    await expect(helper).toHaveAttribute('href', 'otelautaharjoittelija.html?toonikka=A&aihe=aihe-otelauta&tapa=kitara#oktaavit');
     await helper.click();
     await expect(page.getByRole('button', { name: 'Oktaavit', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('link', { name: 'Takaisin: Kitaratreeni: Otelauta' }).click();
@@ -266,18 +266,18 @@ test.describe('Kolme oppimistapaa ja Soittopakki', () => {
 
   test('Soittopakki näyttää vain käytettävissä olevat työkalut', async ({ page }) => {
     await page.goto('/soittopakki.html');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Otelautaopas BETA', 'Viritin']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Otelautaopas', 'Viritin']);
     await expect(page.getByText('Metronomi')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Avaa Riffiharjoitus ja viritin' })).toHaveAttribute('href', 'riffikaiku.html?tila=harjoitus');
     const guide = page.locator('#otelautaopas');
     await expect(guide.getByRole('link')).toHaveCount(1);
     await expect(guide.getByRole('heading', { level: 3 })).toHaveCount(0);
     const openGuide = guide.getByRole('link', { name: 'Avaa Otelautaopas', exact: true });
-    await expect(openGuide).toHaveAttribute('href', 'otelautaopas-beta.html');
+    await expect(openGuide).toHaveAttribute('href', 'otelautaharjoittelija.html');
     await openGuide.click();
-    await expect(page).toHaveURL(/otelautaopas-beta\.html$/);
+    await expect(page).toHaveURL(/otelautaharjoittelija\.html$/);
     // Suora vanha osoite toimii yhä, vaikka pikavalintaa ei enää näytetä Soittopakissa.
-    await page.goto('/otelautaopas-beta.html#soinnut');
+    await page.goto('/otelautaharjoittelija.html#soinnut');
     await expect(page.getByRole('button', { name: 'Soinnut', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 
