@@ -139,7 +139,11 @@ export class MicController {
     this.set({ status: 'off', error: '', closed: wasActive ? reason : this.state.closed,
       micInfo: null, heard: null, muted: null, calibrating: false, diag: null, tuner: null, notice: null });
   }
-  private closeStream() { if (this.open) this.audio.closeMic(); this.open = false; }
+  /**
+   * Sulkee myös lupaa odottavan avauksen: muuten myöhemmin myönnetty lupa avaisi mikrofonin ilman
+   * käyttöliittymää (esim. sovellusvaihto kesken lupakyselyn, #225 V4).
+   */
+  private closeStream() { if (this.open || this.state.status === 'permission') this.audio.closeMic(); this.open = false; }
 
   /** Päivittää laitelistan (nimet näkyvät vasta luvan jälkeen). Kutsutaan myös devicechange-tapahtumasta. */
   async refreshDevices() {

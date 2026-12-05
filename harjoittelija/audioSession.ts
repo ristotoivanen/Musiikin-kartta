@@ -16,6 +16,10 @@
  * tyypillä `play-and-record`, joka on sallittu kaappaukselle kaikissa tunnetuissa versioissa.
  * Mikrofonin sulkeutuessa palautetaan sivun oma aiempi valinta: esimerkiksi samalla sivulla soinut
  * kappale (`playback`) jatkaa iPhonen äänettömässä tilassa kuten ennen.
+ *
+ * Palautuksen omistajuus: sivulla on yksi yhteinen omistaja. Päällekkäiset avaukset (esimerkiksi
+ * laitteen vaihto lupakyselyn aikana) palauttavat tyypin vasta viimeisen vapautuksen jälkeen.
+ * Jos jokin muu toiminto on mikrofonin aikana vaihtanut tyypin, sen valinta jää voimaan.
  */
 type AudioSessionLike = { type: string };
 
@@ -32,39 +36,74 @@ function audioSessionOf(nav: unknown): AudioSessionLike | undefined {
 function setType(session: AudioSessionLike, type: string): boolean {
   try { session.type = type; return true; } catch { return false; }
 }
+function readType(session: AudioSessionLike): string {
+  try { return session.type; } catch { return ''; }
+}
 
 export type CaptureSessionClaim = {
   /** Toinen yritys tyypillä play-and-record. false: rajapintaa ei ole tai mikrofoni on jo vapautettu. */
   retryWithPlayAndRecord(): boolean;
-  /** Palauttaa sivun aiemman tyypin. Turvallinen kutsua useammin kuin kerran. */
+  /** Vapauttaa tämän avauksen. Turvallinen kutsua useammin kuin kerran. */
   release(): void;
+  /** Avaus on vapautettu tai sivulta on poistuttu: myöhässä saapuva äänivirta on suljettava heti. */
+  readonly released: boolean;
 };
 
 type PageEvents = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+type Owner = {
+  session: AudioSessionLike; page?: PageEvents;
+  /** Sivun oma tyyppi ennen ensimmäistä avausta. */
+  previous: string;
+  /** Viimeksi tästä asetettu tyyppi: jos tyyppi on vapautettaessa muu, joku muu on ottanut session. */
+  expected: string;
+  holders: number; ended: boolean; leave: () => void;
+};
+let owner: Owner | null = null;
+
+function finish(o: Owner) {
+  if (o.ended) return;
+  o.ended = true;
+  if (owner === o) owner = null;
+  o.page?.removeEventListener?.('pagehide', o.leave);
+  if (readType(o.session) !== o.expected) return;
+  // play-and-record ei saa jäädä seuraavien sivujen toistolle; muuten sivun oma valinta takaisin.
+  setType(o.session, !o.previous || o.previous === 'play-and-record' ? 'auto' : o.previous);
+}
 
 /**
  * Valmistelee äänisession mikrofonille. Kutsu juuri ennen getUserMediaa ja vapauta mikrofonin mukana.
- * Sivulta poistuminen (pagehide) vapauttaa myös: lupakyselyä odottava tai sulkematta jäänyt mikrofoni
- * ei saa jättää play-and-record-ohitusta seuraavien sivujen äänentoistolle.
+ * Sivulta poistuminen (pagehide) vapauttaa kaikki avaukset: lupakyselyä odottava tai sulkematta jäänyt
+ * mikrofoni ei saa jättää play-and-record-ohitusta seuraavien sivujen äänentoistolle.
  */
 export function claimCaptureSession(nav: unknown = globalThis.navigator,
   page: PageEvents | undefined = globalThis as unknown as PageEvents): CaptureSessionClaim {
   const session = audioSessionOf(nav);
-  if (!session) return { retryWithPlayAndRecord: () => false, release: () => {} };
-  // Tämän sivun oma valinta. Toiselta sivulta periytynyt ohitus ei näy tässä (luetaan 'auto').
-  const previous = session.type;
-  setType(session, 'auto');
+  if (!session) {
+    let done = false;
+    return { retryWithPlayAndRecord: () => false, release: () => { done = true; }, get released() { return done; } };
+  }
+  let current = owner;
+  if (!current || current.ended || current.session !== session) {
+    // Tämän sivun oma valinta. Toiselta sivulta periytynyt ohitus ei näy tässä (luetaan 'auto').
+    const fresh: Owner = { session, page, previous: readType(session), expected: '', holders: 0, ended: false, leave: () => finish(fresh) };
+    page?.addEventListener?.('pagehide', fresh.leave);
+    current = owner = fresh;
+  }
+  const o = current;
+  o.holders++;
+  if (setType(session, 'auto')) o.expected = 'auto';
   let released = false;
-  const release = () => {
-    if (released) return;
-    released = true;
-    page?.removeEventListener?.('pagehide', release);
-    // play-and-record ei saa jäädä seuraavien sivujen toistolle; muuten sivun oma valinta takaisin.
-    setType(session, !previous || previous === 'play-and-record' ? 'auto' : previous);
-  };
-  page?.addEventListener?.('pagehide', release);
   return {
-    retryWithPlayAndRecord: () => !released && setType(session, 'play-and-record'),
-    release,
+    retryWithPlayAndRecord: () => {
+      if (released || o.ended || !setType(session, 'play-and-record')) return false;
+      o.expected = 'play-and-record';
+      return true;
+    },
+    release: () => {
+      if (released) return;
+      released = true;
+      if (!o.ended && --o.holders <= 0) finish(o);
+    },
+    get released() { return released || o.ended; },
   };
 }

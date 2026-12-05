@@ -327,6 +327,28 @@ describe('iOS:n äänisessio ja mikrofonin avaus (#225 V4)', () => {
     }
   });
 
+  it('sivulta poistumisen jälkeen myönnetty lupa ei avaa mikrofonia: raita suljetaan heti', async () => {
+    const session = webkitAudioSession({ pageType: 'playback' });
+    const page = new EventTarget();
+    vi.stubGlobal('addEventListener', page.addEventListener.bind(page));
+    vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page));
+    const track = { stop: vi.fn(), label: '', getSettings: () => ({}) };
+    let grant = () => {};
+    vi.stubGlobal('navigator', { audioSession: session.audioSession, mediaDevices: { getUserMedia: () => {
+      session.checkCapture();
+      return new Promise(resolve => { grant = () => resolve({ getTracks: () => [track], getAudioTracks: () => [track] }); });
+    } } });
+    const Context = vi.fn(); vi.stubGlobal('AudioContext', Context);
+    const opening = openMic();
+    page.dispatchEvent(new Event('pagehide'));
+    expect(session.model.override).toBe('playback');
+    grant();
+    await expect(opening).rejects.toMatchObject({ name: 'MicSetupError' });
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(Context).not.toHaveBeenCalled();
+    expect(session.model.override).toBe('playback');
+  });
+
   it('kontekstin epäonnistuminen vapauttaa myös äänisession', async () => {
     const session = webkitAudioSession({ pageType: 'playback' });
     stubSafari(session, granted);

@@ -61,6 +61,38 @@ describe('iOS Safarin äänisessio ennen mikrofonia (#225 V4)', () => {
     expect(model.sets).toEqual(['auto', 'playback']);
   });
 
+  it('päällekkäiset avaukset: sivun oma tyyppi palautetaan vasta viimeisen vapautuksen jälkeen', () => {
+    const { model, audioSession } = webkitAudioSession({ pageType: 'playback' });
+    const first = claimCaptureSession({ audioSession });
+    const second = claimCaptureSession({ audioSession });
+    first.release();
+    expect(model.override).toBe('auto');
+    expect(second.retryWithPlayAndRecord()).toBe(true);
+    second.release();
+    expect(model).toMatchObject({ override: 'playback', sets: ['auto', 'auto', 'play-and-record', 'playback'] });
+    // Uusi avaus vapautuksen jälkeen lukee sivun tyypin uudelleen.
+    claimCaptureSession({ audioSession }).release();
+    expect(model.sets.slice(-2)).toEqual(['auto', 'playback']);
+  });
+
+  it('omistajuus: jos toinen toiminto vaihtoi tyypin mikrofonin aikana, sen valintaa ei kumota', () => {
+    const { model, audioSession } = webkitAudioSession({ pageType: 'auto' });
+    const claim = claimCaptureSession({ audioSession });
+    audioSession.type = 'playback';
+    claim.release();
+    expect(model).toMatchObject({ override: 'playback', sets: ['auto', 'playback'] });
+  });
+
+  it('sivulta poistuminen merkitsee kaikki avaukset vapautetuiksi', () => {
+    const { audioSession } = webkitAudioSession({ inherited: 'playback' });
+    const page = new EventTarget();
+    const first = claimCaptureSession({ audioSession }, page), second = claimCaptureSession({ audioSession }, page);
+    expect(first.released || second.released).toBe(false);
+    page.dispatchEvent(new Event('pagehide'));
+    expect(first.released && second.released).toBe(true);
+    expect(second.retryWithPlayAndRecord()).toBe(false);
+  });
+
   it('ilman rajapintaa tai asetuksen poikkeuksella mikrofonia ei estetä', () => {
     const none = claimCaptureSession({});
     expect(none.retryWithPlayAndRecord()).toBe(false);

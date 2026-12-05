@@ -47,6 +47,11 @@ export async function openMic(deviceId?: string, provide?: () => AudioContext): 
   let stream: MediaStream;
   try { stream = await requestStream(constraints, session); }
   catch (error) { session.release(); throw error; }
+  if (session.released) {
+    // Lupa myönnettiin vasta sivulta poistumisen jälkeen (esim. välimuistista palautettu sivu): ei kuuntelua.
+    stream.getTracks().forEach(t => t.stop());
+    throw new MicSetupError('Mikrofonin avaus keskeytyi, koska sivulta poistuttiin. Avaa mikrofoni uudelleen.');
+  }
   let context: AudioContext | undefined;
   try {
     context = provide ? provide() : new AudioContext();
