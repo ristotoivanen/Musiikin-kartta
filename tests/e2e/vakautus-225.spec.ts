@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mountBetaGuide } from './helpers/otelautaopas-beta';
 
 // Työpaketti B (#225): tuotantojulkaisua edeltävän vakautuksen regressiot. Tiedosto ajetaan Chromiumissa,
 // WebKitissä ja Firefoxissa, joten testit eivät tarvitse ääntä, mikrofonia eikä CDP-yhteyttä.
@@ -59,6 +60,7 @@ test.describe('Osoitteen päivitysraja (#222, havainto 2)', () => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await blockUrlUpdates(page);
+    await mountBetaGuide(page);
     await page.goto('/otelautaopas-beta.html');
     const root = (pc: number) => page.locator(`#beta-roots [data-root="${pc}"]`);
     await setBlocked(page, true);
@@ -81,6 +83,7 @@ test.describe('Osoitteen päivitysraja (#222, havainto 2)', () => {
   for (const view of ['asteikot', 'oktaavit', 'soinnut']) {
     test(`Perus-tasolle siirtyminen tallentaa näkyvän valinnan kerran (${view})`, async ({ page }) => {
       await blockUrlUpdates(page);
+      await mountBetaGuide(page);
       await page.goto(`/otelautaopas-beta.html?toonikka=A%E2%99%AD&asteikko=dorian&taso=laaja#${view}`);
       const basic = page.getByRole('button', { name: 'Perus', exact: true });
       const advanced = page.getByRole('button', { name: 'Laaja', exact: true });
@@ -188,6 +191,7 @@ test.describe('Kaksoisnapautuszoom (#210)', () => {
   ];
   for (const path of pages) {
     test(`${path}: ohjaimet eivät zoomaa, sivu ja nipistys säilyvät`, async ({ page }) => {
+      if (path === '/otelautaopas-beta.html') await mountBetaGuide(page);
       await page.goto(path);
       await expect(page.locator('h1').first()).toBeVisible();
       await page.evaluate(() => document.querySelectorAll('details').forEach(details => { details.open = true; }));
