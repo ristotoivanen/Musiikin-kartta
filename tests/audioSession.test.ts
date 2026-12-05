@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { claimCaptureSession, isAudioSessionCaptureError } from '../harjoittelija/audioSession';
+import { webkitAudioSession } from './webkitAudioSession';
+
+describe('iOS Safarin äänisessio ennen mikrofonia (#225 V4)', () => {
+  it('malli toistaa vian: uusi sivu lukee auto, joten ehdollinen palautus ei poista periytynyttä ohitusta', () => {
+    const { model, audioSession, checkCapture } = webkitAudioSession({ inherited: 'playback' });
+    expect(audioSession.type).toBe('auto');
+    if (audioSession.type !== 'auto') audioSession.type = 'auto';
+    expect(model.sets).toEqual([]);
+    expect(checkCapture).toThrow(expect.objectContaining({ name: 'InvalidStateError' }));
+  });
+
+  it('asettaa auto ehdoitta, jolloin periytynyt playback ei enää estä kaappausta', () => {
+    const { model, audioSession, checkCapture } = webkitAudioSession({ inherited: 'playback' });
+    const claim = claimCaptureSession({ audioSession });
+    expect(model.sets).toEqual(['auto']);
+    expect(checkCapture).not.toThrow();
+    claim.release();
+    expect(model).toMatchObject({ override: 'auto', pageType: 'auto' });
+  });
+
+  it('palauttaa sivun oman tyypin: samalla sivulla soinut kappale jatkaa playback-tyypillä', () => {
+    const { model, audioSession } = webkitAudioSession({ pageType: 'playback' });
+    const claim = claimCaptureSession({ audioSession });
+    expect(model.override).toBe('auto');
+    claim.release();
+    claim.release();
+    expect(model.sets).toEqual(['auto', 'playback']);
+  });
+
+  it('toinen yritys play-and-record ei jää voimaan mikrofonin jälkeen', () => {
+    const { model, audioSession, checkCapture } = webkitAudioSession({ inherited: 'playback', captureAllowed: ['play-and-record'] });
+    const claim = claimCaptureSession({ audioSession });
+    expect(checkCapture).toThrow();
+    expect(claim.retryWithPlayAndRecord()).toBe(true);
+    expect(checkCapture).not.toThrow();
+    claim.release();
+    expect(model.override).toBe('auto');
+    expect(claim.retryWithPlayAndRecord()).toBe(false);
+  });
+
+  it('ilman rajapintaa tai asetuksen poikkeuksella mikrofonia ei estetä', () => {
+    const none = claimCaptureSession({});
+    expect(none.retryWithPlayAndRecord()).toBe(false);
+    expect(() => none.release()).not.toThrow();
+    const throwing = { get type() { return 'auto'; }, set type(_value: string) { throw new TypeError('ei tuettu'); } };
+    const claim = claimCaptureSession({ audioSession: throwing });
+    expect(claim.retryWithPlayAndRecord()).toBe(false);
+    expect(() => claim.release()).not.toThrow();
+  });
+
+  it('tunnistaa WebKitin kaappausristiriidan', () => {
+    expect(isAudioSessionCaptureError(new DOMException('x', 'InvalidStateError'))).toBe(true);
+    expect(isAudioSessionCaptureError(new DOMException('x', 'NotAllowedError'))).toBe(false);
+    expect(isAudioSessionCaptureError(null)).toBe(false);
+  });
+});
