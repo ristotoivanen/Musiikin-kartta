@@ -32,22 +32,37 @@ export function completedPrefix<Song>(completed: readonly unknown[], songs: read
 
 type Progress = { completed: number[]; saved: boolean };
 
+function isUnknownVersion(raw: string | null): boolean {
+  try {
+    const stored = JSON.parse(raw ?? 'null');
+    return typeof stored?.version === 'number' && stored.version !== version;
+  } catch { return false; }
+}
+
 export function createProgressStore(order: readonly number[]) {
   let state: Progress = { completed: [], saved: true };
+  // Muistimuutosten saa kirjoittaa vain sen tallenteen päälle, jonka aikana ne tehtiin.
+  let base: string | null | undefined;
 
   function read(): Progress {
+    if (!state.saved) return state;
     try {
-      state = { completed: storedSongs(window.localStorage.getItem(key)), saved: true };
-    } catch {
-      state = { ...state, saved: false };
-    }
+      const raw = window.localStorage.getItem(key);
+      state = { completed: storedSongs(raw), saved: !isUnknownVersion(raw) };
+    } catch { state = { ...state, saved: false }; }
     return state;
   }
 
-  // Saman originin yhteensopivat välilehdet lukevat ja kirjoittavat yhden lukon sisällä.
-  function locked(change: () => Progress): Promise<Progress> {
-    const locks = navigator.locks;
-    return locks ? locks.request(key, change) : Promise.resolve(change());
+  async function locked(change: (persist: boolean) => Progress): Promise<Progress> {
+    let entered = false;
+    try {
+      const locks = navigator.locks;
+      if (locks) return await locks.request(key, () => { entered = true; return change(true); });
+    } catch {
+      if (entered) return state = { ...state, saved: false };
+      return change(false);
+    }
+    return change(true);
   }
 
   return {
@@ -57,40 +72,57 @@ export function createProgressStore(order: readonly number[]) {
         if (event.key !== key && event.key !== null) return;
         try {
           if (event.storageArea !== window.localStorage) return;
-        } catch {
-          return;
-        }
+          if (!state.saved && event.newValue === null) {
+            // Vain voimassa oleva poisto nollaa muistin. Vanha jonossa ollut tapahtuma
+            // ei saa poistaa nollauksen jälkeen toisessa välilehdessä tehtyä suoritusta.
+            if (window.localStorage.getItem(key) === null) {
+              base = null;
+              state = { completed: [], saved: false };
+            }
+          }
+        } catch { return; }
         onChange(read());
       }
       window.addEventListener('storage', sync);
       return () => window.removeEventListener('storage', sync);
     },
     complete(song: number, canComplete: (completed: readonly number[]) => boolean) {
-      return locked(() => {
-        // Kirjoitusvirheen jälkeen pelataan tämän välilehden muistissa. Vanhaa levytilaa
-        // ei yhdistetä siihen automaattisesti, koska toinen välilehti voi nollata pelin.
-        const { completed, saved } = state.saved ? read() : state;
-        if (completed.includes(song) || !canComplete(completed)) return state;
-        const known = order.filter(id => id === song || completed.includes(id));
-        state = { completed: [...known, ...completed.filter(id => !order.includes(id))], saved };
-        if (saved) {
+      return locked(persist => {
+        let raw: string | null | undefined;
+        try { raw = window.localStorage.getItem(key); } catch { /* Jatka muistissa. */ }
+        if (state.saved) {
+          base = raw;
+          if (raw !== undefined) state = { ...state, completed: storedSongs(raw) };
+        } else if (raw === null && typeof base === 'string') {
+          base = null;
+          state = { completed: [], saved: false };
+        }
+        const { completed } = state;
+        const write = persist && raw !== undefined && raw === base && !isUnknownVersion(raw);
+        if (!completed.includes(song) && canComplete(completed)) {
+          const known = order.filter(id => id === song || completed.includes(id));
+          state = { completed: [...known, ...completed.filter(id => !order.includes(id))], saved: false };
+        }
+        if (!state.saved && write) {
           try {
             window.localStorage.setItem(key, JSON.stringify({ version, completed: state.completed }));
-          } catch {
-            state = { ...state, saved: false };
-          }
+            state = { ...state, saved: true };
+          } catch { /* Varoitus säilyy, kunnes tallennus onnistuu. */ }
         }
         return state;
       });
     },
     reset() {
-      return locked(() => {
+      return locked(persist => {
+        base = undefined;
+        state = { completed: [], saved: false };
         try {
-          window.localStorage.removeItem(key);
-          state = { completed: [], saved: true };
-        } catch {
-          state = { completed: [], saved: false };
-        }
+          const raw = window.localStorage.getItem(key);
+          if (persist && !isUnknownVersion(raw)) {
+            window.localStorage.removeItem(key);
+            state = { completed: [], saved: true };
+          }
+        } catch { /* Tallennus jäi ennalleen. */ }
         return state;
       });
     },

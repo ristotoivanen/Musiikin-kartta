@@ -192,7 +192,7 @@ export function SongPlayer({ song, showLabel, attempt, update, onList, onSetlist
         {stage === 'complete' && <>
           <h2 ref={heading} tabIndex={-1}>{completionTitle}</h2>
           {completedCount !== undefined && <p>Suoritit {completedCount} kappaletta.</p>}
-          {saveFailed && <p role="status">Selain ei voinut tallentaa etenemistä. Suoritus näkyy tällä sivulla.</p>}
+          {saveFailed && <p role="status">Selain ei voinut tallentaa etenemistä. Suoritus voi kadota, kun suljet sivun.</p>}
           <div className="button-row">
             {onNext && <button className="primary" onClick={() => { sound.stop(); onNext(); }}>Seuraava kappale</button>}
             {completedCount !== undefined && <button className="primary" onClick={() => { sound.stop(); onSetlist(); }}>Palaa settilistaan</button>}

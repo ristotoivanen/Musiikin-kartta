@@ -14,6 +14,10 @@ const riff = 'musiikin-kartta:riffikaiku:v1';
 const practice = 'musiikin-kartta:riffikaiku:harjoitus:v1';
 const reading = 'musiikin-kartta:luvut';
 const songs = 'musiikin-kartta:ensikeikka';
+const trainer = 'musiikin-kartta:harjoittelu';
+const trainerPath = '/kitaraharjoittelija.html?vanha=1&kielet=6&alku=0&loppu=0';
+const challenge = '/sointipaja-prototyyppi.html';
+const score = 'musiikin-kartta:sointuhaaste:v1:[["audit"],30,0]';
 const fixture = { marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: { riff: 'b-kaari', step: 'recall' } };
 let release = a;
 let visit = 0;
@@ -51,7 +55,9 @@ try {
   const write = (key, value) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [key, value]);
   const openRiff = '/riffikaiku.html?tila=harjoitus';
   await open(page, a, '/riffikaiku.html');
-  await write(riff, { version: 1, input: 'mic', practice: fixture });
+  await write(riff, { version: 1, structure: 'kotitreenit', input: 'mic', practice: fixture,
+    stats: { board: { 'b-kaari': { done: 1, passed: 1, solo: 1, lastAt: 1, best: 0 } } },
+    future: { marker: true } });
   await open(page, b, openRiff);
   await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6');
   await expect.poll(() => read(practice)).toMatchObject(fixture);
@@ -66,7 +72,10 @@ try {
   await open(page, a, '/riffikaiku.html');
   await page.getByRole('button', { name: /Virtuaalikitara/ }).click();
   await expect.poll(async () => (await read(riff)).input).toBe('board');
-  assert.deepEqual((await read(riff)).practice, fixture);
+  const gameAfterA = await read(riff);
+  assert.equal(gameAfterA.practice, undefined);
+  assert.equal(gameAfterA.stats.board['b-kaari'].best, 0);
+  assert.deepEqual(gameAfterA.future, { marker: true });
   assert.deepEqual(await read(practice), beforeRollback);
   await open(page, b, openRiff);
   await expect(page.getByTestId('continue-practice')).toContainText('Ensimmäinen kaiku (Kokeile muistista)');
@@ -114,7 +123,45 @@ try {
   await expect.poll(() => read(songs)).toBeNull();
   await open(page, b, game);
   await expect(page.getByText('0 / 4 kappaletta suoritettu')).toBeVisible();
-  console.log(engine, 'A → B → A → B: Riffiharjoitus, lukumerkinnät ja Ensikeikka läpäisivät.');
+  // A-välilehti jää auki. Molempien julkaisujen kirjoittajat kirjaavat eri tuloksen samaan V3-tallenteeseen.
+  const answer = tab => tab.locator('.practice-board button[data-string="5"][data-fret="0"]');
+  await open(other, a, trainerPath);
+  await other.getByRole('button', { name: 'Aloita harjoitus', exact: true }).click();
+  await open(page, b, trainerPath);
+  await page.getByRole('button', { name: 'Aloita harjoitus', exact: true }).click();
+  await Promise.all([answer(page).dispatchEvent('click'), answer(other).dispatchEvent('click')]);
+  await expect.poll(async () => (await read(trainer))?.recent.length).toBe(2);
+  const before = await read(trainer);
+  assert.equal(before.sessions.length, 2);
+  assert.ok(before.writeRevision > 0);
+  const remove = async () => {
+    await open(page, b, trainerPath);
+    await page.getByText('Varmuuskopio ja tietojen poisto', { exact: true }).click();
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: 'Poista harjoitustulokset' }).click();
+    await expect.poll(async () => (await read(trainer))?.recent.length).toBe(0);
+  };
+  await remove();
+  await other.getByRole('button', { name: 'Lopeta harjoitus' }).click();
+  await expect(other.getByRole('button', { name: 'Aloita harjoitus', exact: true })).toBeVisible();
+  assert.equal((await read(trainer)).sessions.length, 0);
+  assert.ok((await read(trainer)).replacedAt > 0);
+  await open(page, a, trainerPath);
+  await page.getByText('Varmuuskopio ja tietojen poisto', { exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'varmuuskopio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(before)) });
+  await expect.poll(async () => (await read(trainer))?.recent.length).toBe(2);
+  assert.ok((await read(trainer)).replacedAt > 0);
+  await open(page, b, trainerPath);
+  assert.equal((await read(trainer)).recent.length, 2);
+
+  await open(page, b, challenge);
+  await page.evaluate(key => window.SointipajaChallenge.saveRecord(localStorage, key, 7), score);
+  await open(page, a, '/index.html');
+  assert.equal((await page.request.get(origin + challenge)).status(), 404);
+  assert.equal(await read(score + ':pisteet:7'), 1);
+  await open(page, b, challenge);
+  assert.equal(await page.evaluate(key => window.SointipajaChallenge.readRecord(localStorage, key), score), 7);
+  console.log(engine, 'A → B → A → B: Ensikeikka, Riffikaiku-peli, Riffiharjoitus, Kitaraharjoittelija, lukumerkinnät ja Sointuhaaste läpäisivät.');
 } finally {
   await browser.close();
   if (server.listening) await new Promise(ready => {
