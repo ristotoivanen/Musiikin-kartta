@@ -23,6 +23,8 @@ export function micError(error: unknown): string {
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Äänituloa ei löydy. Kytke mikrofoni tai äänikortti, valitse se Mikrofonin asetuksista ja yritä uudelleen.';
   if (name === 'NotReadableError' || name === 'AbortError') return 'Äänituloa ei voitu avata. Sulje muut laitetta käyttävät ohjelmat, irrota ja kytke äänikortti uudelleen ja yritä sitten uudestaan.';
   if (name === 'MicSetupError') return (error as Error).message;
+  // iOS Safari: äänisession ristiriita säilyy uudelleenlatauksen yli, joten sitä ei neuvota (#225 V4).
+  if (name === 'InvalidStateError') return 'Safari ei avannut mikrofonia, koska selaimen äänitila on yhä varattu aiemmalle äänentoistolle. Avaa sivu uudessa välilehdessä tai sulje Safari ja avaa se uudelleen. Pelkkä sivun uudelleenlataus ei auta.';
   return 'Mikrofonia ei voitu käynnistää. Lataa sivu uudelleen ja yritä vielä kerran.';
 }
 
