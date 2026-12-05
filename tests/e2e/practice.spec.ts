@@ -313,7 +313,7 @@ test.describe('harjoituskierros', () => {
     await expect(page.locator('.practice-board')).toBeVisible();
     await page.getByRole('button', { name: degree, exact: true }).click();
     await expect(feedback(page)).toHaveText(`Oikein! ${asked} on ${degree}. aste.`);
-    expect((await stored(page)).recent.at(-1)).toMatchObject({ input: 'degree', first: false, errors: 1, hint: true });
+    await expect.poll(async () => (await stored(page))?.recent.at(-1)).toMatchObject({ input: 'degree', first: false, errors: 1, hint: true });
   });
 
   test('G7 rakentuu sävel kerrallaan ja CAGED rajautuu muotoon', async ({ page }) => {

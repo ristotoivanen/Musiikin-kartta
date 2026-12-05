@@ -28,7 +28,7 @@ function Practice({ store }: { store: RiffStore }) {
 
 /** Käyttötapa valitaan osoitteesta (?tila=harjoitus | peli); ilman sitä aloitussivu. */
 function App({ mode }: { mode: Mode | null }) {
-  const [store] = useState(() => new RiffStore(storage()));
+  const [store] = useState(() => new RiffStore(storage(), navigator.locks));
   useEffect(() => { document.title = pageTitle(mode); }, [mode]);
   if (mode === 'harjoitus') return <Practice store={store} />;
   if (mode === 'peli') return <Game store={store} />;

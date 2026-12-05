@@ -27,6 +27,7 @@
  * siirtyvät Kotitreeni 1:een vain, jos täsmälleen sama riffi kuuluu siihen. Vanhat tulokset merkitään
  * legacy-tunnisteella, koska niiden level-numero viittaa vanhaan rakenteeseen.
  */
+import { tagged, writeStored } from '../shared/storage-writes';
 import type { AnswerInput } from './sequence';
 import { LEVELS, RIFFS, TUTORIAL, levelOf, type Riff } from './riffs';
 
@@ -160,24 +161,86 @@ export function decodeRiffData(raw: string | null): RiffData {
 
 export class RiffStore {
   data: RiffData;
+  private pendingWrites = 0;
+  private memoryOnly = false;
   /** storage puuttuu tai heittää (yksityinen ikkuna, estetty tallennus): peli toimii ilman tallennusta. */
-  constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>) {
-    let raw: string | null = null;
-    try { raw = storage?.getItem(RIFF_STORAGE_KEY) ?? null; } catch { raw = null; }
-    this.data = decodeRiffData(raw);
+  constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
+    this.data = freshRiffData();
+    this.data = this.read().data;
   }
-  private save() {
-    try { this.storage?.setItem(RIFF_STORAGE_KEY, JSON.stringify(this.data)); } catch { /* tallennus ei ole pelin edellytys */ }
+
+  private current(): string | null {
+    if (!this.storage || this.memoryOnly) return null;
+    try { return this.storage.getItem(RIFF_STORAGE_KEY); }
+    catch { this.memoryOnly = true; return null; }
   }
-  setInput(input: AnswerInput) { if (this.data.input !== input) { this.data.input = input; this.save(); } }
-  setFullBoard(on: boolean) { if (this.data.fullBoard !== on) { this.data.fullBoard = on; this.save(); } }
-  setDevice(device: string) { if (this.data.device !== device) { this.data.device = device; this.save(); } }
+
+  private read(raw = this.current()): { data: RiffData; fields: Record<string, unknown> | null } {
+    if (!this.storage || this.memoryOnly) return { data: this.data, fields: null };
+    try {
+      const old = raw === null ? {} : JSON.parse(raw);
+      if (old && typeof old === 'object' && (raw === null || old.version === 1)) {
+        return { data: decodeRiffData(raw), fields: old };
+      }
+    } catch { /* Vanha tai vioittunut tallenne jää koskematta. */ }
+    return { data: this.data, fields: null };
+  }
+
+  private change<T>(edit: (data: RiffData) => T | undefined): T | undefined {
+    const snapshot = this.pendingWrites ? null : this.read();
+    if (snapshot) this.data = snapshot.data;
+    const outcome = edit(this.data);
+    if (outcome === undefined) return;
+    if (!this.storage || this.memoryOnly) return outcome;
+    if (!this.locks) {
+      this.save(snapshot?.fields ?? null, this.data);
+      return outcome;
+    }
+
+    // Näkymä jatkaa heti. Pysyvä tallennus soveltaa vain tämän muutoksen lukon sisällä.
+    this.pendingWrites++;
+    const commit = (raw: string | null, revision?: number) => {
+      const current = this.read(raw);
+      const saved = current.fields && edit(current.data) !== undefined ? this.save(current.fields, current.data, revision) : undefined;
+      this.pendingWrites--;
+      if (!this.pendingWrites && !this.memoryOnly && current.fields) this.data = current.data;
+      return saved;
+    };
+    void writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks);
+    return outcome;
+  }
+
+  private save(old: Record<string, unknown> | null, data: RiffData, revision?: number) {
+    if (!old || !this.storage) return;
+    try {
+      const raw = JSON.stringify(tagged({ ...old, ...data }, revision));
+      this.storage.setItem(RIFF_STORAGE_KEY, raw);
+      return raw;
+    } catch { this.memoryOnly = true; }
+  }
+
+  private changeSetting<K extends 'input' | 'fullBoard' | 'device'>(key: K, value: RiffData[K]) {
+    this.change(data => {
+      if (data[key] === value) return;
+      data[key] = value;
+      return true;
+    });
+  }
+  setInput(input: AnswerInput) { this.changeSetting('input', input); }
+  setFullBoard(on: boolean) { this.changeSetting('fullBoard', on); }
+  setDevice(device: string) { this.changeSetting('device', device); }
   /** Tasot, jotka voi valita tasovalikosta: läpäistyt, nykyinen ja seuraava läpäisemätön. */
   unlockedLevels(input: AnswerInput): number[] {
     const top = Math.max(this.data.run[input].level, ...this.data.levels[input].map(n => n + 1));
     return LEVELS.map(l => l.number).filter(n => n <= top);
   }
-  finishTutorial() { if (!this.data.tutorialDone) { this.data.tutorialDone = true; this.save(); } }
+  finishTutorial() {
+    this.change(data => {
+      if (data.tutorialDone) return;
+      data.tutorialDone = true;
+      return true;
+    });
+  }
 
   run(input: AnswerInput): LevelRun { return this.data.run[input]; }
   completedLevels(input: AnswerInput): number[] { return this.data.levels[input]; }
@@ -190,8 +253,10 @@ export class RiffStore {
   /** Aloittaa tason alusta (uusi kierros). Läpäistyt tasot säilyvät. */
   startLevel(input: AnswerInput, level: number) {
     if (!levelNumber(level)) return;
-    this.data.run[input] = { level, passed: [] };
-    this.save();
+    this.change(data => {
+      data.run[input] = { level, passed: [] };
+      return true;
+    });
   }
 
   /**
@@ -201,49 +266,58 @@ export class RiffStore {
    */
   record(result: RiffResult): RecordOutcome {
     if (result.riff === TUTORIAL.id) { this.finishTutorial(); return { levelComplete: false, firstPass: false, firstStar: false, newBest: false }; }
-    const { input } = result, passed = result.passed === true;
-    const stats = this.data.stats[input];
-    const prev = stats[result.riff] ?? { done: 0, solo: 0, passed: 0, lastAt: 0 };
-    const solo = passed && !result.hint;
-    const firstPass = passed && (prev.passed ?? 0) === 0, firstStar = solo && prev.solo === 0;
-    // Ennätys: vähemmän vääriä säveliä kuin aiemmin. Ensimmäinen kirjaus (myös vanhassa tilastossa,
-    // jossa ennätystä ei vielä seurattu) aloittaa seurannan, mutta ei ole ”uusi ennätys”.
-    const newBest = prev.best !== undefined && result.wrong < prev.best;
-    const best = prev.best === undefined ? result.wrong : Math.min(prev.best, result.wrong);
-    stats[result.riff] = { done: prev.done + 1, passed: (prev.passed ?? 0) + (passed ? 1 : 0),
-      solo: prev.solo + (solo ? 1 : 0), lastAt: result.at, best };
-    this.data.results = [...this.data.results, { ...result, level: result.level ?? levelOf(result.riff)?.number }].slice(-300);
-    let levelComplete = false;
-    const run = this.data.run[input], level = this.level(input);
-    if (passed && level.riffs.some(r => r.id === result.riff) && !run.passed.includes(result.riff)) {
-      run.passed = level.riffs.map(r => r.id).filter(id => id === result.riff || run.passed.includes(id));
-      if (run.passed.length === level.riffs.length) {
-        levelComplete = true;
-        if (!this.data.levels[input].includes(level.number)) this.data.levels[input] = [...this.data.levels[input], level.number].sort((a, b) => a - b);
+    return this.change(data => {
+      const { input } = result, passed = result.passed === true;
+      const stats = data.stats[input];
+      const prev = stats[result.riff] ?? { done: 0, solo: 0, passed: 0, lastAt: 0 };
+      const solo = passed && !result.hint;
+      const firstPass = passed && (prev.passed ?? 0) === 0, firstStar = solo && prev.solo === 0;
+      // Ennätys: vähemmän vääriä säveliä kuin aiemmin. Ensimmäinen kirjaus (myös vanhassa tilastossa,
+      // jossa ennätystä ei vielä seurattu) aloittaa seurannan, mutta ei ole ”uusi ennätys”.
+      const newBest = prev.best !== undefined && result.wrong < prev.best;
+      const best = prev.best === undefined ? result.wrong : Math.min(prev.best, result.wrong);
+      stats[result.riff] = { done: prev.done + 1, passed: (prev.passed ?? 0) + (passed ? 1 : 0),
+        solo: prev.solo + (solo ? 1 : 0), lastAt: result.at, best };
+      data.results = [...data.results, { ...result, level: result.level ?? levelOf(result.riff)?.number }].slice(-300);
+      let levelComplete = false;
+      const run = data.run[input], level = LEVELS.find(candidate => candidate.number === run.level)!;
+      if (passed && level.riffs.some(r => r.id === result.riff) && !run.passed.includes(result.riff)) {
+        run.passed = level.riffs.map(r => r.id).filter(id => id === result.riff || run.passed.includes(id));
+        if (run.passed.length === level.riffs.length) {
+          levelComplete = true;
+          if (!data.levels[input].includes(level.number)) data.levels[input] = [...data.levels[input], level.number].sort((a, b) => a - b);
+        }
       }
-    }
-    this.save();
-    return { levelComplete, firstPass, firstStar, newBest };
+      return { levelComplete, firstPass, firstStar, newBest };
+    })!;
   }
 
   // ---- oikean kitaran riffiharjoitus ----
   /** Itse kuitattu (true) tai kuittaus poistettu (false). */
   setMarked(riff: string, on: boolean, at = Date.now()) {
-    if (!knownRiff(riff) || (riff in this.data.practice.marked) === on) return;
-    if (on) this.data.practice.marked[riff] = at; else delete this.data.practice.marked[riff];
-    this.save();
+    if (!knownRiff(riff)) return;
+    this.change(data => {
+      if ((riff in data.practice.marked) === on) return;
+      if (on) data.practice.marked[riff] = at; else delete data.practice.marked[riff];
+      return true;
+    });
   }
   /** Mikrofoni kuuli koko riffin oikeassa järjestyksessä. */
   addHeard(riff: string) {
     if (!knownRiff(riff)) return;
-    this.data.practice.heard[riff] = (this.data.practice.heard[riff] ?? 0) + 1;
-    this.save();
+    this.change(data => {
+      data.practice.heard[riff] = (data.practice.heard[riff] ?? 0) + 1;
+      return true;
+    });
   }
   setPracticeLast(riff: string, step: PracticeStep) {
-    const last = this.data.practice.last;
-    if (!knownRiff(riff) || last?.riff === riff && last.step === step) return;
-    this.data.practice.last = { riff, step };
-    this.save();
+    if (!knownRiff(riff)) return;
+    this.change(data => {
+      const last = data.practice.last;
+      if (last?.riff === riff && last.step === step) return;
+      data.practice.last = { riff, step };
+      return true;
+    });
   }
 }
 

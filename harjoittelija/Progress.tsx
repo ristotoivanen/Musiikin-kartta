@@ -45,14 +45,14 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
     try {
       const text = await chosen.text();
       if (total && !window.confirm('Varmuuskopio korvaa tämän selaimen nykyiset harjoitustulokset ja asetukset. Jatketaanko?')) return;
-      store.restore(text);
+      await store.restore(text);
       setNote('Varmuuskopio palautettu.'); changed();
     } catch { setNote('Tiedostoa ei voitu lukea. Valitse tästä harjoittelijasta ladattu varmuuskopio.'); }
     finally { if (file.current) file.current.value = ''; }
   }
-  function clear() {
+  async function clear() {
     if (!window.confirm('Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta? Asetukset säilyvät. Tätä ei voi perua.')) return;
-    store.clearProgress(); setNote('Harjoitustulokset poistettu.'); changed();
+    await store.clearProgress(); setNote('Harjoitustulokset poistettu.'); changed();
   }
 
   return <section className="progress-panel" aria-labelledby="progress-title"><h2 id="progress-title">Edistymisesi</h2>

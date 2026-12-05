@@ -20,7 +20,7 @@ import { listInputDevices } from './vendor/micInput';
 import { toDb, type AnalysisFrame, type StableNoteEvent } from './vendor/pitchDetector';
 import './style.css';
 
-function createStore() { try { return new ProgressStore(localStorage); } catch { return new ProgressStore(); } }
+function createStore() { try { return new ProgressStore(localStorage, navigator.locks); } catch { return new ProgressStore(); } }
 const detection = (s: Settings) => ({ minRms: s.minRms, minClarity: s.clarity, stabilityMs: s.stability, centsTolerance: s.cents });
 const seconds = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
@@ -37,6 +37,7 @@ function App() {
   const [store] = useState(createStore);
   const [s, setSettings] = useState(() => fromURL(location.search, store.data.settings));
   const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => store.subscribe(redraw), [store]);
   const engine = useRef<PracticeEngine | null>(null);
   const microphone = useRef(new Microphone()), player = useRef(new ReferencePlayer());
   /** Kasvaa aina, kun käynnissä oleva asynkroninen vaihe (avaus, toisto, ajastin) pitää mitätöidä. */
@@ -154,7 +155,8 @@ function App() {
 
   function change(next: Settings) {
     const clean = sanitize(next), deviceChanged = clean.device !== sRef.current.device;
-    sRef.current = clean; setSettings(clean); store.settings(clean); setError('');
+    void store.settings(clean, sRef.current);
+    sRef.current = clean; setSettings(clean); setError('');
     if (!microphone.current.active) return;
     if (deviceChanged && micRef.current.purpose === 'test') { closeMic(); void ensureMic('test'); }
     else microphone.current.setOptions(detection(clean));
@@ -180,11 +182,15 @@ function App() {
   }
 
   function cancelPending() { op.current++; clearTimeout(advanceTimer.current); player.current.stop(); }
-  function saveSession(current: PracticeEngine, complete: boolean) {
-    if (!current.results.length) return;
-    const sum = summarize(current.results);
-    store.session({ id: current.id, mode: current.settings.mode, count: sum.count, first: sum.first, ms: sum.ms,
-      solo: sum.solo, soloFirst: sum.soloFirst, hints: current.settings.hints, at: Date.now(), complete });
+  function sessionSummary(current: PracticeEngine, complete: boolean) {
+    const results = [...current.results], at = Date.now();
+    return (replacedAt?: number) => {
+      const answers = replacedAt === undefined ? results : results.filter(answer => answer.at > replacedAt);
+      if (!answers.length) return null;
+      const sum = summarize(answers);
+      return { id: current.id, mode: current.settings.mode, count: sum.count, first: sum.first, ms: sum.ms,
+        solo: sum.solo, soloFirst: sum.soloFirst, hints: current.settings.hints, at, complete };
+    };
   }
   async function playQuestion(current: PracticeEngine) {
     if (!current.question?.sound.length || current.phase !== 'active') return;
@@ -217,7 +223,8 @@ function App() {
       setBusy(false);
       if (!ok) { setError('Mikrofoni ei käynnistynyt, joten harjoitus ei alkanut. Katso ohje kohdasta Mikrofoni tai vaihda vastaustavaksi otelauta.'); return; }
     } else if (micRef.current.phase !== 'off') closeMic();
-    const current = new PracticeEngine(settings, () => store.data.stats, result => store.record(result));
+    const current: PracticeEngine = new PracticeEngine(settings, () => store.data.stats,
+      result => { void store.record(result, sessionSummary(current, false)); });
     try { current.start(); }
     catch (cause) { if (micRef.current.purpose === 'round') closeMic(); setError(cause instanceof Error ? cause.message : 'Harjoitusta ei voitu aloittaa.'); return; }
     engine.current = current;
@@ -236,7 +243,6 @@ function App() {
       setTone('bad'); setMessage(wrongText(current.settings, q, input, value, position));
     } else {
       setCandidate(null); setTone('good'); setMessage(correctText(current.settings, q, input, value, position));
-      saveSession(current, false);
       if (current.settings.advance) {
         const token = op.current;
         advanceTimer.current = setTimeout(() => { if (token === op.current) void next(); }, input === 'mic' ? 1800 : 1400);
@@ -257,7 +263,7 @@ function App() {
     cancelPending(); setPlaying(false); setBusy(false);
     if (micRef.current.purpose === 'round' || micRef.current.phase === 'requesting') closeMic();
     const current = engine.current;
-    if (current) { current.stop(); saveSession(current, complete); }
+    if (current) { current.stop(); void store.session(sessionSummary(current, complete)); }
     setCandidate(null); setHintShown(0); setWrong([]); setWrongValues([]); setError('');
     setFinished(complete ? 'complete' : 'stopped'); setTone('info'); setMessage(''); redraw();
   }

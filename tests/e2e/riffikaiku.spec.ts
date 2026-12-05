@@ -683,7 +683,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     expect(await audio(page)).toMatchObject({ opens: 2, stops: 2 });
     await hideTab(page, false);
     await page.getByTestId('mark-practiced').click();
-    expect(Object.keys((await stored(page)).practice.marked)).toEqual(['b-kaari']);
+    await expect.poll(async () => Object.keys((await stored(page))?.practice?.marked ?? {})).toEqual(['b-kaari']);
   });
 
   test('vanhat tulokset: mikrofonipelin läpäisyt säilyvät, mutta eivät ole kuittauksia; v3-data ennallaan', async ({ page }) => {
