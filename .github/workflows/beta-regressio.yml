@@ -179,6 +179,7 @@ jobs:
           python3 tools/aanet/tuo-soinnut-f4.py
           python3 tools/aanet/tuo-soinnut-a-am.py
           python3 tools/aanet/tuo-sointipaja-34.py
+          python3 tools/aanet/kitara.py --tarkista
           node tools/ci/tarkista-bundlet.mjs ääniaineistot
       - name: Koko build
         if: ${{ !cancelled() }}
