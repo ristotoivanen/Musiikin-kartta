@@ -226,8 +226,14 @@
   const reading = window.musiikinKartanLukumerkinnat;
   const progressUnits = [...units].filter(unit => unit.querySelector('[data-unit-progress]:not([data-unit-attempts])'));
   const engineRows = new Set(document.querySelectorAll('[data-study-intro-status]:not([hidden])'));
+  const progressRows = [...progressUnits].flatMap(unit => [...unit.querySelectorAll('[data-study-intro-status]')]);
+  let shown;
   function showProgress() {
     const done = reading?.load() ?? new Set();
+    // Sama merkintä voi näkyä sisältöavaimen ja vanhan listan tapahtumissa.
+    const next = progressRows.map(row => done.has(row.dataset.studyIntroStatus)).join(',');
+    if (next === shown) return;
+    shown = next;
     for (const unit of progressUnits) {
       const total = unit.querySelector('[data-unit-progress]');
       const rows = [...unit.querySelectorAll('[data-study-intro-status]')];
