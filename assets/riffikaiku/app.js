@@ -9035,7 +9035,7 @@ class nm {
       }
       if (h && v.writable && this.storage)
         try {
-          this.storage.setItem(pi, JSON.stringify({ ...y, version: 1 }));
+          this.storage.setItem(pi, JSON.stringify({ marked: {}, heard: {}, last: null, ...y, version: 1 }));
         } catch {
           this.practiceInMemory = !0;
         }

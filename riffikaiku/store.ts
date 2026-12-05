@@ -236,7 +236,9 @@ export class RiffStore {
         return;
       }
       if (persist && snapshot.writable && this.storage) {
-        try { this.storage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify({ ...value, version: 1 })); }
+        try {
+          this.storage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify({ marked: {}, heard: {}, last: null, ...value, version: 1 }));
+        }
         catch { this.practiceInMemory = true; }
       } else {
         this.practiceInMemory = true;

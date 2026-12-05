@@ -554,7 +554,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
     await expect(page.getByRole('button', { name: /Kaksi samaa/ })).toContainText('harjoiteltu (itse kuitattu)');
     await expect(page.getByTestId('continue-practice')).toContainText('Hyppy alas (Kuuntele)');
-    await expect.poll(async () => Object.keys((await storedPractice(page)).marked)).toEqual(['g-toisto']);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['g-toisto']);
     expect(await stored(page)).toBeNull();
     expect((await audio(page)).opens).toBe(0);
   });
@@ -726,7 +726,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     expect(await audio(page)).toMatchObject({ opens: 2, stops: 2 });
     await hideTab(page, false);
     await page.getByTestId('mark-practiced').click();
-    await expect.poll(async () => Object.keys((await storedPractice(page)).marked)).toEqual(['b-kaari']);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['b-kaari']);
   });
 
   test('vanhat tulokset: mikrofonipelin läpäisyt säilyvät, mutta eivät ole kuittauksia; v3-data ennallaan', async ({ page }) => {

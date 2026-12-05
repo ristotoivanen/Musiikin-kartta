@@ -51,6 +51,14 @@ describe('Riffiharjoituksen yhteensopiva tallennus', () => {
     expect(JSON.parse(storage.getItem(RIFF_STORAGE_KEY)!)).toMatchObject({ future: { score: 10 } });
   });
 
+  it('kirjoittaa kaikki kentät ensimmäisellä mikrofonin kuulemalla suorituksella', () => {
+    const storage = disk();
+    new RiffStore(storage).addHeard('b-kaari');
+    expect(JSON.parse(storage.getItem(PRACTICE_STORAGE_KEY)!)).toEqual({
+      version: 1, marked: {}, heard: { 'b-kaari': 1 }, last: null,
+    });
+  });
+
   it('noudattaa koko selaintallennuksen tyhjennystä ja säilyttää vieraan version tavut', () => {
     const storage = disk([[PRACTICE_STORAGE_KEY, JSON.stringify({ version: 1, ...practice })]]);
     const store = new RiffStore(storage);
