@@ -186,27 +186,30 @@ export class RiffStore {
     return { data: this.data, fields: null };
   }
 
-  private change<T>(edit: (data: RiffData) => T | undefined): T | undefined {
+  private change<T>(edit: (data: RiffData) => T | undefined, completed?: (result: T) => void): T | undefined {
     const snapshot = this.pendingWrites ? null : this.read();
     if (snapshot) this.data = snapshot.data;
     const outcome = edit(this.data);
     if (outcome === undefined) return;
-    if (!this.storage || this.memoryOnly) return outcome;
-    if (!this.locks) {
+    if (!this.storage || this.memoryOnly || !this.locks) {
       this.save(snapshot?.fields ?? null, this.data);
+      completed?.(outcome);
       return outcome;
     }
 
     // Näkymä jatkaa heti. Pysyvä tallennus soveltaa vain tämän muutoksen lukon sisällä.
     this.pendingWrites++;
+    let actual = outcome;
     const commit = (raw: string | null, revision?: number) => {
       const current = this.read(raw);
-      const saved = current.fields && edit(current.data) !== undefined ? this.save(current.fields, current.data, revision) : undefined;
+      const updated = current.fields ? edit(current.data) : undefined;
+      if (updated !== undefined) actual = updated;
+      const saved = updated !== undefined ? this.save(current.fields, current.data, revision) : undefined;
       this.pendingWrites--;
       if (!this.pendingWrites && !this.memoryOnly && current.fields) this.data = current.data;
       return saved;
     };
-    void writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks);
+    void writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks).then(() => completed?.(actual));
     return outcome;
   }
 
@@ -264,9 +267,12 @@ export class RiffStore {
    * tasotulos. Palauttaa levelComplete = true sillä kirjauksella, jolla tason kolmas riffi läpäistiin,
    * ja tiedot uusista saavutuksista (ensimmäinen läpäisy, ensimmäinen tähti, uusi ennätys).
    */
-  record(result: RiffResult): RecordOutcome {
-    if (result.riff === TUTORIAL.id) { this.finishTutorial(); return { levelComplete: false, firstPass: false, firstStar: false, newBest: false }; }
+  record(result: RiffResult, completed?: (outcome: RecordOutcome) => void): RecordOutcome {
     return this.change(data => {
+      if (result.riff === TUTORIAL.id) {
+        data.tutorialDone = true;
+        return { levelComplete: false, firstPass: false, firstStar: false, newBest: false };
+      }
       const { input } = result, passed = result.passed === true;
       const stats = data.stats[input];
       const prev = stats[result.riff] ?? { done: 0, solo: 0, passed: 0, lastAt: 0 };
@@ -289,7 +295,7 @@ export class RiffStore {
         }
       }
       return { levelComplete, firstPass, firstStar, newBest };
-    })!;
+    }, completed)!;
   }
 
   // ---- oikean kitaran riffiharjoitus ----

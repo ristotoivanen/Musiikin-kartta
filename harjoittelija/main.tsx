@@ -262,10 +262,16 @@ function App() {
   function finish(complete = false) {
     cancelPending(); setPlaying(false); setBusy(false);
     if (micRef.current.purpose === 'round' || micRef.current.phase === 'requesting') closeMic();
-    const current = engine.current;
-    if (current) { current.stop(); void store.session(sessionSummary(current, complete)); }
+    const current = engine.current, token = op.current;
+    current?.stop();
     setCandidate(null); setHintShown(0); setWrong([]); setWrongValues([]); setError('');
-    setFinished(complete ? 'complete' : 'stopped'); setTone('info'); setMessage(''); redraw();
+    const show = () => {
+      if (token !== op.current) return;
+      setFinished(complete ? 'complete' : 'stopped'); setTone('info'); setMessage(''); redraw();
+    };
+    const storage = current && store.session(sessionSummary(current, complete));
+    if (storage) void storage.then(show);
+    else show();
   }
   function pause() {
     const current = engine.current;

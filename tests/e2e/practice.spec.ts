@@ -65,6 +65,7 @@ test.describe('vihjeet ja harjoittelutavat', () => {
     await expect(dots(page)).toHaveCount(0); await expect(page.getByTestId('hint-note')).toHaveCount(0);
     await solveNote(page);
     await expect(page.getByTestId('tally')).toContainText('itsenäisesti heti oikein 1/1 · vihjeen kanssa 1');
+    await expect.poll(async () => (await stored(page))?.recent.length).toBe(2);
     const data = await stored(page);
     expect(data.recent.map((r: { hint: boolean; hintLevel: number }) => [r.hint, r.hintLevel])).toEqual([[true, 2], [false, 0]]);
     expect(Object.keys(data.stats).map(k => k.split(':')[2]).sort()).toEqual(['guided', 'solo']);
@@ -83,7 +84,7 @@ test.describe('vihjeet ja harjoittelutavat', () => {
     await expect(feedback(page)).toContainText('Oikein!');
     await expect(feedback(page)).not.toContainText('aste');
     await expect(targets(page)).toHaveCount(1); await expect(page.locator('.practice-board .wrong')).toHaveCount(0);
-    expect((await stored(page)).recent[0]).toMatchObject({ first: false, errors: 1, hint: false, input: 'board', item: `notes:5:${fret}` });
+    await expect.poll(async () => (await stored(page))?.recent[0]).toMatchObject({ first: false, errors: 1, hint: false, input: 'board', item: `notes:5:${fret}` });
   });
 
   for (const { area, min, max } of [
@@ -222,6 +223,7 @@ test.describe('harjoituskierros', () => {
     await startButton(page).click(); await page.getByRole('button', { name: 'Lopeta harjoitus' }).click(); await startButton(page).click();
     await expect(page.getByTestId('round-status')).toContainText('Kysymys 1 / 10');
     await solveNote(page);
+    await expect.poll(async () => (await stored(page))?.recent.length).toBe(2);
     const data = await stored(page);
     expect(data.recent).toHaveLength(2); expect(data.sessions).toHaveLength(2);
     expect(data.sessions.map((s: { count: number }) => s.count)).toEqual([1, 1]);
@@ -267,7 +269,7 @@ test.describe('harjoituskierros', () => {
     await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
     await mode.selectOption('notes');
     await page.getByRole('radio', { name: /Vähennä vihjeitä/ }).check();
-    expect((await stored(page)).settings).toMatchObject({ mode: 'notes', hints: 'fade', box: 2, activity: 'degree' });
+    await expect.poll(async () => (await stored(page))?.settings).toMatchObject({ mode: 'notes', hints: 'fade', box: 2, activity: 'degree' });
   });
 
   test('mahdoton rajaus estää aloituksen ja kertoo syyn', async ({ page }) => {
