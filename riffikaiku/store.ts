@@ -13,7 +13,7 @@
  * - **Riffikaiku-peli – virtuaalikitara** käyttää `board`-kenttiä: todelliset läpäisyt (`run.board`,
  *   `levels.board`, `stats.board`, `results`). Ennätys `stats.board[riffi].best` = vähiten vääriä säveliä
  *   loppuun soitetussa yrityksessä; puuttuu ennen 0.4:ää tallennetuista tilastoista.
- * - **Riffiharjoitus – oikea kitara** käyttää omaa `practice`-kenttää: itse kuitatut riffit (`marked`)
+ * - **Riffiharjoitus – oikea kitara** käyttää erillistä harjoitustallennetta: itse kuitatut riffit (`marked`)
  *   ja kerrat, jolloin mikrofoni kuuli koko riffin oikeassa järjestyksessä (`heard`). Nämä eivät ole
  *   läpäisyjä, eikä niitä näytetä samalla nimellä.
  * - Vanhat mikrofonipelin tulokset (`run.mic`, `levels.mic`, `stats.mic`, `input: 'mic'`) säilyvät
@@ -32,6 +32,7 @@ import type { AnswerInput } from './sequence';
 import { LEVELS, RIFFS, TUTORIAL, levelOf, type Riff } from './riffs';
 
 export const RIFF_STORAGE_KEY = 'musiikin-kartta:riffikaiku:v1';
+export const PRACTICE_STORAGE_KEY = 'musiikin-kartta:riffikaiku:harjoitus:v1';
 const INPUTS = ['mic', 'board'] as const;
 
 export type RiffResult = {
@@ -105,6 +106,12 @@ const validStat = (s: unknown): s is RiffStat => {
     (x.passed === undefined || count(x.passed) && x.passed <= x.done && x.solo <= x.passed) && (x.best === undefined || count(x.best));
 };
 const knownRiff = (id: string) => RIFFS.some(r => r.id === id);
+type Fields = Record<string, unknown>;
+const fields = (value: unknown): Fields | null =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value as Fields : null;
+function readFields(raw: string | null): Fields | null {
+  try { return fields(JSON.parse(raw ?? 'null')); } catch { return null; }
+}
 /** Harjoitustilan kentät: vain tunnetut riffit ja kelvolliset luvut. */
 function decodePractice(raw: unknown): PracticeData {
   const out: PracticeData = { marked: {}, heard: {}, last: null };
@@ -163,16 +170,33 @@ export class RiffStore {
   data: RiffData;
   private pendingWrites = 0;
   private memoryOnly = false;
+  private practiceFields: Fields = {};
+  private practiceListeners = new Set<() => void>();
+  private practiceInMemory = false;
+  private practiceWarning = '';
+  private gameWarning = '';
+  private migration?: Promise<void>;
+
+  getWarning = () => this.practiceWarning || this.gameWarning;
   /** storage puuttuu tai heittää (yksityinen ikkuna, estetty tallennus): peli toimii ilman tallennusta. */
   constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
     this.data = freshRiffData();
     this.data = this.read().data;
+    const snapshot = this.practiceSnapshot();
+    this.showPractice(snapshot.value);
+    if (!snapshot.writable && this.storage) this.warnPractice();
+    if (snapshot.migrate) {
+      const migration = this.changePractice(() => false, true);
+      if (migration) this.migration = migration;
+    } else if (snapshot.writable) {
+      this.removeEmbeddedPractice();
+    }
   }
 
   private current(): string | null {
     if (!this.storage || this.memoryOnly) return null;
     try { return this.storage.getItem(RIFF_STORAGE_KEY); }
-    catch { this.memoryOnly = true; return null; }
+    catch { this.warnGame(); return null; }
   }
 
   private read(raw = this.current()): { data: RiffData; fields: Record<string, unknown> | null } {
@@ -180,7 +204,7 @@ export class RiffStore {
     try {
       const old = raw === null ? {} : JSON.parse(raw);
       if (old && typeof old === 'object' && (raw === null || old.version === 1)) {
-        return { data: decodeRiffData(raw), fields: old };
+        return { data: { ...decodeRiffData(raw), practice: this.data.practice }, fields: old };
       }
     } catch { /* Vanha tai vioittunut tallenne jää koskematta. */ }
     return { data: this.data, fields: null };
@@ -191,35 +215,83 @@ export class RiffStore {
     if (snapshot) this.data = snapshot.data;
     const outcome = edit(this.data);
     if (outcome === undefined) return;
-    if (!this.storage || this.memoryOnly || !this.locks) {
+    if (!this.ordered || !this.storage || this.memoryOnly) {
       this.save(snapshot?.fields ?? null, this.data);
       completed?.(outcome);
       return outcome;
     }
 
-    // Näkymä jatkaa heti. Pysyvä tallennus soveltaa vain tämän muutoksen lukon sisällä.
     this.pendingWrites++;
     let actual = outcome;
-    const commit = (raw: string | null, revision?: number) => {
+    let committed: RiffData | undefined;
+    const commit = (raw: string | null, revision: number) => {
       const current = this.read(raw);
       const updated = current.fields ? edit(current.data) : undefined;
-      if (updated !== undefined) actual = updated;
-      const saved = updated !== undefined ? this.save(current.fields, current.data, revision) : undefined;
-      this.pendingWrites--;
-      if (!this.pendingWrites && !this.memoryOnly && current.fields) this.data = current.data;
+      if (updated === undefined) {
+        if (!current.fields) this.warnGame();
+        else committed = current.data;
+        return;
+      }
+      actual = updated;
+      const saved = this.save(current.fields, current.data, revision);
+      if (saved !== undefined) committed = current.data;
       return saved;
     };
-    void writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks).then(() => completed?.(actual));
+    const persist = () => writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks);
+    const operation = this.migration ? this.migration.then(persist) : persist();
+    void operation.catch(() => this.warnGame()).then(() => {
+      this.pendingWrites--;
+      if (!this.pendingWrites && !this.memoryOnly && committed) this.data = { ...committed, practice: this.data.practice };
+      completed?.(actual);
+    });
     return outcome;
   }
 
-  private save(old: Record<string, unknown> | null, data: RiffData, revision?: number) {
-    if (!old || !this.storage) return;
+  private get ordered() { return !!this.locks || typeof window !== 'undefined'; }
+
+  private warnGame() {
+    this.memoryOnly = true;
+    this.gameWarning = 'Selain ei voinut tallentaa pelin edistymistä. Tämän sivun tulokset voivat kadota, kun suljet sivun.';
+    this.practiceListeners.forEach(listener => listener());
+  }
+
+  private save(old: Fields | null, data: RiffData, revision?: number) {
+    if (!old || !this.storage) { this.warnGame(); return; }
     try {
-      const raw = JSON.stringify(tagged({ ...old, ...data }, revision));
+      const game: Partial<RiffData> = { ...data };
+      delete game.practice;
+      const next = { ...old, ...game };
+      // Poista vanha kenttä vasta, kun siirretty tallenne on vahvistettu.
+      if (Object.hasOwn(next, 'practice')) {
+        if (readFields(this.storage.getItem(PRACTICE_STORAGE_KEY))?.version !== 1) {
+          this.warnGame();
+          return;
+        }
+        delete next.practice;
+      }
+      const raw = JSON.stringify(tagged(next, revision));
       this.storage.setItem(RIFF_STORAGE_KEY, raw);
       return raw;
-    } catch { this.memoryOnly = true; }
+    } catch { this.warnGame(); }
+  }
+
+  private removeEmbeddedPractice() {
+    const raw = this.current();
+    const game = readFields(raw);
+    if (game?.version !== 1 || !Object.hasOwn(game, 'practice') || !this.storage) return;
+    const apply = (current: string | null, revision?: number) => {
+      const old = readFields(current);
+      if (old?.version !== 1 || !Object.hasOwn(old, 'practice') || !this.storage) return;
+      try {
+        if (readFields(this.storage.getItem(PRACTICE_STORAGE_KEY))?.version !== 1) return;
+        delete old.practice;
+        const raw = JSON.stringify(tagged(old, revision));
+        this.storage.setItem(RIFF_STORAGE_KEY, raw);
+        return raw;
+      } catch { this.warnGame(); }
+    };
+    if (!this.ordered) { apply(raw); return; }
+    return writeStored(RIFF_STORAGE_KEY, () => this.current(), apply, this.locks).catch(() => this.warnGame());
   }
 
   private changeSetting<K extends 'input' | 'fullBoard' | 'device'>(key: K, value: RiffData[K]) {
@@ -298,30 +370,119 @@ export class RiffStore {
     }, completed)!;
   }
 
+  private practiceSnapshot(raw = this.currentPractice()): { value: Fields; migrate: boolean; writable: boolean } {
+    if (!this.storage || this.practiceInMemory) return { value: this.practiceFields, migrate: false, writable: false };
+    try {
+      if (raw !== null) {
+        const saved = readFields(raw);
+        if (saved?.version !== 1) return { value: {}, migrate: false, writable: false };
+        return { value: saved, migrate: false, writable: true };
+      }
+      const legacy = readFields(this.storage.getItem(RIFF_STORAGE_KEY));
+      const embedded = legacy?.version === 1 ? fields(legacy.practice) : null;
+      return { value: embedded ?? {}, migrate: embedded !== null, writable: true };
+    } catch {
+      return { value: this.practiceFields, migrate: false, writable: false };
+    }
+  }
+
+  private currentPractice() {
+    if (!this.storage || this.practiceInMemory) return null;
+    try { return this.storage.getItem(PRACTICE_STORAGE_KEY); }
+    catch { this.warnPractice(); return null; }
+  }
+
+  private warnPractice() {
+    this.practiceInMemory = true;
+    this.practiceWarning = 'Selain ei voinut tallentaa riffiharjoitusta. Tämän sivun muutokset voivat kadota, kun suljet sivun.';
+    this.practiceListeners.forEach(listener => listener());
+  }
+
+  private showPractice(value: Fields) {
+    this.practiceFields = value;
+    this.data.practice = decodePractice(value);
+    this.practiceListeners.forEach(listener => listener());
+  }
+
+  getPractice = () => this.data.practice;
+  subscribePractice = (listener: () => void) => {
+    this.practiceListeners.add(listener);
+    return () => { this.practiceListeners.delete(listener); };
+  };
+  refreshPractice(cleared = false) {
+    if (cleared && this.storage) {
+      try {
+        if (this.storage.getItem(PRACTICE_STORAGE_KEY) !== null) return;
+      } catch { this.warnPractice(); return; }
+      this.practiceWarning = '';
+      this.practiceInMemory = false;
+      this.showPractice({});
+      return;
+    }
+    this.showPractice(this.practiceSnapshot().value);
+  }
+
+  private changePractice(change: (value: Fields) => boolean, migrationOnly = false) {
+    let migrated = false;
+    const apply = (raw: string | null, revision?: number) => {
+      const snapshot = this.practiceSnapshot(raw);
+      const value = { ...snapshot.value };
+      const changed = change(value);
+      if (!snapshot.migrate && (migrationOnly || !changed)) {
+        this.showPractice(value);
+        return;
+      }
+      let written: string | undefined;
+      if (snapshot.writable && this.storage) {
+        try {
+          written = JSON.stringify(tagged({ marked: {}, heard: {}, last: null, ...value, version: 1 }, revision));
+          this.storage.setItem(PRACTICE_STORAGE_KEY, written);
+          migrated = snapshot.migrate;
+        } catch { written = undefined; this.warnPractice(); }
+      } else {
+        this.warnPractice();
+      }
+      this.showPractice(value);
+      return written;
+    };
+    if (!this.ordered || !this.storage || this.practiceInMemory) {
+      apply(this.currentPractice());
+      if (migrated) this.removeEmbeddedPractice();
+      return;
+    }
+    return writeStored(PRACTICE_STORAGE_KEY, () => this.currentPractice(), apply, this.locks)
+      .then(() => { if (migrated) return this.removeEmbeddedPractice(); })
+      .catch(() => this.warnPractice());
+  }
+
   // ---- oikean kitaran riffiharjoitus ----
   /** Itse kuitattu (true) tai kuittaus poistettu (false). */
   setMarked(riff: string, on: boolean, at = Date.now()) {
     if (!knownRiff(riff)) return;
-    this.change(data => {
-      if ((riff in data.practice.marked) === on) return;
-      if (on) data.practice.marked[riff] = at; else delete data.practice.marked[riff];
+    this.changePractice(value => {
+      const marked = { ...fields(value.marked) };
+      if (on ? count(marked[riff]) : !Object.hasOwn(marked, riff)) return false;
+      if (on) marked[riff] = at; else delete marked[riff];
+      value.marked = marked;
       return true;
     });
   }
   /** Mikrofoni kuuli koko riffin oikeassa järjestyksessä. */
   addHeard(riff: string) {
     if (!knownRiff(riff)) return;
-    this.change(data => {
-      data.practice.heard[riff] = (data.practice.heard[riff] ?? 0) + 1;
+    this.changePractice(value => {
+      const heard = fields(value.heard);
+      const previous = heard?.[riff];
+      value.heard = { ...heard, [riff]: (count(previous) ? previous : 0) + 1 };
       return true;
     });
   }
   setPracticeLast(riff: string, step: PracticeStep) {
     if (!knownRiff(riff)) return;
-    this.change(data => {
-      const last = data.practice.last;
-      if (last?.riff === riff && last.step === step) return;
-      data.practice.last = { riff, step };
+    this.changePractice(value => {
+      const last = fields(value.last);
+      if (last?.riff === riff && last.step === step) return false;
+      value.last = { ...last, riff, step };
       return true;
     });
   }

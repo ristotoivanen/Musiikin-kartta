@@ -131,8 +131,11 @@ export class ProgressStore {
       this.listeners.forEach(listener => listener());
       return saved;
     };
-    if (!this.locks) { apply(this.current()); return; }
-    return writeStored(STORAGE_KEY, () => this.current(), apply, this.locks);
+    if (!this.storage || !this.locks && typeof window === 'undefined') { apply(this.current()); return; }
+    return writeStored(STORAGE_KEY, () => this.current(), apply, this.locks).catch(() => {
+      this.warning = 'Selaintallennusta ei voitu vahvistaa. Tarkista harjoitustulokset ennen sivulta poistumista.';
+      this.listeners.forEach(listener => listener());
+    });
   }
   settings(settings: Settings, previous = this.data.settings) {
     const changed = (Object.keys(settings) as (keyof Settings)[])
