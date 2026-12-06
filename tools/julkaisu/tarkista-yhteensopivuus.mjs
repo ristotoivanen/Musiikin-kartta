@@ -137,16 +137,20 @@ try {
   await write(songs, { version: 1, completed: [1, 2, 6] });
   await open(page, a, game);
   const button = name => page.getByRole('button', { name, exact: true });
-  await button('Jatka keikkaa 1').click();
-  await button('Kuuntele keskeneräinen kappale').click();
-  await button('Lopetus A').click({ timeout: 20000 });
-  await expect(button('Tarkista valintani')).toBeEnabled({ timeout: 20000 });
-  await button('Tarkista valintani').click();
-  await button('Soita valmis kappale').click();
-  await expect(page.getByRole('heading', { name: 'Kappale valmis!' })).toBeVisible({ timeout: 30000 });
-  await open(page, b, game);
-  assert.deepEqual((await read(songs)).completed, [1, 2, 3, 6]);
-  assert.equal(requests.get(bEnsikeikkaScript), bEnsikeikkaRequests, 'B:n Ensikeikan bundle käytettiin lämpimästä HTTP-välimuistista');
+  // Linux-Firefoxin AudioContext ei etene ilman äänilaitetta (#222). Kappaleen toisto ja HTTP-välimuistin
+  // uudelleenkäyttö koestetaan siksi Chromiumissa ja WebKitissä. Tallennusosuudet ajetaan kaikissa selaimissa.
+  if (engine !== 'firefox') {
+    await button('Jatka keikkaa 1').click();
+    await button('Kuuntele keskeneräinen kappale').click();
+    await button('Lopetus A').click({ timeout: 20000 });
+    await expect(button('Tarkista valintani')).toBeEnabled({ timeout: 20000 });
+    await button('Tarkista valintani').click();
+    await button('Soita valmis kappale').click();
+    await expect(page.getByRole('heading', { name: 'Kappale valmis!' })).toBeVisible({ timeout: 30000 });
+    await open(page, b, game);
+    assert.deepEqual((await read(songs)).completed, [1, 2, 3, 6]);
+    assert.equal(requests.get(bEnsikeikkaScript), bEnsikeikkaRequests, 'B:n Ensikeikan bundle käytettiin lämpimästä HTTP-välimuistista');
+  }
   await open(page, a, game);
   page.once('dialog', dialog => dialog.accept());
   await button('Aloita alusta').click();
