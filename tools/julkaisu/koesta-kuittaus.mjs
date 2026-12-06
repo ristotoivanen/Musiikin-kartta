@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { expect } from '@playwright/test';
 
-const [a, b, mode] = process.argv.slice(2);
-if (!a || !b || (mode !== undefined && mode !== '--negatiivinen')) {
+const [a, b, ...options] = process.argv.slice(2);
+const engines = { chromium, webkit, firefox };
+const selected = options.find(option => option.startsWith('--selain='))?.split('=')[1];
+if (!a || !b || selected && !engines[selected]) {
   throw new Error('Anna A- ja B-julkaisuhakemistot sekä vanhoille bundleille --negatiivinen.');
 }
 const releases = { A: resolve(a), B: resolve(b) };
-const negative = mode === '--negatiivinen';
+const negative = options.includes('--negatiivinen');
+const wrongId = options.includes('--tunniste');
 const key = 'musiikin-kartta:harjoittelu';
 const path = '/kitaraharjoittelija.html?vanha=1&kielet=6&alku=0&loppu=0';
 const types = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
@@ -127,7 +130,7 @@ async function run(browser, from, to, { fault, stale, operation }) {
       if (operation !== 'tulos') await expect(warning(first)).toBeVisible();
     }
     const before = await read(first);
-    if (stale) await staleRead(second, previous);
+    if (stale) await staleRead(second, wrongId ? { ...previous, writeRevision: before.writeRevision } : previous);
     await answer(second);
     await expect(second.getByTestId('feedback')).toContainText('Oikein');
     await settled(second);
@@ -137,6 +140,11 @@ async function run(browser, from, to, { fault, stale, operation }) {
     const after = await read(next);
     const check = () => {
       assert.ok(after.writeRevision > before.writeRevision, 'Revisio ei edennyt');
+      if (wrongId) {
+        assert.equal(before.writeRevision, previous.writeRevision + 1);
+        assert.equal(after.writeRevision, before.writeRevision + 1);
+        assert.equal(new Set([previous.writeId, before.writeId, after.writeId]).size, 3);
+      }
       const expected = [...ids(before), ids(after).at(-1)];
       assert.deepEqual(ids(after), expected, 'Edellisen kirjoituksen vastaukset katosivat tai kahdentuivat');
       assert.equal(new Set(ids(after)).size, expected.length, 'Sama vastaus tallentui kahdesti');
@@ -151,12 +159,12 @@ async function run(browser, from, to, { fault, stale, operation }) {
 
 let accepted = 0;
 let rejected = 0;
-for (const [engine, type] of Object.entries({ chromium, webkit })) {
+for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   const browser = await type.launch();
   try {
     for (const [from, to] of [['A', 'B'], ['B', 'A']]) {
-      for (const operation of ['tulos', 'nollaus', ...(negative ? [] : ['palautus'])]) {
-        for (const [fault, stale] of [[false, true], [true, false], [true, true]]) {
+      for (const operation of (wrongId ? ['tulos'] : ['tulos', 'nollaus', ...(negative ? [] : ['palautus'])])) {
+        for (const [fault, stale] of (wrongId ? [[true, true]] : [[false, true], [true, false], [true, true]])) {
           const label = { engine, direction: from + ' → ' + to, operation, fault, stale };
           const { check, rows, revisions } = await run(browser, from, to, { fault, stale, operation });
           if (negative && fault && stale) {
@@ -174,4 +182,5 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
     }
   } finally { await browser.close(); }
 }
-assert.deepEqual([accepted, rejected], negative ? [16, 8] : [36, 0]);
+const n = browsers.length;
+assert.deepEqual([accepted, rejected], wrongId ? [2 * n, 0] : negative ? [8 * n, 4 * n] : [18 * n, 0]);

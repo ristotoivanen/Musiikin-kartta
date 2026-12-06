@@ -9,13 +9,13 @@ import { ChordJourney } from './ChordJourney';
 import { SongJourney } from './SongJourney';
 import { isSongLink } from './songChart';
 import { MicLive, MicPanel, type Heard, type MicUi } from './MicPanel';
-import { Progress } from './Progress';
+import { Progress, PendingResults } from './Progress';
 import { Microphone, ReferencePlayer, micError, noiseThreshold, releaseAudio } from './audio';
 import { PracticeEngine, boardArea, hintFor, practiceArea, summarize, validate, type AnswerInput, type Mark, type Phase } from './engine';
 import { candidateText, correctText, describeItem, instruction, wrongText } from './feedback';
 import { CHORDS, music, note, positionKey, type Position } from './music';
 import { PRACTICE, fromURL, sanitize, settingsURL, usesMic, type Settings } from './settings';
-import { ProgressStore } from './storage';
+import { ProgressStore, type Result } from './storage';
 import { listInputDevices } from './vendor/micInput';
 import { toDb, type AnalysisFrame, type StableNoteEvent } from './vendor/pitchDetector';
 import './style.css';
@@ -37,7 +37,14 @@ function App() {
   const [store] = useState(createStore);
   const [s, setSettings] = useState(() => fromURL(location.search, store.data.settings));
   const [, redraw] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => store.subscribe(redraw), [store]);
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = store.subscribe(redraw);
+    void store.ready.then(() => {
+      if (active) setSettings(fromURL(location.search, store.data.settings));
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [store]);
   const engine = useRef<PracticeEngine | null>(null);
   const microphone = useRef(new Microphone()), player = useRef(new ReferencePlayer());
   /** Kasvaa aina, kun käynnissä oleva asynkroninen vaihe (avaus, toisto, ajastin) pitää mitätöidä. */
@@ -184,8 +191,9 @@ function App() {
   function cancelPending() { op.current++; clearTimeout(advanceTimer.current); player.current.stop(); }
   function sessionSummary(current: PracticeEngine, complete: boolean) {
     const results = [...current.results], at = Date.now();
-    return (replacedAt?: number) => {
-      const answers = replacedAt === undefined ? results : results.filter(answer => answer.at > replacedAt);
+    return (replacedAt?: number, confirmed?: Result[]) => {
+      const confirmedIds = confirmed && new Set(confirmed.map(answer => answer.id));
+      const answers = results.filter(answer => answer.at > (replacedAt ?? -1) && (!confirmedIds || confirmedIds.has(answer.id)));
       if (!answers.length) return null;
       const sum = summarize(answers);
       return { id: current.id, mode: current.settings.mode, count: sum.count, first: sum.first, ms: sum.ms,
@@ -351,7 +359,7 @@ function App() {
   const onBreak = inRound && e.phase === 'paused' && !playing && !answered;
   const canAnswer = inRound && e.phase === 'active' && !playing;
   const problem = inRound ? null : validate(s);
-  const locked = inRound || busy;
+  const locked = inRound || busy || store.loading;
   const area = practiceArea(view), board = boardArea(view);
   const level = q && !answered ? hintShown : 0;
   const hint = q ? hintFor(view, q, answered ? 2 : level) : { marks: [], text: '' };
@@ -415,7 +423,7 @@ function App() {
         </div> : <p className="question idle">{settingsSummary(s)}</p>}
         <div className="action-row">
           {busy ? <><button type="button" className="primary" disabled>Avataan mikrofonia…</button><button type="button" onClick={cancelStart}>Peru</button></>
-            : <button type="button" className="primary" disabled={!!problem} onClick={() => void start()}>{e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
+            : <button type="button" className="primary" disabled={store.loading || !!problem} onClick={() => void start()}>{e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
         </div>
         {!e && <p className="tools-note">Harjoitus ei näytä oikeaa vastausta, ellet valitse tapaa Opettele tai pyydä vihjettä.</p>}
       </>}
@@ -450,6 +458,7 @@ function App() {
           <button type="button" onClick={() => finish()}>Lopeta harjoitus</button>
         </div>
         {e.phase === 'feedback' && view.advance && <p className="tools-note">Seuraava kysymys tulee hetken kuluttua itsestään.</p>}
+        <PendingResults store={store} warning />
         <p className="tools-note" data-testid="tally">{tally?.count ? `Vastattu ${tally.count} · itsenäisesti heti oikein ${tally.soloFirst}/${tally.solo}${tally.guided ? ` · vihjeen kanssa ${tally.guided}` : ''}` : 'Ei vielä vastattuja kysymyksiä.'}</p>
       </>}
       {!inRound && error && <p className="error" role="alert">{error}</p>}
@@ -462,7 +471,7 @@ function App() {
       <details className="privacy"><summary>Miten tunnistus ja tallennus toimivat?</summary>
         <p>Mikrofoni käynnistyy vain, kun painat Testaa mikrofoni tai aloitat harjoituksen, jossa vastaat soittamalla. Ääntä ei tallenneta eikä lähetetä palvelimelle. Mikrofoni on auki kierroksen ajan ja sulkeutuu tauolla, kierroksen lopussa, testin lopettamisessa, välilehden piilottamisessa ja sivulta poistuttaessa.</p>
         <p>Mikrofoni tunnistaa sävelkorkeuden, ei kieltä, nauhaa tai kokonaista sointuotetta. Sävel hyväksytään vastaukseksi, kun sen voimakkuus, selkeys, vire ja vakaus ylittävät asetetut rajat. Uusi vastaus vaatii uuden näppäyksen tai kielten vaimentamisen. Tehtävästä eriävää havaintoa ei kirjata virheeksi ilman omaa vahvistustasi, koska se voi olla ylä-ääni tai toisen kielen resonanssi.</p>
-        <p>Tulokset ja asetukset ovat vain tämän selaimen localStorage-tallennuksessa. Selaintietojen tyhjentäminen poistaa ne. Oppaan lukumerkinnät säilyvät erillisinä. Mikrofoni tarvitsee HTTPS-yhteyden tai paikallisen localhost-osoitteen.</p>
+        <p>Tulokset ja asetukset tallennetaan tämän selaimen tietokantaan (IndexedDB) ja yhteensopivuuskopioksi LocalStorageen. Tietoihin voi kuulua valitun äänitulon selaintunniste. Sivustotietojen tyhjentäminen poistaa molemmat tallenteet. Oppaan lukumerkinnät säilyvät erillisinä. Mikrofoni tarvitsee HTTPS-yhteyden tai paikallisen localhost-osoitteen.</p>
         <p>Tunnistus on sovitettu <a href="https://github.com/dmb1107/fretecho">FretEchosta</a> (MIT) ja käyttää Pitchyä. <a href="harjoittelija/vendor/FretEcho-LICENSE.txt">FretEchon lisenssi</a> · <a href="assets/harjoittelija/THIRD-PARTY-NOTICES.txt">Riippuvuuksien lisenssit</a>.</p>
       </details>
     </>}

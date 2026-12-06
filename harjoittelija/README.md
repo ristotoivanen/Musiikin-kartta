@@ -404,6 +404,11 @@ Arvot ovat perusteltuja lähtöasetuksia. Niitä ei ole validoitu oikealla kitar
 
 ## Tallennussopimus
 
+Vahvistettu sisältö säilytetään selaimen IndexedDB-tietokannassa ja julkaistaan samannimiseen
+LocalStorage-yhteensopivuuskopioon. Nollaus korvaa tulokset molemmissa. Vahvistamattomat vastaukset voi
+ladata erikseen sivun ollessa auki. Valitun äänitulon selaintunniste voi kuulua asetuksiin.
+[Kirjoitusjärjestys, keskeytykset ja tietosuoja](../docs/qa/225-tallennuseheys.md).
+
 Avain `musiikin-kartta:harjoittelu`, nykyinen `version: 3`:
 
 ```text

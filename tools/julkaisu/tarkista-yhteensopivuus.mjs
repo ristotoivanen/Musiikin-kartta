@@ -201,7 +201,13 @@ try {
     await expect.poll(async () => (await read(riff))?.input).toBe('board');
     assert.equal((await read(riff)).auditMarker, undefined);
     assert.deepEqual(await read(practice), keptPractice);
-    console.log(engine, 'H → A → B: H:n lukulista siirtyi. Avoin H toisti vanhan kirjoittajan tietohäviön; harjoitusavain säilyi.');
+    // H voi kirjoittaa vain LocalStorageen. Uusi sovellus näyttää vahvistetun sisällön ja varoittaa peilitörmäyksestä.
+    await open(page, a, trainerPath);
+    await expect(start(page)).toBeEnabled();
+    await expect(page.getByText('2 vastattua kysymystä', { exact: false })).toBeVisible();
+    await expect(page.getByText('Yhteensopivuuskopio odottaa päivitystä.', { exact: false })).toBeVisible();
+    assert.equal((await read(trainer)).recent.length, 0);
+    console.log(engine, 'H → A → B: H:n lukulista siirtyi. Avoin H muutti peiliä, mutta A luki kaksi vahvistettua vastausta tietokannasta.');
   }
 
   const future = '{"version":99,"writeRevision":1,"auditMarker":true}';

@@ -16,7 +16,7 @@
  * siirtyvät Kotitreeni 1:een vain, jos täsmälleen sama riffi kuuluu siihen. Vanhat tulokset merkitään
  * legacy-tunnisteella, koska niiden level-numero viittaa vanhaan rakenteeseen.
  */
-import { tagged, writeStored } from '../shared/storage-writes';
+import { recoverStored, tagged, writeStored } from '../shared/storage-writes';
 import type { AnswerInput } from './sequence';
 import { LEVELS, TUTORIAL, levelOf, type Riff } from './riffs';
 
@@ -127,6 +127,10 @@ export class RiffStore {
     return () => { this.listeners.delete(listener); };
   };
   private pendingWrites = 0;
+  private initialization?: Promise<void>;
+  private gameQueue = Promise.resolve();
+  private unsavedGame = new Set<RiffResult>();
+  get unconfirmed() { return [...this.unsavedGame]; }
   private memoryOnly = false;
 
   constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
@@ -134,14 +138,30 @@ export class RiffStore {
     this.data = this.read().data;
   }
 
+  initialize() {
+    return this.initialization ??= this.recover();
+  }
+
+  async recover() {
+    if (!this.storage || !this.ordered) return;
+    try {
+      const current = await recoverStored(RIFF_STORAGE_KEY, this.storage, this.locks);
+      const snapshot = this.read(current.raw);
+      if (!snapshot.fields) { this.warnGame(); return; }
+      if (!this.pendingWrites) this.data = snapshot.data;
+      this.warning = current.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+    } catch { this.warnGame(); }
+    finally { this.listeners.forEach(listener => listener()); }
+  }
+
   private current(): string | null {
-    if (!this.storage || this.memoryOnly) return null;
+    if (!this.storage) return null;
     try { return this.storage.getItem(RIFF_STORAGE_KEY); }
     catch { this.warnGame(); return null; }
   }
 
   private read(raw = this.current()): { data: RiffData; fields: Record<string, unknown> | null } {
-    if (!this.storage || this.memoryOnly) return { data: this.data, fields: null };
+    if (!this.storage) return { data: this.data, fields: null };
     try {
       const old = raw === null ? {} : JSON.parse(raw);
       if (old && typeof old === 'object' && (raw === null || old.version === 1)) {
@@ -151,39 +171,46 @@ export class RiffStore {
     return { data: this.data, fields: null };
   }
 
-  private change<T>(edit: (data: RiffData) => T | undefined, completed?: (result: T) => void): T | undefined {
-    const snapshot = this.pendingWrites ? null : this.read();
+  private change<T>(edit: (data: RiffData) => T | undefined, completed?: (result: T, confirmed: boolean) => void): T | undefined {
+    const snapshot = this.pendingWrites || this.memoryOnly ? null : this.read();
     if (snapshot) this.data = snapshot.data;
     const outcome = edit(this.data);
-    if (outcome === undefined) return;
-    if (!this.ordered || !this.storage || this.memoryOnly) {
-      this.save(snapshot?.fields ?? null, this.data);
-      completed?.(outcome);
+    if (outcome === undefined && !this.ordered) return;
+    if (!this.ordered || !this.storage) {
+      const raw = snapshot?.fields && this.gameRaw(snapshot.fields, this.data);
+      let confirmed = false;
+      if (raw && this.storage) {
+        try { this.storage.setItem(RIFF_STORAGE_KEY, raw); confirmed = true; }
+        catch { this.warnGame(); }
+      } else if (this.storage || this.ordered) this.warnGame();
+      if (outcome !== undefined) completed?.(outcome, confirmed);
       return outcome;
     }
 
+    const storage = this.storage;
     this.pendingWrites++;
     let actual = outcome;
-    let committed: RiffData | undefined;
-    const commit = (raw: string | null, revision: number, id: string) => {
-      const current = this.read(raw);
-      const updated = current.fields ? edit(current.data) : undefined;
-      if (updated === undefined) {
-        if (!current.fields) this.warnGame();
-        else committed = current.data;
-        return;
+    this.gameQueue = this.gameQueue.then(async () => {
+      try {
+        const saved = await writeStored(RIFF_STORAGE_KEY, storage, (raw, revision, id) => {
+          const current = this.read(raw);
+          if (!current.fields) throw new Error('Pelin tallenne on tuntematon.');
+          const updated = edit(current.data);
+          if (updated === undefined) return;
+          actual = updated;
+          return this.gameRaw(current.fields, current.data, revision, id);
+        }, this.locks);
+        this.memoryOnly = false;
+        this.warning = saved.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+        if (this.pendingWrites === 1) this.data = this.read(saved.raw).data;
+        if (actual !== undefined) completed?.(actual, true);
+      } catch {
+        this.warnGame();
+        if (actual !== undefined) completed?.(actual, false);
+      } finally {
+        this.pendingWrites--;
+        this.listeners.forEach(listener => listener());
       }
-      actual = updated;
-      const saved = this.save(current.fields, current.data, revision, id);
-      if (saved !== undefined) committed = current.data;
-      return saved;
-    };
-    const persist = () => writeStored(RIFF_STORAGE_KEY, () => this.current(), commit, this.locks);
-    const operation = persist();
-    void operation.catch(() => this.warnGame()).then(() => {
-      this.pendingWrites--;
-      if (!this.pendingWrites && !this.memoryOnly && committed) this.data = committed;
-      completed?.(actual);
     });
     return outcome;
   }
@@ -192,18 +219,13 @@ export class RiffStore {
 
   private warnGame() {
     this.memoryOnly = true;
-    this.warning = 'Selain ei voinut tallentaa pelin edistymistä. Tämän sivun tulokset voivat kadota, kun suljet sivun.';
+    this.warning = 'Selain ei voinut tallentaa pelin edistymistä. Tämän sivun tuloksia voi ladata erikseen.';
     this.listeners.forEach(listener => listener());
   }
 
-  private save(old: Record<string, unknown> | null, data: RiffData, revision?: number, id?: string) {
-    if (!old || !this.storage) { this.warnGame(); return; }
-    try {
-      // A:ssa säilytetään myös vanhan version upottama harjoitus ennen B:n migraatiota.
-      const raw = JSON.stringify(tagged({ ...old, ...data }, revision, id));
-      this.storage.setItem(RIFF_STORAGE_KEY, raw);
-      return raw;
-    } catch { this.warnGame(); }
+  private gameRaw(old: Record<string, unknown>, data: RiffData, revision?: number, id?: string) {
+    // A säilyttää myös upotetun harjoituksen ja B:n kirjoittamat tuntemattomat kentät.
+    return JSON.stringify(tagged({ ...old, ...data }, revision, id));
   }
 
   private changeSetting<K extends 'input' | 'fullBoard' | 'device'>(key: K, value: RiffData[K]) {
@@ -252,6 +274,7 @@ export class RiffStore {
    * ja tiedot uusista saavutuksista (ensimmäinen läpäisy, ensimmäinen tähti, uusi ennätys).
    */
   record(result: RiffResult, completed?: (outcome: RecordOutcome) => void): RecordOutcome {
+    if (this.ordered) this.unsavedGame.add(result);
     return this.change(data => {
       if (result.riff === TUTORIAL.id) {
         data.tutorialDone = true;
@@ -279,7 +302,10 @@ export class RiffStore {
         }
       }
       return { levelComplete, firstPass, firstStar, newBest };
-    }, completed)!;
+    }, (outcome, confirmed) => {
+      if (confirmed) this.unsavedGame.delete(result);
+      completed?.(outcome);
+    })!;
   }
 
 }

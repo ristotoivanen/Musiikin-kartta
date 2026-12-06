@@ -10,14 +10,33 @@ import './style.css';
 
 function storage(): Storage | undefined { try { return localStorage; } catch { return undefined; } }
 
+function Game({ store }: { store: RiffStore }) {
+  const [game] = useState(() => new RiffGame(new BrowserAudio(), store));
+  useEffect(() => () => { game.stop(); }, [game]);
+  return <Riffikaiku game={game} />;
+}
+
 function App() {
   const [store] = useState(() => new RiffStore(storage(), navigator.locks));
-  const [game] = useState(() => new RiffGame(new BrowserAudio(), store));
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    void store.initialize().then(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [store]);
   const warning = useSyncExternalStore(store.subscribe, store.getWarning);
-  useEffect(() => () => { game.stop(); }, [game]);
+  function downloadUnconfirmed() {
+    const blob = new Blob([JSON.stringify({ type: 'riffikaiku-vahvistamattomat', game: store.unconfirmed }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'riffikaiku-vahvistamattomat.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  }
+  if (loading) return <p role="status">Tarkistetaan selaintallennus…</p>;
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
-    <Riffikaiku game={game} />
+    {store.unconfirmed.length > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
+    <Game store={store} />
   </>;
 }
 

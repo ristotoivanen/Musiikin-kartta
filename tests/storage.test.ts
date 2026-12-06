@@ -61,11 +61,11 @@ describe('versioitu selaintallennus', () => {
     JSON.stringify([1, 2]),
   ])('säilyttää lukukelvottoman tai tulevan version %s', raw => {
     const mem = storage({ [STORAGE_KEY]: raw }); const store = new ProgressStore(mem); store.record(result); store.settings(defaults);
-    expect(mem.values[STORAGE_KEY]).toBe(raw); expect(store.warning).not.toBe(''); expect(store.data.recent).toHaveLength(1);
+    expect(mem.values[STORAGE_KEY]).toBe(raw); expect(store.warning).not.toBe(''); expect(store.unconfirmedResults.map(row => row.result)).toEqual([result]); expect(store.data.recent).toHaveLength(0);
   });
   it('kiintiövirhe ei kadota tämän käynnin vastauksia', () => {
     const store = new ProgressStore({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
-    store.record(result); expect(store.warning).toContain('vain sivun'); expect(store.data.recent).toHaveLength(1);
+    store.record(result); expect(store.warning).toContain('vahvistamattomat vastaukset'); expect(store.unconfirmedResults.map(row => row.result)).toEqual([result]); expect(store.data.recent).toHaveLength(0);
   });
   it('erottaa vihjeet, vastaustavat ja tarkistukset omiin tilastoihinsa', () => {
     const store = new ProgressStore(storage());
