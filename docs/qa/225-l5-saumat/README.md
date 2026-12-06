@@ -117,8 +117,8 @@ Tämä PR ei muuta yhtään työnkulkua, konfiguraatiota tai pakollista tarkistu
    - Päätöksen jälkeen erillinen pieni PR, Codexin CI-muutosten (#234) jälkeen: Firefox-jobi PulseAudion null-sinkillä (valmis malli `qa225l5/` ja `.github/workflows/qa-225-l5.yml` haarassa `qa/225-l5-linux`).
    - Vaihtoehto C:ssä (hyväksytään) c-osa rajataan Firefoxissa nimetyllä poikkeuksella ja jäännösriskillä, ei toleranssia löysentämällä.
 4. **Linux-WebKit:** ei D2:ta (GStreamer). Ennallaan.
-6. **Riski portissa:** c-osan 9,95 s:n kelaus jättää seuraavan palan purulle noin 0,1 s (V2). Chromium- ja WebKit-CI:ssä tämä ei ole vielä hylännyt yhtään ajoa (0/540 ajoa CI:ssä, 0/180 paikallisesti). Hitaampi runner voi silti tuottaa hylkäyksen. Se olisi todellinen soittimen rajoite, ei testin epävakautta, joten sitä ei pidä ohittaa uusinnalla.
-5. **Pakollisuus:** omistajan päätös. Ehdotus: Chromium-osa beta-regressioportissa heti (se on jo mukana). macOS-WebKit seurantaan kahden viikon ajaksi ennen pakollisuutta.
+5. **Riski portissa:** c-osan 9,95 s:n kelaus jättää seuraavan palan purulle noin 0,1 s (V2). Chromium- ja WebKit-CI:ssä tämä ei ole vielä hylännyt yhtään ajoa (0/540 ajoa CI:ssä, 0/180 paikallisesti). Hitaampi runner voi silti tuottaa hylkäyksen. Se olisi todellinen soittimen rajoite, ei testin epävakautta, joten sitä ei pidä ohittaa uusinnalla.
+6. **Pakollisuus:** omistajan päätös. Ehdotus: Chromium-osa beta-regressioportissa heti (se on jo mukana). macOS-WebKit seurantaan kahden viikon ajaksi ennen pakollisuutta.
 
 ## Arvio: GO KORJAUKSIN
 
