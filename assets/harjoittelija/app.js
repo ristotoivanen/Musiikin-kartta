@@ -6392,7 +6392,7 @@ class ff {
     };
   }
   get unconfirmedResults() {
-    return [...this.pending.values()].filter(({ failed: i, result: o }) => i && o.at > (this.data.replacedAt ?? -1) && !this.data.recent.some((u) => u.id === o.id)).map(({ result: i, session: o }) => ({ result: i, session: o }));
+    return [...this.pending.values()].filter(({ failed: i, result: o }) => i && o.at > (this.data.replacedAt ?? -1) && !this.data.recent.some((u) => u.id === o.id)).map(({ result: i }) => ({ result: i }));
   }
   show(i) {
     this.data = Rl(i), this.cached = i;
@@ -6465,7 +6465,7 @@ class ff {
     return this.edit((i) => (delete i.notice, i));
   }
   record(i, o) {
-    return this.pending.set(i.id, { result: i, session: o?.(this.data.replacedAt) ?? null, failed: !1 }), this.notify(), this.edit((u) => {
+    return this.pending.set(i.id, { result: i, failed: !1 }), this.notify(), this.edit((u) => {
       if (i.at <= (u.replacedAt ?? -1) || u.recent.some((k) => k.id === i.id)) return;
       const c = hh(i), f = u.stats[c] ?? { attempts: 0, correct: 0, errors: 0, totalMs: 0 }, m = Number(i.first), h = {
         attempts: f.attempts + 1,

@@ -178,6 +178,11 @@ test('UUSI-01: Riffikaiun pelitulos avautuu ja epäonnistunut tallennus näkyy',
   }
   await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!', { timeout: 10_000 });
   await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Lataa vahvistamattomat riffitulokset' }).click();
+  const data = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
+  expect(data.game).toMatchObject([{ riff: 'b-kaari', passed: true }]);
+  expect(data.practice).toEqual([]);
   expect((await stored(page, riffKey)).results).toBeUndefined();
 });
 
@@ -192,7 +197,7 @@ test('UUSI-01.3: erillinen riffiharjoituksen vienti sisältää vain vahvistamat
   await expect(page.getByTestId('mark-practiced')).toHaveAttribute('aria-pressed', 'true');
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Lataa vahvistamattomat riffitulokset' }).click();
-  const data = JSON.parse(await readFile(await (await pending).path() as string, 'utf8'));
+  const data = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
   expect(data.game).toEqual([]);
   expect(data.practice).toContainEqual({ kind: 'mark', riff: 'b-kaari', markedAt: expect.any(Number) });
   expect(data.practice.map(({ riff }: { riff: string }) => riff)).not.toContain('g-toisto');
