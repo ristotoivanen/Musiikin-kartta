@@ -47,6 +47,13 @@ export function installSeamProbe(options: SeamProbeOptions) {
     label: '', sources: [] as Rec[], decodeDelayMs: 0, delayedDecodes: 0, fetch: originalFetch,
     /** L5.2: purku valmistuu vasta seamOffsetMs suhteessa istunnon seuraavaan saumaan, jos sauma on withinMs:n päässä. */
     decodeHold: null as null | { seamOffsetMs: number; withinMs: number }, heldDecodes: 0, jankTicks: 0,
+    /** L5.3: pidätyksen alaiset purut, jotka valmistuivat vasta tavoitehetken jälkeen (sauma vielä tulossa tai ohi). */
+    lateHeldDecodes: 0,
+    /**
+     * L5.3: seuraavan palan ensimmäisen raidan start()-kutsun jälkeen odotetaan (enintään maxMs), kunnes kello on alle
+     * lead kehystä palan alun edellä. Soittimen raitakohtainen tarkistus (suora kello) käynnistyy silloin varmasti.
+     */
+    stallAfterFirstStart: null as null | { lead: number; maxMs: number }, stalls: 0,
     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
     recorder: null as unknown,
   };
@@ -77,8 +84,20 @@ export function installSeamProbe(options: SeamProbeOptions) {
       const buffer = this.buffer;
       if (!buffer) return;
       Object.assign(rec, { buffer, label: probe.label, argCount: args.length, when: args[0] ?? 0, offset: args[1] ?? 0, duration: args[2], call, perf });
-      [rec.headFrom, rec.head] = snapshot(buffer, Math.round(rec.offset * buffer.sampleRate), SNAP);
+      // L5.3: kopio mikrotehtävässä (soittimen start()-kutsujen jälkeen, ennen seuraavaa tehtävää; altaan paikka ei muutu
+      // välissä). Synkroninen kopio vei Linux-CI:ssä kolmen raidan start()-kutsuihin ~8 ms, jolloin suora kello ehti
+      // palan alun ohi kesken ajastuksen (mittausvaljaan aiheuttama viive, ei soittimen).
+      const offset = rec.offset;
+      rec.headFrom = Math.max(0, Math.min(buffer.length, Math.round(offset * buffer.sampleRate)));
+      queueMicrotask(() => { [rec.headFrom, rec.head] = snapshot(buffer, Math.round(offset * buffer.sampleRate), SNAP); });
       probe.sources.push(rec);
+      const stall = probe.stallAfterFirstStart;
+      if (stall) {
+        probe.stallAfterFirstStart = null;
+        const rate = this.context.sampleRate, until = performance.now() + stall.maxMs;
+        while ((rec.when - this.context.currentTime) * rate >= stall.lead && performance.now() < until) { /* kello etenee */ }
+        probe.stalls++;
+      }
     };
     source.stop = function (this: AudioBufferSourceNode, ...args: [number?]) {
       const now = this.context.currentTime;
@@ -90,7 +109,8 @@ export function installSeamProbe(options: SeamProbeOptions) {
       const ctxRate = this.context.sampleRate, rate = rec.buffer.sampleRate;
       // Soitettu sisältö näytteinä (ei pyöristetä tarkistusta varten; kopio kattaa pyöristetyn alueen).
       const played = Math.floor((when - rec.when) * ctxRate * rate / ctxRate + 1e-6);
-      [rec.tailFrom, rec.tail] = snapshot(rec.buffer, rec.headFrom! + played - (SNAP - 2), SNAP);
+      const buffer = rec.buffer, from = rec.headFrom! + played - (SNAP - 2);
+      queueMicrotask(() => { [rec.tailFrom, rec.tail] = snapshot(buffer, from, SNAP); });
     };
     return source;
   };
@@ -113,7 +133,8 @@ export function installSeamProbe(options: SeamProbeOptions) {
       const last = open[open.length - 1];
       if (!last) return buffer;
       const target = last.perf + (last.stop! - last.call) * 1000 + hold.seamOffsetMs, now = performance.now();
-      if (target - hold.seamOffsetMs - now > hold.withinMs || target <= now) return buffer;
+      if (target - hold.seamOffsetMs - now > hold.withinMs) return buffer;
+      if (target <= now) { probe.lateHeldDecodes++; return buffer; }
       probe.heldDecodes++;
       return new Promise<AudioBuffer>(resolve => {
         const check = () => { if (performance.now() >= target) resolve(buffer); else setTimeout(check, 1); };
@@ -428,7 +449,16 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     if (!pieces.length) { fail(`${spec.label}: ei yhtään ajastettua palaa`); continue; }
     for (const [k, piece] of pieces.entries()) {
       const list = tracks.map(track => piece.recs[track]);
-      if (list.some(rec => !rec)) { fail(`${where(k)}: kaikkia kolmea raitaa ei ajastettu samaan kehykseen`); piece.cancelled = true; continue; }
+      if (list.some(rec => !rec)) {
+        // L5.3: soittimen raitakohtainen tarkistus voi jättää osan raidoista käynnistämättä ja pysäyttää käynnistetyt
+        // ennen niiden alkua. Pala on silloin peruttu eikä soinut, jos jokainen käynnistetty raita pysäytettiin vähintään
+        // renderöintijakson (128 kehystä) ennen alkuaan; saumaikkunoiden renderöity ääni tarkistaa tämän.
+        const present = list.filter(Boolean);
+        if (!present.every(rec => rec.stoppedAt !== undefined && rec.stoppedAt * rate <= rec.when * rate - 128))
+          fail(`${where(k)}: kaikkia kolmea raitaa ei ajastettu samaan kehykseen`);
+        piece.cancelled = true;
+        continue;
+      }
       const [first] = list;
       if (list.some(rec => rec.argCount < 2)) fail(`${where(k)}: start() ilman eksplisiittistä aikaa ja kohtaa`);
       if (list.some(rec => rec.offset !== first.offset || rec.stop !== first.stop || rec.duration !== undefined))

@@ -18,15 +18,17 @@ import { open, playButton, reach, RATES, RENDER_TOLERANCE, setLabel, setProbe, s
  * toistokohta ja näytön aika vastaavat ääntä ja verkko-odotuksesta kerrotaan käyttäjälle.
  *
  * Tarpeettomat katkokset: suoralla kellolla (muuttuu saman tehtävän aikana; Chromium ja WebKit mitatusti) alivuoto on
- * sallittu vain, jos ennakko oli alle 256 kehystä tai kello ohitti palan alun start()-kutsujen aikana. Kellon laji
- * mitataan testissä erikseen samalla menetelmällä, eikä testi tunnista selainta nimeltä.
+ * sallittu vain, jos ennakko oli alle soittimen mittaaman renderöintipurskeen + 128 kehystä (vähintään 256).
+ * Kellon laji mitataan testissä erikseen samalla menetelmällä, eikä testi tunnista selainta nimeltä.
  */
 const RENDER_QUANTUM = 128;
 const LATE_FRAMES = 256;
 /** Purun valmistuminen ennen saumaa (ms). R1-tutkimuksessa Firefoxin hiljaiset virheet 10–40 ms:ssä, kuormassa kaikilla. */
 const NETWORK_LEADS_MS = [100, 60, 40, 25, 12, 6, 2];
 type PlayerEvent = { kind: string; ennakko?: number; raja?: number; kello?: string; kilpailu?: boolean; laji?: string; [key: string]: unknown };
-type R1Window = TestWindow & { __kappaleD1: { player: { clockKind: string | null; audiblePosition(): number } } };
+type R1Window = TestWindow & { __kappaleD1: { player: { clockKind: string | null; clockBurst: number | null; audiblePosition(): number } } };
+/** Suoran kellon raja soittimen mittaamasta purskeesta (sama kaava kuin soittimessa). */
+const liveLimit = (burst: number | null) => Math.max(LATE_FRAMES, (burst ?? RENDER_QUANTUM) + RENDER_QUANTUM);
 
 /** Kellon laji testin omalla mittauksella: muuttuuko currentTime 60 ms:n synkronisen luvun aikana (kello käy). */
 async function measureClockKind(page: Page): Promise<'suora' | 'tilannekuva' | 'ei kayntia'> {
@@ -41,6 +43,16 @@ async function measureClockKind(page: Page): Promise<'suora' | 'tilannekuva' | '
   });
 }
 
+/**
+ * Esiehto: seuraavan palan purku oli pidätyksen alainen (kaikki 3 raitaa). Kuormassa purku voi valmistua luonnostaan
+ * vasta tavoitehetken jälkeen; silloin sauma päätetään vielä lyhyemmällä ennakolla (tai sen jälkeen), mikä on sama koe.
+ */
+async function holdPrecondition(page: Page) {
+  const { heldDecodes: held, lateHeldDecodes: late } = await page.evaluate(() => (window as unknown as TestWindow).__saumat);
+  expect(held + late, `esiehto: purku pidätettiin tai valmistui tavoitehetken jälkeen (pidätetty ${held}, myöhässä ${late})`).toBeGreaterThanOrEqual(3);
+  return { pidatetyt: held, myohassa: late };
+}
+
 const playerEvents = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__kappaleD1.player.events as PlayerEvent[]);
 
 /**
@@ -48,6 +60,7 @@ const playerEvents = (page: Page) => page.evaluate(() => (window as unknown as T
  * ennakon jatkopala on R1:ssä tarkoituksellinen, ja todellinen ääni ratkaisee (renderöintivertailu).
  */
 async function checkR1(page: Page, testInfo: TestInfo, spec: SessionSpec, positions: Positions, options: { notice: boolean; kind: string }) {
+  const burst = await page.evaluate(() => (window as unknown as R1Window).__kappaleD1.player.clockBurst);
   const result = await page.evaluate(analyzeSeams, { urls: URLS, sessions: [spec], positions, tolerance: TOLERANCE,
     renderTolerance: RENDER_TOLERANCE, safeLead: RENDER_QUANTUM }) as unknown as Analysis;
   const events = await playerEvents(page);
@@ -60,7 +73,7 @@ async function checkR1(page: Page, testInfo: TestInfo, spec: SessionSpec, positi
   const renderWorst = Math.max(0, ...session.renderoity.map(win => win.worst));
   const luokka = result.failures.length ? (underruns.length ? 'muu' : 'HILJAINEN VIRHE tai muu virhe')
     : underruns.length ? 'ilmoitettu alivuoto' : 'saumaton';
-  const tulos = { kuorma: process.env.L5_KUORMA ?? '', luokka, kello: options.kind, alivuodot: underruns,
+  const tulos = { kuorma: process.env.L5_KUORMA ?? '', luokka, kello: options.kind, purske: burst, alivuodot: underruns,
     aukotKehyksina: gaps, renderPahin: renderWorst, ennakot: session.palat.filter(p => !p.peruttu).map(p => p.ennakkoKehyksina),
     pidatetytPurut: result.pidatetytPurut, hylkaysperusteet: result.failures, aloitusviiveMs: (result.sessions[0] as { aloitusviiveMs: number | null }).aloitusviiveMs };
   await testInfo.attach('r1-tulos.json', { contentType: 'application/json', body: JSON.stringify(tulos, null, 1) });
@@ -73,7 +86,9 @@ async function checkR1(page: Page, testInfo: TestInfo, spec: SessionSpec, positi
   // Alivuoto vain rajan alla, ja suoralla kellolla raja on 256 kehystä (ei tarpeettomia katkoksia).
   for (const event of underruns) {
     expect(event.ennakko!, `alivuodon ennakko alle rajan ${JSON.stringify(event)}`).toBeLessThan(event.raja!);
-    if (event.kello === 'suora') expect(event.raja, `suoran kellon raja ${JSON.stringify(event)}`).toBe(event.kilpailu ? RENDER_QUANTUM : LATE_FRAMES);
+    if (event.kello === 'suora') expect(event.raja, `suoran kellon raja (purske ${burst}) ${JSON.stringify(event)}`).toBe(liveLimit(burst));
+    // Raitakohtainen tarkistus ei saa ohittaa sisältöä (ohitus vain, jos kello etenisi yli jakson yhden start()-kutsun aikana).
+    if (event.kilpailu) expect(event.ohitettu, `raitakohtainen tarkistus ohitti sisältöä ${JSON.stringify(event)}`).toBe(0);
   }
   // Ilmoitetun alivuodon aukko on saumassa (ei päällekkäisyyttä), ja saumaton sauma on aukoton.
   if (!underruns.length) expect(gaps.every(gap => gap === 0), 'saumaton sauma ilman aukkoa').toBe(true);
@@ -130,12 +145,41 @@ for (const rate of RATES) {
         await expect(playButton(page)).toHaveText(/Tauko/);
         await checkDisplay(page);
         await playButton(page).click();
-        const held = await page.evaluate(() => (window as unknown as TestWindow).__saumat.heldDecodes);
-        expect(held, 'esiehto: purku pidätettiin saumaan nähden').toBeGreaterThanOrEqual(3);
+        await holdPrecondition(page);
         await checkR1(page, testInfo, { label: 'r1', start: 8, seams: [10], allowWaitGap: true }, [{ label: 'r1', samples: sampled.samples }],
           { notice: true, kind });
       });
     }
+
+    // Raitakohtainen tarkistus (suora kello): seuraavan palan ensimmäisen raidan start()-kutsun jälkeen valjas odottaa,
+    // kunnes kello on alle rajan (purske + 128) palan alun edellä. Soitin jättää muut raidat käynnistämättä, pysäyttää
+    // ensimmäisen ennen kuin se soi ja aloittaa palan tuoreena. Renderöity ääni osoittaa, ettei mitään toistu eikä raitojen välille
+    // synny eroa. Tilannekuvakellolle ei sovellu: kello ei etene tehtävän aikana, ja odotus viivästäisi start-viestiä.
+    test(`r1-kilpailu ${name}: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä`, async ({ page }, testInfo) => {
+      await open(page, rate, { gateSeconds: 17.5, songSeconds: SONG_SECONDS });
+      await warmUp(page, rate);
+      await slider(page).fill('8');
+      await setLabel(page, 'r1r');
+      await playButton(page).click();
+      const kind = await checkClockKind(page);
+      test.skip(kind !== 'suora', 'Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty.');
+      await reach(page, 9.6);
+      expect((await snapshot(page))!.waiting, 'esiehto: soitin odottaa palan 10–20 s tavuja').toBe(true);
+      const burst = await page.evaluate(() => (window as unknown as R1Window).__kappaleD1.player.clockBurst);
+      await setProbe(page, { decodeHold: { seamOffsetMs: -40, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 200 } });
+      await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
+      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
+      expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);
+      await checkDisplay(page);
+      await playButton(page).click();
+      await holdPrecondition(page);
+      expect(await page.evaluate(() => (window as unknown as TestWindow).__saumat.stalls), 'esiehto: valjas odotti ensimmäisen raidan jälkeen').toBe(1);
+      const { underruns } = await checkR1(page, testInfo, { label: 'r1r', start: 8, seams: [10], allowWaitGap: true },
+        [{ label: 'r1r', samples: sampled.samples }], { notice: true, kind });
+      const race = underruns.find(event => event.kilpailu);
+      expect(race, 'raitakohtainen tarkistus aloitti palan tuoreena').toBeTruthy();
+      expect(race!.raita, 'vain osa raidoista ehdittiin käynnistää').toBeGreaterThanOrEqual(1);
+    });
 
     // Purku juuri ennen saumaa ilman verkko-odotusta: soitto 8,5 s:sta, seuraavan palan purku pidätetään.
     for (const lead of [40, 12, 4]) {
@@ -151,7 +195,7 @@ for (const rate of RATES) {
         expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);
         await checkDisplay(page);
         await playButton(page).click();
-        expect(await page.evaluate(() => (window as unknown as TestWindow).__saumat.heldDecodes), 'esiehto: purku pidätettiin').toBeGreaterThanOrEqual(3);
+        await holdPrecondition(page);
         await checkR1(page, testInfo, { label: 'r1p', start: 8.5, seams: [10], allowWaitGap: true }, [{ label: 'r1p', samples: sampled.samples }],
           { notice: false, kind });
       });
@@ -190,7 +234,7 @@ for (const rate of RATES) {
             await checkDisplay(page);
             await playButton(page).click();
           } else await expect(playButton(page)).toHaveText(/Soita kappale/);
-          expect(await page.evaluate(() => (window as unknown as TestWindow).__saumat.heldDecodes), 'esiehto: purku pidätettiin').toBeGreaterThanOrEqual(3);
+          await holdPrecondition(page);
           const { events } = await checkR1(page, testInfo, { label: what, start: from, seams: loop ? [0] : [211], allowWaitGap: true, end: !loop },
             [{ label: what, ...sampled }], { notice: false, kind });
           if (!loop) expect(events.map(event => event.kind), 'kappale päättyi').toContain('loppu');
