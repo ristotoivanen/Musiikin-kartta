@@ -108,7 +108,9 @@ function setup(frames = 8842, extra: SetupOptions = {}) {
     fetch: extra.fetch ?? (async (url: string) => new Response((extra.files?.[url] ?? mp3).slice())),
     decoderFor: () => fake.context,
     progressive: extra.progressive,
-    ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : {}),
+    // Seinäkello pysyy paikallaan, ellei testi aja omaa kelloaan: kontekstin kello ei etene itsestään, joten todellinen
+    // seinäkello tekisi purun odotuksesta näennäisen kellon viiveen (clockLag).
+    ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : { now: () => 0 }),
     setInterval: callback => { tick = callback; return 1; }, clearInterval: () => { tick = null; },
   });
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
@@ -901,6 +903,27 @@ describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () =>
     decodes.splice(0).forEach(r => r.resolve()); await flush();
     expect(sources.length).toBe(before + 3);
     expect(kinds(player)).not.toContain('esivalmistelu');
+  });
+
+  it('kontekstin kello jäi purun aikana jälkeen (Firefox): tuore aloitus siirtyy viiveen verran, muuten ei', async () => {
+    for (const advances of [false, true]) {
+      const clock = { t: 0 };
+      const fake = setup(8842, { clock }), { player, sources, flush, manual, decodes, context } = fake;
+      await player.load(urls);
+      manual();
+      player.play(0); await flush();
+      player.seek(9.95); await flush();
+      expect(decodes).toHaveLength(3);
+      // Purku kesti 60 ms seinäkellolla. Firefoxissa pääsäikeen kello voi jäädä paikalleen; muissa se etenee.
+      clock.t += 60;
+      if (advances) context.currentTime += 0.06;
+      await settle(fake, flush);
+      const first = sources.slice(3, 6), lag = advances ? 0 : 0.06;
+      const start = Math.ceil((context.currentTime + START_LEAD_SECONDS + lag) * RATE);
+      expect(frames(first)).toEqual([start, start, start]);
+      expect(frames(sources.slice(6, 9))).toEqual([start + 2400, start + 2400, start + 2400]);
+      expect(player.events.filter(e => e.kind === 'soitto').at(-1)!.kellonViive).toBe(advances ? 0 : 60);
+    }
   });
 
   it('uusi kelaus esivalmistelun aikana: vanha istunto ei ajastu, ja paikat vapautuvat', async () => {

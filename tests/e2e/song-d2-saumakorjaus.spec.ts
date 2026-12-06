@@ -159,18 +159,24 @@ for (const rate of RATES) {
       await setLabel(page, 'g6');
       const startPerf = await page.evaluate(() => performance.now());
       await playButton(page).click();
-      // Nauhuri kytketään uuteen kontekstiin heti, kun se on luotu (lataus on vielä kesken).
-      await page.waitForFunction(() => {
+      // Nauhuri kytketään uuteen kontekstiin, kun uusi istunto on soinut 0,3 s (kuten muissa testeissä käynnissä olevaan
+      // kontekstiin): WebKitin juuri luodussa kontekstissa nauhurin kehysnumerointi hyppäsi mitatusti yhden jakson (128)
+      // liikaa. Renderöinti tarkistetaan 250 ms:n kuluttua kytkennästä; ajoitus ja sisältö kaikista saumoista.
+      await page.waitForFunction(at => {
         const w = window as unknown as TestWindow & { __vanhaKonteksti: AudioContext };
-        return w.__kappaleD1 && w.__kappaleD1.context !== w.__vanhaKonteksti;
-      }, undefined, { timeout: 20000, polling: 5 });
+        return w.__kappaleD1 && w.__kappaleD1.context !== w.__vanhaKonteksti && w.__kappaleD1.player.playing && w.__kappaleD1.player.position() >= at;
+      }, Math.min(saved + 0.3, 10.3), { timeout: 20000, polling: 10 });
       await page.evaluate(attachSeamRecorder, 30);
-      const recordedFrom = await page.evaluate(async () => ((await (window as unknown as TestWindow).__saumat.recorder.dump([])) as unknown as { first: number }).first);
-      // Uusi soitin purkaa latauksessa palan 0–10 s: jatko 0,03 s ennen sen loppua käyttää esivalmistelua, saumat 10 ja 20 s.
-      const sampled = await page.evaluate(samplePositions, { until: 20.6, intervalMs: 50, timeoutMs: 20000 });
-      expect(sampled.reached, 'uusi konteksti soitti saumojen 10 ja 20 s yli').toBe(true);
+      await page.waitForTimeout(250);
+      const recordedFrom = await page.evaluate(async () => ((await (window as unknown as TestWindow).__saumat.recorder.dump([])) as unknown as { end: number }).end);
+      // Uusi soitin purkaa latauksessa palan 0–10 s. Jatko ennen 10 s:ia käyttää sen loppua ja esivalmistelua (saumat
+      // 10 ja 20 s). Jos sovellusvaihto osui 10 s:iin tai yli (kuormitettu kone), uusi pala puretaan jatkokohdasta.
+      const start = Math.round(saved * 48000 / grid) * grid;
+      const seams = start < 480000 ? [10, 20] : [(start + 480000) / 48000];
+      const sampled = await page.evaluate(samplePositions, { until: Math.max(...seams) + 0.6, intervalMs: 50, timeoutMs: 20000 });
+      expect(sampled.reached, `uusi konteksti soitti saumojen ${seams.join(', ')} s yli`).toBe(true);
       await playButton(page).click();
-      const result = await analyze(page, testInfo, [{ label: 'g6', start: saved, startTolerance: grid, seams: [10, 20], renderFromFrame: recordedFrom }],
+      const result = await analyze(page, testInfo, [{ label: 'g6', start: saved, startTolerance: grid, seams, renderFromFrame: recordedFrom }],
         [{ label: 'g6', samples: sampled.samples, startPerf }]);
       expect(result.failures).toEqual([]);
       const after = result.events.slice(result.events.lastIndexOf('lataus-alku'));
