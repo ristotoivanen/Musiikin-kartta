@@ -328,7 +328,6 @@ async function blockedDatabase(browser) {
     await tab.getByRole('button', { name: 'Lopeta harjoitus' }).click();
     await expect(tab.getByTestId('round-summary')).toBeVisible(timeout);
     await block.evaluate(async () => { window.blocker.close(); await window.upgradeAborted; });
-    await tab.getByRole('button', { name: 'Tarkista selaintallennus uudelleen' }).click();
     await tab.getByRole('button', { name: 'Aloita uusi kierros' }).click();
     await answer(tab);
     await feedback(tab);
