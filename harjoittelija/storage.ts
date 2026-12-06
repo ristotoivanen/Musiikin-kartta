@@ -1,7 +1,10 @@
-import { recoverStored, tagged, writeStored, type StoreResult } from '../shared/storage-writes';
+import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type StoreNotice, type StoreOptions,
+  type StoreResult } from '../shared/storage-writes';
 import { defaults, sanitize, type Hints, type Settings } from './settings';
 export const STORAGE_KEY = 'musiikin-kartta:harjoittelu';
 export const STORAGE_VERSION = 3;
+/** Versiot, jotka decode lukee. Muut kelvolliset arvot ovat tuntemattomia eikä niitä korvata tavallisesti. */
+const VERSIONS = [1, 2, STORAGE_VERSION] as const;
 export type Result = {
   id: string; item: string; mode: string; input: string; check: string;
   expected: number; played: number; first: boolean; errors: number; ms: number;
@@ -81,7 +84,10 @@ export function weight(s?: Stat): number {
 export class ProgressStore {
   data = freshData();
   warning = '';
+  /** Talletetut eriävät kopiot, epäselvä vanha aie ja tuntematon versio (UUSI-01.4). */
+  evidence: StoreNotice = { mirror: 'ajantasainen', kept: [] };
   private cached: string | null = null;
+  private stored: string | null = null;
   private listeners = new Set<() => void>();
   private pending = new Map<string, { result: Result; failed: boolean }>();
   private queue = Promise.resolve();
@@ -117,23 +123,66 @@ export class ProgressStore {
     this.cached = raw;
   }
   private applyResult(result: StoreResult) {
-    this.show(result.raw);
+    const { mirror, kept, ambiguous, unknown } = result;
+    // Julkaisun epäonnistuessa talletettuja kopioita ei luettu. Aiempi tieto niistä jää näkyviin.
+    this.evidence = result.unread ? { ...this.evidence, mirror } : { mirror, kept, ambiguous, unknown };
+    this.stored = result.raw;
+    try { this.show(result.raw); }
+    catch {
+      this.warning = 'Selaimessa on tuntematon tai vioittunut harjoitustallenne. Sitä ei korvata tavallisella tallennuksella. Tämän käynnin vastaukset voi ladata erikseen.';
+      return;
+    }
     for (const [id, pending] of this.pending) {
       if (pending.result.at <= (this.data.replacedAt ?? -1) || this.data.recent.some(row => row.id === id)) this.pending.delete(id);
     }
-    this.warning = result.mirrored ? '' : 'Selaintallennusta ei voitu vahvistaa. Sisältö on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+    this.warning = mirror === 'ajantasainen' || mirror === 'tuntematon' ? ''
+      : 'Tiedot ovat selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
   }
   private async recover() {
     try {
-      if (this.storage) this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks));
+      if (this.storage) this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS }));
     } catch { this.warn(); }
+  }
+  private evidenceAction(action: (storage: Pick<Storage, 'getItem' | 'setItem'>) => Promise<StoreResult>) {
+    const storage = this.storage;
+    if (!storage || !this.ordered) return Promise.resolve();
+    this.queue = this.queue.then(async () => {
+      try { this.applyResult(await action(storage)); } catch { this.warn(); }
+      this.notify();
+    });
+    return this.queue;
+  }
+  /** Eriävät kopiot, epäselvä aie ja korvaamaton tuntematon tallenne yhtenä vientitiedostona. */
+  async evidenceExport() {
+    const { copies, ambiguous } = await readKept(STORAGE_KEY, this.locks);
+    return { type: 'eriavat-selaintallenteet', key: STORAGE_KEY, exportedAt: Date.now(),
+      copies: copies.map(({ reason, at, revision, digest, raw }) => ({ reason, at, revision, digest, raw })),
+      ambiguous: ambiguous ?? null,
+      current: this.evidence.unknown?.where === 'tallenne' ? this.stored : null };
+  }
+  /** Käyttäjä on ladannut tai kuitannut kopiot. */
+  forgetEvidence() {
+    return this.evidenceAction(storage => forgetKept(STORAGE_KEY, storage, this.locks, { versions: VERSIONS }));
+  }
+  /** Erikseen vahvistettu korvaus: tuntematon yhteensopivuuskopio korvataan vahvistetulla sisällöllä. */
+  replaceUnknownMirror() {
+    const digest = this.evidence.unknown?.where === 'peili' ? this.evidence.unknown.digest : undefined;
+    if (!digest) return Promise.resolve();
+    return this.evidenceAction(storage => replaceMirror(STORAGE_KEY, storage, digest, this.locks, { versions: VERSIONS }));
+  }
+  /** Erikseen vahvistettu korvaus: tuntematon tallenne korvataan tyhjillä tuloksilla. Alkuperäinen jää talteen. */
+  replaceUnknownStored() {
+    const digest = this.evidence.unknown?.where === 'tallenne' ? this.evidence.unknown.digest : undefined;
+    if (!digest) return Promise.resolve();
+    const replacedAt = Date.now();
+    return this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { replace: digest });
   }
   retryStorage() {
     this.queue = this.queue.then(async () => { await this.recover(); this.notify(); });
     return this.queue;
   }
 
-  private edit(change: (data: Data) => Data | undefined, resultId?: string, replaceDamaged = false) {
+  private edit(change: (data: Data) => Data | undefined, resultId?: string, replaceDamaged = false, options: StoreOptions = {}) {
     const keepPending = () => {
       const row = resultId && this.pending.get(resultId);
       if (row) row.failed = true;
@@ -146,7 +195,7 @@ export class ProgressStore {
         if (!replaceDamaged) throw error;
         let version: unknown;
         try { version = JSON.parse(raw ?? 'null')?.version; } catch { /* Rikkinäinen tiedosto korvataan käyttäjän pyynnöstä. */ }
-        if (version !== undefined && version !== 1 && version !== 2 && version !== STORAGE_VERSION) throw error;
+        if (version !== undefined && !VERSIONS.includes(version as 1) && options.replace === undefined) throw error;
         previous = this.data;
       }
       const next = change(previous);
@@ -169,7 +218,7 @@ export class ProgressStore {
     this.queue = this.queue.then(async () => {
       await this.ready;
       try {
-        this.applyResult(await writeStored(STORAGE_KEY, storage, prepare, this.locks));
+        this.applyResult(await writeStored(STORAGE_KEY, storage, prepare, this.locks, { ...options, versions: VERSIONS }));
         if (resultId) this.pending.delete(resultId);
       } catch { keepPending(); }
       this.notify();
@@ -221,6 +270,6 @@ export class ProgressStore {
   /** Poistaa tulokset ja tilastot. Asetukset säilyvät. */
   clearProgress() {
     const replacedAt = Date.now();
-    return this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true);
+    return this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { forget: true });
   }
 }

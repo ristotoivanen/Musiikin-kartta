@@ -27,12 +27,21 @@
  * siirtyvät Kotitreeni 1:een vain, jos täsmälleen sama riffi kuuluu siihen. Vanhat tulokset merkitään
  * legacy-tunnisteella, koska niiden level-numero viittaa vanhaan rakenteeseen.
  */
-import { recoverStored, tagged, writeStored } from '../shared/storage-writes';
+import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type StoreNotice,
+  type StoreResult } from '../shared/storage-writes';
 import type { AnswerInput } from './sequence';
 import { LEVELS, RIFFS, TUTORIAL, levelOf, type Riff } from './riffs';
 
 export const RIFF_STORAGE_KEY = 'musiikin-kartta:riffikaiku:v1';
 export const PRACTICE_STORAGE_KEY = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+/** UUSI-01.4: molempien tallenteiden ainoa tunnettu versio. Muita ei korvata tavallisella tallennuksella. */
+const VERSIONS = [1] as const;
+type Kind = 'game' | 'practice';
+const KEYS: Record<Kind, string> = { game: RIFF_STORAGE_KEY, practice: PRACTICE_STORAGE_KEY };
+const MIRROR_WARNINGS: Record<Kind, string> = {
+  game: 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.',
+  practice: 'Riffiharjoitus on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.',
+};
 const INPUTS = ['mic', 'board'] as const;
 
 export type RiffResult = {
@@ -185,6 +194,11 @@ export class RiffStore {
   private unsavedGame = new Set<RiffResult>();
   private unsavedPractice: PracticeDraft[] = [];
   private separatedPractice = false;
+  /** UUSI-01.4: talletetut eriävät kopiot, epäselvä vanha aie ja tuntematon versio kummallekin tallenteelle. */
+  private evidence: Record<Kind, StoreNotice> = { game: { mirror: 'ajantasainen', kept: [] }, practice: { mirror: 'ajantasainen', kept: [] } };
+  private stored: Record<Kind, string | null> = { game: null, practice: null };
+  getGameEvidence = () => this.evidence.game;
+  getPracticeEvidence = () => this.evidence.practice;
 
   getWarning = () => [this.gameWarning, this.practiceWarning].filter(Boolean).join(' ');
   get unconfirmed() { return { game: [...this.unsavedGame], practice: this.unsavedPractice }; }
@@ -211,25 +225,101 @@ export class RiffStore {
     if (!this.storage || !this.ordered) return;
     let game: string | null = null;
     try {
-      const current = await recoverStored(RIFF_STORAGE_KEY, this.storage, this.locks);
+      const current = await recoverStored(RIFF_STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS });
+      this.remember('game', current);
       game = current.raw;
       const snapshot = this.read(game);
       if (snapshot.fields) {
         if (!this.pendingWrites) this.data = snapshot.data;
-        this.gameWarning = current.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+        this.gameWarning = this.mirrorWarning('game', current);
       } else this.warnGame();
     } catch { this.warnGame(); }
     try {
-      const current = await recoverStored(PRACTICE_STORAGE_KEY, this.storage, this.locks);
+      const current = await recoverStored(PRACTICE_STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS });
+      this.remember('practice', current);
       const snapshot = this.practiceSnapshot(current.raw, game);
       if (!snapshot.writable) { this.warnPractice(); return; }
       this.separatedPractice = current.raw !== null && current.mirrored;
       this.showPractice(snapshot.value);
-      this.practiceWarning = current.mirrored ? '' : 'Riffiharjoitus on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+      this.practiceWarning = this.mirrorWarning('practice', current);
       if (snapshot.migrate) await this.changePractice(() => false, { migrationOnly: true, game });
       else if (this.separatedPractice && current.mirrored) await this.removeEmbeddedPractice();
     } catch { this.warnPractice(); }
     finally { this.practiceListeners.forEach(listener => listener()); }
+  }
+
+  private remember(kind: Kind, result: StoreResult) {
+    const { mirror, kept, ambiguous, unknown } = result;
+    // Julkaisun epäonnistuessa talletettuja kopioita ei luettu. Aiempi tieto niistä jää näkyviin.
+    this.evidence[kind] = result.unread ? { ...this.evidence[kind], mirror } : { mirror, kept, ambiguous, unknown };
+    this.stored[kind] = result.raw;
+  }
+
+  private mirrorWarning(kind: Kind, result: StoreResult) {
+    return result.mirror === 'ajantasainen' || result.mirror === 'tuntematon' ? '' : MIRROR_WARNINGS[kind];
+  }
+
+  /** Eriävät kopiot, epäselvä aie ja korvaamaton tuntematon tallenne vientitiedostoksi. */
+  async evidenceExport(kind: Kind) {
+    const key = KEYS[kind];
+    const { copies, ambiguous } = await readKept(key, this.locks);
+    return { type: 'eriavat-selaintallenteet', key, exportedAt: Date.now(),
+      copies: copies.map(({ reason, at, revision, digest, raw }) => ({ reason, at, revision, digest, raw })),
+      ambiguous: ambiguous ?? null, current: this.evidence[kind].unknown?.where === 'tallenne' ? this.stored[kind] : null };
+  }
+
+  private async evidenceAction(kind: Kind, action: (storage: Pick<Storage, 'getItem' | 'setItem'>, key: string) => Promise<StoreResult>) {
+    const storage = this.storage;
+    if (!storage || !this.ordered) return;
+    if (kind === 'game') {
+      await (this.gameQueue = this.gameQueue.then(async () => {
+        try {
+          const result = await action(storage, RIFF_STORAGE_KEY);
+          this.remember('game', result);
+          const snapshot = this.read(result.raw);
+          if (!snapshot.fields) { this.warnGame(); return; }
+          if (!this.pendingWrites) this.data = snapshot.data;
+          this.memoryOnly = false;
+          this.gameWarning = this.mirrorWarning('game', result);
+        } catch { this.warnGame(); }
+        finally { this.practiceListeners.forEach(listener => listener()); }
+      }));
+      return;
+    }
+    await (this.practiceQueue = this.practiceQueue.then(async () => {
+      try {
+        const result = await action(storage, PRACTICE_STORAGE_KEY);
+        this.remember('practice', result);
+        const snapshot = this.practiceSnapshot(result.raw);
+        if (!snapshot.writable) { this.warnPractice(); return; }
+        this.practiceInMemory = false;
+        this.separatedPractice = result.raw !== null && result.mirrored;
+        this.showPractice(snapshot.value);
+        this.practiceWarning = this.mirrorWarning('practice', result);
+      } catch { this.warnPractice(); }
+      finally { this.practiceListeners.forEach(listener => listener()); }
+    }));
+  }
+
+  forgetEvidence(kind: Kind) {
+    return this.evidenceAction(kind, (storage, key) => forgetKept(key, storage, this.locks, { versions: VERSIONS }));
+  }
+
+  /** Erikseen vahvistettu korvaus. Tuntematon alkuperäinen jää talteen eriävien kopioiden joukkoon. */
+  replaceUnknown(kind: Kind) {
+    const unknown = this.evidence[kind].unknown;
+    if (!unknown) return Promise.resolve();
+    if (unknown.where === 'peili') {
+      return this.evidenceAction(kind, (storage, key) => replaceMirror(key, storage, unknown.digest, this.locks, { versions: VERSIONS }));
+    }
+    const fresh = (): Fields => {
+      if (kind === 'practice') return { marked: {}, heard: {}, last: null, version: 1 };
+      const game: Partial<RiffData> = freshRiffData();
+      delete game.practice;
+      return game;
+    };
+    return this.evidenceAction(kind, (storage, key) => writeStored(key, storage,
+      (_raw, revision, id) => JSON.stringify(tagged(fresh(), revision, id)), this.locks, { versions: VERSIONS, replace: unknown.digest }));
   }
 
   private current(): string | null {
@@ -277,9 +367,10 @@ export class RiffStore {
           if (updated === undefined) return;
           actual = updated;
           return this.gameRaw(current.fields, current.data, revision, id);
-        }, this.locks);
+        }, this.locks, { versions: VERSIONS });
         this.memoryOnly = false;
-        this.gameWarning = saved.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+        this.remember('game', saved);
+        this.gameWarning = this.mirrorWarning('game', saved);
         if (this.pendingWrites === 1) this.data = this.read(saved.raw).data;
         if (actual !== undefined) completed?.(actual, true);
       } catch {
@@ -330,8 +421,10 @@ export class RiffStore {
       } catch { this.warnGame(); }
       return;
     }
-    return writeStored(RIFF_STORAGE_KEY, this.storage, prepare, this.locks).then(result => {
-      if (!result.mirrored) this.gameWarning = 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+    return writeStored(RIFF_STORAGE_KEY, this.storage, prepare, this.locks, { versions: VERSIONS }).then(result => {
+      this.remember('game', result);
+      const warning = this.mirrorWarning('game', result);
+      if (warning) this.gameWarning = warning;
     }).catch(() => this.warnGame());
   }
 
@@ -507,9 +600,10 @@ export class RiffStore {
     const storage = this.storage;
     this.practiceQueue = this.practiceQueue.then(async () => {
       try {
-        const result = await writeStored(PRACTICE_STORAGE_KEY, storage, prepare, this.locks);
+        const result = await writeStored(PRACTICE_STORAGE_KEY, storage, prepare, this.locks, { versions: VERSIONS });
         this.practiceInMemory = false;
-        this.practiceWarning = result.mirrored ? '' : 'Riffiharjoitus on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+        this.remember('practice', result);
+        this.practiceWarning = this.mirrorWarning('practice', result);
         this.separatedPractice = result.raw !== null && result.mirrored;
         this.showPractice(this.practiceSnapshot(result.raw, game).value);
         if (migrated && result.mirrored) await this.removeEmbeddedPractice();
