@@ -33,6 +33,12 @@ function Practice({ store }: { store: RiffStore }) {
 /** Käyttötapa valitaan osoitteesta (?tila=harjoitus | peli); ilman sitä aloitussivu. */
 function App({ mode }: { mode: Mode | null }) {
   const [store] = useState(() => new RiffStore(storage(), navigator.locks));
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    void store.initialize().then(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [store]);
   useEffect(() => { document.title = pageTitle(mode); }, [mode]);
   useEffect(() => {
     const local = storage();
@@ -50,8 +56,18 @@ function App({ mode }: { mode: Mode | null }) {
     };
   }, [store]);
   const warning = useSyncExternalStore(store.subscribePractice, store.getWarning);
+  function downloadUnconfirmed() {
+    const blob = new Blob([JSON.stringify({ type: 'riffikaiku-vahvistamattomat', ...store.unconfirmed }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'riffikaiku-vahvistamattomat.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  }
+  if (loading) return <p role="status">Tarkistetaan selaintallennus…</p>;
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
+    {(store.unconfirmed.game.length > 0 || store.unconfirmed.practice) &&
+      <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
     {mode === 'harjoitus' ? <Practice store={store} /> : mode === 'peli' ? <Game store={store} /> : <StartPage store={store} />}
   </>;
 }

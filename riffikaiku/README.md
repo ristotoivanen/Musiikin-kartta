@@ -196,6 +196,11 @@ Tulevat kokonaisuudet: [KEHITYSSUUNNITELMA.md](KEHITYSSUUNNITELMA.md).
 Avain `musiikin-kartta:riffikaiku:v1`, `version: 1` (ei muutoksia Kitaraharjoittelijan avaimeen).
 Kentät lisätään taaksepäin yhteensopivasti; mitään ei poisteta.
 
+Vahvistettu edistyminen säilytetään selaimen IndexedDB-tietokannassa. LocalStorage toimii
+yhteensopivuuskopiona. Tallennettuihin asetuksiin voi kuulua valitun äänitulon selaintunniste.
+Sivustotietojen poistaminen tyhjentää molemmat tallenteet.
+[Tallennusprotokolla ja tietosuoja](../docs/qa/225-tallennuseheys.md).
+
 | Kenttä | Käyttö |
 |---|---|
 | `run.board`, `levels.board`, `stats.board`, `results` (`input: 'board'`) | **Pelin** todelliset läpäisyt, tähdet (`solo`) ja ennätys (`best`, 0.4) |

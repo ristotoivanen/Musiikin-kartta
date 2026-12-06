@@ -26,6 +26,8 @@ function requestFixture() {
   return { open, db, transactions, request: (index = 0) => open.mock.results[index].value };
 }
 
+const empty = { getItem: () => null, setItem: vi.fn() };
+
 function immediateLock() {
   return { request: async (_key: string, _options: LockOptions, callback: () => Promise<void>) => callback() } as LockManager;
 }
@@ -44,7 +46,7 @@ describe('UUSI-01: pysähtynyt kirjoitus', () => {
     const { db, request } = requestFixture();
     const { writeStored } = await import('../shared/storage-writes');
     const apply = vi.fn();
-    const failure = expect(writeStored('avain', () => null, apply, locked ? immediateLock() : undefined)).rejects.toThrow('ei vastannut');
+    const failure = expect(writeStored('avain', empty, apply, locked ? immediateLock() : undefined)).rejects.toThrow('ei vastannut');
 
     await vi.advanceTimersByTimeAsync(2_000);
     await failure;
@@ -58,12 +60,12 @@ describe('UUSI-01: pysähtynyt kirjoitus', () => {
     const { db, open, request, transactions } = requestFixture();
     const { writeStored } = await import('../shared/storage-writes');
     const apply = vi.fn();
-    const first = expect(writeStored('avain', () => null, apply, immediateLock())).rejects.toThrow('ei voitu avata');
+    const first = expect(writeStored('avain', empty, apply, immediateLock())).rejects.toThrow('ei voitu avata');
     request()[event]();
     await first;
     expect(apply).not.toHaveBeenCalled();
 
-    const second = writeStored('avain', () => null, apply, immediateLock());
+    const second = writeStored('avain', empty, apply, immediateLock());
     request(1).onsuccess();
     await vi.advanceTimersByTimeAsync(0);
     transactions[0].read.onsuccess();
@@ -76,48 +78,41 @@ describe('UUSI-01: pysähtynyt kirjoitus', () => {
     db.onversionchange();
     expect(db.close).toHaveBeenCalledOnce();
 
-    const third = expect(writeStored('avain', () => null, apply, immediateLock())).rejects.toThrow('ei voitu avata');
+    const third = expect(writeStored('avain', empty, apply, immediateLock())).rejects.toThrow('ei voitu avata');
     request(2).onerror();
     await third;
     expect(open).toHaveBeenCalledTimes(3);
   });
 
-  it.each([false, true])('keskeyttää vastaamattoman transaktion, apply ehti käynnistyä: %s', async wrote => {
+  it.each([false, true])('keskeyttää vahvistustransaktion, valmistelu ehti käynnistyä: %s', async prepared => {
     const { request, transactions } = requestFixture();
     const { tagged, writeStored } = await import('../shared/storage-writes');
-    let disk: string | null = null;
-    const apply = vi.fn((_raw, revision, id) => { disk = JSON.stringify(tagged({ version: 1 }, revision, id)); return disk; });
-    const failure = expect(writeStored('avain', () => disk, apply, immediateLock())).rejects.toThrow('ei voitu vahvistaa');
+    const storage = { getItem: () => null, setItem: vi.fn() };
+    const prepare = vi.fn((_raw, revision, id) => JSON.stringify(tagged({ version: 1 }, revision, id)));
+    const failure = expect(writeStored('avain', storage, prepare, immediateLock())).rejects.toThrow('ei voitu vahvistaa');
     request().onsuccess();
     await vi.advanceTimersByTimeAsync(0);
-    transactions[0].read.onsuccess();
-    transactions[0].complete();
-    await vi.advanceTimersByTimeAsync(0);
-    if (wrote) transactions[1].read.onsuccess();
+    if (prepared) transactions[0].read.onsuccess();
 
     await vi.advanceTimersByTimeAsync(2_000);
     await failure;
-    expect(transactions[1].tx.abort).toHaveBeenCalledOnce();
-    disk = null; // Toinen välilehti tyhjentää tallenteen aikakatkaisun jälkeen.
-    transactions[1].read.onsuccess();
-    transactions[1].tx.oncomplete();
-    expect(apply).toHaveBeenCalledTimes(Number(wrote));
-    expect(disk).toBeNull();
-    if (!wrote) {
-      transactions[2].read.onsuccess();
-      transactions[2].complete();
-    }
+    expect(transactions[0].tx.abort).toHaveBeenCalledOnce();
+    transactions[0].read.onsuccess();
+    transactions[0].tx.oncomplete();
+    expect(prepare).toHaveBeenCalledTimes(Number(prepared));
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(transactions).toHaveLength(1);
   });
 
-  it('ei kutsu applya, jos kirjoitusaikeen transaktio keskeytetään', async () => {
+  it('ei valmistele muutosta, kun vahvistustransaktio keskeytetään ennen lukua', async () => {
     const { request, transactions } = requestFixture();
     const { writeStored } = await import('../shared/storage-writes');
     const apply = vi.fn();
-    const failure = expect(writeStored('avain', () => null, apply, immediateLock())).rejects.toThrow('ei voitu vahvistaa');
+    const failure = expect(writeStored('avain', empty, apply, immediateLock())).rejects.toThrow('ei voitu vahvistaa');
     request().onsuccess();
     await vi.advanceTimersByTimeAsync(0);
-    transactions[0].read.onsuccess();
     transactions[0].tx.onabort();
+    transactions[0].read.onsuccess();
     await failure;
     expect(apply).not.toHaveBeenCalled();
     expect(transactions).toHaveLength(1);
@@ -129,7 +124,7 @@ describe('UUSI-01: pysähtynyt kirjoitus', () => {
     const apply = vi.fn();
     const lockRequest = vi.fn<(key: string, options: LockOptions, callback: () => Promise<void>) => Promise<void>>(() => new Promise(() => {}));
     const locks = { request: lockRequest } as unknown as LockManager;
-    const failure = expect(writeStored('avain', () => null, apply, locks)).rejects.toThrow('kirjoitusvuoroa');
+    const failure = expect(writeStored('avain', empty, apply, locks)).rejects.toThrow('kirjoitusvuoroa');
 
     await vi.advanceTimersByTimeAsync(5_000);
     await failure;
