@@ -195,7 +195,7 @@ for (const id of ids.length ? ids : Object.keys(MUTATIONS)) {
     entry.bundle = sha(BUNDLE);
     const report = join(out, `${id}-${projects.join('+')}.json`);
     const argv = ['playwright', 'test', '-c', config, ...specs, ...projects.flatMap(p => ['--project', p]),
-      '--reporter=json', '--retries=0', ...(grep ? ['-g', grep] : [])];
+      '--reporter=json', '--retries=0', '--workers=1', ...(grep ? ['-g', grep] : [])];
     run('npx', argv, { env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: report } });
     const json = JSON.parse(readFileSync(report, 'utf8'));
     const walk = suite => [...(suite.specs ?? []).flatMap(spec => spec.tests.map(test => ({ spec, test }))), ...(suite.suites ?? []).flatMap(walk)];
