@@ -1,5 +1,5 @@
 name: QA 225 L5.2 Firefox-mutaatiot M-L5.2-e ja -f (tutkimus, ei yhdistetä)
-# M-L5.2-e: kellon viiveen kompensointi poistettu; M-L5.2-f: tuoreen kellon odotus poistettu. Chromiumissa ja
+# M-L5.2-e: kellon viiveen kompensointi poistettu; M-L5.2-f: tuoreen kellon odotus ja päivitysvälin marginaali poistettu. Chromiumissa ja
 # WebKitissä ekvivalentteja; Firefoxissa (PulseAudio, pääsäikeen kuorma) mitataan, kumpi suoja on tarpeen.
 # Kontrolli = sama ajo ilman mutaatiota (matriisin Firefox-kuormitustyö samalla commitilla).
 on:
@@ -33,9 +33,10 @@ jobs:
           p = 'harjoittelija/chunkPlayer.ts'
           s = open(p).read()
           if os.environ['MUTAATIO'] == 'M-L5.2-e':
-              old, new = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0));\n', '        this.schedule(session, slot, start);\n'
+              old, new = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0) + step);\n', '        this.schedule(session, slot, start, step);\n'
           else:
-              old, new = '        if (this.freshClockWait && this.startsFresh(session) && !(await this.freshClock(session))) return;\n', ''
+              old = '        let step = 0;\n        if (this.freshClockWait && this.startsFresh(session)) {\n          const observed = await this.freshClock(session);\n          if (observed === null) return;\n          step = observed;\n        }\n'
+              new = '        const step = 0;\n'
           assert s.count(old) == 1
           open(p, 'w').write(s.replace(old, new))
           PY
