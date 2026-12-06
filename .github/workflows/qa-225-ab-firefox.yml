@@ -1,8 +1,8 @@
-name: '#225 UUSI-01.2 · A/B-tallennuskoe'
+name: '#225 UUSI-01.3 · Linux-Firefox ja A/B-tallennus'
 
 on:
   push:
-    branches: [qa/225-uusi01-2-firefox]
+    branches: [qa/225-uusi01-3-firefox]
 
 permissions:
   contents: read
@@ -15,14 +15,16 @@ jobs:
       H_COMMIT: 68b8a772ac228371744e32b7fbc84c500b073687
       OLD_A_COMMIT: c3f8a7ff2ad337fd0387ff2a94a6df78834910ef
       OLD_B_COMMIT: 2b1288679c349e6614412e898e6b7793556cbce2
-      A_COMMIT: 3f897825bd6335272ce29bd05ba0f7e8070cfc9d
-      A_TREE: 499a5751ec343b20366359af1ec012bdddc4decb
-      B_COMMIT: d047add4a7bda2f81649f8d448d3fe0b35b72a6b
-      B_TREE: 5242536cbac692726246c6a03121f53ba688e9bf
+      ORPHAN_A_COMMIT: 3f897825bd6335272ce29bd05ba0f7e8070cfc9d
+      ORPHAN_B_COMMIT: d047add4a7bda2f81649f8d448d3fe0b35b72a6b
+      A_COMMIT: cfe131564766f8796fd511429f7874a551442f2b
+      A_TREE: df9afc854143fb4750f2b9dc075240876e4c10ea
+      B_COMMIT: c3b43e0ac9423bf81fef257ea7144a783d55f849
+      B_TREE: 8e83ac170e05b5c507bc5492360308e1a33e995e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3f897825bd6335272ce29bd05ba0f7e8070cfc9d
+          ref: cfe131564766f8796fd511429f7874a551442f2b
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -30,7 +32,7 @@ jobs:
           cache: npm
       - name: Tarkista Git-puut ja kokoa kokeen kolme versiota
         run: |
-          git fetch --no-tags --depth=1 origin "$H_COMMIT" "$B_COMMIT" "$OLD_A_COMMIT" "$OLD_B_COMMIT"
+          git fetch --no-tags --depth=1 origin "$H_COMMIT" "$B_COMMIT" "$OLD_A_COMMIT" "$OLD_B_COMMIT" "$ORPHAN_A_COMMIT" "$ORPHAN_B_COMMIT"
           test "$(git rev-parse HEAD)" = "$A_COMMIT"
           test "$(git rev-parse "$A_COMMIT^{tree}")" = "$A_TREE"
           test "$(git rev-parse "$B_COMMIT^{tree}")" = "$B_TREE"
@@ -39,9 +41,11 @@ jobs:
           python3 tools/julkaisu/kokoa-julkaisu.py --revision "$B_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/b"
           python3 tools/julkaisu/kokoa-julkaisu.py --revision "$OLD_A_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/old-a"
           python3 tools/julkaisu/kokoa-julkaisu.py --revision "$OLD_B_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/old-b"
+          python3 tools/julkaisu/kokoa-julkaisu.py --revision "$ORPHAN_A_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/orphan-a"
+          python3 tools/julkaisu/kokoa-julkaisu.py --revision "$ORPHAN_B_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/orphan-b"
           sha256sum "$RUNNER_TEMP"/{a,b}/julkaisu-manifesti.json >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci
-      - run: npx playwright install --with-deps firefox chromium webkit
+      - run: npx playwright install --with-deps firefox
       - name: Firefoxin oikea Web Audio virtuaalisella äänilähdöllä
         run: |
           sudo apt-get update
@@ -51,16 +55,25 @@ jobs:
           pactl set-default-sink mk225_firefox
           pactl get-default-sink
           echo PULSE_SINK=mk225_firefox >> "$GITHUB_ENV"
+      - name: Kuittaus, palautus ja writeId Firefoxissa
+        run: |
+          set -o pipefail
+          {
+            node tools/julkaisu/koesta-kuittaus.mjs "$RUNNER_TEMP/old-a" "$RUNNER_TEMP/old-b" --negatiivinen --selain=firefox
+            node tools/julkaisu/koesta-kuittaus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" --selain=firefox
+            node tools/julkaisu/koesta-kuittaus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" --tunniste --selain=firefox
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keskeytysmatriisi ja vanhan aikeen negatiivinen kontrolli
+        run: |
+          set -o pipefail
+          {
+            node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/orphan-a" "$RUNNER_TEMP/orphan-b" firefox --negatiivinen
+            node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Kuuden kohteen Firefox-koe samalla originilla
         run: |
           set -o pipefail
           node tools/julkaisu/tarkista-yhteensopivuus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox "$RUNNER_TEMP/h" |
-            tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Kuittausvirheen negatiivinen kontrolli ja korjattu matriisi
-        run: |
-          set -o pipefail
-          node tools/julkaisu/koesta-kuittaus.mjs "$RUNNER_TEMP/old-a" "$RUNNER_TEMP/old-b" --negatiivinen |
-            tee -a "$GITHUB_STEP_SUMMARY"
-          node tools/julkaisu/koesta-kuittaus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" |
             tee -a "$GITHUB_STEP_SUMMARY"
