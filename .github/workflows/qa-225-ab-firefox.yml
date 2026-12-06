@@ -38,6 +38,15 @@ jobs:
           sha256sum "$RUNNER_TEMP"/{a,b}/julkaisu-manifesti.json >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci
       - run: npx playwright install --with-deps firefox
+      - name: Firefoxin oikea Web Audio virtuaalisella äänilähdöllä
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=mk225_firefox
+          pactl set-default-sink mk225_firefox
+          pactl get-default-sink
+          echo PULSE_SINK=mk225_firefox >> "$GITHUB_ENV"
       - name: Kuuden kohteen Firefox-koe samalla originilla
         run: |
           set -o pipefail
