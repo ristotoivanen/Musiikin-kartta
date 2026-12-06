@@ -1,0 +1,61 @@
+import { test, expect } from '@playwright/test';
+
+import { open, playButton, RATES, warmUp, type TestWindow } from '../tests/e2e/fixtures/d2-saumat-sivu';
+
+/**
+ * #225 L5.2 (tutkimus, ei yhdistetä): ennen/jälkeen-mittaus. 32 kelausta: jokaisen 10 s:n palan loppuun 3 / 0,95 /
+ * 0,5 / 0,05 s ennen palarajaa (8 rajaa), jokaisen jälkeen 0,4 s soittoa. Kirjataan aloitusviive (kelauksesta
+ * ensimmäisen palan ajastettuun alkuun), esivalmistelu ja sen kesto, alivuodot, palojen purkuajat, pienin ennakko,
+ * raitojen yhteinen ajastus, altaan koko ja paikat sekä Chromiumin JS-keko. Versio (ennen/jälkeen) tulee työnkulusta.
+ */
+for (const rate of RATES) {
+  test(`mittaus ${rate}: aloitusviive, purku, ennakko ja muisti kelauksissa palarajojen lähellä`, async ({ page }, testInfo) => {
+    await open(page, rate);
+    await warmUp(page, rate);
+    await playButton(page).click();
+    await expect(playButton(page)).toHaveText(/Tauko/);
+    const result = await page.evaluate(async () => {
+      type Rec = { label: string; perf: number; when: number; call: number; offset: number; stop?: number; input: unknown };
+      const w = window as unknown as TestWindow;
+      const { context, player } = w.__kappaleD1;
+      const probe = w.__saumat as unknown as { label: string; sources: Rec[] };
+      const rate = context.sampleRate;
+      const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+      const rows: unknown[] = [];
+      const plan: { at: number; before: number }[] = [];
+      for (let k = 1; k <= 8; k++) for (const before of [3, 0.95, 0.5, 0.05]) plan.push({ at: 10 * k - before, before });
+      for (const [i, { at, before }] of plan.entries()) {
+        const label = `m${i}`;
+        probe.label = label;
+        const last = player.events[player.events.length - 1];
+        const t0 = performance.now();
+        player.seek(at);
+        let first: Rec | undefined;
+        for (let n = 0; n < 600 && !(first = probe.sources.find(s => s.label === label)); n++) await wait(5);
+        await wait(400);
+        const events = player.events.slice(player.events.lastIndexOf(last) + 1);
+        const recs = probe.sources.filter(s => s.label === label);
+        const pieces = new Map<number, Rec[]>();
+        for (const rec of recs) pieces.set(rec.when, [...(pieces.get(rec.when) ?? []), rec]);
+        rows.push({
+          at, before,
+          aloitusviiveMs: first ? first.perf + (first.when - first.call) * 1000 - t0 : null,
+          esivalmistelu: events.some(e => e.kind === 'esivalmistelu'),
+          esivalmisteluMs: events.filter(e => e.kind === 'esivalmistelu').map(e => e.kesto),
+          alivuoto: events.filter(e => e.kind === 'alivuoto').length,
+          purkuMs: events.filter(e => e.kind === 'pala').map(e => e.kesto),
+          ennakotKehyksina: [...pieces.values()].map(list => Math.round((list[0].when - list[0].call) * rate)),
+          raidatSamassaKehyksessa: [...pieces.values()].every(list => list.length === 3 && list.every(r => r.offset === list[0].offset && r.stop === list[0].stop)),
+          palat: pieces.size,
+        });
+      }
+      const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+      return { rows, allasTavut: player.bufferBytes, paikat: (player as unknown as { slots: unknown[] }).slots.length,
+        jsKeko: memory ? memory.usedJSHeapSize : null, tapahtumat: player.events.map(e => e.kind) };
+    });
+    await playButton(page).click();
+    await testInfo.attach('l52-mittaus.json', { contentType: 'application/json',
+      body: JSON.stringify({ versio: process.env.L52_VERSIO ?? 'jalkeen', kuorma: process.env.L5_KUORMA ?? '', rate, ...result }, null, 1) });
+    expect(result.rows).toHaveLength(32);
+  });
+}

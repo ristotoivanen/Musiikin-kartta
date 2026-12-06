@@ -18,6 +18,9 @@ on:
       - 'tools/playwright-server.py'
       - 'package*.json'
   workflow_dispatch:
+  # QA-haara (ei yhdistetä): sama portti ajetaan sellaisenaan tutkimushaarassa.
+  push:
+    branches: [qa/225-l52-linux]
 
 permissions:
   contents: read

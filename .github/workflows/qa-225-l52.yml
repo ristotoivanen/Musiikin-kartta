@@ -1,0 +1,176 @@
+name: QA 225 L5.2 D2-saumakorjaus (tutkimus, ei yhdistetä)
+# #225 L5.2: V1/V2-korjauksen testimatriisi. Firefox PulseAudiolla (työpöytä ja puhelinkoko, kelauskoe 30 × taajuus
+# ennen ja jälkeen), Linux-Chromium ja macOS-WebKit normaalikuormalla ja hallitulla kuormalla, sekä ennen/jälkeen-
+# mittaus. "ennen" = muuttamattoman betan 334d3a84 soitinbundle (assets/harjoittelija/app.js, -.map ja sivu) samoilla
+# testeillä. Ei kirjoitusoikeuksia, ei julkaisua, ei uusintoja.
+on:
+  push:
+    branches: [qa/225-l52-linux]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l52-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  BETA: 334d3a84468e7349adda7a02407e2a59bf7a8408
+  SPECS: tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts
+
+jobs:
+  firefox:
+    name: Firefox ${{ matrix.project }} (L5 + L5.2, 3 toistoa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { project: [desktop, phone] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -3 --format='%H %T %s'
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Saumatestit
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/firefox-${{ matrix.project }}.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=${{ matrix.project }} --workers=1 --repeat-each=3 --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l52-firefox-${{ matrix.project }}', path: "qa225l52/firefox-${{ matrix.project }}.json\ntulokset/", retention-days: 14 }
+
+  firefox-kelaus:
+    name: Firefox kelauskoe c × 30 / taajuus (${{ matrix.versio }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { versio: [jalkeen, ennen] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Versio ennen = beta-soittimen bundle
+        if: ${{ matrix.versio == 'ennen' }}
+        run: git checkout "$BETA" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html && git status --short
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Kelauskoe c (9,95 / 10,00 / 10,05 s) 30 kertaa kummallakin taajuudella
+        continue-on-error: ${{ matrix.versio == 'ennen' }}
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/kelaus-${{ matrix.versio }}.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=desktop -g "c (48 kHz|44,1 kHz): kelaus" --workers=1 --repeat-each=30 --reporter=dot,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l52-firefox-kelaus-${{ matrix.versio }}', path: "qa225l52/kelaus-${{ matrix.versio }}.json", retention-days: 14 }
+
+  firefox-kuorma:
+    name: Firefox hallittu kuorma (jank, L5 + L5.2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Saumatestit pääsäikeen kuormalla (40 ms / 100 ms)
+        run: L5_KUORMA=jank PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/firefox-kuorma.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=desktop --workers=1 --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l52-firefox-kuorma, path: "qa225l52/firefox-kuorma.json\ntulokset/", retention-days: 14 }
+
+  chromium:
+    name: Linux-Chromium desktop+phone (kuorma ${{ matrix.kuorma || 'ei' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { kuorma: ['', jank, cpu4] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Saumatestit
+        env: { L5_KUORMA: '${{ matrix.kuorma }}' }
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/chromium-${{ matrix.kuorma || 'normaali' }}.json npx playwright test $SPECS --workers=2 --repeat-each=${{ matrix.kuorma == '' && 3 || 1 }} --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "l52-chromium-${{ matrix.kuorma || 'normaali' }}", path: "qa225l52/chromium-${{ matrix.kuorma || 'normaali' }}.json\ntulokset/", retention-days: 14 }
+
+  macos-webkit:
+    name: macOS-WebKit ${{ matrix.project }} (kuorma ${{ matrix.kuorma || 'ei' }})
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { project: [desktop, phone], kuorma: ['', jank] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: Saumatestit (D2-macOS-asetukset, 1 worker)
+        env: { L5_KUORMA: '${{ matrix.kuorma }}', DEBUG: 'pw:webserver' }
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/webkit-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c playwright.regressio-d2-macos.config.ts $SPECS --project=${{ matrix.project }} --repeat-each=${{ matrix.kuorma == '' && 3 || 1 }} --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "l52-webkit-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}", path: "qa225l52/webkit-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}.json\ntulokset/", retention-days: 14 }
+
+  ennen-jalkeen:
+    name: Ennen/jälkeen ${{ matrix.selain }} (${{ matrix.versio }})
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { selain: [chromium, firefox, webkit], versio: [ennen, jalkeen] }
+    env: { L52_VERSIO: '${{ matrix.versio }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Versio ennen = beta-soittimen bundle
+        if: ${{ matrix.versio == 'ennen' }}
+        run: git checkout "$BETA" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html && git status --short
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (Firefox)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Mittaus (32 kelausta palarajojen lähellä, 48 ja 44,1 kHz)
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/mittaus-${{ matrix.selain }}-${{ matrix.versio }}.json npx playwright test -c qa225l52/playwright.mittaus.config.ts --project=${{ matrix.selain }} --reporter=list,json
+      - name: L5.2-saumatestit (ennen = odotetut hylkäykset)
+        continue-on-error: ${{ matrix.versio == 'ennen' }}
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts; PROJECT=desktop ;;
+            firefox) CONFIG=qa225l52/playwright.firefox.config.ts; PROJECT=desktop ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts; PROJECT=desktop ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/saumat-${{ matrix.selain }}-${{ matrix.versio }}.json npx playwright test -c "$CONFIG" $SPECS --project="$PROJECT" --workers=1 --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l52-ennen-jalkeen-${{ matrix.selain }}-${{ matrix.versio }}', path: "qa225l52/mittaus-${{ matrix.selain }}-${{ matrix.versio }}.json\nqa225l52/saumat-${{ matrix.selain }}-${{ matrix.versio }}.json", retention-days: 14 }
