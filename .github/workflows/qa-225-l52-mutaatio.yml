@@ -1,6 +1,6 @@
-name: QA 225 L5.2 Firefox-mutaatio M-L5.2-e (tutkimus, ei yhdistetä)
-# M-L5.2-e: kellon viiveen kompensointi poistettu (esivalmistelu säilyy). Chromiumissa ja WebKitissä ekvivalentti;
-# Firefoxissa (PulseAudio, pääsäikeen kuorma) odotetaan purun jälkeisen aloituksen 288 kehyksen myöhästymistä.
+name: QA 225 L5.2 Firefox-mutaatiot M-L5.2-e ja -f (tutkimus, ei yhdistetä)
+# M-L5.2-e: kellon viiveen kompensointi poistettu; M-L5.2-f: tuoreen kellon odotus poistettu. Chromiumissa ja
+# WebKitissä ekvivalentteja; Firefoxissa (PulseAudio, pääsäikeen kuorma) mitataan, kumpi suoja on tarpeen.
 # Kontrolli = sama ajo ilman mutaatiota (matriisin Firefox-kuormitustyö samalla commitilla).
 on:
   push:
@@ -14,8 +14,9 @@ concurrency:
 env:
   NODE_VERSION: '22.23.5'
 jobs:
-  mutaatio-e:
-    name: Firefox jank, M-L5.2-e (3 toistoa)
+  mutaatio:
+    name: Firefox jank, ${{ matrix.id }} (3 toistoa)
+    strategy: { fail-fast: false, matrix: { id: [M-L5.2-e, M-L5.2-f] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -24,14 +25,19 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
-      - name: Mutaatio M-L5.2-e ja käännös lähteestä
+      - name: Mutaatio ja käännös lähteestä
+        env: { MUTAATIO: '${{ matrix.id }}' }
         run: |
           python3 - <<'PY'
+          import os
           p = 'harjoittelija/chunkPlayer.ts'
           s = open(p).read()
-          old = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0));\n'
+          if os.environ['MUTAATIO'] == 'M-L5.2-e':
+              old, new = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0));\n', '        this.schedule(session, slot, start);\n'
+          else:
+              old, new = '        if (this.freshClockWait && this.startsFresh(session) && !(await this.freshClock(session))) return;\n', ''
           assert s.count(old) == 1
-          open(p, 'w').write(s.replace(old, '        this.schedule(session, slot, start);\n'))
+          open(p, 'w').write(s.replace(old, new))
           PY
           npm run build
           git diff --stat
@@ -44,7 +50,7 @@ jobs:
           pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
       - name: Saumatestit mutantilla (odotetut hylkäykset)
         continue-on-error: true
-        run: L5_KUORMA=jank PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/mutaatio-e.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=desktop --workers=1 --repeat-each=3 --reporter=dot,json --output=tulokset
+        run: L5_KUORMA=jank PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/mutaatio-${{ matrix.id }}.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=desktop --workers=1 --repeat-each=3 --reporter=dot,json --output=tulokset
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-        with: { name: l52-mutaatio-e, path: qa225l52/mutaatio-e.json, retention-days: 14 }
+        with: { name: 'l52-mutaatio-${{ matrix.id }}', path: 'qa225l52/mutaatio-${{ matrix.id }}.json', retention-days: 14 }
