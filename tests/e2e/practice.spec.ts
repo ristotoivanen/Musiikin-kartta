@@ -362,7 +362,7 @@ test.describe('harjoituskierros', () => {
 test.describe('ulkoasu ja saavutettavuus', () => {
   test('näppäimistö, mobiilin vaakavieritys ja vaalea teema', async ({ page }) => {
     await seed(page); await page.goto('/kitaraharjoittelija.html?loppu=24&vihjeet=always&vanha=1');
-    const button = startButton(page); await button.focus(); await page.keyboard.press('Enter');
+    const button = startButton(page); await expect(button).toBeEnabled(); await button.focus(); await page.keyboard.press('Enter');
     // 24 nauhan alueella sama sävel löytyy kieleltä myös oktaavia ylempää.
     await expect(targets(page).first()).toBeVisible();
     expect(await targets(page).count()).toBeGreaterThanOrEqual(2);
@@ -509,6 +509,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       devices: [] as string[], ended: null as null | (() => void) };
     Object.assign(window, { micTest: state });
     const labels: Record<string, string> = { '': 'MacBook Pron mikrofoni', builtin: 'MacBook Pron mikrofoni', 'usb-1': 'Scarlett Solo USB' };
+    if (sessionStorage.getItem('test:usb-removed')) delete labels['usb-1'];
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
       const device = constraints.audio.deviceId?.exact ?? '';
       state.opens++; state.devices.push(device);
@@ -520,7 +521,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       return { getTracks: () => [track], getAudioTracks: () => [track] };
     } });
     Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
-      ? [{ kind: 'audioinput', deviceId: 'builtin', label: 'MacBook Pron mikrofoni' }, { kind: 'audioinput', deviceId: 'usb-1', label: 'Scarlett Solo USB' }]
+      ? Object.entries(labels).filter(([deviceId]) => deviceId).map(([deviceId, label]) => ({ kind: 'audioinput', deviceId, label }))
       : [{ kind: 'audioinput', deviceId: '', label: '' }] });
     let analysers = 0;
     Object.defineProperty(window, 'AudioContext', { value: class {
@@ -627,14 +628,14 @@ test.describe('mikrofonitesti ilman harjoitusta', () => {
     await expect(page.getByTestId('mic-note')).toHaveText('D3'); await expect(page.getByTestId('mic-level')).toHaveText('−23 dB');
     expect(await micState(page)).toMatchObject({ opens: 2, stops: 1, devices: ['', 'usb-1'] });
     await page.getByRole('button', { name: 'Lopeta testi' }).click();
-    expect((await stored(page)).settings.device).toBe('usb-1');
+    await expect.poll(async () => (await stored(page)).settings.device).toBe('usb-1');
 
-    // Tallennettu laite on irrotettu: käytetään oletustuloa ja kerrotaan siitä.
-    await page.evaluate(k => { const data = JSON.parse(localStorage.getItem(k)!); data.settings.device = 'irrotettu-kortti'; localStorage.setItem(k, JSON.stringify(data)); }, key);
+    // Irrota oikeasti valittu laite koeympäristöstä. Sovellus lukee edelleen tallennetun usb-1-valinnan.
+    await page.evaluate(() => sessionStorage.setItem('test:usb-removed', '1'));
     await page.reload();
     await page.getByRole('button', { name: 'Testaa mikrofoni' }).click();
     await expect(page.getByTestId('mic-device')).toContainText('valittua laitetta ei löytynyt, käytössä oletustulo');
-    expect((await micState(page)).devices).toEqual(['irrotettu-kortti', '']);
+    expect((await micState(page)).devices).toEqual(['usb-1', '']);
     await page.getByRole('button', { name: 'Lopeta testi' }).click();
   });
 

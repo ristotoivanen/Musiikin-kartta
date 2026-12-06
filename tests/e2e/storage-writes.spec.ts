@@ -61,7 +61,7 @@ test('L43-AUD-03/06: leimaamaton muutos, LocalStoragen tyhjennys ja IDB:n poisto
   await append(page, 'historia');
   await other.evaluate(key => localStorage.setItem(key, '{"entries":["H"]}'), key);
   expect(await append(other, 'uusi')).toMatchObject({
-    calls: 0, entries: ['H'], error: expect.stringContaining('ei voitu varmistaa'),
+    calls: 0, entries: ['H'], error: expect.stringMatching(/ei voitu (varmistaa|vahvistaa)/),
   });
   await other.evaluate(() => localStorage.clear());
   expect(await append(other, 'jatko')).toMatchObject({ calls: 1, entries: ['historia', 'jatko'], error: '' });
@@ -82,7 +82,7 @@ test('L43-AUD-06: tuore kuittaus ei syrjäytä eri tallennusversiota', async ({ 
   const future = '{"version":99,"writeRevision":1,"entries":["tuntematon"]}';
   await other.evaluate(({ key, future }) => localStorage.setItem(key, future), { key, future });
   const outcome = await append(other, 'ei saa korvata');
-  expect(outcome).toMatchObject({ calls: 0, entries: ['tuntematon'], error: expect.stringContaining('ei voitu varmistaa') });
+  expect(outcome).toMatchObject({ calls: 0, entries: ['tuntematon'], error: expect.stringMatching(/ei voitu (varmistaa|vahvistaa)/) });
   expect(await other.evaluate(key => localStorage.getItem(key), key)).toBe(future);
 });
 

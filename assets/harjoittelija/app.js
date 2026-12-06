@@ -11534,7 +11534,7 @@ function Hk() {
         s: a,
         change: yn,
         devices: ee,
-        locked: Ee,
+        locked: Ee || r.loading,
         calibrating: ve,
         calibration: ne,
         onTest: on,
@@ -11575,7 +11575,7 @@ function Hk() {
           /* @__PURE__ */ s.jsx("button", { type: "button", onClick: Nt, children: "Peru" })
         ] }) : /* @__PURE__ */ s.jsx("button", { type: "button", className: "primary", disabled: r.loading || !!kr, onClick: () => {
           un();
-        }, children: $e?.results.length ? "Aloita uusi kierros" : "Aloita harjoitus" }) }),
+        }, children: r.loading ? "Tarkistetaan selaintallennus…" : $e?.results.length ? "Aloita uusi kierros" : "Aloita harjoitus" }) }),
         !$e && /* @__PURE__ */ s.jsx("p", { className: "tools-note", children: "Harjoitus ei näytä oikeaa vastausta, ellet valitse tapaa Opettele tai pyydä vihjettä." })
       ] }),
       Ye && dt && /* @__PURE__ */ s.jsxs(s.Fragment, { children: [

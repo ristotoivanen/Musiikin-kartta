@@ -406,7 +406,7 @@ function App() {
           <Controls s={s} change={change} locked={locked} problem={problem} />
         </details>}
     {!inRound && (track === 'legacy' || usesMic(s)) && <MicPanel mic={mic} frame={frame} heard={heard} accepted={accepted} now={now} s={s} change={change} devices={devices}
-      locked={busy} calibrating={calibrating} calibration={calibration} onTest={testMic} onStop={closeMic} onCalibrate={calibrate} />}
+      locked={busy || store.loading} calibrating={calibrating} calibration={calibration} onTest={testMic} onStop={closeMic} onCalibrate={calibrate} />}
     <section className="session-panel" aria-labelledby="session-title" ref={panel}>
       <div className="session-top"><h2 id="session-title">{modeTitle(view.mode)}</h2>
         <span data-testid="round-status">{inRound ? `Kysymys ${e.index}${e.total ? ' / ' + e.total : ' · vapaa harjoittelu'} · ${PRACTICE[view.hints].title}${stage}${e.phase === 'paused' && !playing ? ' · tauolla' : ''}` : finished === 'complete' ? 'Kierros valmis' : 'Valmis aloittamaan'}</span></div>
@@ -423,7 +423,7 @@ function App() {
         </div> : <p className="question idle">{settingsSummary(s)}</p>}
         <div className="action-row">
           {busy ? <><button type="button" className="primary" disabled>Avataan mikrofonia…</button><button type="button" onClick={cancelStart}>Peru</button></>
-            : <button type="button" className="primary" disabled={store.loading || !!problem} onClick={() => void start()}>{e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
+            : <button type="button" className="primary" disabled={store.loading || !!problem} onClick={() => void start()}>{store.loading ? 'Tarkistetaan selaintallennus…' : e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
         </div>
         {!e && <p className="tools-note">Harjoitus ei näytä oikeaa vastausta, ellet valitse tapaa Opettele tai pyydä vihjettä.</p>}
       </>}
