@@ -217,8 +217,19 @@ try {
     await assertFuture(trainer);
 
     await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [riff, future]);
-    await open(page, version, '/riffikaiku.html');
-    await page.getByRole('button', { name: /Virtuaalikitara/ }).click();
+    if (version === a) {
+      await open(page, a, '/riffikaiku.html');
+      await page.getByRole('button', { name: /Virtuaalikitara/ }).click();
+    } else {
+      await open(page, b, '/riffikaiku.html?tila=peli');
+      await page.getByRole('button', { name: 'Aloita peli: lyhyt opastus' }).click();
+      await page.getByRole('button', { name: 'Nyt riffataan!' }).click();
+      for (const fret of [0, 1]) {
+        await page.locator(`.riff-board .practice-board button[data-string="1"][data-fret="${fret}"]`).click();
+      }
+      await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!');
+    }
+    await expect(page.getByText('Selain ei voinut tallentaa pelin edistymistä', { exact: false })).toBeVisible();
     await assertFuture(riff);
     await open(page, version, game);
     await write(songs, { version: 1, completed: [1] });
