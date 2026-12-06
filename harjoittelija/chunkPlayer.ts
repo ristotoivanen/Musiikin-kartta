@@ -675,8 +675,13 @@ export class ChunkSongPlayer {
           const next = this.nextToPrepare(slot, start);
           if (next !== null && !(await this.prepareNext(session, slot, start, next))) return;
         }
-        if (this.freshClockWait && this.startsFresh(session) && !(await this.freshClock(session))) return;
-        this.schedule(session, slot, start, this.clockLag(clock0, wall0));
+        let step = 0;
+        if (this.freshClockWait && this.startsFresh(session)) {
+          const observed = await this.freshClock(session);
+          if (observed === null) return;
+          step = observed;
+        }
+        this.schedule(session, slot, start, this.clockLag(clock0, wall0) + step);
       }
     } catch (error) {
       if (this.session === session) this.fail(error);
@@ -739,16 +744,18 @@ export class ChunkSongPlayer {
 
   /**
    * #225 / L5.2: odottaa, kunnes kontekstin kello päivittyy (enintään FRESH_CLOCK_MAX_MS), jolloin pääsäikeen kello on
-   * tuore juuri ajastushetkellä. Chromiumissa ja WebKitissä kello päivittyy 128 kehyksen välein (≈ 3 ms). Palauttaa
-   * false, jos istunto vaihtui odotuksen aikana.
+   * tuore juuri ajastushetkellä. Palauttaa havaitun päivitysvälin sekunteina (0, jos kello ei päivittynyt; enintään
+   * FRESH_CLOCK_MAX_MS) tai null, jos istunto vaihtui. Väli lisätään aloituksen ennakkoon: äänigraafi voi renderöidä
+   * enintään yhden päivitysvälin pääsäikeen kellon edellä (Chromium 128 kehystä ≈ 3 ms, Firefox Linux-CI:ssä 2688).
    */
-  private async freshClock(session: Session): Promise<boolean> {
+  private async freshClock(session: Session): Promise<number | null> {
     const clock = this.context.currentTime, wall = this.now();
     for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - wall < FRESH_CLOCK_MAX_MS; i++) {
       await this.yieldTask();
-      if (this.session !== session) return false;
+      if (this.session !== session) return null;
     }
-    return this.session === session;
+    if (this.session !== session) return null;
+    return Math.min(FRESH_CLOCK_MAX_MS / 1000, Math.max(0, this.context.currentTime - clock));
   }
 
   private clockLag(clock0: number, wall0: number): number {
