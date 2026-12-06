@@ -20,6 +20,13 @@ export const SEGMENT_SECONDS = 10;
 export const POOL_SLOTS = 4;
 /** Seuraava pala ajastetaan, kun ajastettua ääntä on jäljellä alle tämän verran. */
 export const LOOKAHEAD_SECONDS = 6;
+/**
+ * #225 / L5.2: jos istunnon ensimmäinen osuus (kelaus tai jatko altaan palan loppuun) soi alle tämän verran eikä
+ * seuraava pala ole valmiina, seuraava pala puretaan ennen aloitusta. Muuten purku kilpailee lyhyen osuuden kanssa:
+ * pala ajastuu myöhään (Firefox kadottaa ≤ 1024 kehystä, V1) tai ei ehdi saumaan (alivuoto, V2). Peruste ja mitatut
+ * purkuajat: docs/qa/225-l52-saumakorjaus/README.md.
+ */
+export const PREPARE_SECONDS = 1;
 const PUMP_INTERVAL_MS = 400;
 /** Pala on myöhässä, jos sen alku ei ole vähintään näin monta kehystä renderöinnin edellä. */
 const LATE_FRAMES = 256;
@@ -648,6 +655,10 @@ export class ChunkSongPlayer {
           this.endIfFinished(session);
           return;
         }
+        if (session.nextFrame === null) {
+          const next = this.nextToPrepare(slot, start);
+          if (next !== null && !(await this.prepareNext(session, slot, start, next))) return;
+        }
         this.schedule(session, slot, start);
       }
     } catch (error) {
@@ -656,6 +667,45 @@ export class ChunkSongPlayer {
       this.pumping = false;
       if (this.pumpQueued) { this.pumpQueued = false; void this.pump(); }
     }
+  }
+
+  /**
+   * #225 / L5.2: istunnon ensimmäinen osuus on altaan palan loppu (slot kattaa kohdan start). Jos osuus soi alle
+   * PREPARE_SECONDS eikä seuraava pala (kappaleen lopussa loopin alku) ole valmiina, palauttaa sen aikajanakohdan,
+   * muuten null. Puuttuvia tavuja ei odoteta: verkko-odotus kulkee awaitBytesin kautta ja näkyy käyttäjälle.
+   * Synkroninen, jotta tavallinen aloitus ajastuu samalla kierroksella kuin ennen korjausta.
+   */
+  private nextToPrepare(slot: Slot, start: number): number | null {
+    const end = slot.start + slot.length;
+    if ((end - start) / this.rate >= PREPARE_SECONDS) return null;
+    let next = end;
+    if (next >= this.length) {
+      if (!this.looping) return null;
+      next = 0;
+    }
+    const data = this.data, gen = this.gen;
+    if (!data) return null;
+    const covers = (p: { gen: number; start: number; length: number }) => p.gen === gen && next >= p.start && next < p.start + p.length;
+    if (this.slots.some(s => s.ready && covers(s))) return null;
+    if (!this.pending.some(covers) && this.missingBytes(data, next, Math.min(this.segmentLength, this.length - next))) return null;
+    return next;
+  }
+
+  /**
+   * Purkaa seuraavan palan ennen istunnon aloitusta, jolloin molemmat ajastetaan samalla kierroksella ja saumat
+   * pysyvät palarajoilla. Ensimmäisen palan paikka varataan odotuksen ajaksi, jottei seuraavan palan purku käytä
+   * sitä. Palauttaa false, jos istunto vaihtui odotuksen aikana.
+   */
+  private async prepareNext(session: Session, slot: Slot, start: number, next: number): Promise<boolean> {
+    const started = this.now();
+    slot.users++;
+    try {
+      await this.obtain(next);
+    } finally {
+      slot.users = Math.max(0, slot.users - 1);
+    }
+    this.record('esivalmistelu', { kohta: start / this.rate, seuraava: next / this.rate, kesto: Math.round(this.now() - started) });
+    return this.session === session;
   }
 
   private schedule(session: Session, slot: Slot, start: number) {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgressiveTrack } from '../harjoittelija/progressiveLoad';
 import { START_LEAD_SECONDS } from '../harjoittelija/bufferPlayer';
-import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
+import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, PREPARE_SECONDS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
 import { parseMp3, planSegment, SAMPLES_PER_FRAME } from '../harjoittelija/mp3Layout';
 
 const RATE = 48000, FRAME_BYTES = 576, SEG = SEGMENT_SECONDS * RATE;
@@ -816,6 +816,121 @@ describe('Ensilataus (kokeilu): virtalataus D2:n syötteenä', () => {
       return fake.sources.map(s => [s.started, s.buffer!.data[0][1000], s.buffer!.data[1][1000]]);
     };
     expect(await run(true)).toEqual(await run(false));
+  });
+});
+
+describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () => {
+  type Internals = { slots: { users: number; filling: boolean; ready: boolean; start: number }[] };
+  const slots = (player: ChunkSongPlayer) => (player as unknown as Internals).slots;
+  const settle = async (fake: { decodes: { resolve: () => void }[] }, flush: () => Promise<void>) => {
+    for (let i = 0; i < 20 && fake.decodes.length; i++) { fake.decodes.splice(0).forEach(d => d.resolve()); await flush(); }
+  };
+  const frames = (list: FakeSource[]) => list.map(s => Math.round(s.started![0] * RATE));
+  const kinds = (player: ChunkSongPlayer) => player.events.map(e => e.kind);
+
+  it('kelaus 0,05 s ennen palan loppua: seuraava pala puretaan ennen aloitusta, ja molemmat ajastetaan saumattomasti', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes, context } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    expect(decodes).toHaveLength(0);
+    player.seek(9.95); await flush();
+    // Altaan pala 0–10 s kattaa kohdan, mutta osuus soisi vain 50 ms: mitään ei ajasteta ennen seuraavan palan purkua.
+    expect(decodes).toHaveLength(3);
+    expect(sources).toHaveLength(3);
+    context.currentTime = 10.2;
+    await settle(fake, flush);
+    const [first, next] = [sources.slice(3, 6), sources.slice(6, 9)];
+    expect(sources).toHaveLength(9);
+    const start = Math.ceil((10.2 + START_LEAD_SECONDS) * RATE);
+    expect(frames(first)).toEqual([start, start, start]);
+    expect(first.every(s => Math.abs(s.started![1] - 9.95) < 1e-9 && s.stopAt === (start + 2400) / RATE)).toBe(true);
+    expect(frames(next)).toEqual([start + 2400, start + 2400, start + 2400]);
+    expect(next.every(s => s.started![1] === 0)).toBe(true);
+    expect(next[0].buffer!.data[0][0]).toBe(SEG + delay);
+    expect(first[0].buffer!.data[0][Math.round(9.95 * RATE)]).toBe(Math.round(9.95 * RATE) + delay);
+    expect(kinds(player)).toContain('esivalmistelu');
+    expect(kinds(player)).not.toContain('alivuoto');
+    expect(player.position()).toBeCloseTo(9.95, 9);
+  });
+
+  it('seuraava pala jo valmiina tai osuus vähintään PREPARE_SECONDS: aloitus heti ilman purkua', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(10 - PREPARE_SECONDS); await flush();
+    // Osuus soi täsmälleen PREPARE_SECONDS: aloitus heti, seuraava pala puretaan rinnakkain kuten ennen.
+    expect(sources).toHaveLength(3);
+    expect(decodes).toHaveLength(3);
+    await settle(fake, flush);
+    expect(sources).toHaveLength(6);
+    player.seek(9.97); await flush();
+    expect(decodes).toHaveLength(0);
+    expect(sources).toHaveLength(12);
+    expect(kinds(player)).not.toContain('esivalmistelu');
+  });
+
+  it('kappaleen lopussa loopin alku puretaan ennen aloitusta, ja loopin sauma jatkuu samasta kehyksestä', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes, layout } = fake;
+    await player.load(urls);
+    manual();
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); await settle(fake, flush); }
+    expect(slots(player).some(s => s.ready && s.start === 0)).toBe(false);
+    const d = player.duration, before = sources.length;
+    player.setLoop(true);
+    player.play(d - 0.05); await flush();
+    expect(decodes).toHaveLength(3);
+    await settle(fake, flush);
+    const wrap = sources.slice(before);
+    const from = Math.round((d - 0.05) * RATE), end = frames(wrap.slice(0, 3))[0] + layout.length - from;
+    expect(frames(wrap.slice(3, 6))).toEqual([end, end, end]);
+    expect(wrap.slice(3, 6).every(s => s.started![1] === 0 && s.buffer!.data[0][0] === delay)).toBe(true);
+    expect(kinds(player)).toContain('esivalmistelu');
+    expect(kinds(player)).not.toContain('alivuoto');
+    expect(slots(player).length).toBeLessThanOrEqual(POOL_SLOTS);
+  });
+
+  it('kappaleen lopussa ilman looppia ei odoteta loopin alkua: lopun osuus soi heti purkunsa jälkeen', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); await settle(fake, flush); }
+    const d = player.duration, before = sources.length;
+    player.play(d - 0.05); await flush();
+    expect(decodes).toHaveLength(3);
+    decodes.splice(0).forEach(r => r.resolve()); await flush();
+    expect(sources.length).toBe(before + 3);
+    expect(kinds(player)).not.toContain('esivalmistelu');
+  });
+
+  it('uusi kelaus esivalmistelun aikana: vanha istunto ei ajastu, ja paikat vapautuvat', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    player.seek(9.95); await flush();
+    expect(decodes).toHaveLength(3);
+    expect(slots(player).some(s => s.users > 0)).toBe(true);
+    player.seek(50); await flush();
+    await settle(fake, flush);
+    const scheduled = sources.slice(3).filter(s => s.started);
+    expect(scheduled.length).toBe(3);
+    expect(scheduled[0].buffer!.data[0][0]).toBe(50 * RATE + delay);
+    player.pause();
+    expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
+  });
+
+  it('esivalmistelun purkuvirhe pysäyttää toiston hallitusti ja säilyttää kelauskohdan', async () => {
+    const fake = setup(), { player, flush, manual, failNext } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    failNext();
+    player.seek(9.95); await flush(); await settle(fake, flush);
+    expect(player.state).toBe('virhe');
+    expect(player.playing).toBe(false);
+    expect(player.position()).toBeCloseTo(9.95, 9);
+    expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
   });
 });
 
