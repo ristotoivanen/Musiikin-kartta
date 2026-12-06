@@ -37,7 +37,7 @@ const FRESH_BLOCK = `        let step = 0;
 const SCHEDULE_CALL = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0), step);\n';
 const START_LINE = '      source.start(frame / rate, offsetInSlot / this.rate);\n';
 const CREATE_LINE = '    let sources = this.createSources(slot);\n';
-const ITEM_LINE = '    const item: Scheduled = { slot, frame, timelineStart: start, length, sources, done: false };\n';
+const ITEM_LINE = '    const item: Scheduled = { slot, frame, timelineStart: start + skip, length: length - skip, sources, done: false };\n';
 const MUTATIONS = {
   kontrolli: { kuvaus: 'Ei muutosta (sama työpuu ja käännös kuin mutanteilla).', muutokset: [] },
   'M-L5-1': {
@@ -98,16 +98,16 @@ const MUTATIONS = {
     muutokset: [['    if (!this.pending.some(covers) && this.missingBytes(data, next, Math.min(this.segmentLength, this.length - next))) return null;\n', '']],
   },
   'M-L5.3-0': {
-    kuvaus: 'Alkuperäinen kiinteä 256 kehyksen myöhästymisraja (#245): jatkopala päätetään ilman tuoretta kelloa rajalla LATE_FRAMES kaikilla kelloilla.',
-    odotus: 'R1 (Firefox): hiljainen äänivirhe (renderöity ääni poikkeaa mallista ilman alivuotoa); yksikkötestit',
+    kuvaus: 'Alkuperäinen kiinteä 256 kehyksen myöhästymisraja (#245): jatkopala päätetään ilman tuoretta kelloa rajalla LATE_FRAMES kaikilla kelloilla (raitakohtainen tarkistus samalla rajalla).',
+    odotus: 'R1 (Firefox): hiljainen äänivirhe (renderöity ääni poikkeaa mallista ilman alivuotoa); suoralla kellolla rajan tarkistus; yksikkötestit',
     muutokset: [
-      ["    if (this.clockKind === 'suora') return LATE_FRAMES;\n    const rate = this.context.sampleRate, fresh = this.fresh;\n",
-        "    if (this.clockKind === 'suora' || this.clockKind !== 'suora') return LATE_FRAMES;\n    const rate = this.context.sampleRate, fresh = this.fresh;\n"],
-      ["    if (this.clockKind === 'suora') return lead < LATE_FRAMES;\n", "    if (this.clockKind === 'suora' || this.clockKind !== 'suora') return lead < LATE_FRAMES;\n"],
+      ["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);\n",
+        "    if (LATE_FRAMES > 0) return LATE_FRAMES;\n"],
+      ["    if (this.clockKind === 'suora') return lead < this.lateLimit();\n", "    if (LATE_FRAMES > 0) return lead < LATE_FRAMES;\n"],
     ],
   },
   'M-L5.3-a': {
-    kuvaus: 'Mukautuva marginaali poistettu: SNAPSHOT_STEPS = 0 (raja vain 256 + kellon vanheneminen).',
+    kuvaus: 'Mukautuva marginaali poistettu: SNAPSHOT_STEPS = 0 (tilannekuvakellon raja vain 256 + kellon vanheneminen).',
     odotus: 'R1 (Firefox): hiljainen äänivirhe; yksikkötestit',
     muutokset: [['const SNAPSHOT_STEPS = 3;', 'const SNAPSHOT_STEPS = 0;']],
   },
@@ -121,21 +121,32 @@ const MUTATIONS = {
     ],
   },
   'M-L5.3-c': {
-    kuvaus: 'Ajastuksen jälkeinen tarkistus poistettu (kello ohitti palan alun start()-kutsujen aikana).',
-    odotus: 'yksikkötesti (kilpailu); R1 Chromium kuormitettuna harvoin (R1-tutkimus 1/54)',
-    muutokset: [['    if (frame < Math.ceil(after * rate) + RENDER_QUANTUM) {\n', '    if (frame < Math.ceil(after * rate) + RENDER_QUANTUM && after < 0) {\n']],
+    kuvaus: 'Raitakohtainen tarkistus poistettu: jatkopalan raidat käynnistetään, vaikka kello olisi edennyt kesken start()-kutsujen.',
+    odotus: 'r1-kilpailu (suora kello): myöhemmät raidat alkavat myöhässä, renderöity ääni ja raitojen kehys; yksikkötestit',
+    muutokset: [['    const stopped = this.startSources(sources, frame, span, offsetInSlot, fresh ? 0 : limit);\n',
+      '    const stopped = this.startSources(sources, frame, span, offsetInSlot, 0);\n']],
   },
   'M-L5.3-d': {
     kuvaus: 'Kellon lajin koe luokittelee kaikki kellot suoriksi.',
-    odotus: 'R1 (Firefox): kellon laji ristiriidassa testin mittauksen kanssa ja hiljainen äänivirhe',
-    muutokset: [["      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, 'koe');\n",
-      "      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('suora', this.now() - wall, 'koe');\n"]],
+    odotus: 'R1 (Firefox): kellon laji ristiriidassa testin mittauksen kanssa (ja hiljainen äänivirhe)',
+    muutokset: [["      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, null);\n",
+      "      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('suora', this.now() - wall, RENDER_QUANTUM);\n"]],
   },
   'M-L5.3-e': {
     kuvaus: 'Kellon lajin koe luokittelee kaikki kellot tilannekuviksi (varovainen raja kaikkialla).',
     odotus: 'R1 (Chromium, WebKit): kellon laji ristiriidassa testin mittauksen kanssa ja tarpeettomat alivuodot',
-    muutokset: [["      if (this.context.currentTime !== clock) { this.setClockKind('suora', elapsed, 'koe'); return; }\n",
-      "      if (this.context.currentTime !== clock) { this.setClockKind('tilannekuva', elapsed, 'koe'); return; }\n"]],
+    muutokset: [['    if (this.spinUntilChange(clock, wall, CLOCK_PROBE_MS) !== null) {\n', '    if (this.spinUntilChange(clock, wall, CLOCK_PROBE_MS) !== null && wall < 0) {\n']],
+  },
+  'M-L5.3-f': {
+    kuvaus: 'Mitattu renderöintipurske ohitetaan: suoran kellon raja kiinteä 256.',
+    odotus: 'R1 (suora kello): alivuodon raja ristiriidassa mitatun purskeen kanssa; r1-kilpailu: tarkistus ei käynnisty',
+    muutokset: [["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);\n",
+      "    if (this.clockKind === 'suora') return LATE_FRAMES;\n"]],
+  },
+  'M-L5.3-g': {
+    kuvaus: 'Kappaleen lopun lyhyen palan perää ei nollata (allaspaikan vanha data jää).',
+    odotus: 'R1 loppu ja loop (Firefox 44,1 kHz): palan viimeinen renderöity näyte poikkeaa; yksikkötesti',
+    muutokset: [['          if (length < target.length) target.copyToChannel(new Float32Array(Math.min(TAIL_ZERO_SAMPLES, target.length - length)), c, length);\n', '']],
   },
 };
 
