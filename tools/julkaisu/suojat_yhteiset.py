@@ -165,6 +165,58 @@ class Poikkeukset:
     def kayttamattomat(self):
         return [item['tunniste'] for item in self.kaikki if item['tunniste'] not in self.kaytetyt]
 
+    def luokittele(self, suunnat):
+        """Arvioi käyttämättömät poikkeukset ajon jälkeen (JS-AUD-02).
+
+        suunnat: lista (vanha, uusi) -funktiopareja, jotka palauttavat polun sha256:n tai Nonen; yksi pari
+        kutakin tässä ajossa tarkistettua vertailusuuntaa kohden.
+
+        Yhden suunnan ajossa vastakkaisen suunnan poikkeus (hyväksytty sisältö on vertailun vanhalla puolella)
+        ei ole aktiivinen: se raportoidaan huomiona eikä hylkää. Kaikki muut käyttämättömät poikkeukset
+        (väärä tiiviste, puuttuva polku, ei muutosta, ulkoinen osoite ilman viitettä) hylkäävät. Kun ajossa
+        tarkistetaan molemmat suunnat, jokaisen poikkeuksen on tultava käytetyksi jommassakummassa.
+        Palauttaa (virheet, huomiot).
+        """
+        virheet, huomiot = [], []
+        for item in self.kaikki:
+            tunniste = item['tunniste']
+            if tunniste in self.kaytetyt:
+                continue
+            if len(suunnat) == 1 and not item.get('ulkoinen') and _vastasuunta(item, *suunnat[0]):
+                huomiot.append({'laji': 'vastasuunnan-poikkeus', 'polku': item['polku'], 'poikkeus': tunniste,
+                                'selitys': f'poikkeus {tunniste} koskee vastakkaista suuntaa; ei aktiivinen tässä '
+                                           'vertailussa (tarkista molemmat suunnat yhdessä: --molemmat-suunnat)'})
+                continue
+            virheet.append({'laji': 'kayttamaton-poikkeus', 'polku': item['polku'], 'poikkeus': tunniste,
+                            'selitys': f'poikkeus {tunniste} ei vastannut yhtään havaintoa: '
+                                       f'{_syy(item, suunnat)}; poista tai päivitä se'})
+        return virheet, huomiot
+
+
+def _vastasuunta(item, vanha, uusi):
+    polku = item['polku']
+    if vanha(polku) != item['uusi_sha256']:
+        return False
+    return 'vanha_sha256' not in item or uusi(polku) == item['vanha_sha256']
+
+
+def _syy(item, suunnat):
+    if item.get('ulkoinen'):
+        return 'ulkoista osoitetta ei viitattu'
+    polku = item['polku']
+    osat = []
+    for vanha, uusi in suunnat:
+        a, b = vanha(polku), uusi(polku)
+        if a is None and b is None:
+            osat.append('polkua ei ole kummassakaan julkaisussa')
+        elif b != item['uusi_sha256']:
+            osat.append(f'uusi sisältö {str(b)[:12]} ≠ poikkeuksen {item["uusi_sha256"][:12]}')
+        elif 'vanha_sha256' in item and a != item['vanha_sha256']:
+            osat.append(f'vanha sisältö {str(a)[:12]} ≠ poikkeuksen {item["vanha_sha256"][:12]}')
+        else:
+            osat.append('sisältö vastaa, mutta poikkeusta ei tarvittu')
+    return '; '.join(osat)
+
 
 def tarkista_poikkeus(item):
     tuntemattomat = set(item) - POIKKEUS_AVAIMET
@@ -196,6 +248,8 @@ def tarkista_poikkeus(item):
         return 'L11-poikkeus vaatii vanha_sha256:n'
     if 'vanha_sha256' in item and not SHA256.match(str(item['vanha_sha256'])):
         return 'vanha_sha256 ei ole 64 heksamerkkiä'
+    if item.get('vanha_sha256') == item['uusi_sha256']:
+        return 'vanha_sha256 ja uusi_sha256 ovat samat: poikkeus ei hyväksy mitään muutosta'
     return None
 
 

@@ -2,13 +2,16 @@
 
 Tila: **toteutettu ja testattu, ei vielä CI:ssä.** Codex ottaa tarkistimet käyttöön integraatiovaiheessa
 erillisen CI-ehdotuksen mukaan. Haarasuojaukseen, Cloudflareen ja #233:n kohdehaaraan ei ole koskettu.
+Viimeistely korjasi pääkoordinaattorin löydökset JS-AUD-01–03 (kohdat 9 ja 10).
 
 | Tarkistin | Tiedosto | Suojaa |
 | --- | --- | --- |
 | L6 | `tools/julkaisu/tarkista-js-versiot.py` | uusi HTML ei lataa lämpimästä välimuistista vanhaa JavaScriptiä |
 | L11 | `tools/julkaisu/vertaa-mediamanifestit.py` | samassa URL:ssä ei julkaista muuttunutta ääntä, kuvaa tai PDF:ää |
 | L9 | `tools/julkaisu/tarkista-rc-kohde.py` | julkaisuehdokas ei päädy betaan eikä BETA-sivu poistu betasta |
+| portti | `tools/julkaisu/julkaisuportti.py` | L6 ja L11 yhdistetylle puulle; vertailu varmennettuun edelliseen tuotantoon; fail closed |
 | apu | `tools/julkaisu/kokoa-vertailuartefakti.py` | vertailuartefakti myös commitista, josta kokoaja puuttuu (H) |
+| tieto | `tools/julkaisu/edellinen-tuotanto.json` | edellisen tuotannon osoitin (lisätään omistajan päätöksellä, ks. kohta 9) |
 
 Kaikki käyttävät vain Pythonin vakiokirjastoa (Python ≥ 3.10) ja Gitiä. npm-paketteja ei tarvita.
 L6 ja L11 lukevat `kokoa-julkaisu.py`:n (#234) tuottaman julkaisualueen ja sen `julkaisu-manifesti.json`:n.
@@ -40,7 +43,7 @@ muokkaamalla testiä tai artefaktia käsin. Korjaa lähde ja kokoa uudelleen, ta
 ## 2. L6 – JavaScript-resurssien versiointi
 
 ```sh
-python3 tools/julkaisu/tarkista-js-versiot.py <artefakti> [--vertailu <edellinen artefakti|manifesti>] \
+python3 tools/julkaisu/tarkista-js-versiot.py <artefakti> [--vertailu <edellinen artefakti|manifesti>] [--molemmat-suunnat] \
     [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--css] [--tulos-json l6.json]
 ```
 
@@ -77,7 +80,8 @@ raportoidaan huomioina.
 
 ```sh
 python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha <artefakti|manifesti> --uusi <artefakti|manifesti> \
-    [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--hylkaa-poistot] [--tulos-json l11.json]
+    [--molemmat-suunnat] [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--hylkaa-poistot] \
+    [--tulos-json l11.json]
 ```
 
 Media: mp3, ogg, oga, opus, wav, aac, m4a, flac, svg, png, jpg, jpeg, webp, gif, avif, ico, mp4, webm ja pdf.
@@ -87,8 +91,9 @@ saman kokoinen muutettu MP3 hylätään. Uudet tiedostot ovat huomioita, ja pelk
 Poistuneet ovat varoituksia, ja `--hylkaa-poistot` tekee niistä virheitä.
 
 Korjaus on uusi URL (uusi tiedostonimi tai versioitu osoite) tai omistajan poikkeus. **Palautus on oma
-suuntansa**: aja myös `--vanha B --uusi A`. Poikkeus kiinnittää vanhan ja uuden tiivisteen, joten se ei kata
-vastakkaista suuntaa.
+suuntansa.** `--molemmat-suunnat` tarkistaa samalla ajolla julkaisun (vanha → uusi) ja palautuksen
+(uusi → vanha); julkaisuportti käyttää aina sitä. Poikkeus kiinnittää vanhan ja uuden tiivisteen, joten
+kumpikin suunta tarvitsee oman poikkeuksensa (kohta 5). `--hylkaa-poistot` koskee vain julkaisusuuntaa.
 
 ## 4. L9 – väärän RC-yhdistämisen suoja
 
@@ -140,43 +145,45 @@ päätöksellä erillisessä PR:ssä.
   `hyvaksyja` ja `hyvaksytty` (VVVV-KK-PP). L11 vaatii `vanha_sha256`:n ja `uusi_sha256`:n. L6 vaatii
   `uusi_sha256`:n ja hyväksyy `vanha_sha256`:n. Ulkoinen L6-osoite: `"ulkoinen": true` ilman tiivisteitä.
 - Tuntematon kenttä, puuttuva tieto tai toistuva tunniste keskeyttää (2).
-- Poikkeus koskee vain täsmälleen kirjattua polkua ja sisältöä. **Käyttämätön poikkeus hylkää (1)**, joten
-  vanhentunut poikkeus on poistettava.
-- Suositus omistajalle: lisää tiedosto CODEOWNERSiin, jotta poikkeus vaatii omistajan katselmoinnin. Tätä ei
-  ole tehty, koska kyse on haarasuojauksen muutoksesta.
+- `vanha_sha256` ja `uusi_sha256` eivät saa olla samat.
+- Poikkeus koskee vain täsmälleen kirjattua polkua, suuntaa ja sisältöä (JS-AUD-02):
+
+| Tilanne ajossa | Tulos |
+| --- | --- |
+| poikkeus hyväksyy havaitun muutoksen | käytetty |
+| yhden suunnan ajo, poikkeuksen hyväksymä sisältö on vertailun vanhalla puolella (vastakkainen suunta) | huomio `vastasuunnan-poikkeus`, ei aktiivinen, ei hylkää |
+| `--molemmat-suunnat`: poikkeus ei tullut käytetyksi kummassakaan suunnassa | virhe `kayttamaton-poikkeus` |
+| väärä tiiviste, polku puuttuu, sisältö ei muuttunut tai ulkoiseen osoitteeseen ei viitata | virhe `kayttamaton-poikkeus` (syy raportissa) |
+
+  Siksi A → B- ja B → A-poikkeus voivat olla samassa tiedostossa. Yksittäinen julkaisu- tai palautusajo
+  hyväksyy vain oman suuntansa, ja julkaisuportin yhteinen ajo vaatii molempien tulevan käytetyiksi.
+  Väärän suunnan tai väärän tiivisteen poikkeus ei koskaan hyväksy muutosta.
+- Poikkeukset luetaan ehdokkaan puusta, koska ne kuuluvat samaan hyväksyttävään muutokseen. Portti listaa
+  uudet ja muuttuneet poikkeukset sekä suojattujen tiedostojen muutokset omistajan katselmointia varten.
+  Omistajan hyväksynnän varmistaa CODEOWNERS ja haarasuojauksen code owner -katselmointi (kohta 10).
 
 ## 6. Vertailuartefaktit sekä A- ja B-julkaisut
 
-Vertailun on oltava julkaisu, jonka tiedostot voivat olla käyttäjän välimuistissa: edellinen tuotanto.
-Kun A on tuotannossa, sen `julkaisu-manifesti.json` on saatavilla tuotannosta. Ennen sitä H kootaan
-A:n rajauksella:
+Julkaisua verrataan siihen, mikä voi olla käyttäjän välimuistissa, eli **edelliseen tuotantoon**. Pelkkä
+beta-haarojen keskinäinen vertailu ei riitä tuotantoportiksi. Julkaisuportti (kohta 9) tekee tämän
+automaattisesti `edellinen-tuotanto.json`-osoittimen perusteella. Käsiajossa sama tehdään näin:
 
 ```sh
-git show <A-commit>:tools/julkaisu/julkaisualue.json > /tmp/A-julkaisualue.json
+# H = main ennen A:ta, A:n rajauksella (toistettava: sama manifestin SHA-256 joka kerta)
 python3 tools/julkaisu/kokoa-vertailuartefakti.py <H-commit> --profiili tuotanto --tulos /tmp/mk-H \
-    --asetus /tmp/A-julkaisualue.json
+    --asetus-commit <A-commit>
 python3 tools/julkaisu/kokoa-julkaisu.py --revision <A-commit> --profiili tuotanto --tulos /tmp/mk-A
+# A (H -> A) ja palautus A -> H yhdellä ajolla:
+python3 tools/julkaisu/tarkista-js-versiot.py /tmp/mk-A --vertailu /tmp/mk-H --molemmat-suunnat
+python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-H --uusi /tmp/mk-A --molemmat-suunnat
+# B (A -> B) ja palautus B -> A:
+python3 tools/julkaisu/tarkista-js-versiot.py /tmp/mk-B --vertailu /tmp/mk-A --molemmat-suunnat --poikkeukset <tiedosto>
+python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-A --uusi /tmp/mk-B --molemmat-suunnat --poikkeukset <tiedosto>
 ```
 
-**A (H → A):**
-
-```sh
-python3 tools/julkaisu/tarkista-js-versiot.py /tmp/mk-A --vertailu /tmp/mk-H
-python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-H --uusi /tmp/mk-A
-python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-A --uusi /tmp/mk-H   # palautus
-```
-
-**B (A → B) ja palautus B → A:**
-
-```sh
-python3 tools/julkaisu/tarkista-js-versiot.py /tmp/mk-B --vertailu /tmp/mk-A
-python3 tools/julkaisu/tarkista-js-versiot.py /tmp/mk-A --vertailu /tmp/mk-B
-python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-A --uusi /tmp/mk-B --poikkeukset <tiedosto>
-python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha /tmp/mk-B --uusi /tmp/mk-A --poikkeukset <tiedosto>
-```
-
-`kokoa-vertailuartefakti.py` ei muuta työpuuta, haaroja eikä etärepoa. Sen apucommit jää viittaamattomaksi
-Git-objektiksi, ja manifestin `commit`-kenttä on apucommit. Työkalu tulostaa alkuperäisen commitin ja puun.
+`kokoa-vertailuartefakti.py` ei muuta työpuuta, haaroja eikä etärepoa. Sen apucommit muodostetaan kiinteillä
+tekijä- ja aikatiedoilla, joten sama lähde ja rajaus tuottavat aina saman manifestin. Apucommit jää
+viittaamattomaksi Git-objektiksi.
 
 ## 7. Testit ja negatiiviset kontrollit
 
@@ -196,6 +203,14 @@ Jokaisella hylkäyssäännöllä on testi, joka rikkoo syötteen ja vaatii hylk�
 - L9: simuloidut `pull_request`- ja `push`-tapahtumat väliaikaisessa Git-repossa, mukaan lukien
   `release/*` → beta, uudelleennimetty RC, main → beta RC:n jälkeen, BETA-sivun uudelleennimeys, ohitukset,
   sallitut tapaukset ja keskeytykset.
+- Suuntakohtaiset poikkeukset (JS-AUD-02): molemmat suunnat samassa tiedostossa, vain julkaisusuunta,
+  väärä suunta, väärä tiiviste, vanhentunut ja tarpeeton poikkeus sekä L6:n molemmat suunnat.
+- Julkaisuportti (JS-AUD-01 ja JS-AUD-03): puuttuva tai epäonnistunut vertailu keskeyttää, käyttöönottokoe
+  ei ole hyväksyntä, hylätyn ehdokkaan muut vaiheet eivät näytä hyväksytyiltä, yhdistetty puu eikä PR:n
+  HEAD, ristiriita, odotettu puu, push-tila, luettelon heikennys, BETA-sivu tuotannossa, tuotantovertailu
+  varmennettuun tuotantoon eikä haaraan, osoitin kohdehaarasta eikä muutoksesta, puuttuva tai väärä osoitin,
+  elävän tuotannon manifesti sekä ehdokkaan poikkeukset ja virheellinen poikkeustiedosto.
+- CI-työnkulun rakennetarkistus: `tests/julkaisusuojat-ci-225.py` (tulee CI-ehdotuksen mukana).
 
 ## 8. Rajoitukset
 
@@ -207,3 +222,81 @@ Jokaisella hylkäyssäännöllä on testi, joka rikkoo syötteen ja vaatii hylk�
 - L9 tunnistaa tuotantoon rajatun RC:n haaranimestä, tunnisteesta, release-kärjistä ja merge-viesteistä.
   Poistettu release-haara, jonka historia tuodaan ilman merge-viestiä, jää huomaamatta. R4 kattaa silti
   BETA-sivun poiston.
+- Julkaisuportti tarkistaa PR:n ja kohdehaaran yhdistetyn puun tapahtumahetkellä. Jos kohdehaara etenee
+  ennen yhdistämistä, lopullinen puu voi poiketa. Push-ajo tarkistaa todellisen yhdistetyn puun jälkikäteen,
+  mutta se ei estä Pagesin automaattista julkaisua (kohta 10).
+
+## 9. Julkaisuportti (JS-AUD-01, yhdistetty puu, tuotantovertailu)
+
+```sh
+python3 tools/julkaisu/julkaisuportti.py --kohde beta|main --perusta <base.sha> --muutos <head.sha> \
+    [--push] [--odotettu-puu <puu>] [--elava-url https://tuotanto] [--tulos-json portti.json] \
+    [--yhteenveto-md "$GITHUB_STEP_SUMMARY"]
+```
+
+Vaiheet, joista jokaisen on oltava ajettu ja hyväksytty:
+
+| Vaihe | Sisältö | Epäonnistuminen |
+| --- | --- | --- |
+| `ehdokas` | PR:n ja kohdehaaran yhdistetty puu `git merge-tree --write-tree` (ei PR:n HEAD); push-tilassa pushattu commit; `--odotettu-puu` vaatii täsmälleen hyväksytyn puun | ristiriita tai ei-eteenpäin-kelaus 2; väärä puu 1 |
+| `julkaisualue` | ehdokkaan `vain_esikatselu` ei saa heikentyä kohdehaaraan nähden; suojattujen tiedostojen muutokset ja uudet poikkeukset raportoidaan | heikennys 1; kohdehaaran määrittely puuttuu 2 |
+| `kokoaja` | ehdokas kootaan luotetulla kokoajalla (beta: esikatselu, main: tuotanto); tuotantoartefaktissa ei saa olla `otelautaopas-beta.html`:ää | 1, ja muut vaiheet merkitään hylätyiksi |
+| `vertailu` | beta: kohdehaaran artefakti. main: `edellinen-tuotanto.json` luetaan **kohdehaarasta**, artefakti kootaan uudelleen ja manifestin SHA-256 täsmätään; `--elava-url` vertaa lisäksi tuotannon `julkaisu-manifesti.json`:iin | 2 (ei ohitusta) |
+| `L6`, `L11` | molemmat suunnat ehdokkaan poikkeustiedostolla | tarkistimen exit; ristiriitainen tai puuttuva raportti 2 |
+
+Ajamatta jäänyt vaihe ei koskaan näytä hyväksynnältä: puuttuva syöte on KESKEYTYI, hylätyn ehdokkaan
+seurauksena ajamatta jäänyt vaihe on HYLÄTTY. Exit 0 vain, kun kaikki kuusi vaihetta ovat HYVÄKSYTTY.
+
+**Ensimmäinen käyttöönotto** erotetaan portista: `--kayttoonotto` on vain erillisen, ei-vaaditun
+käyttöönottotyönkulun koe. Siinä puuttuva vertailu tai kohdehaaran määrittely ei keskeytä, mutta tulos on aina
+`KÄYTTÖÖNOTTOKOE – EI JULKAISUHYVÄKSYNTÄ`. Varsinainen portti ei koskaan siirry tähän tilaan itsestään.
+
+**Edellisen tuotannon osoitin** `tools/julkaisu/edellinen-tuotanto.json` (mainissa, CODEOWNERS):
+
+```json
+{
+ "versio": 1,
+ "kuvaus": "Tuotannossa nyt: main 68b8a772 (H) A:n rajauksella",
+ "lahdecommit": "<40 merkin SHA>",
+ "asetus_commit": "<40 merkin SHA tai null; rajaus, jos lähdecommitissa ei ole julkaisualue.json:ia>",
+ "profiili": "tuotanto",
+ "manifesti_sha256": "<kokoa-vertailuartefakti.py:n tuottaman manifestin SHA-256>",
+ "hyvaksyja": "<omistaja>",
+ "hyvaksytty": "VVVV-KK-PP"
+}
+```
+
+Osoitin päivitetään omana PR:nään vasta, kun uusi julkaisu on todennetusti tuotannossa. Sen jälkeen
+vanhentuneet poikkeukset poistetaan erillisessä PR:ssä, koska ne eivät enää vastaa vertailua. Ilman osoitinta
+mainin portti keskeytyy. Tämä on tarkoituksellista, koska edellistä tuotantoa ei silloin voi varmentaa.
+
+## 10. CI:n luotettavuus ja ohitusmahdollisuudet (JS-AUD-03)
+
+| PR muuttaa | Riski `pull_request`-työnkulussa | Suojaus |
+| --- | --- | --- |
+| julkaisusuojat-työnkulkua | PR:n työnkulkutiedosto ajetaan, joten se voi ohittaa vaiheet ja säilyttää tarkistuksen nimen | portti ajetaan `pull_request_target`-tapahtumassa, jolloin työnkulku tulee kohdehaarasta; CODEOWNERS |
+| tarkistimia | PR:n tarkistin voisi hyväksyä kaiken | työkalut ajetaan kohdehaaran checkoutista; PR luetaan vain Git-objekteina |
+| poikkeustiedostoa | PR voi hyväksyä oman muutoksensa | poikkeukset kiinnitetty tiivisteisiin ja suuntaan; portti listaa uudet poikkeukset; CODEOWNERS ja code owner -katselmointi |
+| julkaisualueen määrittelyä | BETA-sivu tai muu esikatselusisältö tuotantoon | luettelon heikennys hylätään; tuotantoartefaktin BETA-sivu hylätään; L9:n R4; CODEOWNERS |
+| edellisen tuotannon osoitinta | vertailu omaan muutokseen | osoitin luetaan aina kohdehaarasta; manifestin tiiviste varmennetaan koonnilla |
+
+`pull_request_target` on turvallinen vain, koska työnkulku ei suorita PR:n koodia:
+
+- `permissions: contents: read`, ei salaisuuksia, `persist-credentials: false`.
+- checkout on kohdehaaran SHA, ja PR:n commit haetaan vain dataksi (`git fetch refs/pull/N/head`).
+- kokoaja lukee Git-objekteja eikä suorita niitä.
+- ei npm-asennuksia, build-skriptejä, testejä eikä PR:n `.github`-tiedostoja.
+
+Rakennetarkistus `tests/julkaisusuojat-ci-225.py` estää näiden ehtojen heikentymisen.
+
+**Jäännösriskit ja omistajan päätökset:**
+
+- CODEOWNERS ehdotetaan erillisenä patchina. Se estää vasta, kun haarasuojauksessa on päällä
+  "Require review from Code Owners". Tätä ei muutettu.
+- Tarkistukset estävät yhdistämisen vasta, kun ne ovat pakollisia (required status checks).
+- `pull_request_target` ajaa kohdehaaran työnkulun, joten ensimmäinen PR, joka tuo portin, ei saa porttiajoa.
+  Käyttöönottotyönkulku näyttää kokeen tuloksen, mutta ei hyväksyntää.
+- "Require branches to be up to date before merging" tai merge queue takaa, että tarkistettu yhdistetty puu
+  on sama kuin lopullinen.
+- Pages julkaisee pushista. Push-ajon portti on vain hälytys, joten tuotantojulkaisun pysäyttäminen
+  portin hylkäykseen on Cloudflare-päätös.

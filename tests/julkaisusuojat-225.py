@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 TOOLS = REPO / 'tools' / 'julkaisu'
 L6 = TOOLS / 'tarkista-js-versiot.py'
 L9 = TOOLS / 'tarkista-rc-kohde.py'
+PORTTI = TOOLS / 'julkaisuportti.py'
 L11 = TOOLS / 'vertaa-mediamanifestit.py'
 VERTAILU = TOOLS / 'kokoa-vertailuartefakti.py'
 
@@ -423,7 +424,8 @@ class L11Tarkistin(Temp):
         self.assertEqual(report['poikkeukset_kaytetty'], ['PDF-1'])
         code, report, _ = run(L11, '--vanha', new, '--uusi', old, '--poikkeukset', allow)
         self.assertEqual(code, 1, 'palautussuunta vaatii oman poikkeuksen')
-        self.assertEqual(kinds(report), ['kayttamaton-poikkeus', 'sama-url-muuttunut'])
+        self.assertEqual(kinds(report), ['sama-url-muuttunut'])
+        self.assertIn('vastasuunnan-poikkeus', kinds(report, 'huomiot'))
         other = self.exceptions([{**item, 'vanha_sha256': sha(b'muu')}], 'muu.json')
         code, report, _ = run(L11, '--vanha', old, '--uusi', new, '--poikkeukset', other)
         self.assertEqual(code, 1)
@@ -677,6 +679,335 @@ class Vertailuartefakti(Temp):
         manifest = json.loads((self.path('h') / 'julkaisu-manifesti.json').read_text())
         self.assertEqual(sorted(manifest['tiedostot']), ['assets/a.js', 'index.html'])
         self.assertEqual(git(repo, 'status', '--porcelain'), '')
+
+
+# --- JS-AUD-02: suuntakohtaiset poikkeukset ------------------------------------------------------------
+
+PDF_A = b'%PDF-1.7 painos A'
+PDF_B = b'%PDF-1.7 painos B, uusi sisalto'
+
+
+def pdf_item(tunniste, old, new, **extra):
+    return {'tunniste': tunniste, 'tarkistin': 'L11', 'polku': 'pdf/opas.pdf', 'vanha_sha256': sha(old),
+            'uusi_sha256': sha(new), 'syy': 'PDF julkaistaan samaan osoitteeseen, omistajan päätös.',
+            'hyvaksyja': 'omistaja', 'hyvaksytty': '2026-12-06', **extra}
+
+
+class Poikkeussuunnat(Temp):
+    def setUp(self):
+        super().setUp()
+        self.a = write_artifact(self.path('A'), {**MEDIA, 'pdf/opas.pdf': PDF_A})
+        self.b = write_artifact(self.path('B'), {**MEDIA, 'pdf/opas.pdf': PDF_B})
+
+    def l11(self, old, new, items, *extra):
+        return run(L11, '--vanha', old, '--uusi', new, '--poikkeukset', self.exceptions(items, f'p{len(os.listdir(self.tmp))}.json'),
+                   *extra)
+
+    def test_molemmat_suunnat_samassa_tiedostossa(self):
+        items = [pdf_item('A-B', PDF_A, PDF_B), pdf_item('B-A', PDF_B, PDF_A)]
+        code, report, _ = self.l11(self.a, self.b, items)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report['poikkeukset_kaytetty'], ['A-B'])
+        self.assertIn('vastasuunnan-poikkeus', kinds(report, 'huomiot'))
+        code, report, _ = self.l11(self.b, self.a, items)
+        self.assertEqual((code, report['poikkeukset_kaytetty']), (0, ['B-A']))
+        code, report, _ = self.l11(self.a, self.b, items, '--molemmat-suunnat')
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report['poikkeukset_kaytetty'], ['A-B', 'B-A'])
+        self.assertEqual(report['suunnat'], ['julkaisu', 'palautus'])
+        self.assertNotIn('vastasuunnan-poikkeus', kinds(report, 'huomiot'))
+
+    def test_vain_julkaisusuunta_hylkaa_palautuksen(self):
+        code, report, _ = self.l11(self.a, self.b, [pdf_item('A-B', PDF_A, PDF_B)])
+        self.assertEqual(code, 0)
+        code, report, _ = self.l11(self.a, self.b, [pdf_item('A-B', PDF_A, PDF_B)], '--molemmat-suunnat')
+        self.assertEqual(code, 1)
+        self.assertEqual([(v['laji'], v['suunta']) for v in report['virheet']], [('sama-url-muuttunut', 'palautus')])
+
+    def test_vaaran_suunnan_poikkeus_ei_hyvaksy(self):
+        code, report, _ = self.l11(self.a, self.b, [pdf_item('B-A', PDF_B, PDF_A)])
+        self.assertEqual(code, 1)
+        self.assertEqual(kinds(report), ['sama-url-muuttunut'])
+
+    def test_vaara_tiiviste_ei_hyvaksy_ja_hylkaa_poikkeuksen(self):
+        for items in ([pdf_item('X', PDF_A, b'jokin muu')], [pdf_item('X', b'jokin muu', PDF_B)]):
+            for extra in ((), ('--molemmat-suunnat',)):
+                with self.subTest(items=items[0]['uusi_sha256'][:6], extra=extra):
+                    code, report, _ = self.l11(self.a, self.b, items, *extra)
+                    self.assertEqual(code, 1)
+                    self.assertEqual(kinds(report), ['kayttamaton-poikkeus', 'sama-url-muuttunut'])
+
+    def test_vanhentunut_ja_tarpeeton_hylataan_kaikissa_tiloissa(self):
+        stale = pdf_item('VANHA', b'H-painos', PDF_A)
+        items = [pdf_item('A-B', PDF_A, PDF_B), pdf_item('B-A', PDF_B, PDF_A), stale]
+        for extra in ((), ('--molemmat-suunnat',)):
+            with self.subTest(extra=extra):
+                code, report, _ = self.l11(self.a, self.b, items, *extra)
+                self.assertEqual(code, 1)
+                self.assertEqual([v['poikkeus'] for v in report['virheet']], ['VANHA'])
+        same = write_artifact(self.path('A2'), {**MEDIA, 'pdf/opas.pdf': PDF_A})
+        code, report, _ = self.l11(self.a, same, [pdf_item('A-B', PDF_A, PDF_B)], '--molemmat-suunnat')
+        self.assertEqual((code, kinds(report)), (1, ['kayttamaton-poikkeus']), 'muuttumaton PDF ei tarvitse poikkeusta')
+
+    def test_vanha_ja_uusi_samat_keskeyttaa(self):
+        code, report, _ = self.l11(self.a, self.b, [pdf_item('SAMA', PDF_A, PDF_A)])
+        self.assertEqual(code, 2)
+
+    def test_l6_molemmat_suunnat(self):
+        old_js, new_js = b'export const a = 1;\n', b'export const a = 2;\n'
+        page = '<script src="assets/a.js"></script>'
+        ref = write_artifact(self.path('l6a'), {'index.html': page, 'assets/a.js': old_js})
+        new = write_artifact(self.path('l6b'), {'index.html': page, 'assets/a.js': new_js})
+        item = lambda t, o, n: {'tunniste': t, 'tarkistin': 'L6', 'polku': 'assets/a.js', 'vanha_sha256': sha(o),
+                                'uusi_sha256': sha(n), 'syy': 'Testi: versioimaton muutos hyväksytty.', 'hyvaksyja': 'o',
+                                'hyvaksytty': '2026-12-06'}
+        both = self.exceptions([item('J', old_js, new_js), item('P', new_js, old_js)], 'l6.json')
+        code, report, _ = run(L6, new, '--vertailu', ref, '--poikkeukset', both)
+        self.assertEqual((code, report['poikkeukset_kaytetty']), (0, ['J']))
+        code, report, _ = run(L6, new, '--vertailu', ref, '--poikkeukset', both, '--molemmat-suunnat')
+        self.assertEqual((code, report['poikkeukset_kaytetty']), (0, ['J', 'P']), report)
+        one = self.exceptions([item('J', old_js, new_js)], 'l6b.json')
+        code, report, _ = run(L6, new, '--vertailu', ref, '--poikkeukset', one, '--molemmat-suunnat')
+        self.assertEqual(code, 1)
+        self.assertEqual([(v['laji'], v['suunta']) for v in report['virheet']], [('versioimaton-muuttunut', 'palautus')])
+        code, report, _ = run(L6, new, '--vertailu', ref / 'julkaisu-manifesti.json', '--molemmat-suunnat')
+        self.assertEqual(code, 2)
+
+
+# --- JS-AUD-01 ja JS-AUD-03: julkaisuportti ------------------------------------------------------------
+
+PORTIN_TYOKALUT = ('kokoa-julkaisu.py', 'kokoa-vertailuartefakti.py', 'suojat_yhteiset.py', 'tarkista-js-versiot.py',
+                   'vertaa-mediamanifestit.py', 'julkaisuportti.py')
+JS1, JS2 = b'export const versio = 1;\n', b'export const versio = 2;\n'
+MP3_1, MP3_2 = b'ID3 ensimmainen', b'ID3 toinen ver'
+
+
+def julkaisualue(preview=('otelautaopas-beta.html',), extra=()):
+    return json.dumps({'versio': 1, 'juuritiedostot': ['index.html', *extra], 'lisenssit': [],
+                       'vain_esikatselu': list(preview)})
+
+
+def index(js):
+    return f'<!doctype html><script src="assets/a.js?v={v(js)}"></script><audio src="assets/audio/x.mp3"></audio>'
+
+
+class PorttiRepo:
+    """Väliaikainen repo, jossa on portin työkalut ja pieni julkaisualue."""
+
+    def __init__(self, root, config=None):
+        self.root = Path(root)
+        self.root.mkdir()
+        git(self.root, 'init', '-q', '-b', 'beta')
+        git(self.root, 'config', 'user.name', 't')
+        git(self.root, 'config', 'user.email', 't@t')
+        files = {'index.html': index(JS1), 'assets/a.js': JS1, 'assets/audio/x.mp3': MP3_1,
+                 'otelautaopas-beta.html': '<h1>Otelautaopas BETA</h1>'}
+        if config is not False:
+            files['tools/julkaisu/julkaisualue.json'] = config or julkaisualue()
+        for name in PORTIN_TYOKALUT:
+            files[f'tools/julkaisu/{name}'] = (TOOLS / name).read_bytes()
+        self.base = self.commit(None, files)
+
+    def commit(self, parent, files=None, remove=(), message='muutos'):
+        if parent:
+            git(self.root, 'checkout', '-q', '--detach', parent)
+        for path in remove:
+            git(self.root, 'rm', '-q', path)
+        for path, data in (files or {}).items():
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data if isinstance(data, bytes) else data.encode())
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '--allow-empty', '-m', message)
+        return git(self.root, 'rev-parse', 'HEAD')
+
+    def gate(self, kohde, perusta, muutos, *extra, work=None):
+        args = ['--kohde', kohde, '--perusta', perusta, '--muutos', muutos, *extra]
+        if work:
+            args += ['--tyohakemisto', work]
+        code, report, err = run(self.root / 'tools/julkaisu/julkaisuportti.py', *args, cwd=self.root)
+        assert report is not None, err
+        return code, report
+
+    def pointer(self, source, base, manifest_sha=None, asetus=None):
+        out = self.root.parent / f'tuotanto-{source[:8]}'
+        cmd = [sys.executable, str(self.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), source, '--profiili',
+               'tuotanto', '--tulos', str(out)]
+        subprocess.run(cmd, cwd=self.root, check=True, capture_output=True)
+        digest = manifest_sha or sha((out / 'julkaisu-manifesti.json').read_bytes())
+        shutil.rmtree(out)
+        data = {'versio': 1, 'lahdecommit': source, 'asetus_commit': asetus, 'profiili': 'tuotanto',
+                'manifesti_sha256': digest, 'hyvaksyja': 'omistaja', 'hyvaksytty': '2026-12-06'}
+        return self.commit(base, {'tools/julkaisu/edellinen-tuotanto.json': json.dumps(data)}, message='osoitin'), digest
+
+
+def stages(report):
+    return {name: item['tulos'] for name, item in report['vaiheet'].items()}
+
+
+class Julkaisuportti(Temp):
+    def setUp(self):
+        super().setUp()
+        self.r = PorttiRepo(self.path('repo'))
+
+    def test_ehja_muutos_hyvaksytaan_ja_kaikki_vaiheet_ajetaan(self):
+        head = self.r.commit(self.r.base, {'assets/b.js': b'export const b = 1;', 'index.html':
+                                            index(JS1) + f'<script src="assets/b.js?v={v(b"export const b = 1;")}"></script>'})
+        code, report = self.r.gate('beta', self.r.base, head)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(set(stages(report).values()), {'HYVÄKSYTTY'})
+        self.assertEqual(sorted(stages(report)), sorted(['ehdokas', 'julkaisualue', 'kokoaja', 'vertailu', 'L6', 'L11']))
+        self.assertEqual(report['vaiheet']['L11']['suunnat'], ['julkaisu', 'palautus'])
+        tree = git(self.r.root, 'merge-tree', '--write-tree', self.r.base, head).split()[0]
+        self.assertEqual(report['ehdokas']['puu'], tree)
+
+    def test_yhdistetty_puu_eika_pelkka_pr_head(self):
+        moved = self.r.commit(self.r.base, {'assets/a.js': JS2, 'index.html': index(JS2)}, message='beta etenee')
+        pr = self.r.commit(self.r.base, {'book/osa-1.html': f'<script src="../assets/a.js?v={v(JS1)}"></script>'})
+        code, report = self.r.gate('beta', self.r.base, pr, '--push')
+        self.assertEqual(code, 0, 'PR:n HEAD yksinään on ehjä')
+        code, report = self.r.gate('beta', moved, pr)
+        self.assertEqual(code, 1, report)
+        self.assertEqual(stages(report)['L6'], 'HYLÄTTY')
+        self.assertTrue(any('book/osa-1.html' in str(v) for v in report['vaiheet']['L6']['virheet']))
+
+    def test_ristiriita_keskeyttaa(self):
+        one = self.r.commit(self.r.base, {'index.html': index(JS1) + '<p>yksi</p>'})
+        two = self.r.commit(self.r.base, {'index.html': index(JS1) + '<p>kaksi</p>'})
+        code, report = self.r.gate('beta', one, two)
+        self.assertEqual((code, report['tulos']), (2, 'KESKEYTYI'))
+        self.assertIn('ristiriit', report['syy'])
+
+    def test_puuttuva_vertailu_keskeyttaa_fail_closed(self):
+        old = PorttiRepo(self.path('vanha'), config=False)
+        head = old.commit(old.base, {'tools/julkaisu/julkaisualue.json': julkaisualue()})
+        code, report = old.gate('beta', old.base, head)
+        self.assertEqual((code, report['tulos']), (2, 'KESKEYTYI'), report)
+        self.assertNotEqual(stages(report)['L11'], 'HYVÄKSYTTY')
+        # Vertailun kokoaminen epäonnistuu (luettelematon juurisivu kohdehaarassa).
+        broken = self.r.commit(self.r.base, {'luettelematon.html': '<p>x</p>'})
+        fixed = self.r.commit(broken, remove=['luettelematon.html'])
+        code, report = self.r.gate('beta', broken, fixed)
+        self.assertEqual((code, report['tulos']), (2, 'KESKEYTYI'), 'kohdehaaran koonti epäonnistuu -> keskeytys')
+        self.assertIn('vertailuartefaktia ei voitu koota', report['syy'])
+        self.assertEqual(stages(report)['L11'], 'KESKEYTYI')
+
+    def test_kayttoonotto_ei_ole_koskaan_hyvaksynta(self):
+        old = PorttiRepo(self.path('vanha'), config=False)
+        head = old.commit(old.base, {'tools/julkaisu/julkaisualue.json': julkaisualue()})
+        code, report = old.gate('beta', old.base, head, '--kayttoonotto')
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report['tulos'], 'KÄYTTÖÖNOTTOKOE – EI JULKAISUHYVÄKSYNTÄ')
+        self.assertIn('ei ajettu', report['vaiheet']['L11']['selitys'])
+        code, report = self.r.gate('beta', self.r.base, self.r.commit(self.r.base, {'x.html': 'x'}), '--kayttoonotto')
+        self.assertEqual(code, 1)
+        self.assertNotEqual(report['tulos'], 'HYVÄKSYTTY')
+
+    def test_hylatty_ehdokas_ei_nayta_muita_hyvaksytyilta(self):
+        head = self.r.commit(self.r.base, {'luettelematon.html': '<p>x</p>'})
+        code, report = self.r.gate('beta', self.r.base, head)
+        self.assertEqual(code, 1)
+        self.assertEqual({k: v for k, v in stages(report).items() if k in ('vertailu', 'L6', 'L11')},
+                         {'vertailu': 'HYLÄTTY', 'L6': 'HYLÄTTY', 'L11': 'HYLÄTTY'})
+
+    def test_luettelon_heikennys_ja_beta_sivu_tuotannossa(self):
+        weak = self.r.commit(self.r.base, {'tools/julkaisu/julkaisualue.json': julkaisualue(preview=(),
+                                                                                           extra=('otelautaopas-beta.html',))})
+        code, report = self.r.gate('beta', self.r.base, weak)
+        self.assertEqual((code, stages(report)['julkaisualue']), (1, 'HYLÄTTY'))
+        self.assertIn('tools/julkaisu/julkaisualue.json', report['suojatut_muutokset'])
+        main = self.r.commit(self.r.base, {'tools/julkaisu/julkaisualue.json': julkaisualue(preview=())},
+                             remove=['otelautaopas-beta.html'])
+        perusta, _ = self.r.pointer(main, main)
+        code, report = self.r.gate('main', perusta, self.r.commit(perusta, {
+            'otelautaopas-beta.html': '<h1>Otelautaopas BETA</h1>',
+            'tools/julkaisu/julkaisualue.json': julkaisualue(preview=(), extra=('otelautaopas-beta.html',))}))
+        self.assertEqual((code, stages(report)['kokoaja']), (1, 'HYLÄTTY'), report)
+
+    def main_repo(self):
+        """main: tuotanto M0 (MP3_1) ja julkaisematon muutos M1 (MP3_2), osoitin -> M0."""
+        m0 = self.r.commit(self.r.base, {'tools/julkaisu/julkaisualue.json': julkaisualue(preview=())},
+                           remove=['otelautaopas-beta.html'])
+        m1 = self.r.commit(m0, {'assets/audio/x.mp3': MP3_2}, message='julkaisematon muutos mainissa')
+        perusta, digest = self.r.pointer(m0, m1)
+        return m0, m1, perusta, digest
+
+    def test_tuotanto_vertaa_varmennettuun_tuotantoon_eika_haaraan(self):
+        m0, m1, perusta, digest = self.main_repo()
+        head = self.r.commit(perusta, {'assets/b.js': b'1'})
+        code, report = self.r.gate('beta', perusta, head)
+        self.assertEqual(code, 0, 'pelkkä haarojen vertailu ei näe muutosta')
+        code, report = self.r.gate('main', perusta, head)
+        self.assertEqual(code, 1, report)
+        self.assertEqual(stages(report)['L11'], 'HYLÄTTY')
+        self.assertEqual(report['edellinen_tuotanto']['manifesti_sha256'], digest)
+        self.assertTrue(all('x.mp3' in v for v in report['vaiheet']['L11']['virheet']))
+
+    def test_osoitin_luetaan_kohdehaarasta_eika_muutoksesta(self):
+        m0, m1, perusta, _ = self.main_repo()
+        bypass, _ = self.r.pointer(m1, perusta)
+        code, report = self.r.gate('main', perusta, bypass)
+        self.assertEqual(code, 1, report)
+        self.assertEqual(report['edellinen_tuotanto']['lahdecommit'], m0)
+        self.assertIn('tools/julkaisu/edellinen-tuotanto.json', report['suojatut_muutokset'])
+
+    def test_osoitin_puuttuu_tai_ei_tasmaa(self):
+        m0, m1, perusta, _ = self.main_repo()
+        code, report = self.r.gate('main', m1, self.r.commit(m1, {'assets/b.js': b'1'}))
+        self.assertEqual((code, report['tulos']), (2, 'KESKEYTYI'))
+        self.assertIn('edellinen-tuotanto.json', report['syy'])
+        bad, _ = self.r.pointer(m0, m1, manifest_sha='0' * 64)
+        code, report = self.r.gate('main', bad, self.r.commit(bad, {'assets/b.js': b'1'}))
+        self.assertEqual(code, 2)
+        self.assertIn('≠ osoittimen', report['syy'])
+
+    def test_elava_tuotanto(self):
+        import http.server
+        import threading
+        m0, m1, perusta, digest = self.main_repo()
+        head = self.r.commit(perusta, {'assets/audio/x.mp3': MP3_1})
+        site = self.path('tuotanto-palvelin')
+        subprocess.run([sys.executable, str(self.r.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), m0, '--profiili',
+                        'tuotanto', '--tulos', str(site)], cwd=self.r.root, check=True, capture_output=True)
+        handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(site), **k)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        url = f'http://127.0.0.1:{server.server_address[1]}'
+        code, report = self.r.gate('main', perusta, head, '--elava-url', url)
+        self.assertEqual(code, 0, report)
+        self.assertIn('täsmää', report['edellinen_tuotanto']['elava_tuotanto'])
+        (site / 'julkaisu-manifesti.json').write_text('{"muu": 1}')
+        code, report = self.r.gate('main', perusta, head, '--elava-url', url)
+        self.assertEqual(code, 2)
+        code, report = self.r.gate('main', perusta, head, '--elava-url', 'http://127.0.0.1:9')
+        self.assertEqual(code, 2)
+
+    def test_poikkeukset_ehdokkaasta_ja_virheellinen_tiedosto(self):
+        good = {'versio': 1, 'poikkeukset': [{'tunniste': 'U-1', 'tarkistin': 'L6', 'polku': 'https://cdn.example.com/x.js',
+                                              'ulkoinen': True, 'syy': 'Testi: ulkoinen skripti hyväksytty.',
+                                              'hyvaksyja': 'omistaja', 'hyvaksytty': '2026-12-06'}]}
+        head = self.r.commit(self.r.base, {'tools/julkaisu/julkaisusuojat-poikkeukset.json': json.dumps(good),
+                                           'index.html': index(JS1) + '<script src="https://cdn.example.com/x.js"></script>'})
+        code, report = self.r.gate('beta', self.r.base, head)
+        self.assertEqual(code, 0, report)
+        self.assertEqual([p['tunniste'] for p in report['uudet_poikkeukset']], ['U-1'])
+        self.assertIn('tools/julkaisu/julkaisusuojat-poikkeukset.json', report['suojatut_muutokset'])
+        broken = self.r.commit(self.r.base, {'tools/julkaisu/julkaisusuojat-poikkeukset.json': '{"versio": 1}'})
+        code, report = self.r.gate('beta', self.r.base, broken)
+        self.assertEqual((code, stages(report)['L6'], stages(report)['L11']), (2, 'KESKEYTYI', 'KESKEYTYI'))
+
+    def test_odotettu_puu_ja_push(self):
+        head = self.r.commit(self.r.base, {'assets/b.js': b'1'})
+        tree = git(self.r.root, 'rev-parse', head + '^{tree}')
+        self.assertEqual(self.r.gate('beta', self.r.base, head, '--odotettu-puu', tree)[0], 0)
+        code, report = self.r.gate('beta', self.r.base, head, '--odotettu-puu', '0' * 40)
+        self.assertEqual((code, stages(report)['ehdokas']), (1, 'HYLÄTTY'))
+        self.assertEqual(self.r.gate('beta', self.r.base, head, '--push')[0], 0)
+        side = self.r.commit(self.r.base, {'assets/c.js': b'2'})
+        self.assertEqual(self.r.gate('beta', head, side, '--push')[0], 2, 'ei eteenpäin kelaus')
+        self.assertEqual(self.r.gate('dev', self.r.base, head)[0], 2)
+        self.assertEqual(self.r.gate('beta', '0' * 40, head)[0], 2)
 
 
 class Julkaisualue234Kontrollit(unittest.TestCase):

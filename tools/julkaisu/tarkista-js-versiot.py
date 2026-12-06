@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """L6: julkaisuartefaktin JavaScript-resurssien versiointisuoja (#225).
 
-    python3 tools/julkaisu/tarkista-js-versiot.py <artefakti> [--vertailu <artefakti|manifesti>]
+    python3 tools/julkaisu/tarkista-js-versiot.py <artefakti> [--vertailu <artefakti|manifesti>] [--molemmat-suunnat]
         [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--css] [--tulos-json tulos.json]
 
 Selain säilyttää JS-tiedoston URL:n mukaan (Cloudflaren selainvälimuisti on neljä tuntia). Jos uusi HTML
@@ -377,7 +377,8 @@ def base_file(page, href):
 
 
 class Tarkistus:
-    def __init__(self, artefakti, vertailu, poikkeukset, css=False):
+    def __init__(self, artefakti, vertailu, poikkeukset, css=False, suunta='julkaisu'):
+        self.suunta = suunta
         self.a = artefakti
         self.v = vertailu
         self.p = poikkeukset
@@ -389,7 +390,10 @@ class Tarkistus:
         self.vertailun_versioimattomat = None
 
     def lisaa(self, lista, laji, tiedosto, viite, kohde, selitys):
-        lista.append({'laji': laji, 'tiedosto': tiedosto, 'viite': viite, 'kohde': kohde, 'selitys': selitys})
+        if self.suunta != 'julkaisu':
+            selitys = f'{self.suunta}: {selitys}'
+        lista.append({'laji': laji, 'suunta': self.suunta, 'tiedosto': tiedosto, 'viite': viite, 'kohde': kohde,
+                      'selitys': selitys})
 
     def aja(self):
         pages = sorted(p for p in self.a.tiedostot if p.endswith('.html'))
@@ -571,11 +575,17 @@ def versioimattomat_urlit(artefakti):
     return {v['kohde'] for v in probe.virheet if v['laji'] == 'versioimaton-ei-vertailua'}
 
 
+def _lookup(artefakti):
+    return lambda path: artefakti.sha(path) if artefakti is not None and path in artefakti.tiedostot else None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('artefakti', help='kokoajan tuottama julkaisuhakemisto')
     parser.add_argument('--manifesti', help='artefaktin manifesti (oletus: hakemiston julkaisu-manifesti.json)')
     parser.add_argument('--vertailu', help='edellisen julkaisun artefakti tai manifesti')
+    parser.add_argument('--molemmat-suunnat', action='store_true',
+                        help='tarkista myös palautus: vertailuartefakti uutta julkaisua vasten (vaatii hakemiston)')
     parser.add_argument('--poikkeukset', help='julkaisusuojat-poikkeukset.json')
     parser.add_argument('--css', action='store_true', help='tarkista myös <link rel=stylesheet> -viitteet')
     parser.add_argument('--tulos-json', help='kirjoita raportti myös tiedostoon')
@@ -588,23 +598,38 @@ def main(argv=None):
         vertailu = Artefakti(args.vertailu) if args.vertailu else None
         if vertailu is not None and vertailu.varmista_manifesti():
             raise Keskeytys('vertailuartefakti ei vastaa omaa manifestiaan: ' + '; '.join(vertailu.varmista_manifesti()[:3]))
+        if args.molemmat_suunnat and (vertailu is None or vertailu.hakemisto is None):
+            raise Keskeytys('--molemmat-suunnat vaatii --vertailu-hakemiston')
         poikkeukset = Poikkeukset(args.poikkeukset, 'L6')
         tarkistus = Tarkistus(artefakti, vertailu, poikkeukset, args.css)
         eheys = artefakti.varmista_manifesti()
+        if eheys and args.molemmat_suunnat:
+            raise Keskeytys('artefakti ei vastaa omaa manifestiaan, joten palautussuuntaa ei voi verrata: '
+                            + '; '.join(eheys[:3]))
         for ongelma in eheys:
             tarkistus.lisaa(tarkistus.virheet, 'artefakti-ei-vastaa-manifestia', None, None, None, ongelma)
         tarkistus.aja()
-        for tunniste in poikkeukset.kayttamattomat():
-            tarkistus.lisaa(tarkistus.virheet, 'kayttamaton-poikkeus', None, None, None,
-                            f'poikkeus {tunniste} ei vastannut yhtään havaintoa: poista tai päivitä se')
+        ajot = [tarkistus]
+        suunnat = [(_lookup(vertailu), _lookup(artefakti))]
+        if args.molemmat_suunnat:
+            palautus = Tarkistus(vertailu, artefakti, poikkeukset, args.css, suunta='palautus')
+            palautus.aja()
+            ajot.append(palautus)
+            suunnat.append((_lookup(artefakti), _lookup(vertailu)))
+        virheet = [v for ajo in ajot for v in ajo.virheet]
+        p_virheet, p_huomiot = poikkeukset.luokittele(suunnat)
+        virheet += [{**v, 'tiedosto': None, 'viite': None, 'kohde': v['polku']} for v in p_virheet]
         raportti.update(
-            tulos='HYLÄTTY' if tarkistus.virheet else 'HYVÄKSYTTY',
+            tulos='HYLÄTTY' if virheet else 'HYVÄKSYTTY',
+            suunnat=[ajo.suunta for ajo in ajot],
             commit=(artefakti.manifesti or {}).get('commit'),
             vertailun_commit=(vertailu.manifesti or {}).get('commit') if vertailu else None,
             tilasto=dict(sorted(tarkistus.tilasto.items())),
-            virheet=tarkistus.virheet, varoitukset=tarkistus.varoitukset, huomiot=tarkistus.huomiot[:200],
+            tilastot={ajo.suunta: dict(sorted(ajo.tilasto.items())) for ajo in ajot},
+            virheet=virheet, varoitukset=[v for ajo in ajot for v in ajo.varoitukset],
+            huomiot=[h['selitys'] for h in p_huomiot] + [h for ajo in ajot for h in ajo.huomiot][:200],
             poikkeukset_kaytetty=sorted(poikkeukset.kaytetyt))
-        code = HYLATTY if tarkistus.virheet else HYVAKSYTTY
+        code = HYLATTY if virheet else HYVAKSYTTY
     except Keskeytys as error:
         raportti.update(tulos='KESKEYTYI', syy=str(error))
         code = KESKEYTYI

@@ -2,7 +2,8 @@
 """L11: median välimuistieheys – kahden julkaisun manifestien vertailu (#225).
 
     python3 tools/julkaisu/vertaa-mediamanifestit.py --vanha <artefakti|manifesti> --uusi <artefakti|manifesti>
-        [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--hylkaa-poistot] [--tulos-json tulos.json]
+        [--molemmat-suunnat] [--poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json] [--hylkaa-poistot]
+        [--tulos-json tulos.json]
 
 Selain ja Cloudflare säilyttävät median URL:n mukaan, ja ääni sekä PDF ladataan usein Range-pyynnöin.
 Jos samassa URL:ssä on uusi sisältö, selain voi yhdistää vanhan version välimuistissa olevia tavualueita
@@ -12,7 +13,12 @@ vanhan ja uuden sisällön tiivisteen.
 
 Media: ääni (mp3, ogg, oga, opus, wav, aac, m4a, flac), kuvat (svg, png, jpg, jpeg, webp, gif, avif, ico),
 video (mp4, webm) ja PDF. Uudet tiedostot raportoidaan huomioina. Poistuneet raportoidaan varoituksina,
-ja --hylkaa-poistot tekee niistä hylkäyksen. Palautuksessa vertaa myös suuntaan uusi -> vanha.
+ja --hylkaa-poistot tekee niistä hylkäyksen (vain julkaisusuunnassa).
+
+--molemmat-suunnat tarkistaa samalla ajolla julkaisun (vanha -> uusi) ja palautuksen (uusi -> vanha).
+Silloin jokaisen L11-poikkeuksen on tultava käytetyksi jommassakummassa suunnassa. Yhden suunnan ajossa
+vastakkaisen suunnan poikkeus on passiivinen huomio; muut käyttämättömät poikkeukset hylkäävät.
+Julkaisuportti käyttää aina molempia suuntia.
 
 Hakemistosyötteen tiedostot verrataan sen julkaisu-manifesti.json:iin, jos se on mukana.
 Tulos: exit 0 HYVÄKSYTTY, 1 HYLÄTTY, 2 KESKEYTYI. JSON-raportti tulostetaan stdoutiin.
@@ -46,7 +52,8 @@ def laji(path):
     return None
 
 
-def vertaa(vanha, uusi, poikkeukset, hylkaa_poistot=False):
+def vertaa(vanha, uusi, poikkeukset, hylkaa_poistot=False, suunta='julkaisu'):
+    """Vertaa yhteen suuntaan. Käyttämättömät poikkeukset arvioidaan erikseen (Poikkeukset.luokittele)."""
     virheet, varoitukset, huomiot = [], [], []
     tilasto = {'vanhan_media': 0, 'uuden_media': 0, 'ennallaan': 0, 'muuttunut': 0, 'poikkeus': 0, 'uusi': 0,
                'poistunut': 0}
@@ -61,30 +68,33 @@ def vertaa(vanha, uusi, poikkeukset, hylkaa_poistot=False):
             continue
         tilasto['muuttunut'] += 1
         item = poikkeukset.hae(path, uusi_sha=b, vanha_sha=a)
-        entry = {'laji': 'sama-url-muuttunut', 'polku': path, 'media': laji(path), 'vanha_sha256': a, 'uusi_sha256': b}
+        entry = {'laji': 'sama-url-muuttunut', 'suunta': suunta, 'polku': path, 'media': laji(path),
+                 'vanha_sha256': a, 'uusi_sha256': b}
         if item:
             tilasto['poikkeus'] += 1
             huomiot.append({**entry, 'poikkeus': item['tunniste'],
-                            'selitys': f'{path}: muuttunut, hyväksytty poikkeuksella {item["tunniste"]}'})
+                            'selitys': f'{suunta}: {path}: muuttunut, hyväksytty poikkeuksella {item["tunniste"]}'})
             continue
-        virheet.append({**entry, 'selitys': f'{path}: sama URL, eri sisältö ({laji(path)}); vaihda URL '
+        virheet.append({**entry, 'selitys': f'{suunta}: {path}: sama URL, eri sisältö ({laji(path)}); vaihda URL '
                                             '(uusi tiedostonimi tai versio) tai kirjaa omistajan poikkeus'})
     for path in sorted(set(new) - set(old)):
         tilasto['uusi'] += 1
         twin = lower_old.get(path.lower())
         if twin:
-            varoitukset.append({'laji': 'kirjainkoko-muuttunut', 'polku': path, 'media': laji(path),
-                                'selitys': f'{path}: vain kirjainkoko eroaa vanhasta {twin}'})
-        huomiot.append({'laji': 'uusi', 'polku': path, 'media': laji(path), 'selitys': f'{path}: uusi tiedosto'})
+            varoitukset.append({'laji': 'kirjainkoko-muuttunut', 'suunta': suunta, 'polku': path, 'media': laji(path),
+                                'selitys': f'{suunta}: {path}: vain kirjainkoko eroaa vanhasta {twin}'})
+        huomiot.append({'laji': 'uusi', 'suunta': suunta, 'polku': path, 'media': laji(path),
+                        'selitys': f'{suunta}: {path}: uusi tiedosto'})
     for path in sorted(set(old) - set(new)):
         tilasto['poistunut'] += 1
-        entry = {'laji': 'poistunut', 'polku': path, 'media': laji(path),
-                 'selitys': f'{path}: poistunut; auki olevat vanhat sivut saavat 404:n tai SPA-paluun'}
+        entry = {'laji': 'poistunut', 'suunta': suunta, 'polku': path, 'media': laji(path),
+                 'selitys': f'{suunta}: {path}: poistunut; auki olevat vanhat sivut saavat 404:n tai SPA-paluun'}
         (virheet if hylkaa_poistot else varoitukset).append(entry)
-    for tunniste in poikkeukset.kayttamattomat():
-        virheet.append({'laji': 'kayttamaton-poikkeus', 'polku': None,
-                        'selitys': f'poikkeus {tunniste} ei vastannut yhtään muutosta: poista tai päivitä se'})
     return virheet, varoitukset, huomiot, tilasto
+
+
+def _lookup(artefakti):
+    return lambda path: artefakti.sha(path) if path in artefakti.tiedostot else None
 
 
 def main(argv=None):
@@ -92,7 +102,8 @@ def main(argv=None):
     parser.add_argument('--vanha', required=True, help='edellinen julkaisu: artefakti tai manifesti')
     parser.add_argument('--uusi', required=True, help='tarkistettava julkaisu: artefakti tai manifesti')
     parser.add_argument('--poikkeukset', help='julkaisusuojat-poikkeukset.json')
-    parser.add_argument('--hylkaa-poistot', action='store_true', help='poistunut media on hylkäys')
+    parser.add_argument('--molemmat-suunnat', action='store_true', help='tarkista myös palautus uusi -> vanha')
+    parser.add_argument('--hylkaa-poistot', action='store_true', help='poistunut media on hylkäys (julkaisusuunta)')
     parser.add_argument('--tulos-json', help='kirjoita raportti myös tiedostoon')
     args = parser.parse_args(argv)
     raportti = {'tarkistin': 'L11', 'vanha': args.vanha, 'uusi': args.uusi}
@@ -103,14 +114,31 @@ def main(argv=None):
         if ongelmat:
             raise Keskeytys('vanha artefakti ei vastaa omaa manifestiaan: ' + '; '.join(ongelmat[:3]))
         poikkeukset = Poikkeukset(args.poikkeukset, 'L11')
+        eheys = uusi.varmista_manifesti()
+        if eheys and args.molemmat_suunnat:
+            raise Keskeytys('uusi artefakti ei vastaa omaa manifestiaan, joten palautussuuntaa ei voi verrata: '
+                            + '; '.join(eheys[:3]))
         virheet, varoitukset, huomiot, tilasto = vertaa(vanha, uusi, poikkeukset, args.hylkaa_poistot)
-        for ongelma in uusi.varmista_manifesti():
+        tilastot = {'julkaisu': tilasto}
+        suunnat = [(_lookup(vanha), _lookup(uusi))]
+        if args.molemmat_suunnat:
+            v2, w2, h2, t2 = vertaa(uusi, vanha, poikkeukset, False, suunta='palautus')
+            virheet += v2
+            varoitukset += w2
+            huomiot += h2
+            tilastot['palautus'] = t2
+            suunnat.append((_lookup(uusi), _lookup(vanha)))
+        p_virheet, p_huomiot = poikkeukset.luokittele(suunnat)
+        virheet += p_virheet
+        huomiot = p_huomiot + huomiot
+        for ongelma in eheys:
             virheet.insert(0, {'laji': 'artefakti-ei-vastaa-manifestia', 'polku': None, 'selitys': ongelma})
         raportti.update(tulos='HYLÄTTY' if virheet else 'HYVÄKSYTTY',
+                        suunnat=list(tilastot),
                         vanha_commit=(vanha.manifesti or {}).get('commit'),
                         uusi_commit=(uusi.manifesti or {}).get('commit'),
-                        tilasto=tilasto, virheet=virheet, varoitukset=varoitukset, huomiot=huomiot[:500],
-                        poikkeukset_kaytetty=sorted(poikkeukset.kaytetyt))
+                        tilasto=tilasto, tilastot=tilastot, virheet=virheet, varoitukset=varoitukset,
+                        huomiot=huomiot[:500], poikkeukset_kaytetty=sorted(poikkeukset.kaytetyt))
         code = HYLATTY if virheet else HYVAKSYTTY
     except Keskeytys as error:
         raportti.update(tulos='KESKEYTYI', syy=str(error))
