@@ -171,14 +171,18 @@ for (const rate of RATES) {
       const burst = await page.evaluate(() => (window as unknown as R1Window).__kappaleD1.player.clockBurst);
       // Purku valmis 100 ms ennen saumaa: jatkopala päätetään rajan yläpuolella myös kuormassa (40 ms jäi CI:n kuormassa
       // rajan alle, jolloin pala oli tavallinen alivuoto eikä tarkistusta tarvittu).
-      await setProbe(page, { decodeHold: { seamOffsetMs: -100, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 200 } });
+      await setProbe(page, { decodeHold: { seamOffsetMs: -100, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 500 } });
       await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
       const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
       expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);
       await checkDisplay(page);
       await playButton(page).click();
       await holdPrecondition(page);
-      expect(await page.evaluate(() => (window as unknown as TestWindow).__saumat.stalls), 'esiehto: valjas odotti ensimmäisen raidan jälkeen').toBe(1);
+      const stall = await page.evaluate(() => { const p = (window as unknown as TestWindow).__saumat; return { stalls: p.stalls, lead: p.stallLead, reached: p.stallReached }; });
+      expect(stall.stalls, 'esiehto: valjas odotti ensimmäisen raidan jälkeen').toBe(1);
+      // Kuormitetulla macOS-runnerilla kello ei aina edennyt 200 ms:n odotuksessa: silloin tarkistusta ei voitu laukaista
+      // (pala soi saumattomasti). Esiehto erotetaan soittimen väitteistä.
+      expect(stall.reached, `esiehto: kello eteni valjaan odotuksessa rajan alle (ennakko ${Math.round(stall.lead)})`).toBe(true);
       const { underruns } = await checkR1(page, testInfo, { label: 'r1r', start: 8, seams: [10], allowWaitGap: true },
         [{ label: 'r1r', samples: sampled.samples }], { notice: true, kind });
       const race = underruns.find(event => event.kilpailu);

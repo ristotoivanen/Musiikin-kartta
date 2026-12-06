@@ -54,6 +54,8 @@ export function installSeamProbe(options: SeamProbeOptions) {
      * lead kehystä palan alun edellä. Soittimen raitakohtainen tarkistus (suora kello) käynnistyy silloin varmasti.
      */
     stallAfterFirstStart: null as null | { lead: number; maxMs: number }, stalls: 0,
+    /** L5.3: valjaan odotuksen päättymisen ennakko (kehyksiä) ja saavuttiko kello tavoitteen (esiehto). */
+    stallLead: NaN, stallReached: false,
     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
     recorder: null as unknown,
   };
@@ -96,6 +98,8 @@ export function installSeamProbe(options: SeamProbeOptions) {
         probe.stallAfterFirstStart = null;
         const rate = this.context.sampleRate, until = performance.now() + stall.maxMs;
         while ((rec.when - this.context.currentTime) * rate >= stall.lead && performance.now() < until) { /* kello etenee */ }
+        probe.stallLead = (rec.when - this.context.currentTime) * rate;
+        probe.stallReached = probe.stallLead < stall.lead;
         probe.stalls++;
       }
     };
