@@ -35,6 +35,27 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with: { name: l5-firefox, path: "qa225l5/firefox.json\ntulokset-firefox/", retention-days: 14 }
+  firefox-kelaus:
+    name: Firefox + PulseAudio, kelaus soiton aikana (15 toistoa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Kelaustesti c (48 ja 44,1 kHz) 15 kertaa
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l5/firefox-kelaus.json npx playwright test -c qa225l5/playwright.firefox.config.ts -g "c 48 kHz|c 44,1 kHz" --workers=1 --repeat-each=15 --reporter=list,json --output=tulokset-firefox-kelaus
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l5-firefox-kelaus, path: "qa225l5/firefox-kelaus.json\ntulokset-firefox-kelaus/", retention-days: 14 }
   chromium:
     name: Linux-Chromium desktop ja phone (3 toistoa)
     runs-on: ubuntu-24.04
