@@ -511,8 +511,8 @@ test('L4.2: Riffiharjoitus säilyttää kuittauksen vanhan kirjoituksen ja rinna
   await page.reload();
   await expect(page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' })).not.toContainText('harjoiteltu (itse kuitattu)');
   await other.evaluate(() => localStorage.clear());
-  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 0/6 riffiä');
-  expect(await storedPractice(page)).toBeNull();
+  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
+  await expect.poll(() => storedPractice(page)).toMatchObject({ marked: { 'g-toisto': expect.any(Number) } });
 });
 
 test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {

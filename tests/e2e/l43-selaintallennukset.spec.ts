@@ -265,7 +265,7 @@ test('UUSI-01.2: Riffikaiku säilyttää kuittaamattoman läpäisyn ja parhaan t
   };
   await play(page, [0, 1, 3, 1]);
   await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!');
-  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.' })).toBeVisible();
   expect((await stored(page, riffKey)).results).toHaveLength(1);
   await staleReadOnce(other, riffKey, raw);
   await play(other, [5, 0, 1, 3, 1]);
@@ -288,7 +288,7 @@ test('UUSI-01.2: harjoituskuittauksen poisto säilyy epävarman kuittauksen jäl
   const predecessor = await page.evaluate(key => localStorage.getItem(key)!, key);
   await abortReceipt(page, key);
   await page.getByTestId('mark-practiced').click();
-  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa riffiharjoitusta' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Riffiharjoitus on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.' })).toBeVisible();
   expect((await stored(page, key)).marked).toEqual({});
 
   await staleReadOnce(other, key, predecessor);
@@ -323,7 +323,7 @@ test('UUSI-01.2: vanhan harjoituskentän siivouksen epävarma kuittaus säilytt�
     };
   }, riffKey);
   await page.goto('/riffikaiku.html?tila=harjoitus');
-  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.' })).toBeVisible();
   expect((await stored(page, riffKey)).practice).toBeUndefined();
   expect(await stored(page, key)).toMatchObject(practice);
 

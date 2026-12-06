@@ -16,6 +16,25 @@ function sessionLine(session: Session): string {
   return `${new Date(session.at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })} · ${modeTitle(session.mode)}${session.hints ? ` · ${PRACTICE[session.hints].title}` : ''} · ${solo} · keskimäärin ${seconds(session.ms / Math.max(1, session.count))}${session.complete ? '' : ' · keskeytetty'}`;
 }
 
+function download(name: string, value: unknown) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function PendingResults({ store, warning = false }: { store: ProgressStore; warning?: boolean }) {
+  const results = store.unconfirmedResults;
+  if (!results.length) return null;
+  return <div>
+    {warning && <p role="status">{store.warning}</p>}
+    <p>{results.length} vahvistamatonta vastausta on tämän sivun muistissa. Ne eivät sisälly varmuuskopioon.</p>
+    <button type="button" onClick={() => download('musiikin-kartta-vahvistamattomat-vastaukset.json',
+      { type: 'vahvistamattomat-harjoitusvastaukset', results })}>Lataa vahvistamattomat vastaukset</button>
+  </div>;
+}
+
 export function Progress({ store, s, locked, changed }: { store: ProgressStore; s: Settings; locked: boolean; changed: () => void }) {
   const [note, setNote] = useState('');
   const file = useRef<HTMLInputElement>(null);
@@ -33,13 +52,6 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
     .sort((a, b) => a.score - b.score).slice(0, 5);
   const total = statRows(stats).reduce((n, row) => n + row.stat.attempts, 0);
 
-  function download() {
-    const blob = new Blob([JSON.stringify(store.data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'musiikin-kartta-harjoittelu.json'; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   async function restore(chosen: File | undefined) {
     if (!chosen) return;
     try {
@@ -76,9 +88,9 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
     </details>
     <details><summary>Viimeisimmät harjoituskerrat</summary>{sessions.length ? <ul>{sessions.slice(-10).reverse().map(session => <li key={session.id}>{sessionLine(session)}</li>)}</ul> : <p>Ensimmäisen vastauksen jälkeen harjoituskerta näkyy tässä.</p>}</details>
     <details><summary>Varmuuskopio ja tietojen poisto</summary>
-      <p>Tulokset ovat vain tämän selaimen muistissa. Lataa varmuuskopio, jos haluat siirtää ne toiseen selaimeen tai säilyttää ne selaintietojen tyhjennyksen yli.</p>
+      <p>Varmuuskopio sisältää näkyvät tallennetut tulokset ja asetukset. Tarkista alla oleva tallennusvaroitus ennen varmuuskopiointia.</p>
       <div className="action-row">
-        <button type="button" onClick={download}>Lataa varmuuskopio</button>
+        <button type="button" disabled={store.loading} onClick={() => download('musiikin-kartta-harjoittelu.json', store.data)}>Lataa varmuuskopio</button>
         <button type="button" disabled={locked} onClick={() => file.current?.click()}>Palauta varmuuskopio</button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Varmuuskopiotiedosto" onChange={e => void restore(e.target.files?.[0])} />
         <button type="button" disabled={locked || !total} onClick={clear}>Poista harjoitustulokset</button>
@@ -86,5 +98,7 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
       {note && <p role="status">{note}</p>}
     </details>
     {store.warning && <p role="status" className="error">{store.warning}</p>}
+    {store.warning && <button type="button" disabled={locked} onClick={() => void store.retryStorage()}>Tarkista selaintallennus uudelleen</button>}
+    <PendingResults store={store} />
   </section>;
 }

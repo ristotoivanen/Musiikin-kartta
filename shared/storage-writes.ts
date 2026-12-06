@@ -1,14 +1,16 @@
-/** Sarjallistaa yhteensopivien välilehtien kirjoitukset. LocalStorage on julkinen tallenne. */
+/** IndexedDB vahvistaa sisällön. LocalStorage on taaksepäin yhteensopiva kopio. */
 type Mark = { revision: number; id?: string };
 type Intent = Mark & { id: string };
 type Receipt = Mark & { version?: unknown; raw?: string; predecessor?: string; writtenAt: number };
-type Journal = { last?: Receipt; intent?: Intent };
-type Read = () => string | null;
-type Apply = (raw: string | null, revision: number, id: string) => string | undefined;
+type Legacy = { last?: Receipt; intent?: Intent };
+type Confirmed = Intent & { raw: string; predecessor: string | null; mirrored: boolean };
+type State = Legacy & { confirmed?: Confirmed };
+type Prepare = (raw: string | null, revision: number, id: string) => string | undefined;
+export type StoreResult = { raw: string | null; mirrored: boolean };
+type StorageAccess = Pick<Storage, 'getItem' | 'setItem'>;
 const catalog = 'writes';
 const stamp = 'writeRevision';
 const token = 'writeId';
-const bridgeMs = 2_000;
 const databaseWaitMs = 2_000;
 const lockWaitMs = 5_000;
 let database: Promise<IDBDatabase> | undefined;
@@ -28,10 +30,10 @@ function connect(): Promise<IDBDatabase> {
     const timer = setTimeout(() => fail('Selaintietokanta ei vastannut.'), databaseWaitMs);
     const unavailable = () => fail('Selaintietokantaa ei voitu avata turvallista kirjoitusta varten.');
     try {
-      const request = indexedDB.open('musiikin-kartta:tallennusjarjestys', 1);
-      request.onupgradeneeded = () => {
-        if (pending) request.result.createObjectStore(catalog);
-        else request.transaction?.abort();
+      const request = indexedDB.open('musiikin-kartta:tallennusjarjestys', 2);
+      request.onupgradeneeded = event => {
+        if (!pending) request.transaction?.abort();
+        else if (event.oldVersion === 0) request.result.createObjectStore(catalog);
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -64,7 +66,7 @@ export function tagged<T extends object>(data: T, revision?: number, id?: string
   return revision === undefined ? data : { ...data, [stamp]: revision, [token]: id };
 }
 
-function journal(value: Journal | Receipt | undefined): Journal {
+function journal(value: State | Receipt | undefined): State {
   if (!value) return {};
   if ('revision' in value) return { last: { ...value, version: metadata(value.raw ?? null).version } };
   return value;
@@ -79,7 +81,7 @@ function unconfirmed() {
 }
 
 function inTransaction<T>(db: IDBDatabase, key: string, deadline: number,
-  visit: (state: Journal, store: IDBObjectStore) => T): Promise<T> {
+  visit: (state: State, store: IDBObjectStore) => T): Promise<T> {
   return new Promise((resolve, reject) => {
     const remaining = deadline - Date.now();
     if (remaining <= 0) { reject(unconfirmed()); return; }
@@ -120,108 +122,120 @@ function inTransaction<T>(db: IDBDatabase, key: string, deadline: number,
   });
 }
 
-function compact(last: Receipt): Receipt {
-  return { revision: last.revision, id: last.id, version: last.version, writtenAt: last.writtenAt };
+class ChangedMirror extends Error {}
+
+async function sample(storage: StorageAccess, key: string) {
+  const raw = storage.getItem(key);
+  if (raw === null) return { raw, digest: null };
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+  return { raw, digest };
 }
 
-function forget(db: IDBDatabase, key: string, written: Receipt) {
-  setTimeout(() => {
-    void inTransaction(db, key, Date.now() + databaseWaitMs, (state, store) => {
-      if (state.last && matches(state.last, written)) store.put({ ...state, last: compact(state.last) }, key);
-    }).catch(() => { /* Vanhentunutta kopiota ei käytetä vaikka siivous keskeytyisi. */ });
-  }, bridgeMs);
-}
-
-function currentRaw(local: string | null, last?: Receipt) {
-  if (!last) return local;
-  // Tyhjä arvo voi olla poisto tai näkymätön kirjoitus. Älä palauta kuittausta tyhjän päälle.
-  if (local === null) return undefined;
+function protectedBase(state: State, local: string | null) {
   const seen = metadata(local);
-  const stale = seen.revision === undefined ? local === last.predecessor
-    : seen.revision < last.revision || seen.revision === last.revision && !matches(last, seen);
-  if (!stale) return local;
-  if (seen.version !== last.version) return undefined;
-  const age = Date.now() - last.writtenAt;
-  if (last.raw !== undefined && age >= 0 && age <= bridgeMs) return last.raw;
+  if (state.intent) {
+    if (matches(state.intent, seen)) return local;
+    throw new ChangedMirror();
+  }
+  const last = state.last;
+  if (!last || matches(last, seen)) return local;
+  // Vain vanhan protokollan itse kirjaama tarkka edeltäjä kelpaa väliaikaisen kopion rinnalle.
+  if (last.raw !== undefined && matches(last, metadata(last.raw)) && local === last.predecessor) return last.raw;
+  throw new ChangedMirror();
 }
 
-async function writeWithJournal(db: IDBDatabase, key: string, read: Read, apply: Apply) {
-  const deadline = Date.now() + databaseWaitMs;
-  const id = crypto.randomUUID();
-  let intent: Intent | undefined;
-  while (!intent) {
-    intent = await inTransaction(db, key, deadline, (state, store) => {
-      const local = read();
-      const seen = metadata(local);
-      let last = state.last;
-      if (state.intent) {
-        // Vain odotettu tunniste todistaa, että keskeytynyt kirjoitus ehti LocalStorageen.
-        if (!matches(state.intent, seen)) return;
-        last = { ...state.intent, version: seen.version, writtenAt: Date.now() };
+function isKnownMirror(value: Confirmed, local: string | null, digest: string | null) {
+  return local === value.raw || local === null || digest === value.predecessor;
+}
+
+async function retryMirror<T>(deadline: number, operation: () => Promise<T>): Promise<T> {
+  while (true) {
+    try { return await operation(); }
+    catch (error) {
+      if (!(error instanceof ChangedMirror)) throw error;
+      if (Date.now() + 25 >= deadline) {
+        throw new Error('Selaintallennuksen tilaa ei voitu varmistaa. Eriävää kopiota ei korvattu.');
       }
-      const raw = currentRaw(local, last);
-      if (raw === undefined) return;
-      const revision = Math.max(last?.revision ?? 0, metadata(raw).revision ?? 0) + 1;
-      if (!Number.isSafeInteger(revision)) throw unconfirmed();
-      const next = { revision, id };
-      store.put({ last, intent: next } satisfies Journal, key);
-      return next;
-    });
-    if (!intent) {
-      // Ilman Web Locksia toinen välilehti voi parhaillaan julkaista aiettaan.
-      // Lue uudelleen, mutta älä koskaan ohita aietta aikarajan perusteella.
       await new Promise(resolve => setTimeout(resolve, 25));
     }
   }
-
-  let applied = false;
-  try {
-    const written = await inTransaction(db, key, deadline, (state, store) => {
-      if (state.intent?.id !== intent.id) throw unconfirmed();
-      const local = read();
-      const raw = currentRaw(local, state.last);
-      if (raw === undefined) throw unconfirmed();
-      const seen = metadata(raw);
-      if ((seen.revision ?? 0) >= intent.revision) throw unconfirmed();
-      applied = true;
-      const next = apply(raw, intent.revision, intent.id);
-      if (next === undefined) {
-        store.put({ last: state.last } satisfies Journal, key);
-        return;
-      }
-      const meta = metadata(next);
-      if (!matches(intent, meta)) throw unconfirmed();
-      const predecessor = raw !== local ? state.last?.predecessor
-        : seen.revision === undefined ? local ?? undefined : undefined;
-      const receipt: Receipt = { ...intent, raw: next, predecessor, version: meta.version, writtenAt: Date.now() };
-      store.put({ last: receipt } satisfies Journal, key);
-      return receipt;
-    });
-    if (written) forget(db, key, written);
-  } catch (error) {
-    if (!applied) {
-      // Kun oma callback ei käynnistynyt, aie voidaan poistaa. Viivästynyt
-      // callback on pysäytetty ja tunniste estää poistamasta toisen aietta.
-      void inTransaction(db, key, Date.now() + databaseWaitMs, (state, store) => {
-        if (state.intent?.id === intent.id) store.put({ last: state.last } satisfies Journal, key);
-      }).catch(() => { /* Epävarma aie jää estämään ylikirjoituksen. */ });
-    }
-    throw error;
-  }
 }
 
-export async function writeStored(key: string, read: Read, apply: Apply, locks?: LockManager) {
-  async function ordered() {
-    // Ilman IDB:tä emme voi tietää, onko toisella välilehdellä epävarma aie.
-    await writeWithJournal(await connect(), key, read, apply);
-  }
-  if (!locks) return ordered();
+async function publish(db: IDBDatabase, key: string, storage: StorageAccess, deadline: number): Promise<StoreResult> {
+  // Lue aina transaktion uusin vahvistus. Vanha julkaisija voi täydentää vain uusimman kopion.
+  const before = await sample(storage, key).catch(() => undefined);
+  return inTransaction(db, key, deadline, (state, store) => {
+    const value = state.confirmed;
+    if (!value) {
+      if (!before) throw unconfirmed();
+      const local = storage.getItem(key);
+      const raw = protectedBase(state, local);
+      return { raw, mirrored: raw === local };
+    }
+    const result = { raw: value.raw, mirrored: false };
+    if (!before) return result;
+    const local = storage.getItem(key);
+    if (local !== value.raw) {
+      if (local !== before.raw) throw new ChangedMirror();
+      if (!isKnownMirror(value, local, before.digest)) return result;
+      try { storage.setItem(key, value.raw); } catch { return result; }
+    }
+    if (!value.mirrored) store.put({ confirmed: { ...value, mirrored: true } } satisfies State, key);
+    return { ...result, mirrored: true };
+  });
+}
+
+export function recoverStored(key: string, storage: StorageAccess, locks?: LockManager) {
+  return ordered(key, async () => {
+    const db = await connect();
+    const deadline = Date.now() + databaseWaitMs;
+    return retryMirror(deadline, () => publish(db, key, storage, deadline));
+  }, locks);
+}
+
+export function writeStored(key: string, storage: StorageAccess, prepare: Prepare, locks?: LockManager) {
+  return ordered(key, async () => {
+    const db = await connect();
+    const deadline = Date.now() + databaseWaitMs;
+    const id = crypto.randomUUID();
+    const raw = await retryMirror(deadline, async () => {
+      const before = await sample(storage, key);
+      const prepared = await inTransaction(db, key, deadline, (state, store) => {
+        const local = storage.getItem(key);
+        if (local !== before.raw) throw new ChangedMirror();
+        const value = state.confirmed;
+        if (value && local !== value.raw) return;
+
+        const previous = value ? value.raw : protectedBase(state, local);
+        const revision = Math.max(value?.revision ?? 0, state.last?.revision ?? 0, metadata(previous).revision ?? 0) + 1;
+        if (!Number.isSafeInteger(revision)) throw unconfirmed();
+        const next = prepare(previous, revision, id);
+        if (next === undefined) return { raw: previous };
+        if (!matches({ revision, id }, metadata(next))) throw unconfirmed();
+        store.put({ confirmed: { revision, id, raw: next, predecessor: before.digest, mirrored: false } } satisfies State, key);
+        return { raw: next };
+      });
+      if (prepared) return prepared.raw;
+      await publish(db, key, storage, deadline);
+      throw new ChangedMirror();
+    });
+    try {
+      return await retryMirror(deadline, () => publish(db, key, storage, deadline));
+    } catch {
+      return { raw, mirrored: false };
+    }
+  }, locks);
+}
+
+async function ordered<T>(key: string, operation: () => Promise<T>, locks?: LockManager): Promise<T> {
+  if (!locks) return operation();
 
   const wait = new AbortController();
   let entered = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await new Promise<void>((resolve, reject) => {
+    return await new Promise<T>((resolve, reject) => {
       timer = setTimeout(() => {
         reject(new Error('Selaintallennuksen kirjoitusvuoroa ei saatu.'));
         wait.abort();
@@ -230,12 +244,12 @@ export async function writeStored(key: string, read: Read, apply: Apply, locks?:
         if (wait.signal.aborted) return;
         entered = true;
         clearTimeout(timer);
-        return ordered().then(resolve, reject);
+        return operation().then(resolve, reject);
       }).catch(reject);
     });
   } catch (error) {
     clearTimeout(timer);
     if (entered || wait.signal.aborted) throw error;
-    await ordered();
+    return operation();
   }
 }
