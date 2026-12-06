@@ -929,7 +929,7 @@ describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () =>
     }
   });
 
-  it('tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta (Firefoxin kierros)', async () => {
+  it('tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta päivitysvälin verran pidemmälle (Firefoxin kierros)', async () => {
     let yields = 0;
     const holder: { context?: { currentTime: number } } = {};
     // Ensimmäinen tehtävänvaihto: kello ei vielä päivity. Toinen: kello hyppää kokonaisen kierroksen (2688 kehystä).
@@ -939,7 +939,8 @@ describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () =>
     await player.load(urls);
     player.play(2); await flush();
     expect(yields).toBe(2);
-    const expected = Math.ceil((10 + 2688 / RATE + START_LEAD_SECONDS) * RATE);
+    // Ajastus päivitetystä kellosta, ennakkoon lisätään havaittu päivitysväli (graafi voi olla välin edellä).
+    const expected = Math.ceil((10 + 2688 / RATE + START_LEAD_SECONDS + 2688 / RATE) * RATE);
     expect(frames(sources.slice(0, 3))).toEqual([expected, expected, expected]);
     // Jatkopala ei ole tuore aloitus: ei odotusta.
     const before = yields;
