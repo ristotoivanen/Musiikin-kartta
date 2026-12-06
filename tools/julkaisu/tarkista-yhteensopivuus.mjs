@@ -230,6 +230,8 @@ try {
     await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
     await expect(page.getByTestId('round-summary')).toBeVisible();
     await assertFuture(trainer);
+    // UUSI-01.4: vastaus vahvistuu tietokantaan, ja tuntemattomasta peilistä kerrotaan.
+    await expect(page.getByTestId('storage-evidence').filter({ hasText: 'Kitaraharjoittelija' })).toContainText('tuntematon tallennusversio');
 
     await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [riff, future]);
     if (version === a) {
@@ -244,7 +246,9 @@ try {
       }
       await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!');
     }
-    await expect(page.getByText('Selain ei voinut tallentaa pelin edistymistä', { exact: false })).toBeVisible();
+    // Pelin vahvistettu tallenne on tietokannassa. Tallennus jatkuu, ja tuntematon peili jää ennalleen.
+    await expect(page.getByTestId('storage-evidence').filter({ hasText: /Riffikaiku/ }).first())
+      .toContainText('yhteensopivuuskopiossa on tuntematon tallennusversio');
     await assertFuture(riff);
     await open(page, version, game);
     await write(songs, { version: 1, completed: [1] });
@@ -261,6 +265,8 @@ try {
   await page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' }).click();
   await page.getByTestId('mark-practiced').click();
   await expect(page.getByTestId('mark-practiced')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('storage-evidence').filter({ hasText: 'Riffiharjoitus' }))
+    .toContainText('yhteensopivuuskopiossa on tuntematon tallennusversio');
   await assertFuture(practice);
   console.log(engine, 'Tuntemattomat tallennusversiot säilyivät. B:n Ensikeikan bundle käytettiin uudelleen HTTP-välimuistista.');
   console.log(engine, 'A → B → A → B: Ensikeikka, Riffikaiku-peli, Riffiharjoitus, Kitaraharjoittelija, lukumerkinnät ja Sointuhaaste läpäisivät.');

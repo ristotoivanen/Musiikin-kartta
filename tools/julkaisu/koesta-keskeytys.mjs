@@ -400,21 +400,25 @@ async function legacyIntents(browser) {
         assert.deepEqual([state.ambiguous.kind, state.ambiguous.revision, state.ambiguous.id], ['aie', 5, 'missing-id']);
         await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
         await expect(page.getByTestId('storage-evidence')).toContainText('(revisio 5) jäi epäselväksi', timeout);
+        await idle(page);
+        const stopped = (await local(page)).writeRevision;
         await expect(page.getByRole('button', { name: 'Lataa vahvistamattomat vastaukset' })).toHaveCount(0);
         await page.getByRole('button', { name: 'Aloita uusi kierros' }).click();
         await answer(page);
         await feedback(page);
         await idle(page);
         const next = await verifyTrainer(page, 2);
-        assert.equal(next.writeRevision, 7);
+        assert.equal(next.writeRevision, stopped + 1);
         assert.equal((await journal(page)).ambiguous.revision, 5);
         await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
+        await idle(page);
+        const finished = await verifyTrainer(page, 2);
         const downloading = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Lataa eriävät kopiot' }).click();
         const exported = JSON.parse(await readFile(await (await downloading).path(), 'utf8'));
         assert.deepEqual([exported.type, exported.ambiguous.revision, exported.ambiguous.id], ['eriavat-selaintallenteet', 5, 'missing-id']);
         // Nollaus poistaa myös epäselvän aikeen merkinnän. Palautus ei tuo sitä takaisin.
-        await backupRoundTrip(context, next);
+        await backupRoundTrip(context, finished);
         assert.equal((await journal(page)).ambiguous, undefined);
       }
       emit('legacy-intent', { matching, preserved: true, ambiguous: !matching && !negative });

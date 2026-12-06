@@ -134,7 +134,8 @@ async function run(browser, from, to, { fault, stale, operation }) {
     await settled(first);
     if (fault) {
       assert.deepEqual(await first.evaluate(() => [window.auditWrites, window.auditAborts]), [1, 1]);
-      if (operation !== 'tulos') await expect(warning(first)).toBeVisible();
+      // UUSI-01.4: sisältö on vahvistettu IndexedDB:hen, vain peilin kuittaus puuttuu. Käyttäjä näkee eron.
+      if (operation !== 'tulos') await expect(negative ? warning(first) : first.getByText('Yhteensopivuuskopio odottaa päivitystä.', { exact: false })).toBeVisible();
     }
     const before = await read(first);
     if (stale) await staleRead(second, wrongId ? { ...previous, writeRevision: before.writeRevision } : previous);

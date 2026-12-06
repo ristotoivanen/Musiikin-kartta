@@ -79,8 +79,13 @@ const localRaw = (page, key = trainer) => page.evaluate(key => localStorage.getI
 async function answer(page) {
   await start(page).click();
   await expect(board(page)).toBeEnabled(timeout);
-  await board(page).click();
-  await expect(page.getByTestId('feedback')).toContainText('Oikein', timeout);
+  const feedback = page.getByTestId('feedback');
+  // Kysymys voi nollauksen jälkeen kohdistua toiseen avoimeen kieleen. Kokeillaan kielet, kunnes vastaus on oikein.
+  for (const string of [5, 4, 3, 2, 1, 0]) {
+    await page.locator(`.practice-board button[data-string="${string}"][data-fret="0"]`).click();
+    if (await expect(feedback).toContainText('Oikein', { timeout: 1_500 }).then(() => true, () => false)) break;
+  }
+  await expect(feedback).toContainText('Oikein', timeout);
   await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
   await expect(start(page)).toBeVisible(timeout);
 }
@@ -251,6 +256,55 @@ async function v1(browser, variant) {
       assert.equal(recovery.afterRestore.conflictNotice, false);
     }
     emit('c3-v1', { variant, blocked: negative, reset: recovery.reset, restored: recovery.restored, exported: !!exported });
+  } finally { await context.close(); }
+}
+
+/** K4b: avoin H-välilehti kirjoittaa nollauksen jälkeen vanhan muistitilansa. Nollattu tieto ei saa palata. */
+async function hAfterReset(browser) {
+  const context = await fixture(await browser.newContext({ serviceWorkers: 'block' }));
+  try {
+    const owner = await pageAt(context, 'A');
+    await answer(owner);
+    await answer(owner);
+    const before = await snapshot(owner, 'ennen nollausta');
+    assert.equal(before.confirmedCount, 2);
+    const hTab = await pageAt(context, 'H');
+    await openSettings(owner);
+    await owner.getByRole('button', { name: 'Poista harjoitustulokset' }).click();
+    await idle(owner);
+    const reset = await snapshot(owner, 'nollauksen jälkeen');
+    assert.equal(reset.confirmedCount, 0);
+    await answer(hTab);
+    await expect.poll(async () => (await local(hTab))?.writeRevision ?? 'leimaton', timeout).toBe('leimaton');
+    const hValue = await local(hTab);
+    const restoredByH = ids(hValue).filter(id => ids(before.confirmed).includes(id));
+    emit('h-kirjoitti-nollauksen-jalkeen', { hCount: count(hValue), preResetIds: restoredByH.length });
+    await answer(owner);
+    const after = await snapshot(owner, 'A tallentaa H:n kirjoituksen jälkeen');
+    if (negative) expectBlocked(after, 0);
+    else {
+      expectSaved(after, 1);
+      assert.equal(after.mirrorIsConfirmed, true, 'peili palautettiin nollattuun tilaan');
+      assert.ok(!ids(after.confirmed).some(id => ids(before.confirmed).includes(id)), 'nollattu tieto ei palannut');
+      assert.equal(after.kept.length, 1, 'H:n kirjoitus on yksi eriävä kopio');
+      assert.deepEqual(ids(JSON.parse(after.state.kept[0].raw)), ids(hValue));
+      assert.equal(after.conflictNotice, true, 'käyttäjä näkee ilmoituksen');
+    }
+    await hTab.close();
+    if (!negative) {
+      await owner.getByRole('button', { name: 'Poista eriävät kopiot', exact: true }).click();
+      await idle(owner);
+      const cleared = await snapshot(owner, 'eriävät kopiot poistettu');
+      assert.equal(cleared.kept.length, 0);
+      assert.equal(cleared.conflictNotice, false);
+      assert.equal(cleared.confirmedCount, 1);
+      await owner.reload();
+      await expect(start(owner)).toBeEnabled(timeout);
+      const reloaded = await snapshot(owner, 'uudelleenlataus');
+      assert.equal(reloaded.uiTotal, 1);
+      assert.equal(reloaded.conflictNotice, false, 'poistettu kopio ei palannut');
+    }
+    emit('k4b', { blocked: negative, preResetIdsInH: restoredByH.length });
   } finally { await context.close(); }
 }
 
@@ -453,6 +507,7 @@ const run = async (name, task) => {
 };
 try {
   for (const variant of ['jalkeen', 'ennen', 'ennen-peilia']) await run('v1-' + variant, () => v1(browser, variant));
+  await run('h-nollaus', () => hAfterReset(browser));
   for (const behind of [1, 2, 3]) await run('v2-hallittu-' + behind, () => v2Controlled(browser, behind));
   for (const variant of ['suljettu', 'auki']) await run('v3-' + variant, () => v3(browser, variant));
 } finally { await browser.close(); }
