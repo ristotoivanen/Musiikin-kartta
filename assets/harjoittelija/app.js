@@ -13001,7 +13001,7 @@ function Rg() {
         s: i,
         change: se,
         devices: G,
-        locked: Te,
+        locked: Te || r.loading,
         calibrating: ne,
         calibration: oe,
         onTest: he,
@@ -13044,7 +13044,7 @@ function Rg() {
           /* @__PURE__ */ a.jsx("button", { type: "button", onClick: nn, children: "Peru" })
         ] }) : /* @__PURE__ */ a.jsx("button", { type: "button", className: "primary", disabled: r.loading || !!Cr, onClick: () => {
           Cn();
-        }, children: He?.results.length ? "Aloita uusi kierros" : "Aloita harjoitus" }) }),
+        }, children: r.loading ? "Tarkistetaan selaintallennus…" : He?.results.length ? "Aloita uusi kierros" : "Aloita harjoitus" }) }),
         !He && /* @__PURE__ */ a.jsx("p", { className: "tools-note", children: "Harjoitus ei näytä oikeaa vastausta, ellet valitse tapaa Opettele tai pyydä vihjettä." })
       ] }),
       it && kt && /* @__PURE__ */ a.jsxs(a.Fragment, { children: [
