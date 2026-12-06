@@ -10,6 +10,7 @@ import { RiffPractice } from './practice';
 import { PracticeView } from './PracticeView';
 import { StartPage } from './StartPage';
 import { PRACTICE_STORAGE_KEY, RIFF_STORAGE_KEY, RiffStore } from './store';
+import { StorageEvidence } from '../shared/StorageEvidence';
 import '../harjoittelija/style.css';
 import './style.css';
 
@@ -57,6 +58,8 @@ function App({ mode }: { mode: Mode | null }) {
   }, [store]);
   const warning = useSyncExternalStore(store.subscribePractice, store.getWarning);
   const unconfirmed = useSyncExternalStore(store.subscribePractice, store.getUnconfirmedCount);
+  const gameEvidence = useSyncExternalStore(store.subscribePractice, store.getGameEvidence);
+  const practiceEvidence = useSyncExternalStore(store.subscribePractice, store.getPracticeEvidence);
   function downloadUnconfirmed() {
     const blob = new Blob([JSON.stringify({ type: 'riffikaiku-vahvistamattomat', ...store.unconfirmed }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -69,6 +72,10 @@ function App({ mode }: { mode: Mode | null }) {
     {warning && <p role="status" className="riff-help">{warning}</p>}
     {unconfirmed > 0 &&
       <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
+    <StorageEvidence notice={gameEvidence} label="Riffikaiku-peli" file="riffikaiku-eriavat-kopiot.json"
+      actions={{ exportEvidence: () => store.evidenceExport('game'), forget: () => store.forgetEvidence('game'), replace: () => store.replaceUnknown('game') }} />
+    <StorageEvidence notice={practiceEvidence} label="Riffiharjoitus" file="riffiharjoitus-eriavat-kopiot.json"
+      actions={{ exportEvidence: () => store.evidenceExport('practice'), forget: () => store.forgetEvidence('practice'), replace: () => store.replaceUnknown('practice') }} />
     {mode === 'harjoitus' ? <Practice store={store} /> : mode === 'peli' ? <Game store={store} /> : <StartPage store={store} />}
   </>;
 }

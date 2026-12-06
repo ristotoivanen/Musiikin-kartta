@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { StorageEvidence } from '../shared/StorageEvidence';
 import { MasteryMap } from './Board';
 import { modeTitle } from './Controls';
 import { summarize } from './engine';
@@ -63,7 +64,8 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
     finally { if (file.current) file.current.value = ''; }
   }
   async function clear() {
-    if (!window.confirm('Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta? Asetukset säilyvät. Tätä ei voi perua.')) return;
+    const evidence = store.evidence.kept.some(entry => entry.reason !== 'tuntematon') || store.evidence.ambiguous ? ' Myös tallessa olevat eriävät kopiot poistetaan.' : '';
+    if (!window.confirm(`Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta? Asetukset säilyvät.${evidence} Tätä ei voi perua.`)) return;
     await store.clearProgress(); setNote(store.warning ? '' : 'Harjoitustulokset poistettu.'); changed();
   }
 
@@ -97,6 +99,12 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
       </div>
       {note && <p role="status">{note}</p>}
     </details>
+    <StorageEvidence notice={store.evidence} label="Kitaraharjoittelija" file="musiikin-kartta-eriavat-kopiot.json" disabled={locked}
+      changed={changed} actions={{
+        exportEvidence: () => store.evidenceExport(),
+        forget: () => store.forgetEvidence(),
+        replace: store.evidence.unknown?.where === 'peili' ? () => store.replaceUnknownMirror() : async () => { await store.replaceUnknownStored(); },
+      }} />
     {store.warning && <p role="status" className="error">{store.warning}</p>}
     {store.warning && <button type="button" disabled={locked} onClick={() => void store.retryStorage()}>Tarkista selaintallennus uudelleen</button>}
     <PendingResults store={store} />
