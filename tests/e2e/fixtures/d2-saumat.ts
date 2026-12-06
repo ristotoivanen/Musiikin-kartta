@@ -655,11 +655,28 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       }
       // L5.3 (diagnostiikka, ei vaikuta hyväksyntään): hylätyn ikkunan pahimman raidan renderöity ja mallinnettu ääni
       // liitteeseen, jotta poikkeama voidaan luokitella (aikasiirros vai sisältöero) jälkikäteen.
-      if (!(worst <= renderTolerance) && worstInfo && engine) {
-        const k = tracks.indexOf((worstInfo as { track: string }).track), from = Math.round(win.from), to = Math.round(win.to);
-        (worstInfo as Record<string, unknown>).ikkuna = { from, actual: Array.from(data[k]),
-          model: Array.from(engine.data[k].slice(from - engine.base, to - engine.base)), mallinAlku: engine.base,
-          mallinEnnen: Array.from(engine.data[k].slice(Math.max(0, from - engine.base - 4096), from - engine.base)) };
+      if (!(worst <= renderTolerance) && worstInfo) {
+        const k = tracks.indexOf((worstInfo as { track: string }).track), track = tracks[k], from = Math.round(win.from), to = Math.round(win.to);
+        // Lineaarinen malli mielivaltaiselle kehykselle (kuten yllä); null, jos puskurin kopio ei kata kohtaa.
+        const linear = (f: number): number | null => {
+          let model = 0;
+          for (const piece of played) {
+            if (!(piece.F <= f && f < piece.E)) continue;
+            const rec = piece.recs[track], pos = piece.o + (f - piece.F) * MP3 / rate, i0 = Math.floor(pos + 1e-9), frac = pos - i0;
+            const pick = (index: number) => {
+              if (index >= rec.buffer.length) return 0;
+              if (rec.head && index >= rec.headFrom && index < rec.headFrom + rec.head[0].length) return rec.head[0][index - rec.headFrom];
+              if (rec.tail && index >= rec.tailFrom! && index < rec.tailFrom! + rec.tail[0].length) return rec.tail[0][index - rec.tailFrom!];
+              return NaN;
+            };
+            model += frac < 1e-9 ? pick(i0) : pick(i0) + (pick(i0 + 1) - pick(i0)) * frac;
+          }
+          return Number.isFinite(model) ? model : null;
+        };
+        const modelAt = (f: number) => engine ? (f >= engine.base && f - engine.base < engine.data[k].length ? engine.data[k][f - engine.base] : null) : linear(f);
+        const span: (number | null)[] = [];
+        for (let f = from - 4096; f < to; f++) span.push(modelAt(f));
+        (worstInfo as Record<string, unknown>).ikkuna = { from, actual: Array.from(data[k]), malliAlkaen: from - 4096, malli: span };
       }
       rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo });
       if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata`);
