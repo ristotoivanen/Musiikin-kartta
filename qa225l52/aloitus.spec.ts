@@ -41,15 +41,29 @@ for (const rate of [48000, 44100]) {
       const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
       const decoder = rate === 48000 ? ctx : new OfflineAudioContext(1, 1, 48000);
       const bytes = await Promise.all(['saestys', 'kitara', 'laulu'].map(async t => new Uint8Array(await (await fetch(DIR + t + '.mp3')).arrayBuffer())));
+      // MPEG-1 Layer III -kehysten alut (ID3 ohitetaan): Firefox purkaa vain kehyksen otsakkeesta alkavan viipaleen.
+      const frames = (b: Uint8Array) => {
+        let pos = b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33 ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+        const rates = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], srs = [44100, 48000, 32000];
+        const out: number[] = [];
+        while (pos + 4 <= b.length && b[pos] === 0xff && (b[pos + 1] & 0xe0) === 0xe0) {
+          out.push(pos);
+          const br = rates[b[pos + 2] >> 4], sr = srs[(b[pos + 2] >> 2) & 3], pad = (b[pos + 2] >> 1) & 1;
+          if (!br || !sr) break;
+          pos += Math.floor(144000 * br / sr) + pad;
+        }
+        return out;
+      };
+      const offsets = bytes.map(frames);
       const pool = [0, 1, 2].map(() => ctx.createBuffer(2, 480000, 48000));
       const step = ctx.createBuffer(1, 4800, 48000); step.getChannelData(0).fill(1);
       const out: unknown[] = [];
       for (let trial = 0; trial < trials; trial++) for (const v of VARIANTS) {
-        const at = 400000 + ((trial * 7919) % 1500000);
+        const first = 1000 + ((trial * 7919) % 6000);
         let copyMs = 0, decodeMs = 0;
         if (v.decode) {
           const d0 = performance.now();
-          const decoded = await Promise.all(bytes.map(b => decoder.decodeAudioData(b.slice(at, at + 260000).buffer)));
+          const decoded = await Promise.all(bytes.map((b, k) => decoder.decodeAudioData(b.slice(offsets[k][first], offsets[k][first + 420]).buffer)));
           decodeMs = performance.now() - d0;
           const c0 = performance.now();
           decoded.forEach((d, k) => { for (let c = 0; c < 2; c++) pool[k].copyToChannel(d.getChannelData(Math.min(c, d.numberOfChannels - 1)).subarray(0, Math.min(480000, d.length)), c, 0); });
