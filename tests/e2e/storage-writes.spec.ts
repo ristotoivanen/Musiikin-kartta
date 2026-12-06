@@ -134,3 +134,42 @@ test('L43-AUD-05: jonossa olevan sivun sulkeminen vapauttaa kirjoitusvuoron', as
   await page.evaluate(() => window.dispatchEvent(new Event('audit:release')));
   expect((await append(page, 'jatko')).entries).toEqual(['eka', 'jatko']);
 });
+
+test('UUSI-01: vastaamaton open vapauttaa lukon eikä myöhäinen yhteys kirjoita', async ({ context, page }) => {
+  const other = await context.newPage();
+  await Promise.all([open(page), open(other)]);
+  await append(other, 'valmistelu');
+  await other.evaluate(key => localStorage.removeItem(key), key);
+  await page.evaluate(() => {
+    const nativeOpen = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...args) {
+      const delayed: { result?: IDBDatabase; onsuccess?: () => void } = {};
+      window.addEventListener('audit:release-open', () => {
+        const request = nativeOpen.apply(this, args);
+        request.onsuccess = () => {
+          const db = request.result;
+          const close = db.close.bind(db);
+          db.close = () => { document.documentElement.dataset.auditLateOpen = 'closed'; close(); };
+          delayed.result = db;
+          delayed.onsuccess?.();
+        };
+      }, { once: true });
+      return delayed as unknown as IDBOpenDBRequest;
+    };
+  });
+
+  // Riippumaton aikaraja havaitsee myös vanhan version pysyvän odotuksen.
+  const write = append(page, 'viivästynyt');
+  const bound = page.evaluate(() => new Promise(resolve => setTimeout(() => resolve('odottaa'), 3_500)));
+  const outcome = await Promise.race([write, bound]);
+  expect(outcome, 'Tallennuksen pitää valmistua ennen riippumatonta aikarajaa').not.toBe('odottaa');
+  expect(outcome).toMatchObject({
+    calls: 1, error: '', entries: ['viivästynyt'],
+  });
+  await other.evaluate(key => localStorage.removeItem(key), key);
+  await page.evaluate(() => window.dispatchEvent(new Event('audit:release-open')));
+  await expect(page.locator('html')).toHaveAttribute('data-audit-late-open', 'closed');
+  expect(await append(other, 'uusi')).toMatchObject({ entries: ['uusi'] });
+  const result = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).entries as string[], key);
+  expect(result).toEqual(['uusi']);
+});
