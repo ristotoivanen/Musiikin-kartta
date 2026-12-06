@@ -13,7 +13,7 @@ env:
   SELAIN: chromium
   KUORMA: jank
   GREP: r1-sovellusvaihto 44,1
-  TOISTOT: '40'
+  TOISTOT: '80'
 jobs:
   toisto:
     name: kohdennettu toisto
