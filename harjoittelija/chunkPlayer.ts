@@ -40,7 +40,8 @@ const FRESH_CLOCK_MAX_MS = 100;
 const RENDER_QUANTUM = 128;
 /**
  * #225 / L5.3 (R1-A): myöhästymisraja mitoitetaan kontekstin kellon havaitun käyttäytymisen mukaan, ei selaimen nimen
- * perusteella. Kellon laji mitataan kerran soittimen elinaikana (probeClock, docs/qa/225-l53-r1-ajastus/):
+ * perusteella. Kellon laji mitataan kerran soittimen elinaikana ensimmäisessä tuoreessa aloituksessa (probeClock,
+ * docs/qa/225-l53-r1-ajastus/):
  * - suora: currentTime muuttuu saman tehtävän aikana, eli se luetaan äänisäikeen renderöinnin edistymisestä. Äänisäie
  *   renderöi kuitenkin purskeittain (Linux-Chromium 4 × 128 kehystä mikrosekuntien välein 10,7 ms:n jaksolla): purske voi
  *   alkaa kesken start()-kutsujen. Raja on mitattu purske + 2 renderöintijaksoa (vähintään LATE_FRAMES), ja jokainen
@@ -109,10 +110,10 @@ export interface ChunkPlayerOptions {
   /** Tuore aloitus odottaa kontekstin kellon päivitystä (oletus päällä; yksikkötestien väärennetty kello ei etene). */
   freshClock?: boolean;
   /**
-   * #225 / L5.3: kellon lajin koe. Oletuksena koe ajetaan erillisenä tehtävänä (setTimeout 0) ensimmäisen tuoreen
-   * aloituksen jälkeen; false ohittaa kokeen, funktio ajastaa sen (testit).
+   * #225 / L5.3: kellon lajin koe ensimmäisessä tuoreessa aloituksessa, kun kellon on todettu käyvän (oletus päällä;
+   * false ohittaa kokeen, testit).
    */
-  clockProbe?: false | ((callback: () => void) => void);
+  clockProbe?: boolean;
   /** Kellon laji tiedossa (testit): koetta ei tehdä. */
   clockKind?: ClockKind;
   /** Suoran kellon purske tiedossa (testit, oletus yksi renderöintijakso). */
@@ -185,8 +186,7 @@ export class ChunkSongPlayer {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly yieldTask: () => Promise<void>;
   private readonly freshClockWait: boolean;
-  private readonly clockProbeTask: false | ((callback: () => void) => void);
-  private clockProbePending = false;
+  private readonly clockProbeEnabled: boolean;
   /**
    * #225 / L5.3: viimeisin tuoreen kellon havainto: kellon arvo, seinäkello havaintohetkellä, väli edellisestä
    * muuttumattomasta luvusta (ms; kello on päivittynyt jossain sen aikana) ja kellon harppaus (s).
@@ -211,7 +211,7 @@ export class ChunkSongPlayer {
     this.sleep = options.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
     this.yieldTask = options.yieldTask ?? (() => new Promise<void>(resolve => setTimeout(resolve, 1)));
     this.freshClockWait = options.freshClock ?? true;
-    this.clockProbeTask = options.clockProbe ?? (callback => { setTimeout(callback, 0); });
+    this.clockProbeEnabled = options.clockProbe ?? true;
     this.clockKind = options.clockKind ?? null;
     if (this.clockKind === 'suora') this.clockBurst = options.clockBurst ?? RENDER_QUANTUM;
     const inputs = {} as Record<BufferTrack, GainNode>, levels = {} as Record<BufferTrack, GainNode>;
@@ -847,19 +847,17 @@ export class ChunkSongPlayer {
   }
 
   /**
-   * #225 / L5.3: mittaa kerran, muuttuuko kontekstin kello saman tehtävän aikana (suora) vai vain tehtävien välissä
-   * (tilannekuva). Ajetaan omana tehtävänään tuoreen aloituksen jälkeen, jolloin kello käy ja aloitus on jo välitetty
-   * äänigraafille. Kesto: suora kello ≤ yksi päivitysväli (Linux-CI ≤ 21 ms), tilannekuva CLOCK_PROBE_MS kerran.
-   * Jos kello ei etene lainkaan (keskeytetty konteksti), laji jää tuntemattomaksi ja koe toistetaan myöhemmin.
+   * #225 / L5.3: mittaa kerran soittimen elinaikana, muuttuuko kontekstin kello saman tehtävän aikana (suora) vai vain
+   * tehtävien välissä (tilannekuva). Ajetaan ensimmäisessä tuoreessa aloituksessa heti, kun kellon on todettu etenevän
+   * tehtävien välissä (freshClock), ennen ensimmäistäkään ajastusta: lajia ei tarvitse arvata ensimmäisille saumoille
+   * (sovellusvaihdon tai versionvaihdon uusi soitin). Kesto: suora kello noin kaksi purskeväliä (Linux-Chromium
+   * ≤ 25 ms), tilannekuva CLOCK_PROBE_MS. Keskeytetyssä kontekstissa koetta ei tehdä (laji jää tuntemattomaksi).
    */
-  private probeClock(session: Session) {
-    this.clockProbePending = false;
-    if (this.clockKind !== null || this.session !== session) return;
+  private probeClock() {
     const state = (this.context as { state?: string }).state;
     if (state !== undefined && state !== 'running') return;
     const rate = this.context.sampleRate, wall = this.now();
     const clock = this.context.currentTime;
-    // Ensimmäinen muutos saman tehtävän aikana: kello on suora.
     if (this.spinUntilChange(clock, wall, CLOCK_PROBE_MS) !== null) {
       // Purske: ensin käynnissä olevan purskeen loppu (kello paikallaan BURST_GAP_MS), sitten seuraava purske kokonaan.
       // Kahdesta havaitusta suurempi; yksittäinen jakso (128) on alaraja.
@@ -869,15 +867,8 @@ export class ChunkSongPlayer {
       this.setClockKind('suora', this.now() - wall, Math.max(RENDER_QUANTUM, burst));
       return;
     }
-    // Ei muutosta saman tehtävän aikana. Tilannekuva vain, jos kello kuitenkin etenee tehtävien välissä.
-    this.clockProbePending = true;
-    void (async () => {
-      const waited = this.now();
-      for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - waited < FRESH_CLOCK_MAX_MS && this.session === session; i++)
-        await this.yieldTask();
-      this.clockProbePending = false;
-      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, null);
-    })();
+    // Kello eteni juuri tehtävien välissä (kutsuja varmisti), mutta ei saman tehtävän aikana: tilannekuva.
+    this.setClockKind('tilannekuva', this.now() - wall, null);
   }
 
   /** Lukee kelloa synkronisesti, kunnes se poikkeaa arvosta clock (palauttaa uuden arvon) tai aika (ms kokeen alusta) loppuu. */
@@ -907,6 +898,18 @@ export class ChunkSongPlayer {
    * enintään yhden päivitysvälin pääsäikeen kellon edellä (Chromium 128 kehystä ≈ 3 ms, Firefox Linux-CI:ssä 2688).
    */
   private async freshClock(session: Session): Promise<number | null> {
+    const step = await this.waitClockChange(session);
+    if (step === null) return null;
+    if (step > 0 && this.clockKind === null && this.clockProbeEnabled) {
+      this.probeClock();
+      // Synkroninen koe vanhensi tilannekuvan: odotetaan seuraava päivitys, jotta aloitus tehdään tuoreella kellolla.
+      if (this.clockKind === 'tilannekuva') return this.waitClockChange(session).then(next => next === null ? null : Math.min(FRESH_CLOCK_MAX_MS / 1000, next));
+    }
+    return Math.min(FRESH_CLOCK_MAX_MS / 1000, step);
+  }
+
+  /** Odottaa kontekstin kellon päivitystä (enintään FRESH_CLOCK_MAX_MS) ja kirjaa havainnon; palauttaa harppauksen (s). */
+  private async waitClockChange(session: Session): Promise<number | null> {
     const clock = this.context.currentTime, wall = this.now();
     let read = wall;
     for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - wall < FRESH_CLOCK_MAX_MS; i++) {
@@ -919,7 +922,7 @@ export class ChunkSongPlayer {
     // vanhenemisen yläraja: pääsäikeen varaus (kuorma) kasvattaa sitä.
     const now = this.now(), step = Math.max(0, this.context.currentTime - clock);
     this.fresh = { clock: this.context.currentTime, wall: now, gap: step > 0 ? now - read : now - wall, step };
-    return Math.min(FRESH_CLOCK_MAX_MS / 1000, step);
+    return step;
   }
 
   /**
@@ -987,7 +990,6 @@ export class ChunkSongPlayer {
     session.items.push(item);
     if (session.items.length === 1) {
       this.record('soitto', { when, offset: start / this.rate, contextTime: this.context.currentTime, kellonViive: Math.round((lag + step) * 1000) });
-      this.queueClockProbe(session);
     } else this.record('pala-ajastettu', { when, offset: start / this.rate, pituus: length / this.rate });
     session.nextFrame = frame + Math.round((length - skip) * rate / this.rate);
     session.nextTimeline = start + length;
@@ -1035,12 +1037,7 @@ export class ChunkSongPlayer {
     }
   }
 
-  /** #225 / L5.3: kellon lajin koe omana tehtävänään istunnon tuoreen aloituksen jälkeen (kerran soittimen elinaikana). */
-  private queueClockProbe(session: Session) {
-    if (this.clockKind !== null || this.clockProbePending || !this.clockProbeTask || !this.freshClockWait) return;
-    this.clockProbePending = true;
-    this.clockProbeTask(() => this.probeClock(session));
-  }
+
 
   private stopItem(item: Scheduled) {
     if (item.done) return;

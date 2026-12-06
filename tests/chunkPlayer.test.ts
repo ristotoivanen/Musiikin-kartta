@@ -100,7 +100,7 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
 
 type SetupOptions = { fetch?: (url: string, init?: RequestInit) => Promise<Response>; decoderDelay?: number; silent?: boolean;
   silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number };
-  freshClock?: boolean; yieldTask?: () => Promise<void>; clockKind?: ClockKind | null; clockProbe?: false | ((callback: () => void) => void) };
+  freshClock?: boolean; yieldTask?: () => Promise<void>; clockKind?: ClockKind | null; clockProbe?: boolean };
 function setup(frames = 8842, extra: SetupOptions = {}) {
   const fake = fakeContext(frames, { extra: extra.decoderDelay ?? 0, silent: extra.silent, silentFrames: extra.silentFrames, noise: extra.noise, rate: extra.rate });
   const mp3 = synthMp3(frames);
@@ -1178,82 +1178,6 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     expect(f.next.every(s => Math.abs(s.stopAt! - (frames0[0] + 480000 - 328) / RATE) < 1e-9)).toBe(true);
   });
 
-  it('kellon lajin koe: muutos saman tehtävän aikana → suora; vain tehtävien välissä → tilannekuva; ei etene → tuntematon', async () => {
-    for (const mode of ['suora', 'tilannekuva', 'pysahtynyt'] as const) {
-      let wall = 0;
-      const clock = { get t() { wall += 0.01; return wall; } };
-      let probe: (() => void) | null = null;
-      const holder: { context?: { currentTime: number } } = {};
-      let frozen = false;
-      const yieldTask = async () => { if (!frozen) holder.context!.currentTime += 896 / RATE; };
-      const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: null, clockProbe: cb => { probe = cb; } });
-      holder.context = fake.context;
-      await fake.player.load(urls);
-      fake.player.play(2); await fake.flush();
-      expect(probe).not.toBeNull();
-      expect(fake.player.clockKind).toBeNull();
-      if (mode === 'pysahtynyt') frozen = true;
-      if (mode === 'suora') {
-        // Kello etenee luettaessa (äänisäie päivittää sitä kesken tehtävän).
-        let value = fake.context.currentTime, reads = 0;
-        Object.defineProperty(fake.context, 'currentTime', { configurable: true, get: () => (++reads % 500 ? value : (value += 128 / RATE)), set: v => { value = v; } });
-      }
-      probe!(); await fake.flush();
-      const expected = mode === 'pysahtynyt' ? null : mode;
-      expect(fake.player.clockKind).toBe(expected);
-      const recorded = fake.player.events.filter(e => e.kind === 'kello');
-      expect(recorded.map(e => e.laji)).toEqual(expected ? [expected] : []);
-    }
-  });
-
-  it('suoran kellon purske mitataan kokeessa: raja on purske + kaksi renderöintijaksoa', async () => {
-    let wall = 0;
-    const clock = { get t() { wall += 0.01; return wall; } };
-    let probe: (() => void) | null = null;
-    const holder: { context?: { currentTime: number } } = {};
-    const yieldTask = async () => { holder.context!.currentTime += 512 / RATE; };
-    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: null, clockProbe: cb => { probe = cb; } });
-    holder.context = fake.context;
-    await fake.player.load(urls);
-    fake.manual();
-    fake.player.play(5); await fake.flush();
-    // Äänisäie renderöi 4 × 128 kehystä 0,02 ms:n välein 10,7 ms:n jaksolla (Linux-Chromium).
-    const base = fake.context.currentTime, t0 = wall;
-    Object.defineProperty(fake.context, 'currentTime', { configurable: true, set: () => {}, get: () => {
-      const t = wall - t0, k = Math.floor(t / 10.7), j = Math.min(4, Math.floor((t - k * 10.7) / 0.02) + 1);
-      return base + (k * 4 + j) * 128 / RATE;
-    } });
-    probe!();
-    expect(fake.player.clockKind).toBe('suora');
-    expect(fake.player.clockBurst).toBe(512);
-    expect(fake.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'suora', purske: 512 });
-    expect((fake.player as unknown as { lateLimit(): number }).lateLimit()).toBe(768);
-  });
-
-  it('keskeytetty konteksti (suspend): koe ei päättele lajia, ja se toistetaan seuraavan tuoreen aloituksen jälkeen', async () => {
-    const probes: (() => void)[] = [];
-    const holder: { context?: { currentTime: number; state?: string } } = {};
-    const yieldTask = async () => { holder.context!.currentTime += 896 / RATE; };
-    const fake = setup(8842, { freshClock: true, yieldTask, clockKind: null, clockProbe: cb => { probes.push(cb); } });
-    holder.context = fake.context;
-    (fake.context as { state?: string }).state = 'suspended';
-    await fake.player.load(urls);
-    fake.player.play(2); await fake.flush();
-    expect(probes).toHaveLength(1);
-    probes[0](); await fake.flush();
-    expect(fake.player.clockKind).toBeNull();
-    expect(fake.player.events.filter(e => e.kind === 'kello')).toHaveLength(0);
-    // Jatko (resume): uusi istunto ajastaa kokeen uudelleen, ja koe päättelee lajin käyvästä kellosta.
-    (fake.context as { state?: string }).state = 'running';
-    fake.player.pause();
-    fake.player.play(3); await fake.flush();
-    expect(probes).toHaveLength(2);
-    let wall = 0;
-    (fake.player as unknown as { now: () => number }).now = () => (wall += 0.01);
-    probes[1](); await fake.flush();
-    expect(fake.player.clockKind).toBe('tilannekuva');
-  });
-
   it('kappaleen lopun lyhyen palan perä nollataan allaspaikassa (uudelleennäytteistin ei lue edellisen käytön dataa)', async () => {
     type Internals = { slots: { buffers: Record<string, FakeBuffer>; start: number; length: number }[] };
     const fake = setup(), { player, flush } = fake;
@@ -1279,6 +1203,60 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     await f.finish(-4800);
     expect(calls).toEqual([{ myohassa: 103, verkko: false, kilpailu: false }]);
     expect(underruns(f.player)[0]).toMatchObject({ myohassa: 103, verkko: false });
+  });
+
+  /**
+   * Kellon lajin koe ensimmäisessä tuoreessa aloituksessa. Väärennetty kello: tehtävänvaihto (yieldTask) siirtää
+   * seinäkelloa 1 ms ja kello etenee tehtävien välissä; synkroninen luku siirtää seinäkelloa 0,01 ms. live = kello
+   * etenee myös luettaessa (äänisäikeen purskeet seinäkellon mukaan: quanta jaksoa 0,02 ms:n välein 10,7 ms:n jaksolla).
+   */
+  async function probed(mode: 'suora' | 'tilannekuva' | 'pysahtynyt', quanta = 1, state = 'running') {
+    let wall = 0, value = 10, t0 = 0;
+    const clock = { get t() { wall += 0.01; return wall; } };
+    const live = () => { const t = wall - t0, k = Math.floor(t / 10.7), j = Math.min(quanta, Math.floor((t - k * 10.7) / 0.02) + 1); return (k * quanta + j) * 128 / RATE; };
+    const yieldTask = async () => { wall += 1; if (mode === 'tilannekuva') value += 896 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: null, clockProbe: true });
+    await fake.player.load(urls);
+    (fake.context as { state?: string }).state = state;
+    t0 = wall;
+    Object.defineProperty(fake.context, 'currentTime', { configurable: true, set: v => { value = v; },
+      get: () => value + (mode === 'suora' ? live() : 0) });
+    fake.player.play(2); await fake.flush();
+    return fake;
+  }
+
+  it('kellon lajin koe ennen ensimmäistä ajastusta: muutos saman tehtävän aikana → suora, vain välissä → tilannekuva', async () => {
+    const live = await probed('suora');
+    expect(live.player.clockKind).toBe('suora');
+    expect(live.player.clockBurst).toBe(128);
+    expect(live.player.events.map(e => e.kind).indexOf('kello')).toBeLessThan(live.player.events.map(e => e.kind).indexOf('soitto'));
+    const snap = await probed('tilannekuva');
+    expect(snap.player.clockKind).toBe('tilannekuva');
+    expect(snap.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'tilannekuva' });
+    // Koe vanhensi tilannekuvan: aloitus ajastetaan uudesta päivityksestä (kaksi odotusta, kello +2 × 896).
+    expect(snap.sources.length).toBe(3);
+  });
+
+  it('kello ei etene (pysähtynyt) tai konteksti keskeytetty: lajia ei päätellä, koe toistetaan seuraavassa aloituksessa', async () => {
+    const stopped = await probed('pysahtynyt');
+    for (let i = 0; i < 10; i++) await stopped.flush();
+    expect(stopped.player.clockKind).toBeNull();
+    const suspended = await probed('tilannekuva', 1, 'suspended');
+    expect(suspended.player.clockKind).toBeNull();
+    expect(suspended.player.events.filter(e => e.kind === 'kello')).toHaveLength(0);
+    (suspended.context as { state?: string }).state = 'running';
+    suspended.player.pause();
+    suspended.player.play(3); await suspended.flush();
+    expect(suspended.player.clockKind).toBe('tilannekuva');
+  });
+
+  it('suoran kellon purske mitataan kokeessa: raja on purske + kaksi renderöintijaksoa', async () => {
+    // Linux-Chromium: 4 × 128 kehystä 0,02 ms:n välein 10,7 ms:n jaksolla.
+    const f = await probed('suora', 4);
+    expect(f.player.clockKind).toBe('suora');
+    expect(f.player.clockBurst).toBe(512);
+    expect(f.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'suora', purske: 512 });
+    expect((f.player as unknown as { lateLimit(): number }).lateLimit()).toBe(768);
   });
 
   it('tuntematon laji (ei koetta, ei historiaa) käsitellään varovasti kuten tilannekuva', async () => {
