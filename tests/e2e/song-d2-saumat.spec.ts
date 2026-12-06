@@ -291,9 +291,9 @@ for (const rate of RATES) {
       await open(page, rate);
       await warmUp(page, rate);
       await slider(page).fill('9');
-      await setLabel(page, 'f');
-      await playButton(page).click();
-      const sampling = sample(page, 10.9);
+      // L5.2: painallus ja ensimmäinen näyte samassa sivukutsussa (kuten d-jatko). macOS-CI:ssä erillinen näytteistys
+      // alkoi kerran vasta sauman jälkeen, jolloin ylitystä ei voitu todeta (kohta ja nopeus olivat oikein).
+      const sampling = page.evaluate(samplePositions, { until: 10.9, intervalMs: 50, timeoutMs: 8000, label: 'f', click: '.song-play' });
       const guitar = page.getByRole('checkbox', { name: 'Kitara kuuluu' }), vocals = page.getByRole('checkbox', { name: 'Laulu kuuluu' });
       await reach(page, 9.4);
       await guitar.uncheck();
