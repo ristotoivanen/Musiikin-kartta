@@ -1180,6 +1180,30 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     }
   });
 
+  it('keskeytetty konteksti (suspend): koe ei päättele lajia, ja se toistetaan seuraavan tuoreen aloituksen jälkeen', async () => {
+    const probes: (() => void)[] = [];
+    const holder: { context?: { currentTime: number; state?: string } } = {};
+    const yieldTask = async () => { holder.context!.currentTime += 896 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clockKind: null, clockProbe: cb => { probes.push(cb); } });
+    holder.context = fake.context;
+    (fake.context as { state?: string }).state = 'suspended';
+    await fake.player.load(urls);
+    fake.player.play(2); await fake.flush();
+    expect(probes).toHaveLength(1);
+    probes[0](); await fake.flush();
+    expect(fake.player.clockKind).toBeNull();
+    expect(fake.player.events.filter(e => e.kind === 'kello')).toHaveLength(0);
+    // Jatko (resume): uusi istunto ajastaa kokeen uudelleen, ja koe päättelee lajin käyvästä kellosta.
+    (fake.context as { state?: string }).state = 'running';
+    fake.player.pause();
+    fake.player.play(3); await fake.flush();
+    expect(probes).toHaveLength(2);
+    let wall = 0;
+    (fake.player as unknown as { now: () => number }).now = () => (wall += 0.01);
+    probes[1](); await fake.flush();
+    expect(fake.player.clockKind).toBe('tilannekuva');
+  });
+
   it('tuntematon laji (ei koetta, ei historiaa) käsitellään varovasti kuten tilannekuva', async () => {
     const f = await nearSeam(null, 896);
     await f.finish(2900);
