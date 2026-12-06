@@ -1,0 +1,12 @@
+name: '#225 QA policy – pull_request_target'
+on:
+  pull_request_target:
+    branches: [codex/225-actions-policy-qa]
+permissions: {}
+jobs:
+  policy:
+    name: '#225 QA policy observation (PR target)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: printf 'workflow=%s sha=%s ref=%s\n' "$GITHUB_WORKFLOW_REF" "$GITHUB_SHA" "$GITHUB_REF"
