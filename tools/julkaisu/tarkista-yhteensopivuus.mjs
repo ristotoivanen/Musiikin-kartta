@@ -201,13 +201,22 @@ try {
     await expect.poll(async () => (await read(riff))?.input).toBe('board');
     assert.equal((await read(riff)).auditMarker, undefined);
     assert.deepEqual(await read(practice), keptPractice);
-    // H voi kirjoittaa vain LocalStorageen. Uusi sovellus näyttää vahvistetun sisällön ja varoittaa peilitörmäyksestä.
+    // H voi kirjoittaa vain LocalStorageen. UUSI-01.4: A lukee vahvistetun sisällön tietokannasta, tallettaa H:n
+    // eriävän kopion ladattavaksi ja korjaa yhteensopivuuskopion. H:n sisältöä ei omaksuta eikä yhdistetä.
+    const hCopy = await page.evaluate(key => localStorage.getItem(key), trainer);
     await open(page, a, trainerPath);
     await expect(start(page)).toBeEnabled();
     await expect(page.getByText('2 vastattua kysymystä', { exact: false })).toBeVisible();
-    await expect(page.getByText('Yhteensopivuuskopio odottaa päivitystä.', { exact: false })).toBeVisible();
-    assert.equal((await read(trainer)).recent.length, 0);
-    console.log(engine, 'H → A → B: H:n lukulista siirtyi. Avoin H muutti peiliä, mutta A luki kaksi vahvistettua vastausta tietokannasta.');
+    await expect(page.getByTestId('storage-evidence')).toContainText('eriävä kopio');
+    await expect(page.getByText('Yhteensopivuuskopio odottaa päivitystä.', { exact: false })).toHaveCount(0);
+    await expect.poll(async () => (await read(trainer))?.recent.length).toBe(2);
+    const exporting = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Lataa eriävät kopiot' }).click();
+    const evidence = JSON.parse(await readFile(await (await exporting).path(), 'utf8'));
+    assert.equal(evidence.type, 'eriavat-selaintallenteet');
+    assert.deepEqual(evidence.copies.map(copy => copy.raw), [hCopy]);
+    console.log(engine, 'H → A → B: H:n lukulista siirtyi. Avoin H muutti peiliä. A luki kaksi vahvistettua vastausta tietokannasta,',
+      'talletti H:n kopion ladattavaksi ja korjasi yhteensopivuuskopion.');
   }
 
   const future = '{"version":99,"writeRevision":1,"auditMarker":true}';
