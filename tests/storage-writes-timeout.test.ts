@@ -29,30 +29,17 @@ describe('UUSI-01: pysähtynyt kirjoitus', () => {
     vi.unstubAllGlobals();
   });
 
-  it('ohittaa vastaamattoman avauksen vain lukon alla ja sulkee myöhäisen yhteyden', async () => {
+  it.each([false, true])('ei kirjoita vastaamattoman avauksen jälkeen, lukko: %s', async locked => {
     const { db, opened } = requestFixture();
     const { writeStored } = await import('../shared/storage-writes');
     const apply = vi.fn();
-    const pending = writeStored('avain', () => null, apply, immediateLock());
-
-    await vi.advanceTimersByTimeAsync(2_000);
-    await pending;
-    expect(apply).toHaveBeenCalledExactlyOnceWith(null, 1);
-    opened().onsuccess();
-    expect(db.close).toHaveBeenCalledOnce();
-    expect(db.transaction).not.toHaveBeenCalled();
-  });
-
-  it('ei kirjoita lukitsematta, jos IDB ei vastaa ja Web Locks puuttuu', async () => {
-    const { db, opened } = requestFixture();
-    const { writeStored } = await import('../shared/storage-writes');
-    const apply = vi.fn();
-    const failure = expect(writeStored('avain', () => null, apply)).rejects.toThrow('ei vastannut');
+    const failure = expect(writeStored('avain', () => null, apply, locked ? immediateLock() : undefined)).rejects.toThrow('ei vastannut');
 
     await vi.advanceTimersByTimeAsync(2_000);
     await failure;
     opened().onsuccess();
     expect(db.close).toHaveBeenCalledOnce();
+    expect(db.transaction).not.toHaveBeenCalled();
     expect(apply).not.toHaveBeenCalled();
   });
 

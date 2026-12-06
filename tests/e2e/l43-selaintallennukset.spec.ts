@@ -160,7 +160,7 @@ test('UUSI-01: harjoittelijan yhteenveto avautuu ja epäonnistunut tallennus nä
   await page.locator('.practice-board button[data-string="5"][data-fret="0"]').click();
   await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
   await expect(page.getByTestId('round-summary')).toContainText('Harjoitus lopetettu', { timeout: 10_000 });
-  await expect(page.getByText('Selaintallennus ei onnistu.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Selaintallennusta ei voitu vahvistaa.', { exact: false })).toBeVisible();
   expect(await stored(page, trainerKey)).toBeNull();
 });
 

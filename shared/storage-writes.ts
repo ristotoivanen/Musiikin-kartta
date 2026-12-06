@@ -9,8 +9,6 @@ const databaseWaitMs = 2_000;
 const lockWaitMs = 5_000;
 let database: Promise<IDBDatabase | null> | undefined;
 
-class OpenTimeout extends Error {}
-
 function connect(): Promise<IDBDatabase | null> {
   if (database) return database;
   const opening = new Promise<IDBDatabase | null>((resolve, reject) => {
@@ -21,7 +19,7 @@ function connect(): Promise<IDBDatabase | null> {
     };
     const timer = setTimeout(() => {
       stop();
-      reject(new OpenTimeout('Selaintietokanta ei vastannut.'));
+      reject(new Error('Selaintietokanta ei vastannut.'));
     }, databaseWaitMs);
     const unavailable = () => { stop(); resolve(null); };
     try {
@@ -150,17 +148,14 @@ function inTransaction(db: IDBDatabase, key: string, read: Read, apply: Apply): 
 }
 
 export async function writeStored(key: string, read: Read, apply: Apply, locks?: LockManager) {
-  async function ordered(locked: boolean) {
-    const db = await connect().catch((error: unknown) => {
-      // Aikakatkaisussa käytetään LocalStoragea vain yhteisen lukon alla.
-      if (locked && error instanceof OpenTimeout) return null;
-      throw error;
-    });
+  async function ordered() {
+    // Tuntemattomaksi jäänyt avaus ei saa ohittaa toisessa välilehdessä tehtyä kuittausta.
+    const db = await connect();
     if (db && await inTransaction(db, key, read, apply)) return;
     const raw = read();
     apply(raw, (metadata(raw).revision ?? 0) + 1);
   }
-  if (!locks) return ordered(false);
+  if (!locks) return ordered();
 
   const wait = new AbortController();
   let entered = false;
@@ -175,7 +170,7 @@ export async function writeStored(key: string, read: Read, apply: Apply, locks?:
         if (wait.signal.aborted) return;
         entered = true;
         clearTimeout(timer);
-        return ordered(true).then(resolve, reject);
+        return ordered().then(resolve, reject);
       }).catch(reject);
     });
   } catch (error) {
@@ -183,6 +178,6 @@ export async function writeStored(key: string, read: Read, apply: Apply, locks?:
     // Lukon hankintavirheen jälkeen voi käyttää IDB:tä. Jonon aikakatkaisussa
     // toinen sivu voi edelleen pitää lukkoa, joten jonon ohi ei kirjoiteta.
     if (entered || wait.signal.aborted) throw error;
-    await ordered(false);
+    await ordered();
   }
 }
