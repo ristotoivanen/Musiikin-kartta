@@ -1,0 +1,50 @@
+name: QA 225 L5.3 – kohdennettu toisto (tutkimus, ei yhdistetä)
+# Yksittäisen testin toisto valitulla selaimella ja kuormalla (diagnostiikka). Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  workflow_dispatch:
+    inputs:
+      selain: { description: 'chromium | firefox | webkit', required: true, default: chromium }
+      kuorma: { description: "'' | jank | cpu4", required: false, default: jank }
+      grep: { description: 'testin nimen osa', required: true }
+      toistot: { description: 'toistokertoja', required: true, default: '20' }
+permissions:
+  contents: read
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  toisto:
+    name: ${{ inputs.selain }} ${{ inputs.grep }} × ${{ inputs.toistot }} (kuorma ${{ inputs.kuorma || 'ei' }})
+    runs-on: ${{ inputs.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -2 --format='%H %T %s'
+      - name: Selain (Linux)
+        if: ${{ inputs.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ inputs.selain }}
+      - name: Selain (macOS)
+        if: ${{ inputs.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ inputs.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Toisto
+        env: { L5_KUORMA: '${{ inputs.kuorma }}', GREP: '${{ inputs.grep }}', TOISTOT: '${{ inputs.toistot }}' }
+        run: |
+          case "${{ inputs.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            firefox) CONFIG=qa225l53/playwright.firefox.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/kohde.json npx playwright test -c "$CONFIG" tests/e2e/song-d2-r1.spec.ts tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts --project=desktop -g "$GREP" --workers=1 --repeat-each="$TOISTOT" --reporter=dot,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l53-kohde, path: "qa225l53/kohde.json", retention-days: 14 }
