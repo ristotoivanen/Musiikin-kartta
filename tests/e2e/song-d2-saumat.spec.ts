@@ -140,19 +140,32 @@ for (const rate of RATES) {
     test(`d ${name}: tauko juuri ennen saumaa (9,98 s) ja jatko 2 s:n kuluttua`, async ({ page }, testInfo) => {
       await open(page, rate);
       await warmUp(page, rate);
-      await slider(page).fill('9.5');
-      await setLabel(page, 'd-alku');
-      await playButton(page).click();
-      await reach(page, 9.9);
       // Tauko painetaan sivulla heti, kun soittimen kohta ohittaa 9,98 s (äänikellon mukaan, ei Playwrightin viiveellä).
-      const paused = await page.evaluate(async target => {
-        const { context, player } = (window as unknown as TestWindow).__kappaleD1;
-        const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
-        const started = performance.now();
-        while (player.position(context.currentTime) < target && performance.now() - started < 3000) await yieldTask();
-        (document.querySelector('.song-play') as HTMLButtonElement).click();
-        return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
-      }, 9.98);
+      // L5.2: jos pääsäikeen viive vie tauon sauman yli (macOS-CI:ssä mitattu 10,06 s), esiehto asetetaan uudelleen
+      // kohdasta 9,5 s enintään kolme kertaa omalla merkinnällään. Väitteet eivät muutu; ohitukset kirjataan liitteeseen.
+      type Paused = { at: number; time: number; playing: boolean; sources: number };
+      let paused: Paused = { at: NaN, time: NaN, playing: true, sources: 0 };
+      let startLabel = 'd-alku';
+      const misses: number[] = [];
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        startLabel = attempt === 1 ? 'd-alku' : `d-alku-${attempt}`;
+        await slider(page).fill('9.5');
+        await setLabel(page, startLabel);
+        await playButton(page).click();
+        await reach(page, 9.9);
+        paused = await page.evaluate(async target => {
+          const { context, player } = (window as unknown as TestWindow).__kappaleD1;
+          const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
+          const started = performance.now();
+          while (player.position(context.currentTime) < target && performance.now() - started < 3000) await yieldTask();
+          (document.querySelector('.song-play') as HTMLButtonElement).click();
+          return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
+        }, 9.98);
+        await expect(playButton(page)).toHaveText(/Soita kappale/);
+        if (paused.at >= 9.97 && paused.at < 10) break;
+        misses.push(paused.at);
+      }
+      if (misses.length) await testInfo.attach('d-esiehdon-ohitukset.json', { contentType: 'application/json', body: JSON.stringify({ misses }) });
       expect(paused.playing, 'tauko pysäytti soiton').toBe(false);
       expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeGreaterThanOrEqual(9.97);
       expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeLessThan(10);
@@ -184,7 +197,7 @@ for (const rate of RATES) {
       expect(silence.to - silence.from, 'tauon mitattu kesto kehyksinä').toBeGreaterThan(1.5 * rate);
       expect(silence.max, 'tauon aikana ei kuulu ääntä').toBe(0);
       const result = await analyze(page, testInfo, [
-        { label: 'd-alku', start: 9.5, seams: [] },
+        { label: startLabel, start: 9.5, seams: [] },
         { label: 'd-jatko', start: paused.at, startTolerance: grid, seams: [10] },
       ], [{ label: 'd-jatko', samples: resumed.samples }]);
       expect(result.failures).toEqual([]);
