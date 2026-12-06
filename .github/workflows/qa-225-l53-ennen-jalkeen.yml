@@ -1,0 +1,56 @@
+name: QA 225 L5.3 – ennen/jälkeen (tutkimus, ei yhdistetä)
+# #225 L5.3: sama R1-pyyhkäisy kuin R1-tutkimuksessa (qa225l53/r1-verkko.spec.ts, luokittelu ilman hylkäystä, 3 toistoa)
+# ja L5.2:n ennen/jälkeen-mittaus (aloitus- ja kelausviive, purku, ennakko, allas, JS-keko). "ennen" = #245:n soitin
+# (880bf19c: assets/harjoittelija/app.js, -.map ja sivu), "jälkeen" = tämän haaran soitin. Ei uusintoja.
+on:
+  push:
+    branches: [qa/225-l53-linux]
+    paths: ['.github/workflows/qa-225-l53-ennen-jalkeen.yml', 'qa225l53/r1-verkko.spec.ts', 'qa225l53/mittaus.spec.ts', 'qa225l53/playwright.ci.config.ts', 'assets/harjoittelija/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l53-ej-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  ENNEN: 880bf19cf4a44932dbbeec1d8638966e1f96af6a
+jobs:
+  ennen-jalkeen:
+    name: ${{ matrix.selain }} ${{ matrix.versio }} (kuorma ${{ matrix.kuorma || 'ei' }})
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: { selain: [firefox, chromium, webkit], versio: [ennen, jalkeen], kuorma: ['', jank] }
+    env: { L53_VERSIO: '${{ matrix.versio }}', L5_KUORMA: '${{ matrix.kuorma }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -3 --format='%H %T %s'
+      - name: Versio ennen = #245:n soitinbundle
+        if: ${{ matrix.versio == 'ennen' }}
+        run: git checkout "$ENNEN" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html && git status --short
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: R1-pyyhkäisy (9 kohdetta × 2 taajuutta × 3 toistoa)
+        run: L53_SPECS=r1-verkko.spec.ts PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/r1-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c qa225l53/playwright.ci.config.ts --project=${{ matrix.selain }} --repeat-each=3 --reporter=dot,json --output=tulokset
+      - name: Aloitus- ja kelausviive, purku, ennakko ja muisti (20 kelausta palarajojen lähellä × 2 taajuutta)
+        run: L53_SPECS=mittaus.spec.ts PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/mittaus-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c qa225l53/playwright.ci.config.ts --project=${{ matrix.selain }} --reporter=dot,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "l53-ej-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}", path: "qa225l53/r1-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json\nqa225l53/mittaus-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json", retention-days: 14 }

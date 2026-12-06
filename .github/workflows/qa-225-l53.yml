@@ -1,8 +1,12 @@
-name: QA 225 L5.3 – kellon päivityskäyttäytyminen ja R1-A-varmennus (tutkimus, ei yhdistetä)
+name: QA 225 L5.3 – R1-A:n regressiomatriisi (tutkimus, ei yhdistetä)
+# #225 L5.3: L5-, L5.2- ja R1-saumatestit (song-d2-saumat, song-d2-saumakorjaus, song-d2-r1) Linux-Chromiumilla,
+# Firefoxilla (PulseAudio) ja macOS-WebKitillä, työpöytä ja puhelinkoko, normaali ja hallittu kuorma (jank 40/100 ms,
+# Chromium myös cpu4), sekä d-testin (menetelmä D) ja d2:n (alkuperäinen taukopolku) toistot. Ei kirjoitusoikeuksia,
+# ei julkaisua, ei uusintoja.
 on:
   push:
     branches: [qa/225-l53-linux]
-    paths-ignore: ['docs/**']
+    paths: ['.github/workflows/qa-225-l53.yml', 'harjoittelija/**', 'assets/harjoittelija/**', 'tests/e2e/song-d2-*.spec.ts', 'tests/e2e/fixtures/d2-saumat*.ts', 'qa225l53/playwright.firefox.config.ts']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,22 +15,28 @@ concurrency:
   cancel-in-progress: false
 env:
   NODE_VERSION: '22.23.5'
-  L53_SPECS: kello.spec.ts
+  SPECS: tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts tests/e2e/song-d2-r1.spec.ts
+
 jobs:
-  koe:
-    name: ${{ matrix.selain }} (kuorma ${{ matrix.kuorma || 'ei' }})
+  regressio:
+    name: ${{ matrix.selain }} ${{ matrix.project }} (kuorma ${{ matrix.kuorma || 'ei' }})
     runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { selain: [firefox, chromium, webkit], kuorma: ['', jank] }
+      matrix:
+        selain: [chromium, firefox, webkit]
+        project: [desktop, phone]
+        kuorma: ['', jank]
+        include:
+          - { selain: chromium, project: desktop, kuorma: cpu4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
-      - run: git log -2 --format='%H %T %s'
+      - run: git log -3 --format='%H %T %s'
       - name: Selain (Linux)
         if: ${{ matrix.selain != 'webkit' }}
         run: |
@@ -40,9 +50,56 @@ jobs:
         run: |
           sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
           pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
-      - name: Kokeet
+      - name: Saumatestit (työpöytä normaali 3 toistoa, muut 1)
         env: { L5_KUORMA: '${{ matrix.kuorma }}' }
-        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/l53-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c qa225l53/playwright.ci.config.ts --project=${{ matrix.selain }} --reporter=dot,json --output=tulokset
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            firefox) CONFIG=qa225l53/playwright.firefox.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          REPEAT=${{ (matrix.project == 'desktop' && matrix.kuorma != 'cpu4') && 3 || 1 }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/regressio-${{ matrix.selain }}-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c "$CONFIG" $SPECS --project=${{ matrix.project }} --workers=1 --repeat-each=$REPEAT --reporter=dot,json --output=tulokset
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-        with: { name: "l53-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}", path: "qa225l53/l53-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}.json", retention-days: 14 }
+        with: { name: "l53-regressio-${{ matrix.selain }}-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}", path: "qa225l53/regressio-${{ matrix.selain }}-${{ matrix.project }}-${{ matrix.kuorma || 'normaali' }}.json\ntulokset/", retention-days: 14 }
+
+  d-toisto:
+    name: d ja d2 × 10 ${{ matrix.selain }} (kuorma ${{ matrix.kuorma || 'ei' }})
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { selain: [chromium, firefox, webkit], kuorma: ['', jank] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -3 --format='%H %T %s'
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: d (tauko ja kelaus tauolla) ja d2 (tauko soiton aikana) 10 kertaa kummallakin taajuudella
+        env: { L5_KUORMA: '${{ matrix.kuorma }}' }
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            firefox) CONFIG=qa225l53/playwright.firefox.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/d-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c "$CONFIG" tests/e2e/song-d2-saumat.spec.ts --project=desktop -g " d2? (48 kHz|44,1 kHz): tauko" --workers=1 --repeat-each=10 --reporter=dot,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "l53-d-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}", path: "qa225l53/d-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}.json", retention-days: 14 }
