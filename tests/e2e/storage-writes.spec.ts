@@ -32,7 +32,7 @@ async function append(page: Page, entry: string, options: { stale?: string; fail
         return next;
       }, navigator.locks);
     } catch (problem) { error = String(problem); }
-    return { calls, error, entries: JSON.parse(localStorage.getItem(key)!).entries as string[] };
+    return { calls, error, entries: JSON.parse(localStorage.getItem(key) ?? '{"entries":[]}').entries as string[] };
   }, { key, entry, ...options });
 }
 
@@ -164,7 +164,7 @@ test('UUSI-01: vastaamaton open vapauttaa lukon eikä myöhäinen yhteys kirjoit
   const outcome = await Promise.race([write, bound]);
   expect(outcome, 'Tallennuksen pitää valmistua ennen riippumatonta aikarajaa').not.toBe('odottaa');
   expect(outcome).toMatchObject({
-    calls: 1, error: '', entries: ['viivästynyt'],
+    calls: 0, error: expect.stringContaining('ei vastannut'), entries: [],
   });
   await other.evaluate(key => localStorage.removeItem(key), key);
   await page.evaluate(() => window.dispatchEvent(new Event('audit:release-open')));
