@@ -10971,7 +10971,7 @@ class Bl {
    * tätä pienempi, ajastetaan tuoreena aloituksena (ilmoitettu alivuoto). Ks. SNAPSHOT_STEPS.
    */
   lateLimit() {
-    if (this.clockKind === "suora") return Math.max(Lh, (this.clockBurst ?? er) + er);
+    if (this.clockKind === "suora") return Math.max(Lh, (this.clockBurst ?? er) + 2 * er);
     const i = this.context.sampleRate, o = this.fresh, u = o !== null && this.context.currentTime === o.clock, c = u && o.step > 0 ? o.step : ny, h = u ? (o.gap + Math.max(0, this.now() - o.wall)) / 1e3 : qs / 1e3;
     return Lh + Math.ceil((Zk * c + h) * i);
   }
