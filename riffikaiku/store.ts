@@ -70,6 +70,10 @@ export type PracticeData = {
   /** Viimeksi harjoiteltu riffi ja vaihe (Jatka-painike). */
   last: { riff: string; step: PracticeStep } | null;
 };
+type PracticeDraft =
+  | { kind: 'mark'; riff: string; markedAt: number | null }
+  | { kind: 'heard'; riff: string }
+  | { kind: 'last'; riff: string; step: PracticeStep };
 export type LevelRun = { level: number; passed: string[] };
 export const STRUCTURE = 'kotitreenit';
 export type RiffData = {
@@ -179,7 +183,7 @@ export class RiffStore {
   private gameQueue = Promise.resolve();
   private practiceQueue = Promise.resolve();
   private unsavedGame = new Set<RiffResult>();
-  private unsavedPractice?: Fields;
+  private unsavedPractice: PracticeDraft[] = [];
   private separatedPractice = false;
 
   getWarning = () => [this.gameWarning, this.practiceWarning].filter(Boolean).join(' ');
@@ -193,7 +197,7 @@ export class RiffStore {
     this.showPractice(snapshot.value);
     if (!snapshot.writable && this.storage) this.warnPractice();
     if (!this.ordered && snapshot.writable) {
-      if (snapshot.migrate) this.changePractice(() => false, true);
+      if (snapshot.migrate) this.changePractice(() => false, { migrationOnly: true });
       else this.removeEmbeddedPractice();
     }
   }
@@ -221,7 +225,7 @@ export class RiffStore {
       this.separatedPractice = current.raw !== null && current.mirrored;
       this.showPractice(snapshot.value);
       this.practiceWarning = current.mirrored ? '' : 'Riffiharjoitus on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
-      if (snapshot.migrate) await this.changePractice(() => false, true, game);
+      if (snapshot.migrate) await this.changePractice(() => false, { migrationOnly: true, game });
       else if (this.separatedPractice && current.mirrored) await this.removeEmbeddedPractice();
     } catch { this.warnPractice(); }
     finally { this.practiceListeners.forEach(listener => listener()); }
@@ -465,7 +469,8 @@ export class RiffStore {
     if (!this.practiceInMemory) this.showPractice(this.practiceSnapshot().value);
   }
 
-  private changePractice(change: (value: Fields) => boolean, migrationOnly = false, game?: string | null) {
+  private changePractice(change: (value: Fields) => boolean,
+    { migrationOnly = false, game, draft }: { migrationOnly?: boolean; game?: string | null; draft?: PracticeDraft } = {}) {
     let migrated = false;
     const prepare = (raw: string | null, revision?: number, id?: string) => {
       const snapshot = this.practiceSnapshot(raw, game);
@@ -479,7 +484,7 @@ export class RiffStore {
     const remember = () => {
       const value = { ...this.practiceFields };
       if (change(value)) {
-        this.unsavedPractice = value;
+        if (draft) this.unsavedPractice.push(draft);
         this.showPractice(value);
       }
       this.warnPractice();
@@ -520,7 +525,7 @@ export class RiffStore {
       if (on) marked[riff] = at; else delete marked[riff];
       value.marked = marked;
       return true;
-    });
+    }, { draft: { kind: 'mark', riff, markedAt: on ? at : null } });
   }
   /** Mikrofoni kuuli koko riffin oikeassa järjestyksessä. */
   addHeard(riff: string) {
@@ -530,7 +535,7 @@ export class RiffStore {
       const previous = heard?.[riff];
       value.heard = { ...heard, [riff]: (count(previous) ? previous : 0) + 1 };
       return true;
-    });
+    }, { draft: { kind: 'heard', riff } });
   }
   setPracticeLast(riff: string, step: PracticeStep) {
     if (!knownRiff(riff)) return;
@@ -539,7 +544,7 @@ export class RiffStore {
       if (last?.riff === riff && last.step === step) return false;
       value.last = { ...last, riff, step };
       return true;
-    });
+    }, { draft: { kind: 'last', riff, step } });
   }
 }
 
