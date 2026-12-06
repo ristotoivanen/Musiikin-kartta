@@ -299,7 +299,8 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       const rec = piece.recs[track];
       const copy = which === 'head' ? rec.head : rec.tail;
       if (!copy) return { ok: false, worst: Infinity, discrimination: 0, missing: true };
-      const at = which === 'head' ? 0 : (piece.o + Math.round(piece.L) - n) - rec.tailFrom!;
+      // Virheellinen (ei-kokonainen) pituus on jo hylätty; indeksi pyöristetään, jotta poikkeama raportoidaan lukuna.
+      const at = which === 'head' ? 0 : (piece.o + Math.floor(piece.L) - n) - rec.tailFrom!;
       const e0 = error(copy, at, track, T, n);
       worst = Math.max(worst, e0);
       discrimination = Math.max(discrimination, Math.min(error(copy, at, track, T - 1, n), error(copy, at, track, T + 1, n)));
@@ -383,9 +384,9 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     for (let k = 0; k + 1 < played.length; k++) {
       const a = played[k], b = played[k + 1];
       if (a.early) break;
-      b.T = a.T + a.L;
+      b.T = a.T + Math.round(a.L);
       const gap = b.F - a.E;
-      const tail = match(a, 'tail', a.T + a.L - Math.min(N, Math.floor(a.L)));
+      const tail = match(a, 'tail', a.T + Math.floor(a.L) - Math.min(N, Math.floor(a.L)));
       const head = match(b, 'head', b.T);
       const info = { aikajana: b.T, sekunnit: b.T / MP3, aukkoKehyksina: gap, loppu: tail, alku: head, kehys: b.F };
       seams.push(info);
