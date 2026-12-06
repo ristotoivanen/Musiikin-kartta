@@ -144,6 +144,9 @@ for (const rate of RATES) {
       // L5.2: jos pääsäikeen viive vie tauon sauman yli (macOS-CI:ssä mitattu 10,06 s), esiehto asetetaan uudelleen
       // kohdasta 9,5 s enintään kolme kertaa omalla merkinnällään. Väitteet eivät muutu; ohitukset kirjataan liitteeseen.
       type Paused = { at: number; time: number; playing: boolean; sources: number };
+      // Jatko pyöristää kohdan ruudukkoon: tauon on oltava vähintään ruudukon verran ennen saumaa, muuten jatko alkaa
+      // tasan 10 s:sta eikä saumaa synny (44,1 kHz: 9,99833 s → 10,0 s; mitattu Firefox-CI:ssä L5.2).
+      const upper = 10 - grid / 48000;
       let paused: Paused = { at: NaN, time: NaN, playing: true, sources: 0 };
       let startLabel = 'd-alku';
       const misses: number[] = [];
@@ -162,13 +165,13 @@ for (const rate of RATES) {
           return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
         }, 9.98);
         await expect(playButton(page)).toHaveText(/Soita kappale/);
-        if (paused.at >= 9.97 && paused.at < 10) break;
+        if (paused.at >= 9.97 && paused.at < upper) break;
         misses.push(paused.at);
       }
       if (misses.length) await testInfo.attach('d-esiehdon-ohitukset.json', { contentType: 'application/json', body: JSON.stringify({ misses }) });
       expect(paused.playing, 'tauko pysäytti soiton').toBe(false);
       expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeGreaterThanOrEqual(9.97);
-      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeLessThan(10);
+      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s (ruudukko huomioiden)').toBeLessThan(upper);
       await expect(playButton(page)).toHaveText(/Soita kappale/);
       // Tauon aikana kohta ei muutu eikä uusia lähteitä käynnistetä.
       await page.waitForTimeout(2000);
