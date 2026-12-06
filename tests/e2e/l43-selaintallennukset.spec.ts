@@ -152,3 +152,42 @@ test('L4.3: myöhään valmistuva Sointuhaasteen pienempi kirjoitus säilyttää
   await high.locator('#challenge-duration').selectOption('30');
   await expect(high.locator('#challenge-best')).toContainText('2 pistettä');
 });
+
+test('UUSI-01: harjoittelijan yhteenveto avautuu ja epäonnistunut tallennus näkyy', async ({ page }) => {
+  await stallAndBlockStorage(page, trainerKey);
+  await page.goto('/kitaraharjoittelija.html?vanha=1&kielet=6&alku=0&loppu=0');
+  await page.getByRole('button', { name: 'Aloita harjoitus', exact: true }).click();
+  await page.locator('.practice-board button[data-string="5"][data-fret="0"]').click();
+  await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
+  await expect(page.getByTestId('round-summary')).toContainText('Harjoitus lopetettu', { timeout: 10_000 });
+  await expect(page.getByText('Selaintallennus ei onnistu.', { exact: false })).toBeVisible();
+  expect(await stored(page, trainerKey)).toBeNull();
+});
+
+test('UUSI-01: Riffikaiun pelitulos avautuu ja epäonnistunut tallennus näkyy', async ({ page }) => {
+  await stallAndBlockStorage(page, riffKey, {
+    version: 1, structure: 'kotitreenit', tutorialDone: true, input: 'board', stats: { mic: {}, board: {} },
+  });
+  await page.goto('/riffikaiku.html?tila=peli');
+  await page.locator('.riff-play-button').click();
+  await page.getByRole('button', { name: 'Nyt riffataan!' }).click();
+  await expect(page.getByTestId('riff-status')).toContainText('Sinun vuorosi');
+  for (const fret of [0, 1, 3, 1]) {
+    await page.locator(`.riff-board .practice-board button[data-string="1"][data-fret="${fret}"]`).click();
+  }
+  await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!', { timeout: 10_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  expect((await stored(page, riffKey)).results).toBeUndefined();
+});
+
+async function stallAndBlockStorage(page: Page, key: string, initial?: Record<string, unknown>) {
+  await page.addInitScript(({ key, initial }) => {
+    if (initial) localStorage.setItem(key, JSON.stringify(initial));
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('Täynnä', 'QuotaExceededError');
+      setItem.call(this, name, value);
+    };
+    IDBFactory.prototype.open = () => ({} as IDBOpenDBRequest);
+  }, { key, initial });
+}

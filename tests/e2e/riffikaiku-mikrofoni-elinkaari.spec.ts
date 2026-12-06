@@ -20,13 +20,14 @@ async function mockMic(page: Page) {
         getSettings: () => ({ deviceId: 'builtin', channelCount: 1 }), addEventListener() {} };
       return t;
     };
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: () => {
+    // WebKit voi luoda navigator.mediaDevices-olion uudelleen sivun elinkaaren aikana.
+    Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { configurable: true, value: () => {
       s.opens++;
       const stream = () => { const t = track(); return { getTracks: () => [t], getAudioTracks: () => [t] }; };
       if (!s.hold) return Promise.resolve(stream());
       return new Promise(resolve => s.pending.push(() => resolve(stream())));
     } });
-    Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', { configurable: true,
+    Object.defineProperty(MediaDevices.prototype, 'enumerateDevices', { configurable: true,
       value: async () => [{ kind: 'audioinput', deviceId: 'builtin', label: 'Testimikrofoni' }] });
     const node = () => ({ connect() {}, disconnect() {} });
     const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
