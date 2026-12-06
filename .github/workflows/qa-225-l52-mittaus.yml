@@ -1,0 +1,65 @@
+name: QA 225 L5.2 WebKit-mittauksen uusinta (tutkimus, ei yhdistetä)
+# #225 L5.2: V1/V2-korjauksen testimatriisi. Firefox PulseAudiolla (työpöytä ja puhelinkoko, kelauskoe 30 × taajuus
+# ennen ja jälkeen), Linux-Chromium ja macOS-WebKit normaalikuormalla ja hallitulla kuormalla, sekä ennen/jälkeen-
+# mittaus. "ennen" = muuttamattoman betan 334d3a84 soitinbundle (assets/harjoittelija/app.js, -.map ja sivu) samoilla
+# testeillä. Ei kirjoitusoikeuksia, ei julkaisua, ei uusintoja.
+on:
+  push:
+    branches: [qa/225-l52-linux]
+    paths: ['.github/workflows/qa-225-l52-mittaus.yml', 'qa225l52/playwright.mittaus.config.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l52-mittaus-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  BETA: 334d3a84468e7349adda7a02407e2a59bf7a8408
+  SPECS: tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts
+
+jobs:
+  ennen-jalkeen:
+    name: Ennen/jälkeen ${{ matrix.selain }} (${{ matrix.versio }})
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { selain: [webkit], versio: [ennen, jalkeen] }
+    env: { L52_VERSIO: '${{ matrix.versio }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Versio ennen = beta-soittimen bundle
+        if: ${{ matrix.versio == 'ennen' }}
+        run: git checkout "$BETA" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html && git status --short
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (Firefox)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Mittaus (32 kelausta palarajojen lähellä, 48 ja 44,1 kHz)
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/mittaus-${{ matrix.selain }}-${{ matrix.versio }}.json npx playwright test -c qa225l52/playwright.mittaus.config.ts --project=${{ matrix.selain }} --reporter=list,json
+      - name: L5.2-saumatestit (ennen = odotetut hylkäykset)
+        continue-on-error: ${{ matrix.versio == 'ennen' }}
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts; PROJECT=desktop ;;
+            firefox) CONFIG=qa225l52/playwright.firefox.config.ts; PROJECT=desktop ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts; PROJECT=desktop ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/saumat-${{ matrix.selain }}-${{ matrix.versio }}.json npx playwright test -c "$CONFIG" $SPECS --project="$PROJECT" --workers=1 --reporter=list,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l52-ennen-jalkeen-${{ matrix.selain }}-${{ matrix.versio }}', path: "qa225l52/mittaus-${{ matrix.selain }}-${{ matrix.versio }}.json\nqa225l52/saumat-${{ matrix.selain }}-${{ matrix.versio }}.json", retention-days: 14 }

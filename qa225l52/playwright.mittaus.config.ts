@@ -8,4 +8,5 @@ export default defineConfig({ testDir: '.', testMatch: ['mittaus.spec.ts'], work
     { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: prefs } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: { command: 'python3 tools/playwright-server.py', cwd: '..', url: 'http://127.0.0.1:8765', reuseExistingServer: false, stderr: 'ignore' } });
+  // Porttitarkistus kuten playwright.regressio-d2-macos.config.ts: macOS-runnerilla url-tarkistus aikakatkaistiin (vrt. #235).
+  webServer: { command: 'python3 -u tools/playwright-server.py', cwd: '..', port: 8765, reuseExistingServer: false, stderr: 'pipe' } });
