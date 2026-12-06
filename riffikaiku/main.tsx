@@ -25,6 +25,7 @@ function App() {
     return () => { active = false; };
   }, [store]);
   const warning = useSyncExternalStore(store.subscribe, store.getWarning);
+  const unconfirmed = useSyncExternalStore(store.subscribe, store.getUnconfirmedCount);
   function downloadUnconfirmed() {
     const blob = new Blob([JSON.stringify({ type: 'riffikaiku-vahvistamattomat', game: store.unconfirmed }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -35,7 +36,7 @@ function App() {
   if (loading) return <p role="status">Tarkistetaan selaintallennus…</p>;
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
-    {store.unconfirmed.length > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
+    {unconfirmed > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
     <Game store={store} />
   </>;
 }

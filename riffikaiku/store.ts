@@ -131,6 +131,7 @@ export class RiffStore {
   private gameQueue = Promise.resolve();
   private unsavedGame = new Set<RiffResult>();
   get unconfirmed() { return [...this.unsavedGame]; }
+  getUnconfirmedCount = () => this.unsavedGame.size;
   private memoryOnly = false;
 
   constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
@@ -274,7 +275,6 @@ export class RiffStore {
    * ja tiedot uusista saavutuksista (ensimmäinen läpäisy, ensimmäinen tähti, uusi ennätys).
    */
   record(result: RiffResult, completed?: (outcome: RecordOutcome) => void): RecordOutcome {
-    if (this.ordered) this.unsavedGame.add(result);
     return this.change(data => {
       if (result.riff === TUTORIAL.id) {
         data.tutorialDone = true;
@@ -303,7 +303,10 @@ export class RiffStore {
       }
       return { levelComplete, firstPass, firstStar, newBest };
     }, (outcome, confirmed) => {
-      if (confirmed) this.unsavedGame.delete(result);
+      if (!confirmed && this.ordered) {
+        this.unsavedGame.add(result);
+        this.listeners.forEach(listener => listener());
+      }
       completed?.(outcome);
     })!;
   }
