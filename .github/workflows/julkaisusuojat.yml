@@ -1,55 +1,65 @@
-name: Julkaisusuojat (L6, L9, L11)
+name: Julkaisusuojat – julkaisuportti
 
-# #225 CI-integraatioehdotus. Codex ottaa käyttöön integraatiovaiheessa; pakolliseksi tarkistukseksi
-# haarasuojaukseen vain omistajan päätöksellä. Tarkistimet ajetaan kohdehaaran (base) versiosta, jotta
-# PR ei voi heikentää omaa tarkistustaan. Jos kohdehaarassa ei vielä ole tarkistinta, käytetään PR:n
-# versiota ja siitä kirjataan varoitus.
+# #225 JS-AUD-01–03. Ajetaan pull_request_target-tapahtumassa, joten työnkulku ja tarkistimet tulevat
+# kohdehaarasta eikä PR voi muuttaa omaa tarkistustaan. PR:n koodia ei suoriteta: checkout on kohdehaaran
+# SHA, PR:n commit haetaan vain Git-datana, token on lukuoikeuksinen eikä salaisuuksia käytetä.
+# Kaikki vaiheet ovat fail closed: exit 1 ja exit 2 kaatavat työn, eikä työllä ole ehtoja, joiden takia se
+# ohitettaisiin. Hyväksyntä vaatii lisäksi raportin, jonka tulos on HYVÄKSYTTY.
+# Push-ajossa tarkistimet tulevat haaran edellisestä kärjestä (before), eivät pushatusta commitista. GitHub
+# ajaa push-tapahtumassa kuitenkin pushatun commitin työnkulkutiedoston, joten push-ajo on jälkivalvontaa:
+# varsinainen suoja on PR-portti. Pakolliseksi tarkistukseksi vain omistajan päätöksellä; haarasuojausta ei muuteta.
+# Ensimmäinen käyttöönotto: julkaisusuojat-kayttoonotto.yml (ei julkaisuhyväksyntä).
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [beta, main]
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   push:
-    branches: [beta]
+    branches: [beta, main]
 
 permissions:
   contents: read
 
 defaults:
   run:
-    shell: bash   # bash -eo pipefail: putken epäonnistuminen kaataa vaiheen
+    shell: bash   # bash -eo pipefail
 
 concurrency:
-  group: julkaisusuojat-${{ github.event.pull_request.number || github.ref }}
+  group: julkaisuportti-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  KOHDE: ${{ github.event_name == 'push' && github.ref_name || github.event.pull_request.base.ref }}
+  PERUSTA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+  MUUTOS: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
+  LUOTETTU: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+  PR: ${{ github.event.pull_request.number }}
 
 jobs:
   rc-kohde:
     name: L9 – RC-kohdeportti
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Luotettu checkout (kohdehaara, ei PR:n koodia)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.LUOTETTU }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Hae release-haarat
-        run: git fetch --no-tags origin '+refs/heads/release/*:refs/remotes/origin/release/*'
-      - name: Valitse tarkistimen versio kohdehaarasta
-        env:
-          LUOTETTU: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - name: Hae PR ja release-haarat datana
         run: |
-          mkdir -p "$RUNNER_TEMP/suojat"
-          if git cat-file -e "$LUOTETTU:tools/julkaisu/tarkista-rc-kohde.py" 2>/dev/null; then
-            git show "$LUOTETTU:tools/julkaisu/tarkista-rc-kohde.py" > "$RUNNER_TEMP/suojat/tarkista-rc-kohde.py"
-          else
-            echo "::warning::Kohdehaarassa ei ole L9-tarkistinta; käytetään tämän muutoksen versiota."
-            cp tools/julkaisu/tarkista-rc-kohde.py "$RUNNER_TEMP/suojat/"
+          git fetch --no-tags origin '+refs/heads/release/*:refs/remotes/origin/release/*'
+          if [ -n "$PR" ]; then git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"; fi
+          git cat-file -e "$MUUTOS^{commit}"
+      - name: L9 (kohdehaaran tarkistin)
+        run: |
+          if [ ! -f tools/julkaisu/tarkista-rc-kohde.py ]; then
+            echo "::error::Luotettu L9-tarkistin puuttuu kohdehaarasta: ei hyväksyntää."
+            exit 2
           fi
-      - name: L9
-        run: |
-          python3 "$RUNNER_TEMP/suojat/tarkista-rc-kohde.py" --repo "$GITHUB_WORKSPACE" \
-            --tulos-json "$RUNNER_TEMP/l9.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/julkaisu/tarkista-rc-kohde.py --repo "$GITHUB_WORKSPACE" --tulos-json "$RUNNER_TEMP/l9.json"
+          jq -e '.tulos == "HYVÄKSYTTY"' "$RUNNER_TEMP/l9.json" > /dev/null
       - name: Säilytä raportti
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,65 +68,44 @@ jobs:
           path: ${{ runner.temp }}/l9.json
           if-no-files-found: ignore
 
-  artefakti:
-    name: L6 ja L11 – julkaisuartefakti
-    if: github.event_name == 'pull_request'
+  portti:
+    name: L6 ja L11 – julkaisuportti
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      BASE: ${{ github.event.pull_request.base.sha }}
-      HEAD: ${{ github.event.pull_request.head.sha }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Luotettu checkout (kohdehaara, ei PR:n koodia)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.LUOTETTU }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Valitse luotetut työkalut kohdehaarasta
+      - name: Hae PR datana
         run: |
-          git worktree add --detach "$RUNNER_TEMP/luotettu" "$BASE"
-          T="$RUNNER_TEMP/luotettu/tools/julkaisu"
-          for f in kokoa-julkaisu.py kokoa-vertailuartefakti.py suojat_yhteiset.py tarkista-js-versiot.py vertaa-mediamanifestit.py; do
-            if [ ! -f "$T/$f" ]; then
-              echo "::warning::Kohdehaarassa ei ole tiedostoa $f; käytetään tämän muutoksen työkaluja."
-              T="$GITHUB_WORKSPACE/tools/julkaisu"
-              break
-            fi
-          done
-          echo "T=$T" >> "$GITHUB_ENV"
-      - name: Kokoa muutoksen ja kohdehaaran artefaktit
+          if [ -n "$PR" ]; then git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"; fi
+          git cat-file -e "$MUUTOS^{commit}"
+          git cat-file -e "$PERUSTA^{commit}"
+      - name: Julkaisuportti (yhdistetty puu, molemmat suunnat, fail closed)
+        env:
+          ELAVA_URL: ${{ vars.TUOTANTO_URL }}
         run: |
-          profiili=esikatselu
-          [ "${{ github.base_ref }}" = main ] && profiili=tuotanto
-          python3 "$T/kokoa-julkaisu.py" --revision "$HEAD" --profiili "$profiili" --tulos "$RUNNER_TEMP/uusi"
-          # Kohdehaara kootaan samalla profiililla. Jos sieltä puuttuu julkaisualue.json, käytetään muutoksen
-          # rajausta. Jos kokoaminen silti epäonnistuu, L6 ajetaan ilman vertailua ja L11 ohitetaan.
-          asetus=()
-          git cat-file -e "$BASE:tools/julkaisu/julkaisualue.json" 2>/dev/null \
-            || asetus=(--asetus "$GITHUB_WORKSPACE/tools/julkaisu/julkaisualue.json")
-          if python3 "$T/kokoa-vertailuartefakti.py" "$BASE" --profiili "$profiili" --tulos "$RUNNER_TEMP/vertailu" "${asetus[@]}"; then
-            echo "VERTAILU=$RUNNER_TEMP/vertailu" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Kohdehaaran vertailuartefaktia ei voitu koota; L11 ohitetaan."
+          if [ ! -f tools/julkaisu/julkaisuportti.py ]; then
+            echo "::error::Luotettu julkaisuportti puuttuu kohdehaarasta: ei hyväksyntää."
+            exit 2
           fi
-      - name: L6 – JavaScript-resurssien versiointi
-        run: |
-          args=()
-          [ -n "${VERTAILU:-}" ] && args+=(--vertailu "$VERTAILU")
-          python3 "$T/tarkista-js-versiot.py" "$RUNNER_TEMP/uusi" "${args[@]}" \
-            --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l6.json" > /dev/null
-      - name: L11 – median välimuistieheys (julkaisu ja palautus)
-        if: ${{ env.VERTAILU != '' }}
-        run: |
-          python3 "$T/vertaa-mediamanifestit.py" --vanha "$VERTAILU" --uusi "$RUNNER_TEMP/uusi" \
-            --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l11.json" > /dev/null
-          if [ "${{ github.base_ref }}" = main ]; then
-            python3 "$T/vertaa-mediamanifestit.py" --vanha "$RUNNER_TEMP/uusi" --uusi "$VERTAILU" \
-              --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l11-palautus.json" > /dev/null
-          fi
+          args=(--kohde "$KOHDE" --perusta "$PERUSTA" --muutos "$MUUTOS"
+                --tyohakemisto "$RUNNER_TEMP/portti" --tulos-json "$RUNNER_TEMP/portti.json"
+                --yhteenveto-md "$GITHUB_STEP_SUMMARY")
+          if [ "$GITHUB_EVENT_NAME" = push ]; then args+=(--push); fi
+          if [ "$KOHDE" = main ] && [ -n "$ELAVA_URL" ]; then args+=(--elava-url "$ELAVA_URL"); fi
+          python3 tools/julkaisu/julkaisuportti.py "${args[@]}" > /dev/null
+          jq -e '.tulos == "HYVÄKSYTTY"' "$RUNNER_TEMP/portti.json" > /dev/null
       - name: Säilytä raportit
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: julkaisusuojat-l6-l11
-          path: ${{ runner.temp }}/l*.json
+          name: julkaisuportti
+          path: |
+            ${{ runner.temp }}/portti.json
+            ${{ runner.temp }}/portti/l6.json
+            ${{ runner.temp }}/portti/l11.json
           if-no-files-found: ignore

@@ -279,12 +279,15 @@ mainin portti keskeytyy. Tämä on tarkoituksellista, koska edellistä tuotantoa
 | poikkeustiedostoa | PR voi hyväksyä oman muutoksensa | poikkeukset kiinnitetty tiivisteisiin ja suuntaan; portti listaa uudet poikkeukset; CODEOWNERS ja code owner -katselmointi |
 | julkaisualueen määrittelyä | BETA-sivu tai muu esikatselusisältö tuotantoon | luettelon heikennys hylätään; tuotantoartefaktin BETA-sivu hylätään; L9:n R4; CODEOWNERS |
 | edellisen tuotannon osoitinta | vertailu omaan muutokseen | osoitin luetaan aina kohdehaarasta; manifestin tiiviste varmennetaan koonnilla |
+| tarkistimia ja tulee pushatuksi | push-ajossa GitHub käyttää pushatun commitin työnkulkua; jos myös tarkistimet otettaisiin pushatusta commitista, korvattu tarkistin hyväksyisi kaiken | push-ajon checkout on `before` eli haaran edellinen kärki; push-ajo on jälkivalvontaa ja varsinainen suoja on PR-portti |
 
 `pull_request_target` on turvallinen vain, koska työnkulku ei suorita PR:n koodia:
 
 - `permissions: contents: read`, ei salaisuuksia, `persist-credentials: false`.
 - checkout on kohdehaaran SHA, ja PR:n commit haetaan vain dataksi (`git fetch refs/pull/N/head`).
 - kokoaja lukee Git-objekteja eikä suorita niitä.
+- hyväksyntä vaatii lisäksi raportin, jonka ylätason tulos on `HYVÄKSYTTY` (`jq -e`); exit 0 ilman raporttia
+  ei riitä.
 - ei npm-asennuksia, build-skriptejä, testejä eikä PR:n `.github`-tiedostoja.
 
 Rakennetarkistus `tests/julkaisusuojat-ci-225.py` estää näiden ehtojen heikentymisen.
@@ -298,5 +301,7 @@ Rakennetarkistus `tests/julkaisusuojat-ci-225.py` estää näiden ehtojen heiken
   Käyttöönottotyönkulku näyttää kokeen tuloksen, mutta ei hyväksyntää.
 - "Require branches to be up to date before merging" tai merge queue takaa, että tarkistettu yhdistetty puu
   on sama kuin lopullinen.
+- Push-ajo ei suojaa työnkulun muutokselta: jos yhdistetty PR muuttaa tai poistaa työnkulun, push-ajo käyttää
+  muutettua versiota. Suorien pushien esto beta- ja main-haaroihin on omistajan päätös.
 - Pages julkaisee pushista. Push-ajon portti on vain hälytys, joten tuotantojulkaisun pysäyttäminen
   portin hylkäykseen on Cloudflare-päätös.

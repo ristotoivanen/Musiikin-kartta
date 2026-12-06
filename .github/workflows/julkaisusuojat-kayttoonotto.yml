@@ -1,0 +1,50 @@
+name: Julkaisusuojat – käyttöönotto ja kehitys (ei julkaisuportti)
+
+# #225 JS-AUD-01: ensimmäisen käyttöönoton ja työkalumuutosten koe erillään julkaisuportista.
+# Ajaa PR:n omat testit ja PR:n oman julkaisuportin tilassa --kayttoonotto, jonka tulos on aina
+# "KÄYTTÖÖNOTTOKOE – EI JULKAISUHYVÄKSYNTÄ". Tätä työtä ei saa merkitä pakolliseksi tarkistukseksi;
+# julkaisuhyväksyntä tulee vain julkaisusuojat.yml:n portti-työstä.
+
+on:
+  pull_request:
+    branches: [beta, main]
+    paths:
+      - 'tools/julkaisu/**'
+      - 'tests/julkaisusuojat-225.py'
+      - 'tests/julkaisusuojat-ci-225.py'
+      - 'tests/julkaisualue-225.py'
+      - 'tests/julkaisutarkistus-225.py'
+      - '.github/workflows/julkaisusuojat*.yml'
+      - '.github/CODEOWNERS'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  kokeet:
+    name: Julkaisusuojien testit ja käyttöönottokoe (ei hyväksyntä)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Testit
+        run: |
+          python3 tests/julkaisusuojat-225.py
+          python3 tests/julkaisusuojat-ci-225.py
+          python3 tests/julkaisualue-225.py
+          python3 tests/julkaisutarkistus-225.py
+      - name: Käyttöönottokoe PR:n omilla työkaluilla (ei julkaisuhyväksyntä)
+        env:
+          KOHDE: ${{ github.event.pull_request.base.ref }}
+          PERUSTA: ${{ github.event.pull_request.base.sha }}
+          MUUTOS: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 tools/julkaisu/julkaisuportti.py --kayttoonotto --kohde "$KOHDE" --perusta "$PERUSTA" \
+            --muutos "$MUUTOS" --yhteenveto-md "$GITHUB_STEP_SUMMARY" > /dev/null
