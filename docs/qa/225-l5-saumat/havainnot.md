@@ -18,9 +18,10 @@ vain, kun soittoa kelataan tai jatketaan juuri ennen saumaa, ja molemmat ovat mu
 - **Juurisyy:** sauman jälkeinen pala b ajastettiin hylätyissä tapauksissa vain 314–321 kehystä (≈ 7 ms; ajo 47591726613) tai 954 kehystä (ajo 47590592111) ennen alkuaan pääsäikeen `currentTime`-kellon mukaan. Hyväksytyissä ajoissa ennakko oli 1850–3009 kehystä. Soitin pitää palaa myöhässä vain, jos ennakko on alle `LATE_FRAMES = 256` kehystä (`chunkPlayer.ts`). Firefoxin pääsäikeen kello jää kuitenkin graafisäikeen renderöinnistä jälkeen.
 - **Kontrollikoe ilman soitinta** (`qa225l5/ennakko.spec.ts`, ajo 47593187573): kaksi lähdettä peräkkäin, ja b.start() kutsutaan hallitulla ennakolla.
 
-  | Ennakko | Chromium (48/44,1 kHz) | Firefox (48/44,1 kHz) |
+  | Ennakko (pääsäikeen kello) | Chromium (48 ja 44,1 kHz) | Firefox (48 ja 44,1 kHz) |
   | --- | --- | --- |
-  | alle 256 kehystä | pudotus 15/18 (32–55 kehystä) | pudotus 52/54 (439–1024 kehystä) |
+  | kutsu vasta sauman jälkeen (negatiivinen) | pudotus 7/7 (31–1024 kehystä) | 18/18 (566–1024) |
+  | 0–255 kehystä | 21/29 (32–55) | 40/40 (439–928) |
   | 256–511 | 0/16 | 1/3 (823) |
   | 512–1023 | 0/23 | 17/31 (32–55) |
   | ≥ 1024 | 0/45 | 0/28 |
