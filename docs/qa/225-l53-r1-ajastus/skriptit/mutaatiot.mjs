@@ -101,7 +101,7 @@ const MUTATIONS = {
     kuvaus: 'Alkuperäinen kiinteä 256 kehyksen myöhästymisraja (#245): jatkopala päätetään ilman tuoretta kelloa rajalla LATE_FRAMES kaikilla kelloilla (raitakohtainen tarkistus samalla rajalla).',
     odotus: 'R1 (Firefox): hiljainen äänivirhe (renderöity ääni poikkeaa mallista ilman alivuotoa); suoralla kellolla rajan tarkistus; yksikkötestit',
     muutokset: [
-      ["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);\n",
+      ["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + 2 * RENDER_QUANTUM);\n",
         "    if (LATE_FRAMES > 0) return LATE_FRAMES;\n"],
       ["    if (this.clockKind === 'suora') return lead < this.lateLimit();\n", "    if (LATE_FRAMES > 0) return lead < LATE_FRAMES;\n"],
     ],
@@ -140,7 +140,7 @@ const MUTATIONS = {
   'M-L5.3-f': {
     kuvaus: 'Mitattu renderöintipurske ohitetaan: suoran kellon raja kiinteä 256.',
     odotus: 'R1 (suora kello): alivuodon raja ristiriidassa mitatun purskeen kanssa; r1-kilpailu: tarkistus ei käynnisty',
-    muutokset: [["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);\n",
+    muutokset: [["    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + 2 * RENDER_QUANTUM);\n",
       "    if (this.clockKind === 'suora') return LATE_FRAMES;\n"]],
   },
   'M-L5.3-g': {
