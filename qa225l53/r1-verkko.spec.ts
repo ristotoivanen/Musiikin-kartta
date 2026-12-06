@@ -30,7 +30,9 @@ for (const rate of RATES) {
       await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
       const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
       await playButton(page).click();
-      const held = await page.evaluate(() => (window as unknown as TestWindow).__saumat.heldDecodes);
+      const { heldDecodes: pidatetyt, lateHeldDecodes: myohassa } = await page.evaluate(() => (window as unknown as TestWindow).__saumat);
+      // L5.3: kuormassa purku voi valmistua luonnostaan vasta tavoitehetken jälkeen (sama koe lyhyemmällä ennakolla).
+      const held = pidatetyt + (myohassa ?? 0);
       const result = await analyze(page, testInfo, [{ label: 'r1', start: 8, seams: [10], allowWaitGap: true }],
         [{ label: 'r1', samples: sampled.samples }]);
       const session = result.sessions[0] as unknown as {

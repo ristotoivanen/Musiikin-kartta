@@ -50,6 +50,7 @@ jobs:
       - name: R1-pyyhkäisy (9 kohdetta × 2 taajuutta × 3 toistoa)
         run: L53_SPECS=r1-verkko.spec.ts PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/r1-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c qa225l53/playwright.ci.config.ts --project=${{ matrix.selain }} --repeat-each=3 --reporter=dot,json --output=tulokset
       - name: Aloitus- ja kelausviive, purku, ennakko ja muisti (20 kelausta palarajojen lähellä × 2 taajuutta)
+        if: ${{ !cancelled() }}
         run: L53_SPECS=mittaus.spec.ts PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l53/mittaus-${{ matrix.selain }}-${{ matrix.versio }}-${{ matrix.kuorma || 'normaali' }}.json npx playwright test -c qa225l53/playwright.ci.config.ts --project=${{ matrix.selain }} --reporter=dot,json --output=tulokset
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

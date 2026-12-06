@@ -1,4 +1,4 @@
-name: QA 225 L5.3 – Firefox-mutaatiot (tutkimus, ei yhdistetä)
+name: QA 225 L5.3 – mutaatiot (tutkimus, ei yhdistetä)
 # #225 L5.3: negatiiviset kontrollit Firefoxissa (PulseAudio), normaali ja hallittu kuorma. Mutaatiotyökalu
 # docs/qa/225-l53-r1-ajastus/skriptit/mutaatiot.mjs muuttaa soittimen lähdettä, kääntää bundlen ja ajaa testit; kontrolli
 # = sama ajo ilman muutosta. Odotetut hylkäykset: R1 (hiljainen äänivirhe) ja L5.2:n Firefox-mutantit.
@@ -16,24 +16,41 @@ env:
   NODE_VERSION: '22.23.5'
 jobs:
   mutaatio:
-    name: Firefox ${{ matrix.id }} (kuorma ${{ matrix.kuorma || 'ei' }})
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.selain }} ${{ matrix.id }} (kuorma ${{ matrix.kuorma || 'ei' }})
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        id: [kontrolli, M-L5.3-0, M-L5.3-a, M-L5.3-b, M-L5.3-d, M-L5.2-e, M-L5.2-f]
+        selain: [firefox]
+        id: [kontrolli, M-L5.3-0, M-L5.3-a, M-L5.3-b, M-L5.3-d, M-L5.3-g, M-L5.2-e, M-L5.2-f]
         kuorma: ['', jank]
+        include:
+          - { selain: chromium, id: kontrolli, kuorma: '' }
+          - { selain: chromium, id: M-L5.3-0, kuorma: '' }
+          - { selain: chromium, id: M-L5.3-c, kuorma: '' }
+          - { selain: chromium, id: M-L5.3-e, kuorma: '' }
+          - { selain: chromium, id: M-L5.3-f, kuorma: '' }
+          - { selain: webkit, id: kontrolli, kuorma: '' }
+          - { selain: webkit, id: M-L5.3-c, kuorma: '' }
+          - { selain: webkit, id: M-L5.3-e, kuorma: '' }
+          - { selain: webkit, id: M-L5.3-f, kuorma: '' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
-      - run: |
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
           printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
-          npx playwright install --with-deps firefox
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
       - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
         run: |
           sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
           pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
@@ -44,7 +61,12 @@ jobs:
             M-L5.2-*) SPECS=tests/e2e/song-d2-saumat.spec.ts,tests/e2e/song-d2-saumakorjaus.spec.ts,tests/e2e/song-d2-r1.spec.ts ;;
             *) SPECS=tests/e2e/song-d2-r1.spec.ts ;;
           esac
-          node docs/qa/225-l53-r1-ajastus/skriptit/mutaatiot.mjs . "$RUNNER_TEMP/mutaatiot" --config qa225l53/playwright.firefox.config.ts --project desktop --specs "$SPECS" ${{ matrix.id }}
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            firefox) CONFIG=qa225l53/playwright.firefox.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          node docs/qa/225-l53-r1-ajastus/skriptit/mutaatiot.mjs . "$RUNNER_TEMP/mutaatiot" --config "$CONFIG" --project desktop --specs "$SPECS" ${{ matrix.id }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-        with: { name: "l53-mutaatio-${{ matrix.id }}-${{ matrix.kuorma || 'normaali' }}", path: "${{ runner.temp }}/mutaatiot/", retention-days: 14 }
+        with: { name: "l53-mutaatio-${{ matrix.selain }}-${{ matrix.id }}-${{ matrix.kuorma || 'normaali' }}", path: "${{ runner.temp }}/mutaatiot/", retention-days: 14 }
