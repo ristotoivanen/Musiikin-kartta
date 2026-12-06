@@ -13,14 +13,14 @@ jobs:
     timeout-minutes: 12
     env:
       H_COMMIT: 68b8a772ac228371744e32b7fbc84c500b073687
-      A_COMMIT: ec5fed988a3fc98ab646705a26053a26bd682db7
-      A_TREE: 34fe7f08954cc15e0ee2f5835a7b8437442240ed
-      B_COMMIT: 3d993a2a3d0cb2f79208ca2354b04df0201ddbda
-      B_TREE: 8170951e7835f235b41f30e49edbbe1ed5bfbc7b
+      A_COMMIT: c3f8a7ff2ad337fd0387ff2a94a6df78834910ef
+      A_TREE: be266eeac8328c89e81ee033e5be898a29df282e
+      B_COMMIT: 2b1288679c349e6614412e898e6b7793556cbce2
+      B_TREE: 7c20e8cd3b5f123699658da497c2c1668ea41b67
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ec5fed988a3fc98ab646705a26053a26bd682db7
+          ref: c3f8a7ff2ad337fd0387ff2a94a6df78834910ef
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
