@@ -5,6 +5,8 @@ name: QA 225 R1 – verkko-odotuksen ajastus, purkuajat ja tauotusesiehto (tutki
 on:
   push:
     branches: [qa/225-r1-tutkimus]
+    # Pelkät raportit eivät aja koetta uudelleen.
+    paths-ignore: ['docs/**', '.github/workflows/qa-225-r1.yml']
   workflow_dispatch:
 permissions:
   contents: read
