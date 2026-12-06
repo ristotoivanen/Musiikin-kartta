@@ -1,0 +1,14 @@
+# #225 JS-AUD-03: julkaisusuojien, julkaisualueen ja Functionsin muutokset vaativat omistajan katselmoinnin.
+# Tämä estää yhdistämisen vasta, kun haarasuojauksen "Require review from Code Owners" on käytössä
+# kohdehaaroissa beta ja main. Sen päättää omistaja; asetusta ei muutettu.
+# Tarkista ennen käyttöönottoa, että käyttäjätunnus on oikea GitHub-tili.
+
+/.github/CODEOWNERS                       @ristotoivanen
+/.github/workflows/julkaisusuojat*.yml    @ristotoivanen
+/tools/julkaisu/                          @ristotoivanen
+/functions/                               @ristotoivanen
+/tests/julkaisusuojat-225.py              @ristotoivanen
+/tests/julkaisusuojat-ci-225.py           @ristotoivanen
+/tests/julkaisualue-225.py                @ristotoivanen
+/tests/julkaisutarkistus-225.py           @ristotoivanen
+/docs/julkaisu/                           @ristotoivanen
