@@ -1039,8 +1039,9 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     }
   });
 
-  it('suora kello: sama jatkopala (ennakko ≥ 256) on saumaton eikä odota kelloa – ei tarpeettomia alivuotoja', async () => {
-    for (const lead of [300, 1500, 2900]) {
+  it('suora kello: jatkopala rajan (purske + 2 × 128) yli on saumaton eikä odota kelloa – ei tarpeettomia alivuotoja', async () => {
+    // Yhden renderöintijakson purske: raja 384 (tilannekuvakellolla sama ennakko 2900 olisi alivuoto).
+    for (const lead of [400, 1500, 2900]) {
       const f = await nearSeam('suora', 128);
       const before = f.yields();
       await f.finish(lead);
@@ -1048,12 +1049,12 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
       expect(underruns(f.player)).toHaveLength(0);
       expect(frames(f.sources.slice(3, 6))).toEqual([f.seam, f.seam, f.seam]);
     }
-    // Suoran kellon myöhästynyt pala (ennakko < 256): tuore kello ja tuore aloitus kuten L5.2:ssa.
+    // Suoran kellon myöhästynyt pala (ennakko < raja): tuore kello ja tuore aloitus kuten L5.2:ssa.
     const f = await nearSeam('suora', 128);
     const before = f.yields();
-    await f.finish(200, 0);
+    await f.finish(300, 0);
     expect(f.yields()).toBe(before + 1);
-    expect(underruns(f.player)[0]).toMatchObject({ raja: 256, ennakko: 200 - 128, kello: 'suora' });
+    expect(underruns(f.player)[0]).toMatchObject({ raja: 384, ennakko: 300 - 128, kello: 'suora' });
   });
 
   it('raja seuraa havaittua päivitysväliä (mukautuva): pieni väli → pieni raja, suuri väli → suuri raja', async () => {
@@ -1148,13 +1149,13 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
   }
 
   it('suora kello etenee kesken start()-kutsujen: muut raidat jätetään käynnistämättä, pala alkaa tuoreena eikä mitään toistu', async () => {
-    // Ennakko 400, kello etenee 200 kehystä ensimmäisen raidan jälkeen: toisen raidan ennakko 200 < 256.
+    // Ennakko 400, kello etenee 200 kehystä ensimmäisen raidan jälkeen: toisen raidan ennakko 200 < raja 384.
     const f = await raceAt(400, 200);
     expect(f.attempt[0].started).not.toBeNull();
     expect(f.attempt.slice(1).every(s => s.started === null)).toBe(true);
     // Käynnistetty raita pysäytetään, kun palan alku on vielä yli renderöintijakson päässä: se ei ole soinut.
     expect(f.attempt.every(s => s.stopped && !s.connected && s.onended === null)).toBe(true);
-    expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 256, kello: 'suora' });
+    expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 384, kello: 'suora' });
     // Uusi aloitus kaikille raidoille samaan kehykseen ja samasta kohdasta (palan alku), aikajana oikein.
     const frames0 = frames(f.next);
     expect(new Set(frames0).size).toBe(1);
@@ -1205,7 +1206,7 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     }
   });
 
-  it('suoran kellon purske mitataan kokeessa: raja on purske + renderöintijakso, ja jatkopala alle rajan on alivuoto', async () => {
+  it('suoran kellon purske mitataan kokeessa: raja on purske + kaksi renderöintijaksoa', async () => {
     let wall = 0;
     const clock = { get t() { wall += 0.01; return wall; } };
     let probe: (() => void) | null = null;
@@ -1226,7 +1227,7 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     expect(fake.player.clockKind).toBe('suora');
     expect(fake.player.clockBurst).toBe(512);
     expect(fake.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'suora', purske: 512 });
-    expect((fake.player as unknown as { lateLimit(): number }).lateLimit()).toBe(640);
+    expect((fake.player as unknown as { lateLimit(): number }).lateLimit()).toBe(768);
   });
 
   it('keskeytetty konteksti (suspend): koe ei päättele lajia, ja se toistetaan seuraavan tuoreen aloituksen jälkeen', async () => {

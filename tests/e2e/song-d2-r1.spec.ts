@@ -18,7 +18,7 @@ import { open, playButton, reach, RATES, RENDER_TOLERANCE, setLabel, setProbe, s
  * toistokohta ja näytön aika vastaavat ääntä ja verkko-odotuksesta kerrotaan käyttäjälle.
  *
  * Tarpeettomat katkokset: suoralla kellolla (muuttuu saman tehtävän aikana; Chromium ja WebKit mitatusti) alivuoto on
- * sallittu vain, jos ennakko oli alle soittimen mittaaman renderöintipurskeen + 128 kehystä (vähintään 256).
+ * sallittu vain, jos ennakko oli alle soittimen mittaaman renderöintipurskeen + 2 × 128 kehystä (vähintään 256).
  * Kellon laji mitataan testissä erikseen samalla menetelmällä, eikä testi tunnista selainta nimeltä.
  */
 const RENDER_QUANTUM = 128;
@@ -28,7 +28,7 @@ const NETWORK_LEADS_MS = [100, 60, 40, 25, 12, 6, 2];
 type PlayerEvent = { kind: string; ennakko?: number; raja?: number; kello?: string; kilpailu?: boolean; laji?: string; [key: string]: unknown };
 type R1Window = TestWindow & { __kappaleD1: { player: { clockKind: string | null; clockBurst: number | null; audiblePosition(): number } } };
 /** Suoran kellon raja soittimen mittaamasta purskeesta (sama kaava kuin soittimessa). */
-const liveLimit = (burst: number | null) => Math.max(LATE_FRAMES, (burst ?? RENDER_QUANTUM) + RENDER_QUANTUM);
+const liveLimit = (burst: number | null) => Math.max(LATE_FRAMES, (burst ?? RENDER_QUANTUM) + 2 * RENDER_QUANTUM);
 
 /** Kellon laji testin omalla mittauksella: muuttuuko currentTime 60 ms:n synkronisen luvun aikana (kello käy). */
 async function measureClockKind(page: Page): Promise<'suora' | 'tilannekuva' | 'ei kayntia'> {
@@ -152,7 +152,7 @@ for (const rate of RATES) {
     }
 
     // Raitakohtainen tarkistus (suora kello): seuraavan palan ensimmäisen raidan start()-kutsun jälkeen valjas odottaa,
-    // kunnes kello on alle rajan (purske + 128) palan alun edellä. Soitin jättää muut raidat käynnistämättä, pysäyttää
+    // kunnes kello on alle rajan (purske + 2 × 128) palan alun edellä. Soitin jättää muut raidat käynnistämättä, pysäyttää
     // ensimmäisen ennen kuin se soi ja aloittaa palan tuoreena. Renderöity ääni osoittaa, ettei mitään toistu eikä raitojen välille
     // synny eroa. Tilannekuvakellolle ei sovellu: kello ei etene tehtävän aikana, ja odotus viivästäisi start-viestiä.
     test(`r1-kilpailu ${name}: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä`, async ({ page }, testInfo) => {

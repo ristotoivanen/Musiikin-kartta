@@ -1,7 +1,11 @@
 # #225 L5.3 – R1-A: toteutus ja myöhästymisrajan perustelu
 
-Soitin `harjoittelija/chunkPlayer.ts`, commit `df3b36c4`. Lisäksi yksikkötestit (`tests/chunkPlayer.test.ts`, 11 uutta)
-ja suspend/resume-testi `b7f03964`.
+Soitin `harjoittelija/chunkPlayer.ts`:
+- `df3b36c4`: R1-A:n ensimmäinen versio.
+- `c973f0fd` ja raja-commit (README): lopullinen suoran kellon raja, raitakohtainen tarkistus ja palan perän nollaus.
+  Muutokset perustuvat CI-ajon 47679219722 löydöksiin, ks. kohta *CI-löydökset ja korjaukset*.
+
+Yksikkötestit: `tests/chunkPlayer.test.ts`, 16 uutta L5.3-testiä.
 
 ## Lähtökohta
 
@@ -29,8 +33,19 @@ Mittaus tehtiin QA-haaran `qa/225-l53-linux` spec-tiedostolla `qa225l53/kello.sp
 
 **Johtopäätös: kaksi mekanismia.**
 - **Suora kello** (Chromium ja WebKit): `currentTime` luetaan äänisäikeen renderöinnin edistymisestä, joten se muuttuu
-  myös saman JavaScript-tehtävän aikana. Renderöinti on enintään yhden renderöintijakson (128 kehystä) lukeman edellä.
-  Kiinteä raja 256 riittää, mikä vastaa R1-tutkimuksen tulosta: ennakot 256–1023 olivat kaikki saumattomia.
+  myös saman JavaScript-tehtävän aikana. Äänisäie renderöi kuitenkin **purskeittain**: jaksot (128 kehystä) tulevat
+  mikrosekuntien välein, ja purskeiden väli on äänilaitteen kutsun mittainen.
+
+  | Ympäristö | Purske, p50 / p90 (kehystä) |
+  | --- | --- |
+  | Linux-Chromium | 512 / 512 (44,1 kHz: 384 / 512) |
+  | macOS-WebKit, CI | 256 / 384–512 |
+  | macOS paikallinen | 128–384 |
+  | iOS-simulaattori | 512 |
+
+  Kuorman aikaiset suuremmat arvot ovat pääsäikeen varauksen kasaamia lukuja, eivät purskeita. Purske voi alkaa kesken
+  `start()`-kutsujen, joten kiinteä 256 ei riitä. Tätä tukevat R1-tutkimuksen Chromium-tapaus (−160 kehystä) ja
+  kohdan 2 kilpailukoe.
 - **Tilannekuvakello** (Firefox): `currentTime` on äänigraafin pääsäikeelle välittämä tilannekuva, joka muuttuu vain
   tehtävien välissä.
   - Tilannekuva päivittyy graafin kierroksittain, CI:ssä 768–1024 kehyksen välein.
@@ -47,47 +62,62 @@ Soitin mitoittaa rajan kellon havaitun käyttäytymisen mukaan. Selaimen nimeä 
 
 1. **Kellon lajin koe** (`probeClock`) ajetaan kerran soittimen elinaikana, ensimmäisen tuoreen aloituksen jälkeen
    omana tehtävänään (`setTimeout 0`). Silloin aloitus on jo välitetty äänigraafille.
-   - Kello muuttuu enintään 40 ms:n synkronisen luvun aikana → **suora**.
+   - Kello muuttuu enintään 40 ms:n synkronisen luvun aikana → **suora**. Lisäksi mitataan **purske**: käynnissä
+     olevan purskeen loppu (kello paikallaan 1 ms), sitten seuraava purske kokonaan. Kahdesta suurempi, vähintään 128.
    - Kello ei muutu luvun aikana, mutta etenee tehtävien välissä → **tilannekuva**.
    - Kello ei etene lainkaan (konteksti keskeytetty, `state ≠ running`) → laji jää tuntemattomaksi, ja koe
      toistetaan seuraavan aloituksen jälkeen.
-   - Kesto: suoralla kellolla enintään yksi päivitysväli (mitattu ≤ 21 ms), tilannekuvalla 40 ms kerran.
+   - Kesto: suoralla kellolla noin kaksi purskeväliä (Linux-Chromium ≤ 25 ms), tilannekuvalla 40 ms kerran.
    - Tuntematon laji käsitellään kuten tilannekuva. Tämä kattaa ensimmäisen ajastuksen ilman historiaa.
-2. **Suora kello:**
-   - Raja on `LATE_FRAMES` = 256 kuten ennen.
-   - Lähteet luodaan ennen kellon lukua, jotta tarkistuksen ja `start()`-kutsujen väli on mahdollisimman lyhyt.
-   - **Ajastuksen jälkeinen tarkistus:** jos kello ohitti palan alun `start()`-kutsujen aikana (alku < kello + 128),
-     lähteet pysäytetään ja pala ajastetaan tuoreena aloituksena. Soitin kirjaa alivuodon `kilpailu: true`.
-     Tämä korjaa R1-tutkimuksen Chromium-tapauksen (−160 kehystä kuormassa).
-3. **Tilannekuvakello ja tuntematon laji:**
+2. **Suora kello:** raja = **max(256, purske + 2 × 128)**. Linux-Chromiumissa ja iOS-simulaattorissa se on 768
+   kehystä (16 ms), macOS:llä 384–640.
+   - **Kokonainen purske:** raja kattaa purskeen, joka alkaa juuri tarkistuksen jälkeen.
+   - **Ensimmäinen jakso:** tarkistus voi laueta enintään yhden jakson rajan alla, joten toinen 128 kehyksen jakso
+     varmistaa, että palan alku on purskeen jälkeenkin käynnissä olevan jakson ulkopuolella.
+   - Ensimmäinen versio (purske + 128) jätti iOS-simulaattorissa vain 97 kehystä, jolloin soitin ohitti varmuuden
+     vuoksi 31 kehystä, vaikka renderöity ääni osoitti, ettei mitään soinut.
+3. **Raitakohtainen tarkistus** (suora ja tilannekuva, jatkopala):
+   - Ennen jokaista `start()`-kutsua tarkistetaan, että kello on yhä rajan päässä palan alusta.
+   - Jos ei ole, loput raidat jätetään käynnistämättä ja käynnistetyt pysäytetään. Pala alkaa tuoreena aloituksena,
+     ja alivuoto kirjataan (`kilpailu`, `raita`, `tarkistusEnnakko`).
+   - Pysäytyksen jälkeen luettu kello ratkaisee, onko pysäytetty raita voinut soida. Jos on, uusi aloitus ohittaa
+     sen osuuden, jotta mitään ei toistu (`ohitettu`).
+   - Raja kattaa kokonaisen purskeen, joten ohitus vaatisi kaksi pursketta yhden tarkistuksen aikana.
+   - Tilannekuvakellolla tarkistus ei laukea, koska kello ei muutu tehtävän aikana.
+4. **Tilannekuvakello ja tuntematon laji:**
    - Jatkopala, jonka ennakko on alle 0,25 s (tai alle 2 × raja), päätetään tuoreella kellolla. `freshClock` odottaa
      seuraavaa päivitystä, kuten L5.2:n tuore aloitus.
    - Saman tehtävän tuoretta havaintoa (enintään 5 ms vanha, kello ennallaan) käytetään ilman uutta odotusta,
      esimerkiksi esivalmistellulle parille.
-   - Raja: `LATE_FRAMES + 3 × havaittu päivitysväli + vanheneminen`. Vanheneminen on väli edellisestä
-     muuttumattomasta luvusta lisättynä havainnon iällä, ja pääsäikeen varaus kasvattaa sitä.
+   - Raja: `256 + 3 × havaittu päivitysväli + vanheneminen`. Vanheneminen on väli edellisestä muuttumattomasta
+     luvusta lisättynä havainnon iällä, ja pääsäikeen varaus kasvattaa sitä.
    - Jos kello ei päivittynyt odotuksessa (enintään 100 ms), päivitysväliksi oletetaan 25 ms ja vanhenemiseksi
      odotuksen kesto.
-4. **Tuore aloitus** on vähintään yhtä kaukana kuin raja: `max(START_LEAD + päivitysväli, raja)`.
-   - Suoralla kellolla ja normaalikuormalla tämä on sama kuin L5.2:ssa.
-   - Tilannekuvakellolla raja ylittää L5.2:n ennakon vain, jos havaittu päivitysväli on suuri (kuorma).
-5. **Alivuototapahtuma** kertoo ennakon, rajan ja kellon lajin, joten jokainen ilmoitettu alivuoto voidaan
-   tarkistaa (rajan alla, suoralla kellolla raja 256).
+5. **Tuore aloitus** on vähintään yhtä kaukana kuin raja: `max(START_LEAD + päivitysväli, raja)`. Suoralla kellolla ja
+   normaalikuormalla tämä on sama kuin L5.2:ssa.
+6. **Palan perän nollaus:**
+   - Kappaleen lopun lyhyen palan perään nollataan 2048 näytettä.
+   - Ilman nollausta allaspaikan vanha data vaikutti Firefoxin 44,1 kHz:n uudelleennäytteistyksessä palan viimeiseen
+     renderöityyn näytteeseen. Poikkeama oli 7,4e-4 kappaleen lopussa ja 1,05e-3 loopin rajalla, sama joka ajossa.
+   - Vika on ollut olemassa jo ennen L5.3:a, D2:sta lähtien. Se näkyi vasta, kun R1-testi täytti altaan ennen
+     kappaleen loppua.
+7. **Alivuototapahtuma** kertoo ennakon, rajan, kellon lajin ja tarvittaessa tarkistuksen tiedot. Jokainen alivuoto
+   kirjataan diagnostiikkaan (`player.events`), kuten omistaja päätti.
 
 Toteutuksessa huomioidut tekijät:
 
 | Tehtävänannon tekijä | Toteutus |
 | --- | --- |
-| AudioContextin kellon päivitysväli | Havaittu harppaus (`fresh.step`) tuoreen kellon odotuksessa, kerrottuna kolmella |
-| Graafin ja pääsäikeen kellon ero | Kellon laji (suora / tilannekuva). Tilannekuvalla 3 päivitysväliä |
+| AudioContextin kellon päivitysväli | Suora: mitattu purske. Tilannekuva: havaittu harppaus × 3 |
+| Graafin ja pääsäikeen kellon ero | Kellon laji (suora / tilannekuva); tilannekuvalla 3 päivitysväliä |
 | Pääsäikeen kuormitus | Vanheneminen = väli edellisestä luvusta + havainnon ikä. Kuormassa myös harppaus kasvaa |
 | Purun ja verkko-odotuksen vaikutus | Saumaa lähellä oleva jatkopala päätetään purun ja verkko-odotuksen jälkeen tuoreella kellolla; `clockLag` tuoreessa aloituksessa (L5.2) |
 | Vanhentunut kellomittaus | Havainto kelpaa vain, jos kello ei ole muuttunut ja havainnosta on ≤ 5 ms. Muuten odotetaan uusi päivitys, tai ilman havaintoa oletetaan vanhenemiseksi 100 ms |
 | Ensimmäinen ajastus ilman historiaa | Laji tuntematon → varovainen raja. Koe ensimmäisen tuoreen aloituksen jälkeen |
 | AudioContextin suspend/resume | Koetta ei tehdä keskeytetyssä kontekstissa. Pysähtynyt kello → oletusväli ja odotuksen kesto rajaan |
-| Ajastustarkistuksen ja `start()`-kutsun väli | Lähteet luodaan ennen lukua. Suoralla kellolla ajastuksen jälkeinen tarkistus |
+| Ajastustarkistuksen ja `start()`-kutsun väli | Lähteet luodaan ennen lukua. Raitakohtainen tarkistus ennen jokaista `start()`-kutsua. Raja kattaa kokonaisen purskeen |
 
-## Rajan perustelu (kerroin 3)
+## Tilannekuvakellon rajan perustelu (kerroin 3)
 
 Tilannekuvakellolla graafi voi renderöidä tuoreenkin tilannekuvan edelle seuraavasti:
 - enintään yksi kierros, joka on renderöity mutta jonka päivitystä pääsäie ei ole vielä käsitellyt
@@ -110,7 +140,8 @@ harppauksen ja vanhenemisen mukana. Rajan riittävyys todennetaan R1-regressioll
 - Oikealla äänilaitteella Firefoxin kierros voi olla lyhyempi kuin PulseAudion näennäisellä laitteella, jolloin
   raja pienenee samassa suhteessa. Tätä ei ole mitattu (F5).
 - Jos tilannekuvakellon kierros on 128 kehystä, raja on 256 + 384 + vanheneminen.
-- Suoralla kellolla raja ei muutu.
+- Suoran kellon raja seuraa mitattua pursketta. Esimerkiksi pienellä äänilaitteen puskurilla (128 kehyksen purske)
+  raja on 384.
 
 ## Mitä ei muutettu
 

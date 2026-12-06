@@ -43,8 +43,10 @@ const RENDER_QUANTUM = 128;
  * perusteella. Kellon laji mitataan kerran soittimen elinaikana (probeClock, docs/qa/225-l53-r1-ajastus/):
  * - suora: currentTime muuttuu saman tehtävän aikana, eli se luetaan äänisäikeen renderöinnin edistymisestä. Äänisäie
  *   renderöi kuitenkin purskeittain (Linux-Chromium 4 × 128 kehystä mikrosekuntien välein 10,7 ms:n jaksolla): purske voi
- *   alkaa kesken start()-kutsujen. Raja on mitattu purske + renderöintijakso (vähintään LATE_FRAMES), ja jokainen raita
- *   käynnistetään vain, jos kello on yhä rajan päässä palan alusta.
+ *   alkaa kesken start()-kutsujen. Raja on mitattu purske + 2 renderöintijaksoa (vähintään LATE_FRAMES), ja jokainen
+ *   raita käynnistetään vain, jos kello on yhä rajan päässä palan alusta. Tarkistus voi laueta enintään jakson rajan
+ *   alla; kokonaisen purskeen jälkeenkin palan alku on silloin käynnissä olevan jakson ulkopuolella, joten pysäytetty
+ *   raita ei ole soinut (iOS-simulaattori: purske 512, raja purske + 128 jätti 97 kehystä).
  * - tilannekuva: currentTime muuttuu vain tehtävien välissä, kun äänigraafi välittää sen pääsäikeelle. Graafi voi olla
  *   renderöinyt tilannekuvan edelle, ja start-viesti saapuu graafille vasta seuraavalla kierroksella. Raja on
  *   LATE_FRAMES + SNAPSHOT_STEPS × havaittu päivitysväli + kellon vanheneminen, ja saumaa lähellä oleva pala päätetään
@@ -820,7 +822,7 @@ export class ChunkSongPlayer {
    * tätä pienempi, ajastetaan tuoreena aloituksena (ilmoitettu alivuoto). Ks. SNAPSHOT_STEPS.
    */
   private lateLimit(): number {
-    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);
+    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + 2 * RENDER_QUANTUM);
     const rate = this.context.sampleRate, fresh = this.fresh;
     const valid = fresh !== null && this.context.currentTime === fresh.clock;
     const step = valid && fresh.step > 0 ? fresh.step : DEFAULT_STEP_SECONDS;
