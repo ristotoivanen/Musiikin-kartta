@@ -104,18 +104,15 @@ python3 tools/julkaisu/tarkista-rc-kohde.py
 python3 tools/julkaisu/tarkista-rc-kohde.py --tapahtuma pr.json --tapahtumalaji pull_request
 ```
 
-| Sääntö | Hylkää betaan kohdistuvan muutoksen, kun | Ohitus |
-| --- | --- | --- |
-| R1 | lähdehaara vastaa mallia `release/*` (`--rc-haara`) | ei |
-| R2 | PR:ssä on julkaisuehdokkaan tunniste (`--rc-tunniste`, oletuksena ei yhtään) | ei |
-| R3 | muutos tuo release-haaran kärjen, jota betassa ei ole, tai release-merge-commitin (myös toisella haaranimellä tai mainin kautta) | `salli-rc-historia` |
-| R4 | muutos poistaa, nimeää uudelleen tai muuttaa tyypiltään vain esikatseluun kuuluvan sivun (`otelautaopas-beta.html` ja kohdecommitin `vain_esikatselu`) | `salli-beta-poisto` |
+| Sääntö | Hylkää betaan kohdistuvan muutoksen, kun |
+| --- | --- |
+| R1 | lähdehaara vastaa mallia `release/*` (`--rc-haara`) |
+| R2 | PR:ssä on julkaisuehdokkaan tunniste (`--rc-tunniste`, oletuksena ei yhtään) |
+| R3 | muutos tuo kiinnitetyn RC:n, release-haaran kärjen tai release-merge-commitin, jota betassa ei vielä ole |
+| R4 | muutos poistaa, nimeää uudelleen tai muuttaa tyypiltään vain esikatseluun kuuluvan sivun |
 
-Mainiin kohdistuvat julkaisuehdokkaat, BETA-sivun poisto mainiin menevästä RC:stä, tavalliset beta-PR:t,
-muut kohdehaarat ja suljetut PR:t hyväksytään. Push betaan arvioidaan jälkikäteen säännöillä R3–R4.
-Tällainen hälytys ei peru jo tehtyä pushia. Ohitustunnisteen asettaa vain omistaja. Tarkistus tarvitsee
-koko historian ja release-haarat (`fetch-depth: 0`). Tarkistus estää yhdistämisen vasta, kun omistaja
-lisää sen haarasuojauksen pakolliseksi tarkistukseksi.
+Tunnisteet eivät ohita R3:a tai R4:ää. Katso [RC:n kiinnittäminen ja omistajan huoltomenettely](hallittu-julkaisu.md#rcn-kiinnittäminen).
+Tarkistus tarvitsee koko Git-historian, kiinnitetyt commitit ja release-haarat.
 
 ## 5. Poikkeukset
 
@@ -189,6 +186,8 @@ viittaamattomaksi Git-objektiksi.
 
 ```sh
 python3 tests/julkaisusuojat-225.py      # L6, L9, L11, apuohjelma ja #234:n HTTP-lisäkontrollit
+python3 tests/julkaisusuojat-ci-225.py   # työnkulut ja mutaatiot
+python3 tests/julkaisuluottamus-225.py   # luottamusrajan ja julkaisukomennon kontrollit
 python3 tests/julkaisualue-225.py        # #234 kokoaja
 python3 tests/julkaisutarkistus-225.py   # #234 HTTP-tarkistin
 ```
@@ -201,7 +200,7 @@ Jokaisella hylkäyssäännöllä on testi, joka rikkoo syötteen ja vaatii hylk�
 - L11: jokainen mediatyyppi, saman kokoinen MP3, poistot, kirjainkoko, poikkeuksen suunta ja tiiviste,
   virheelliset poikkeukset ja manifestiristiriita.
 - L9: simuloidut `pull_request`- ja `push`-tapahtumat väliaikaisessa Git-repossa, mukaan lukien
-  `release/*` → beta, uudelleennimetty RC, main → beta RC:n jälkeen, BETA-sivun uudelleennimeys, ohitukset,
+  `release/*` → beta, uudelleennimetty RC, main → beta RC:n jälkeen, BETA-sivun uudelleennimeys, ohitustunnisteiden hylkäys,
   sallitut tapaukset ja keskeytykset.
 - Suuntakohtaiset poikkeukset (JS-AUD-02): molemmat suunnat samassa tiedostossa, vain julkaisusuunta,
   väärä suunta, väärä tiiviste, vanhentunut ja tarpeeton poikkeus sekä L6:n molemmat suunnat.
@@ -239,7 +238,7 @@ Vaiheet, joista jokaisen on oltava ajettu ja hyväksytty:
 | Vaihe | Sisältö | Epäonnistuminen |
 | --- | --- | --- |
 | `ehdokas` | PR:n ja kohdehaaran yhdistetty puu `git merge-tree --write-tree` (ei PR:n HEAD); push-tilassa pushattu commit; `--odotettu-puu` vaatii täsmälleen hyväksytyn puun | ristiriita tai ei-eteenpäin-kelaus 2; väärä puu 1 |
-| `julkaisualue` | ehdokkaan `vain_esikatselu` ei saa heikentyä kohdehaaraan nähden; suojattujen tiedostojen muutokset ja uudet poikkeukset raportoidaan | heikennys 1; kohdehaaran määrittely puuttuu 2 |
+| `julkaisualue` | ehdokkaan `vain_esikatselu` ei saa heikentyä kohdehaaraan nähden; suojattujen tiedostojen muutokset ja uudet poikkeukset hylätään | heikennys tai suojattu muutos 1; kohdehaaran määrittely puuttuu 2 |
 | `kokoaja` | ehdokas kootaan luotetulla kokoajalla (beta: esikatselu, main: tuotanto); tuotantoartefaktissa ei saa olla `otelautaopas-beta.html`:ää | 1, ja muut vaiheet merkitään hylätyiksi |
 | `vertailu` | beta: kohdehaaran artefakti. main: `edellinen-tuotanto.json` luetaan **kohdehaarasta**, artefakti kootaan uudelleen ja manifestin SHA-256 täsmätään; `--elava-url` vertaa lisäksi tuotannon `julkaisu-manifesti.json`:iin | 2 (ei ohitusta) |
 | `L6`, `L11` | molemmat suunnat ehdokkaan poikkeustiedostolla | tarkistimen exit; ristiriitainen tai puuttuva raportti 2 |
@@ -256,9 +255,9 @@ käyttöönottotyönkulun koe. Siinä puuttuva vertailu tai kohdehaaran määrit
 ```json
 {
  "versio": 1,
- "kuvaus": "Tuotannossa nyt: main 68b8a772 (H) A:n rajauksella",
+ "kuvaus": "Varmennettu A-deployment",
  "lahdecommit": "<40 merkin SHA>",
- "asetus_commit": "<40 merkin SHA tai null; rajaus, jos lähdecommitissa ei ole julkaisualue.json:ia>",
+ "asetus_commit": null,
  "profiili": "tuotanto",
  "manifesti_sha256": "<kokoa-vertailuartefakti.py:n tuottaman manifestin SHA-256>",
  "hyvaksyja": "<omistaja>",
@@ -270,38 +269,8 @@ Osoitin päivitetään omana PR:nään vasta, kun uusi julkaisu on todennetusti 
 vanhentuneet poikkeukset poistetaan erillisessä PR:ssä, koska ne eivät enää vastaa vertailua. Ilman osoitinta
 mainin portti keskeytyy. Tämä on tarkoituksellista, koska edellistä tuotantoa ei silloin voi varmentaa.
 
-## 10. CI:n luotettavuus ja ohitusmahdollisuudet (JS-AUD-03)
+## 10. Luotettu PR-tarkistus ja hallittu julkaisu
 
-| PR muuttaa | Riski `pull_request`-työnkulussa | Suojaus |
-| --- | --- | --- |
-| julkaisusuojat-työnkulkua | PR:n työnkulkutiedosto ajetaan, joten se voi ohittaa vaiheet ja säilyttää tarkistuksen nimen | portti ajetaan `pull_request_target`-tapahtumassa, jolloin työnkulku tulee kohdehaarasta; CODEOWNERS |
-| tarkistimia | PR:n tarkistin voisi hyväksyä kaiken | työkalut ajetaan kohdehaaran checkoutista; PR luetaan vain Git-objekteina |
-| poikkeustiedostoa | PR voi hyväksyä oman muutoksensa | poikkeukset kiinnitetty tiivisteisiin ja suuntaan; portti listaa uudet poikkeukset; CODEOWNERS ja code owner -katselmointi |
-| julkaisualueen määrittelyä | BETA-sivu tai muu esikatselusisältö tuotantoon | luettelon heikennys hylätään; tuotantoartefaktin BETA-sivu hylätään; L9:n R4; CODEOWNERS |
-| edellisen tuotannon osoitinta | vertailu omaan muutokseen | osoitin luetaan aina kohdehaarasta; manifestin tiiviste varmennetaan koonnilla |
-| tarkistimia ja tulee pushatuksi | push-ajossa GitHub käyttää pushatun commitin työnkulkua; jos myös tarkistimet otettaisiin pushatusta commitista, korvattu tarkistin hyväksyisi kaiken | push-ajon checkout on `before` eli haaran edellinen kärki; push-ajo on jälkivalvontaa ja varsinainen suoja on PR-portti |
-
-`pull_request_target` on turvallinen vain, koska työnkulku ei suorita PR:n koodia:
-
-- `permissions: contents: read`, ei salaisuuksia, `persist-credentials: false`.
-- checkout on kohdehaaran SHA, ja PR:n commit haetaan vain dataksi (`git fetch refs/pull/N/head`).
-- kokoaja lukee Git-objekteja eikä suorita niitä.
-- hyväksyntä vaatii lisäksi raportin, jonka ylätason tulos on `HYVÄKSYTTY` (`jq -e`); exit 0 ilman raporttia
-  ei riitä.
-- ei npm-asennuksia, build-skriptejä, testejä eikä PR:n `.github`-tiedostoja.
-
-Rakennetarkistus `tests/julkaisusuojat-ci-225.py` estää näiden ehtojen heikentymisen.
-
-**Jäännösriskit ja omistajan päätökset:**
-
-- CODEOWNERS ehdotetaan erillisenä patchina. Se estää vasta, kun haarasuojauksessa on päällä
-  "Require review from Code Owners". Tätä ei muutettu.
-- Tarkistukset estävät yhdistämisen vasta, kun ne ovat pakollisia (required status checks).
-- `pull_request_target` ajaa kohdehaaran työnkulun, joten ensimmäinen PR, joka tuo portin, ei saa porttiajoa.
-  Käyttöönottotyönkulku näyttää kokeen tuloksen, mutta ei hyväksyntää.
-- "Require branches to be up to date before merging" tai merge queue takaa, että tarkistettu yhdistetty puu
-  on sama kuin lopullinen.
-- Push-ajo ei suojaa työnkulun muutokselta: jos yhdistetty PR muuttaa tai poistaa työnkulun, push-ajo käyttää
-  muutettua versiota. Suorien pushien esto beta- ja main-haaroihin on omistajan päätös.
-- Pages julkaisee pushista. Push-ajon portti on vain hälytys, joten tuotantojulkaisun pysäyttäminen
-  portin hylkäykseen on Cloudflare-päätös.
+Katso [hallittu Pages-julkaisu ja julkaisuportin luottamusraja](hallittu-julkaisu.md).
+Se määrittelee elävien GitHub-viitteiden tarkistuksen, suojattujen tiedostojen huollon, omistajan
+julkaisuluvan ja H → A → B -menettelyn.
