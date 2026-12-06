@@ -305,20 +305,38 @@ async function blockedDatabase(browser) {
     await train(seed);
     await idle(seed);
     const first = await verifyTrainer(seed, 1);
-    const block = await observer(context);
-    await block.evaluate(dbName => new Promise((resolve, reject) => {
+    const holder = await observer(context);
+    const upgrader = await observer(context);
+    await holder.evaluate(dbName => new Promise((resolve, reject) => {
       const open = indexedDB.open(dbName, 2);
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         window.blocker = open.result;
-        const upgrade = indexedDB.open(dbName, 3);
-        upgrade.onblocked = () => resolve();
-        upgrade.onupgradeneeded = () => upgrade.transaction.abort();
-        window.upgradeAborted = new Promise((done, fail) => {
-          upgrade.onerror = () => upgrade.error.name === 'AbortError' ? done() : fail(upgrade.error);
-        });
+        // Jätä yhteys tarkoituksella eloon versionvaihtopyynnöstä huolimatta.
+        window.blocker.onversionchange = () => { window.observedUpgrade = true; };
+        resolve();
       };
     }), dbName);
+    await upgrader.evaluate(dbName => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('IDB:n versionvaihto ei ilmoittanut estosta.')), 8_000);
+      const upgrade = indexedDB.open(dbName, 3);
+      let blocked = false;
+      upgrade.onblocked = () => {
+        blocked = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      upgrade.onupgradeneeded = () => upgrade.transaction.abort();
+      window.upgradeAborted = new Promise((done, fail) => {
+        upgrade.onerror = () => {
+          clearTimeout(timer);
+          if (!blocked) reject(new Error('IDB-versionvaihto ohitti avoimen yhteyden.'));
+          if (upgrade.error.name === 'AbortError') done();
+          else fail(upgrade.error);
+        };
+      });
+    }), dbName);
+    emit('indexeddb-upgrade-blocked', { nativeVersionChange: await holder.evaluate(() => window.observedUpgrade) });
     const tab = await pageAt(context, 'B');
     await train(tab);
     await expect(tab.getByRole('button', { name: 'Lataa vahvistamattomat vastaukset' })).toBeVisible(timeout);
@@ -330,7 +348,11 @@ async function blockedDatabase(browser) {
     assert.deepEqual(await local(tab), first);
     await tab.getByRole('button', { name: 'Lopeta harjoitus' }).click();
     await expect(tab.getByTestId('round-summary')).toBeVisible(timeout);
-    await block.evaluate(async () => { window.blocker.close(); await window.upgradeAborted; });
+    await holder.evaluate(() => window.blocker.close());
+    await upgrader.evaluate(() => Promise.race([
+      window.upgradeAborted,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Estetty versionvaihto ei vapautunut.')), 8_000)),
+    ]));
     await tab.getByRole('button', { name: 'Aloita uusi kierros' }).click();
     await answer(tab);
     await feedback(tab);
