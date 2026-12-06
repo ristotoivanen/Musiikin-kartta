@@ -165,7 +165,7 @@ export class RiffStore {
     this.pendingWrites++;
     let actual = outcome;
     let committed: RiffData | undefined;
-    const commit = (raw: string | null, revision: number) => {
+    const commit = (raw: string | null, revision: number, id: string) => {
       const current = this.read(raw);
       const updated = current.fields ? edit(current.data) : undefined;
       if (updated === undefined) {
@@ -174,7 +174,7 @@ export class RiffStore {
         return;
       }
       actual = updated;
-      const saved = this.save(current.fields, current.data, revision);
+      const saved = this.save(current.fields, current.data, revision, id);
       if (saved !== undefined) committed = current.data;
       return saved;
     };
@@ -196,11 +196,11 @@ export class RiffStore {
     this.listeners.forEach(listener => listener());
   }
 
-  private save(old: Record<string, unknown> | null, data: RiffData, revision?: number) {
+  private save(old: Record<string, unknown> | null, data: RiffData, revision?: number, id?: string) {
     if (!old || !this.storage) { this.warnGame(); return; }
     try {
       // A:ssa säilytetään myös vanhan version upottama harjoitus ennen B:n migraatiota.
-      const raw = JSON.stringify(tagged({ ...old, ...data }, revision));
+      const raw = JSON.stringify(tagged({ ...old, ...data }, revision, id));
       this.storage.setItem(RIFF_STORAGE_KEY, raw);
       return raw;
     } catch { this.warnGame(); }

@@ -1,0 +1,16 @@
+# #225 / UUSI-01.2 · Selaintallennuksen eheys
+
+Kitaraharjoittelijan tulokset, nollaus ja palautus sekä Riffikaiun peli- ja harjoitustallenteet käyttävät samaa kirjoitusjärjestystä. LocalStorage-avaimet ja sovellusten tallennusversiot säilyvät. A ja B käyttävät samaa `shared/storage-writes.ts`-tiedostoa.
+
+1. Kirjoittaja varaa IndexedDB:ssä tallennusavaimelle revision ja satunnaisen `writeId`-tunnisteen. Varmistuva aie sisältää vain nämä kaksi kenttää.
+2. Erillinen IndexedDB-transaktio tarkistaa aikeen omistajan ja lukee LocalStoragen. Se ajaa muutoksen kerran ja lisää revision ja tunnisteen kirjoitettuun arvoon. Lopullinen IDB-kuittaus syntyy vasta LocalStorage-kirjoituksen jälkeen.
+3. Jos lopullinen kuittaus keskeytyy, ensimmäisessä transaktiossa vahvistettu aie jää. Seuraava kirjoittaja voi hyväksyä aiemman kirjoituksen lähtötilakseen vasta nähtyään LocalStoragessa molemmat aikeen tunnisteet. Se lukee arvoa uudelleen rajatusti. Jos arvo jää epävarmaksi, kirjoitus pysähtyy varoitukseen. Aikeen ikä ei yksin oikeuta ohittamaan sitä.
+4. Normaalisti vahvistetun kuittauksen tietosisältöä käytetään enintään kahden sekunnin ajan näkyvyysviiveen yli. Sen jälkeen siivous poistaa kopion ja säilyttää uudemmat aikeet sekä viimeisen revision, tunnisteen, version ja aikaleiman. Vanhempi leimattu arvo estää kirjoituksen, jos tuoretta lähtötilaa ei pystytä varmistamaan.
+
+IndexedDB ja LocalStorage eivät muodosta atomista transaktiota. Ennen LocalStorage-kirjoitusta tapahtuva oma virhe voi poistaa aikeen, kun callbackin käynnistymättömyys on tiedossa. Jos sivu suljetaan juuri aikeen vahvistamisen jälkeen eikä lopputulosta saada pääteltyä, aie voi estää seuraavat kirjoitukset pysyvästi. Sama koskee tilannetta, jossa selain näyttää vain vanhaa tai tyhjää arvoa eikä näkyvyys palaudu. Uudelleenlataus ja uusi tallennusyritys voivat jatkaa tuoreesta arvosta. Kaikkien sivustotietojen tyhjennys poistaa sekä tulokset että päiväkirjan. Sovelluksen nollaus kirjoittaa nollauksen omana leimattuna muutoksenaan. Auki olevien vanhojen kierrosten vastaukset rajataan sovelluksen nollaus- tai palautusaikaleimalla.
+
+Web Locks jonottaa kirjoittajat, kun rajapinta toimii. IndexedDB sarjallistaa myös ilman Web Locksia. Avaamisella on kahden sekunnin odotus, aikeen ja kirjoituksen yhteisellä työllä kaksi sekuntia ja lukkojonolla viisi sekuntia. Estetty, puuttuva tai epäonnistunut IndexedDB pysäyttää kirjoituksen, koska sillä hetkellä aietta ei voi tarkistaa. Estetty tai täysi LocalStorage näytetään tallennusvirheenä. Tuntemattoman version ja rikkinäisen sovellustallenteen suojat ovat käytössä.
+
+Vahvistettu kuittaus voi sisältää tuloksia, asetuksia sekä selaimen äänitulon tunnisteen. Ääntä ei tallenneta. Jos sivu suljetaan ennen ajastettua siivousta, kuittauksen kopio voi jäädä selaimeen, mutta vanhentunutta kopiota ei käytetä lähtötilana. Epävarma aie ei sisällä uutta tallennussisältöä.
+
+Historiallinen avoin H-välilehti voi kirjoittaa protokollan ohi. Leimaamatonta historiallista kirjoitusta ja täysin piiloon jäävää muutosta ei voi aina erottaa toisistaan. H:n oma negatiivinen kontrolli kattaa tämän riskin. Selaimen yhteisen tallennustilan poistuminen ja selaimen rikkoutunut tallennuseristys jäävät protokollan ulkopuolelle.

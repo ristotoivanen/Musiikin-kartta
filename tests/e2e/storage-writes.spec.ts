@@ -23,10 +23,10 @@ async function append(page: Page, entry: string, options: { stale?: string; fail
     let calls = 0;
     let error = '';
     try {
-      await (window as AuditWindow).writeStored(key, () => stale ?? localStorage.getItem(key), (raw, revision) => {
+      await (window as AuditWindow).writeStored(key, () => stale ?? localStorage.getItem(key), (raw, revision, id) => {
         calls++;
         const prior = JSON.parse(raw ?? '{"entries":[]}');
-        const next = JSON.stringify({ entries: [...prior.entries, entry], writeRevision: revision });
+        const next = JSON.stringify({ entries: [...prior.entries, entry], writeRevision: revision, writeId: id });
         localStorage.setItem(key, next);
         if (failAfterWrite) throw new Error('Kirjoituksen jälkeinen koepoikkeus');
         return next;
@@ -58,13 +58,15 @@ test('L43-AUD-03/06: leimaamaton muutos, LocalStoragen tyhjennys ja IDB:n poisto
   await other.evaluate(key => localStorage.setItem(key, '{"entries":["H"]}'), key);
   expect((await append(other, 'uusi')).entries).toEqual(['H', 'uusi']);
   await other.evaluate(() => localStorage.clear());
-  expect((await append(other, 'tyhjennyksen jälkeen')).entries).toEqual(['tyhjennyksen jälkeen']);
+  // Pelkkää tyhjää LocalStorage-arvoa ei voi erottaa näkymättömästä kirjoituksesta.
+  expect(await append(other, 'epävarma')).toMatchObject({ calls: 0, entries: [], error: expect.stringContaining('ei voitu vahvistaa') });
+  expect(await other.evaluate(key => localStorage.getItem(key), key)).toBeNull();
   await other.evaluate(name => new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   }), dbName);
-  expect((await append(other, 'IDB:n poiston jälkeen')).entries).toEqual(['tyhjennyksen jälkeen', 'IDB:n poiston jälkeen']);
+  expect((await append(other, 'IDB:n poiston jälkeen')).entries).toEqual(['IDB:n poiston jälkeen']);
 });
 
 test('L43-AUD-06: tuore kuittaus ei syrjäytä eri tallennusversiota', async ({ context, page }) => {
@@ -74,12 +76,9 @@ test('L43-AUD-06: tuore kuittaus ei syrjäytä eri tallennusversiota', async ({ 
   await append(page, 'toka');
   const future = '{"version":99,"writeRevision":1,"entries":["tuntematon"]}';
   await other.evaluate(({ key, future }) => localStorage.setItem(key, future), { key, future });
-  const seen = await other.evaluate(async key => {
-    let input: string | null = null;
-    await (window as AuditWindow).writeStored(key, () => localStorage.getItem(key), raw => { input = raw; return undefined; }, navigator.locks);
-    return input;
-  }, key);
-  expect(seen).toBe(future);
+  const outcome = await append(other, 'ei saa korvata');
+  expect(outcome).toMatchObject({ calls: 0, entries: ['tuntematon'], error: expect.stringContaining('ei voitu vahvistaa') });
+  expect(await other.evaluate(key => localStorage.getItem(key), key)).toBe(future);
 });
 
 test('L43-AUD-04: apply-poikkeus välittyy ja jo tehtyä kirjoitusta ei toisteta', async ({ page }) => {
@@ -97,9 +96,17 @@ for (const missing of ['locks', 'indexedDB', 'both', 'one tab'] as const) {
     if (missing !== 'locks') await block(other, 'indexedDB');
     if (missing === 'indexedDB' || missing === 'both') await block(page, 'indexedDB');
     await Promise.all([open(page), open(other)]);
-    expect(await append(page, 'eka')).toMatchObject({ calls: 1, error: '', entries: ['eka'] });
-    await expect.poll(() => other.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null')?.entries, key)).toEqual(['eka']);
-    expect(await append(other, 'toka')).toMatchObject({ calls: 1, error: '', entries: ['eka', 'toka'] });
+    const first = await append(page, 'eka');
+    const second = await append(other, 'toka');
+    if (missing === 'locks') {
+      expect(first).toMatchObject({ calls: 1, error: '', entries: ['eka'] });
+      expect(second).toMatchObject({ calls: 1, error: '', entries: ['eka', 'toka'] });
+    } else {
+      const expected = missing === 'one tab' ? ['eka'] : [];
+      expect(first.entries).toEqual(expected);
+      expect(second).toMatchObject({ calls: 0, error: expect.stringContaining('ei voitu avata'), entries: expected });
+      if (missing !== 'one tab') expect(first.calls).toBe(0);
+    }
   });
 }
 
@@ -114,7 +121,7 @@ test('L43-AUD-05: IDB-transaktio keskeytetään ennen apply-kutsua', async ({ pa
       return tx;
     };
   });
-  expect(await append(page, 'toka')).toMatchObject({ calls: 1, error: '', entries: ['eka', 'toka'] });
+  expect(await append(page, 'toka')).toMatchObject({ calls: 0, error: expect.stringContaining('ei voitu vahvistaa'), entries: ['eka'] });
 });
 
 test('L43-AUD-05: jonossa olevan sivun sulkeminen vapauttaa kirjoitusvuoron', async ({ context, page }) => {
@@ -146,6 +153,7 @@ test('UUSI-01: vastaamaton open vapauttaa lukon eikä myöhäinen yhteys kirjoit
       const delayed: { result?: IDBDatabase; onsuccess?: () => void } = {};
       window.addEventListener('audit:release-open', () => {
         const request = nativeOpen.apply(this, args);
+        request.onupgradeneeded = () => request.result.createObjectStore('writes');
         request.onsuccess = () => {
           const db = request.result;
           const close = db.close.bind(db);
@@ -166,10 +174,87 @@ test('UUSI-01: vastaamaton open vapauttaa lukon eikä myöhäinen yhteys kirjoit
   expect(outcome).toMatchObject({
     calls: 0, error: expect.stringContaining('ei vastannut'), entries: [],
   });
-  await other.evaluate(key => localStorage.removeItem(key), key);
+  expect(await other.evaluate(key => localStorage.getItem(key), key)).toBeNull();
+  // Tyhjennetään myös päiväkirja ennen kuin aloitetaan selaimen tallennus alusta.
+  await other.evaluate(name => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  }), dbName);
   await page.evaluate(() => window.dispatchEvent(new Event('audit:release-open')));
   await expect(page.locator('html')).toHaveAttribute('data-audit-late-open', 'closed');
   expect(await append(other, 'uusi')).toMatchObject({ entries: ['uusi'] });
   const result = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).entries as string[], key);
   expect(result).toEqual(['uusi']);
+});
+
+test('UUSI-01.2: IDB yksin sarjallistaa kolme samanaikaista kirjoittajaa', async ({ context }) => {
+  const tabs = await Promise.all([context.newPage(), context.newPage(), context.newPage()]);
+  await Promise.all(tabs.map(tab => block(tab, 'locks')));
+  await Promise.all(tabs.map(open));
+  const results = await Promise.all(tabs.map((tab, index) => append(tab, String(index))));
+  expect(results.map(result => [result.calls, result.error])).toEqual([[1, ''], [1, ''], [1, '']]);
+  const final = await tabs[0].evaluate(key => JSON.parse(localStorage.getItem(key)!).entries as string[], key);
+  expect(final.sort()).toEqual(['0', '1', '2']);
+});
+
+test('UUSI-01.2: suljettu välilehti jättää aikeen, eikä jatkuvasti vanha luku ohita sitä', async ({ page, context }) => {
+  await open(page);
+  // Selaimet sallivat window.close()-kutsun sivulle, jonka skripti avasi.
+  const popup = page.waitForEvent('popup');
+  await page.evaluate(() => { window.open('/book/index.html', '_blank'); });
+  const closing = await popup;
+  const next = await context.newPage();
+  await Promise.all([open(closing), open(next)]);
+  await append(page, 'vanha');
+  const stale = await page.evaluate(key => localStorage.getItem(key)!, key);
+  await closing.evaluate(key => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, name) {
+      if (name === key && localStorage.getItem(key)?.includes('varmistamaton')) {
+        this.transaction.abort();
+        window.close();
+        throw new DOMException('Koekeskeytys', 'AbortError');
+      }
+      return put.call(this, value, name);
+    };
+  }, key);
+  const closed = closing.waitForEvent('close');
+  await append(closing, 'varmistamaton').catch(() => undefined);
+  await closed;
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), key)).toContain('varmistamaton');
+  expect(await append(next, 'vanhaan tilaan', { stale })).toMatchObject({
+    calls: 0, error: expect.stringContaining('ei voitu vahvistaa'),
+    entries: ['vanha', 'varmistamaton'],
+  });
+  const result = await append(next, 'tuoreeseen tilaan');
+  expect(result).toEqual({ calls: 1, error: '', entries: ['vanha', 'varmistamaton', 'tuoreeseen tilaan'] });
+});
+
+test('UUSI-01.2: LocalStorage-kirjoituksen virhe ei jätä uutta aietta estämään tuoretta kirjoitusta', async ({ page, context }) => {
+  const other = await context.newPage();
+  await Promise.all([open(page), open(other)]);
+  await append(page, 'ennen virhettä');
+  await page.evaluate(key => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('Tallennus täynnä', 'QuotaExceededError');
+      set.call(this, name, value);
+    };
+  }, key);
+  const failed = await page.evaluate(async key => {
+    try {
+      await (window as AuditWindow).writeStored(key, () => localStorage.getItem(key), () => {
+        // Sovellusten tallentajat käsittelevät quota-virheen paikallisesti ja ilmoittavat varoituksen.
+        try { localStorage.setItem(key, 'erillinen koearvo'); }
+        catch (error) { if (error instanceof DOMException && error.name === 'QuotaExceededError') return undefined; throw error; }
+        throw new Error('Kirjoituksen olisi pitänyt epäonnistua');
+      }, navigator.locks);
+      return localStorage.getItem(key);
+    } catch (error) { return String(error); }
+  }, key);
+  expect(failed).toContain('ennen virhettä');
+  expect(await append(other, 'virheen jälkeen')).toEqual({
+    calls: 1, error: '', entries: ['ennen virhettä', 'virheen jälkeen'],
+  });
 });
