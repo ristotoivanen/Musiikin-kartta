@@ -41,8 +41,10 @@ const RENDER_QUANTUM = 128;
 /**
  * #225 / L5.3 (R1-A): myöhästymisraja mitoitetaan kontekstin kellon havaitun käyttäytymisen mukaan, ei selaimen nimen
  * perusteella. Kellon laji mitataan kerran soittimen elinaikana (probeClock, docs/qa/225-l53-r1-ajastus/):
- * - suora: currentTime muuttuu saman tehtävän aikana, eli se luetaan äänisäikeen renderöinnin edistymisestä. Raja on
- *   LATE_FRAMES, ja ajastuksen jälkeen tarkistetaan, ettei kello ohittanut palan alkua start()-kutsujen aikana.
+ * - suora: currentTime muuttuu saman tehtävän aikana, eli se luetaan äänisäikeen renderöinnin edistymisestä. Äänisäie
+ *   renderöi kuitenkin purskeittain (Linux-Chromium 4 × 128 kehystä mikrosekuntien välein 10,7 ms:n jaksolla): purske voi
+ *   alkaa kesken start()-kutsujen. Raja on mitattu purske + renderöintijakso (vähintään LATE_FRAMES), ja jokainen raita
+ *   käynnistetään vain, jos kello on yhä rajan päässä palan alusta.
  * - tilannekuva: currentTime muuttuu vain tehtävien välissä, kun äänigraafi välittää sen pääsäikeelle. Graafi voi olla
  *   renderöinyt tilannekuvan edelle, ja start-viesti saapuu graafille vasta seuraavalla kierroksella. Raja on
  *   LATE_FRAMES + SNAPSHOT_STEPS × havaittu päivitysväli + kellon vanheneminen, ja saumaa lähellä oleva pala päätetään
@@ -59,8 +61,16 @@ const NEAR_SEAM_SECONDS = 0.25;
 const FRESH_VALID_MS = 5;
 /** Kellon lajin koe: synkroninen luku enintään näin kauan (suora kello muuttui Linux-CI:ssä ≤ 21 ms:ssa). */
 const CLOCK_PROBE_MS = 40;
+/** Suoran kellon purske päättyy, kun kello on pysynyt paikallaan näin kauan (purskeen jaksot ovat mikrosekuntien välein). */
+const BURST_GAP_MS = 1;
 /** Oletettu päivitysväli, jos kello ei päivittynyt tuoreen kellon odotuksen aikana (pysähdyksissä tai keskeytetty). */
 const DEFAULT_STEP_SECONDS = 0.025;
+/**
+ * #225 / L5.3: kappaleen lopun lyhyen palan perään nollataan näin monta näytettä. Allaspaikassa on muuten edellisen käytön
+ * dataa, ja uudelleennäytteistävä selain (Firefox 44,1 kHz:n kontekstissa) lukee sitä pysäytyskohdan yli: palan viimeinen
+ * renderöity näyte poikkesi mitatusti (7e-4) hiljaisuuteen päättyvästä. Raja kattaa näytteistimen suodattimen.
+ */
+const TAIL_ZERO_SAMPLES = 2048;
 /** Suurin sallittu kohdistusruudukko (MP3-näytteinä), jos kontekstin taajuus poikkeaa MP3:sta (44,1 kHz → 160). */
 const MAX_GRID = 480;
 
@@ -103,6 +113,8 @@ export interface ChunkPlayerOptions {
   clockProbe?: false | ((callback: () => void) => void);
   /** Kellon laji tiedossa (testit): koetta ei tehdä. */
   clockKind?: ClockKind;
+  /** Suoran kellon purske tiedossa (testit, oletus yksi renderöintijakso). */
+  clockBurst?: number;
 }
 
 /** #225 / L5.3: kontekstin kellon havaittu laji (ks. SNAPSHOT_STEPS). */
@@ -136,6 +148,8 @@ export class ChunkSongPlayer {
   waiting = false;
   /** #225 / L5.3: kontekstin kellon mitattu laji (null: ei vielä mitattu, käsitellään kuten tilannekuvaa). */
   clockKind: ClockKind | null = null;
+  /** #225 / L5.3: suoran kellon mitattu renderöintipurske kehyksinä (kellon suurin eteneminen yhdellä kertaa). */
+  clockBurst: number | null = null;
   /** Mittausta varten: raitakohtaiset tulot ennen tasoa (lähteet kytkeytyvät näihin). */
   readonly inputs: Record<BufferTrack, GainNode>;
   private readonly levels: Record<BufferTrack, GainNode>;
@@ -190,6 +204,7 @@ export class ChunkSongPlayer {
     this.freshClockWait = options.freshClock ?? true;
     this.clockProbeTask = options.clockProbe ?? (callback => { setTimeout(callback, 0); });
     this.clockKind = options.clockKind ?? null;
+    if (this.clockKind === 'suora') this.clockBurst = options.clockBurst ?? RENDER_QUANTUM;
     const inputs = {} as Record<BufferTrack, GainNode>, levels = {} as Record<BufferTrack, GainNode>;
     for (const track of BUFFER_TRACKS) {
       inputs[track] = context.createGain();
@@ -639,6 +654,7 @@ export class ChunkSongPlayer {
             target.copyToChannel(new Float32Array(length - part.length), c, part.length);
             this.record('pala-lyhyt', { track, start, puuttuu: length - part.length });
           }
+          if (length < target.length) target.copyToChannel(new Float32Array(Math.min(TAIL_ZERO_SAMPLES, target.length - length)), c, length);
         }
       }
       slot.ready = true;
@@ -788,7 +804,7 @@ export class ChunkSongPlayer {
     if (session.nextFrame === null) return true;
     const rate = this.context.sampleRate;
     const lead = session.nextFrame - Math.ceil(this.context.currentTime * rate);
-    if (this.clockKind === 'suora') return lead < LATE_FRAMES;
+    if (this.clockKind === 'suora') return lead < this.lateLimit();
     if (lead >= Math.max(NEAR_SEAM_SECONDS * rate, 2 * this.lateLimit())) return false;
     return !this.freshNow();
   }
@@ -804,7 +820,7 @@ export class ChunkSongPlayer {
    * tätä pienempi, ajastetaan tuoreena aloituksena (ilmoitettu alivuoto). Ks. SNAPSHOT_STEPS.
    */
   private lateLimit(): number {
-    if (this.clockKind === 'suora') return LATE_FRAMES;
+    if (this.clockKind === 'suora') return Math.max(LATE_FRAMES, (this.clockBurst ?? RENDER_QUANTUM) + RENDER_QUANTUM);
     const rate = this.context.sampleRate, fresh = this.fresh;
     const valid = fresh !== null && this.context.currentTime === fresh.clock;
     const step = valid && fresh.step > 0 ? fresh.step : DEFAULT_STEP_SECONDS;
@@ -814,10 +830,10 @@ export class ChunkSongPlayer {
     return LATE_FRAMES + Math.ceil((SNAPSHOT_STEPS * step + stale) * rate);
   }
 
-  private setClockKind(kind: ClockKind, ms: number, via: string) {
-    if (this.clockKind === kind) return;
+  private setClockKind(kind: ClockKind, ms: number, burst: number | null) {
     this.clockKind = kind;
-    this.record('kello', { laji: kind, ms: Math.round(ms * 10) / 10, peruste: via });
+    this.clockBurst = burst;
+    this.record('kello', { laji: kind, ms: Math.round(ms * 10) / 10, ...(burst !== null ? { purske: burst } : {}) });
   }
 
   /**
@@ -831,11 +847,17 @@ export class ChunkSongPlayer {
     if (this.clockKind !== null || this.session !== session) return;
     const state = (this.context as { state?: string }).state;
     if (state !== undefined && state !== 'running') return;
-    const clock = this.context.currentTime, wall = this.now();
-    for (let i = 0; i < 1e7; i++) {
-      const elapsed = this.now() - wall;
-      if (this.context.currentTime !== clock) { this.setClockKind('suora', elapsed, 'koe'); return; }
-      if (elapsed >= CLOCK_PROBE_MS) break;
+    const rate = this.context.sampleRate, wall = this.now();
+    const clock = this.context.currentTime;
+    // Ensimmäinen muutos saman tehtävän aikana: kello on suora.
+    if (this.spinUntilChange(clock, wall, CLOCK_PROBE_MS) !== null) {
+      // Purske: ensin käynnissä olevan purskeen loppu (kello paikallaan BURST_GAP_MS), sitten seuraava purske kokonaan.
+      // Kahdesta havaitusta suurempi; yksittäinen jakso (128) on alaraja.
+      let burst = Math.round((this.settle(wall) - clock) * rate);
+      const before = this.context.currentTime;
+      if (this.spinUntilChange(before, wall, 2 * CLOCK_PROBE_MS) !== null) burst = Math.max(burst, Math.round((this.settle(wall) - before) * rate));
+      this.setClockKind('suora', this.now() - wall, Math.max(RENDER_QUANTUM, burst));
+      return;
     }
     // Ei muutosta saman tehtävän aikana. Tilannekuva vain, jos kello kuitenkin etenee tehtävien välissä.
     this.clockProbePending = true;
@@ -844,8 +866,28 @@ export class ChunkSongPlayer {
       for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - waited < FRESH_CLOCK_MAX_MS && this.session === session; i++)
         await this.yieldTask();
       this.clockProbePending = false;
-      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, 'koe');
+      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, null);
     })();
+  }
+
+  /** Lukee kelloa synkronisesti, kunnes se poikkeaa arvosta clock (palauttaa uuden arvon) tai aika (ms kokeen alusta) loppuu. */
+  private spinUntilChange(clock: number, wall: number, limitMs: number): number | null {
+    for (let i = 0; i < 1e7 && this.now() - wall < limitMs; i++) {
+      const value = this.context.currentTime;
+      if (value !== clock) return value;
+    }
+    return null;
+  }
+
+  /** Lukee kelloa, kunnes se on pysynyt paikallaan BURST_GAP_MS (purske päättyi); palauttaa arvon. */
+  private settle(wall: number): number {
+    let value = this.context.currentTime, since = this.now();
+    for (let i = 0; i < 1e7 && this.now() - wall < 3 * CLOCK_PROBE_MS; i++) {
+      const next = this.context.currentTime, now = this.now();
+      if (next !== value) { value = next; since = now; }
+      else if (now - since >= BURST_GAP_MS) break;
+    }
+    return value;
   }
 
   /**
@@ -898,28 +940,36 @@ export class ChunkSongPlayer {
     // Tuore aloitus: vähintään START_LEAD_SECONDS + päivitysväli (L5.2) ja vähintään myöhästymisraja (L5.3).
     const earliest = (at: number) => Math.ceil((at + lag + Math.max(START_LEAD_SECONDS + step, limit / rate)) * rate);
     let frame = session.nextFrame ?? earliest(clock);
+    let fresh = session.nextFrame === null;
     if (session.nextFrame !== null && session.nextFrame < Math.ceil(clock * rate) + limit) {
       // Purku tai lataus ei ehtinyt ajoissa: jatketaan tuoreena aloituksena. Aikajana pysyy oikeana (kohta pysähtyy
       // aukon ajaksi). #225 / L5.3: raja on kellon lajin mukainen (lateLimit).
-      this.underrun(session.nextFrame, clock, limit, lag + step, false);
+      this.underrun(session.nextFrame, clock, limit, lag + step, {});
       frame = earliest(clock);
+      fresh = true;
     }
-    this.startSources(sources, frame, span, offsetInSlot);
-    // #225 / L5.3: kello, joka muuttui saman tehtävän aikana, on suora (tuntematon laji tarkentuu; mitattua
-    // tilannekuvaa ei lievennetä). Jos kello ohitti palan alun start()-kutsujen aikana (äänisäikeen renderöintijakso
-    // valmistui välissä), alku on voinut jäädä soimatta: pala ajastetaan uudelleen tuoreena aloituksena ja alivuoto
-    // ilmoitetaan.
-    const after = this.context.currentTime;
-    if (after !== clock && this.clockKind === null) this.setClockKind('suora', 0, 'ajastus');
-    if (frame < Math.ceil(after * rate) + RENDER_QUANTUM) {
+    // #225 / L5.3: jatkopalan jokainen raita käynnistetään vain, jos kello on yhä rajan päässä palan alusta (suoran
+    // kellon purske voi alkaa kesken start()-kutsujen). Muuten pala ajastetaan tuoreena aloituksena: jo käynnistetyt
+    // raidat pysäytetään, ja koska raja kattaa kokonaisen purskeen, ne eivät ole ehtineet soida. Mitään ei toistu, ja
+    // raidat pysyvät samassa kehyksessä.
+    let skip = 0;
+    const stopped = this.startSources(sources, frame, span, offsetInSlot, fresh ? 0 : limit);
+    if (stopped !== null) {
+      const guardLead = frame - Math.ceil(this.context.currentTime * rate);
       this.discardSources(sources);
-      this.underrun(frame, after, RENDER_QUANTUM, lag + step, true);
-      frame = earliest(after);
+      // Pysäytyksen jälkeen luettu kello: käynnistetyt raidat ovat voineet soida vain, jos palan alku oli jo käynnissä
+      // olevassa renderöintijaksossa (kello edennyt kesken tarkistuksen yli rajan, esim. kaksi pursketa). Silloin uusi
+      // aloitus ohittaa sen osuuden, ettei mitään toistu; ohitus ilmoitetaan.
+      const after = this.context.currentTime;
+      const sounded = stopped > 0 ? Math.max(0, Math.ceil(after * rate) + RENDER_QUANTUM - frame) : 0;
+      skip = Math.min(length - this.grid, Math.ceil(sounded * this.rate / rate / this.grid) * this.grid);
+      this.underrun(frame, after, limit, lag + step, { kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
+      frame = earliest(this.context.currentTime);
       sources = this.createSources(slot);
-      this.startSources(sources, frame, span, offsetInSlot);
+      this.startSources(sources, frame, Math.round((length - skip) * rate / this.rate), offsetInSlot + skip, 0);
     }
     const when = frame / rate;
-    const item: Scheduled = { slot, frame, timelineStart: start, length, sources, done: false };
+    const item: Scheduled = { slot, frame, timelineStart: start + skip, length: length - skip, sources, done: false };
     slot.users++;
     sources[0].onended = () => this.finished(session, item);
     session.items.push(item);
@@ -927,14 +977,14 @@ export class ChunkSongPlayer {
       this.record('soitto', { when, offset: start / this.rate, contextTime: this.context.currentTime, kellonViive: Math.round((lag + step) * 1000) });
       this.queueClockProbe(session);
     } else this.record('pala-ajastettu', { when, offset: start / this.rate, pituus: length / this.rate });
-    session.nextFrame = frame + span;
+    session.nextFrame = frame + Math.round((length - skip) * rate / this.rate);
     session.nextTimeline = start + length;
   }
 
-  private underrun(frame: number, clock: number, limit: number, lag: number, race: boolean) {
+  private underrun(frame: number, clock: number, limit: number, lag: number, details: Record<string, unknown>) {
     const rate = this.context.sampleRate;
     this.record('alivuoto', { myohassa: Math.round((clock * rate - frame) / rate * 1000), kellonViive: Math.round(lag * 1000),
-      ennakko: frame - Math.ceil(clock * rate), raja: limit, kello: this.clockKind ?? 'tuntematon', ...(race ? { kilpailu: true } : {}) });
+      ennakko: frame - Math.ceil(clock * rate), kello: this.clockKind ?? 'tuntematon', ...details, raja: limit });
   }
 
   private createSources(slot: Slot): AudioBufferSourceNode[] {
@@ -946,14 +996,20 @@ export class ChunkSongPlayer {
     });
   }
 
-  private startSources(sources: AudioBufferSourceNode[], frame: number, span: number, offsetInSlot: number) {
+  /**
+   * Käynnistää raidat kehyksestä frame. guard > 0: ennen jokaista start()-kutsua tarkistetaan, että kello on yhä
+   * vähintään guard kehystä palan alun edellä; muuten palautetaan raidan indeksi, jota ei käynnistetty (null: kaikki).
+   */
+  private startSources(sources: AudioBufferSourceNode[], frame: number, span: number, offsetInSlot: number, guard: number): number | null {
     const rate = this.context.sampleRate;
-    for (const source of sources) {
+    for (const [i, source] of sources.entries()) {
+      if (guard > 0 && frame - Math.ceil(this.context.currentTime * rate) < guard) return i;
       source.start(frame / rate, offsetInSlot / this.rate);
       // Pysäytys täsmälleen palan loppukehykseen: allaspaikka on aina 10 s, joten lyhyemmän palan (kappaleen loppu)
       // perässä olisi edellisen käytön dataa; eri taajuuksilla lähde soittaisi muuten yhden kehyksen yli saumasta.
       source.stop((frame + span) / rate);
     }
+    return null;
   }
 
   private discardSources(sources: AudioBufferSourceNode[]) {
