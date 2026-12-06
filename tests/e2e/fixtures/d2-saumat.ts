@@ -12,28 +12,41 @@
  *   ajastettujen puskurien lineaariseen interpolointiin (Chromium ja WebKit soittavat eri taajuuden puskurin niin).
  *
  * Mittauksen tarkkuus ja toleranssien perusteet: docs/qa/225-l5-saumat/README.md.
+ * #225 / L5.2 (docs/qa/225-l52-saumakorjaus/): ennakkoraja 1024 kehystä (Firefoxin mitattu tarve, V1), sauman suhteen
+ * ajastettu purkuviive, loopin sauma, kappaleen loppu ja hallittu kuormitus.
  */
 export type Track = 'backing' | 'guitar' | 'vocals';
 export const TRACKS: readonly Track[] = ['backing', 'guitar', 'vocals'];
+/**
+ * Pienin sallittu ajastusennakko kontekstin kehyksinä (pääsäikeen kello start()-kutsussa). Kontrollikoe ilman soitinta
+ * (#225 L5, havainnot.md): Firefox kadotti palan alusta jopa 1024 kehystä ennakolla 0–1023, ei kertaakaan ≥ 1024;
+ * Chromium ei pudottanut ≥ 256. Raja koskee kaikkia selaimia, koska myöhäinen ajastus on V1:n juurisyy.
+ */
+export const SAFE_LEAD_FRAMES = 1024;
 
 export type SeamProbeOptions = {
   /** Verkkoportti: raidasta saapuu heti vain näin monen sekunnin osuus (koko kappale = songSeconds). */
   gateSeconds?: number;
   songSeconds?: number;
+  /** Hallittu kuormitus (L5.2): pääsäie varataan busyMs ajaksi everyMs välein kaikissa selaimissa. */
+  jank?: { busyMs: number; everyMs: number };
 };
 
 /** Init-skripti. Kaikki apufunktiot ovat sisällä, koska Playwright sarjallistaa funktion sivulle. */
 export function installSeamProbe(options: SeamProbeOptions) {
   type Rec = {
     context: BaseAudioContext; input: unknown; buffer: AudioBuffer | null; label: string; argCount: number;
-    when: number; offset: number; duration?: number; call: number; stop?: number; stoppedAt?: number;
+    when: number; offset: number; duration?: number; call: number; perf: number; stop?: number; stoppedAt?: number;
     head?: Float32Array[]; headFrom?: number; tail?: Float32Array[]; tailFrom?: number;
   };
-  const SNAP = 2048 + 4;
+  // L5.2: 0,5 s, jotta hiljainen kohta (kappaleen alku, loopin sauma) erottaa ±1 näytteen siirroksen pidemmällä ikkunalla.
+  const SNAP = 24000 + 4;
   const w = window as unknown as Record<string, unknown>;
   const originalFetch = window.fetch.bind(window);
   const probe = {
     label: '', sources: [] as Rec[], decodeDelayMs: 0, delayedDecodes: 0, fetch: originalFetch,
+    /** L5.2: purku valmistuu vasta seamOffsetMs suhteessa istunnon seuraavaan saumaan, jos sauma on withinMs:n päässä. */
+    decodeHold: null as null | { seamOffsetMs: number; withinMs: number }, heldDecodes: 0, jankTicks: 0,
     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
     recorder: null as unknown,
   };
@@ -52,18 +65,18 @@ export function installSeamProbe(options: SeamProbeOptions) {
   const create = BaseAudioContext.prototype.createBufferSource;
   BaseAudioContext.prototype.createBufferSource = function (this: BaseAudioContext) {
     const source = create.call(this);
-    const rec: Rec = { context: this, input: null, buffer: null, label: '', argCount: 0, when: NaN, offset: NaN, call: NaN };
+    const rec: Rec = { context: this, input: null, buffer: null, label: '', argCount: 0, when: NaN, offset: NaN, call: NaN, perf: NaN };
     const connect = source.connect, start = source.start, stop = source.stop;
     source.connect = function (this: AudioBufferSourceNode, ...args: unknown[]) {
       rec.input = args[0];
       return Reflect.apply(connect, this, args);
     } as typeof source.connect;
     source.start = function (this: AudioBufferSourceNode, ...args: [number?, number?, number?]) {
-      const call = this.context.currentTime;
+      const call = this.context.currentTime, perf = performance.now();
       Reflect.apply(start, this, args);
       const buffer = this.buffer;
       if (!buffer) return;
-      Object.assign(rec, { buffer, label: probe.label, argCount: args.length, when: args[0] ?? 0, offset: args[1] ?? 0, duration: args[2], call });
+      Object.assign(rec, { buffer, label: probe.label, argCount: args.length, when: args[0] ?? 0, offset: args[1] ?? 0, duration: args[2], call, perf });
       [rec.headFrom, rec.head] = snapshot(buffer, Math.round(rec.offset * buffer.sampleRate), SNAP);
       probe.sources.push(rec);
     };
@@ -83,14 +96,41 @@ export function installSeamProbe(options: SeamProbeOptions) {
   };
 
   // Hidas purku (e1): soittimen palapurku valmistuu viiveellä, kun decodeDelayMs > 0.
+  // L5.2 (V1): decodeHold pidättää purun, kunnes istunnon seuraavaan saumaan on seamOffsetMs (negatiivinen = ennen).
+  // Sauman seinäkelloaika lasketaan palan start()-kutsun hetkestä: perf + (stop − kello kutsussa).
   const decode = BaseAudioContext.prototype.decodeAudioData;
   BaseAudioContext.prototype.decodeAudioData = function (this: BaseAudioContext, ...args: unknown[]) {
-    const result = Reflect.apply(decode, this, args) as Promise<AudioBuffer>;
+    let result = Reflect.apply(decode, this, args) as Promise<AudioBuffer>;
     const delay = probe.decodeDelayMs;
-    if (!(delay > 0)) return result;
-    probe.delayedDecodes++;
-    return result.then(buffer => new Promise<AudioBuffer>(resolve => setTimeout(() => resolve(buffer), delay)));
+    if (delay > 0) {
+      probe.delayedDecodes++;
+      result = result.then(buffer => new Promise<AudioBuffer>(resolve => setTimeout(() => resolve(buffer), delay)));
+    }
+    const hold = probe.decodeHold;
+    if (!hold) return result;
+    return result.then(buffer => {
+      const open = probe.sources.filter(rec => rec.label === probe.label && rec.stop !== undefined && rec.stoppedAt === undefined);
+      const last = open[open.length - 1];
+      if (!last) return buffer;
+      const target = last.perf + (last.stop! - last.call) * 1000 + hold.seamOffsetMs, now = performance.now();
+      if (target - hold.seamOffsetMs - now > hold.withinMs || target <= now) return buffer;
+      probe.heldDecodes++;
+      return new Promise<AudioBuffer>(resolve => {
+        const check = () => { if (performance.now() >= target) resolve(buffer); else setTimeout(check, 1); };
+        check();
+      });
+    });
   } as typeof decode;
+
+  // Hallittu kuormitus: pääsäikeen varaus (ajastimet, purun valmistuminen ja ajastus viivästyvät).
+  if (options.jank) {
+    const { busyMs, everyMs } = options.jank;
+    setInterval(() => {
+      const end = performance.now() + busyMs;
+      while (performance.now() < end) { /* pääsäie varattu */ }
+      probe.jankTicks++;
+    }, everyMs);
+  }
 
   // Verkkoportti (e2, e3): kappaleen raidat virtana, josta saapuu aluksi vain gateSeconds-osuus.
   if (options.gateSeconds !== undefined) {
@@ -212,23 +252,28 @@ export async function attachSeamRecorder(ringSeconds: number) {
  * Näytteistää { kontekstin kello, soittimen kohta } väliajoin, kunnes kohta >= until tai aikaraja täyttyy.
  * seek: kelaa soittimen ensin samassa kutsussa, jolloin ensimmäinen näyte on varmasti ennen istunnon ensimmäistä saumaa.
  */
-export async function samplePositions({ until, intervalMs, timeoutMs, seek, label, click }: {
+export async function samplePositions({ until, intervalMs, timeoutMs, seek, label, click, afterWrap }: {
   until: number; intervalMs: number; timeoutMs: number; seek?: number; label?: string; click?: string;
+  /** L5.2: kohta saavutetaan vasta loopin kierron jälkeen (kohta pienenee ja on sitten ≥ until). */
+  afterWrap?: boolean;
 }) {
   const w = window as unknown as { __saumat: { label: string }; __kappaleD1: { context: AudioContext; player: { position(t?: number): number; seek(at: number): void } } };
   const { context, player } = w.__kappaleD1;
   if (label !== undefined) w.__saumat.label = label;
+  const startPerf = performance.now();
   if (seek !== undefined) player.seek(seek);
   // Käyttöliittymän painallus (esim. jatko) samassa kutsussa: ensimmäinen näyte on ennen istunnon ensimmäistä palaa.
   if (click !== undefined) (document.querySelector(click) as HTMLElement).click();
   const samples: { t: number; p: number }[] = [];
   const started = performance.now();
+  let wrapped = !afterWrap;
   for (;;) {
     const t = context.currentTime;
     const p = player.position(t);
+    if (samples.length && p < samples[samples.length - 1].p) wrapped = true;
     samples.push({ t, p });
-    if (p >= until) return { samples, reached: true };
-    if (performance.now() - started > timeoutMs) return { samples, reached: false };
+    if (wrapped && p >= until) return { samples, reached: true, startPerf };
+    if (performance.now() - started > timeoutMs) return { samples, reached: false, startPerf };
     await new Promise(resolve => setTimeout(resolve, intervalMs));
   }
 }
@@ -243,24 +288,35 @@ export type SessionSpec = {
   seams: number[];
   /** Palan odotus sauman yli on sallittu (e2): aukko kirjataan, mutta sisällön on jatkuttava saumasta. */
   allowWaitGap?: boolean;
+  /**
+   * L5.2: renderöity ääni tarkistetaan vasta tästä kontekstin kehyksestä (nauhuri kytketään uuteen kontekstiin
+   * sovellusvaihdon jälkeen). Aiemmat ikkunat ohitetaan; ajoitus ja sisältö tarkistetaan silti kaikista saumoista.
+   */
+  renderFromFrame?: number;
+  /** L5.2: istunto soi kappaleen loppuun: viimeisen palan pysäytys tarkistetaan renderöidystä äänestä. */
+  end?: boolean;
 };
 
 export type SeamAnalysis = { failures: string[]; sessions: unknown[] };
 
 /** Sivulla ajettava analyysi. Palauttaa hylkäysperusteet (tyhjä = hyväksytty) ja mitatut arvot liitteeksi. */
-export async function analyzeSeams({ urls, sessions, positions, tolerance, renderTolerance }: {
+export async function analyzeSeams({ urls, sessions, positions, tolerance, renderTolerance, safeLead = 1024 }: {
   urls: Record<string, string>; sessions: SessionSpec[];
-  positions: { label: string; samples: { t: number; p: number }[] }[];
+  positions: { label: string; samples: { t: number; p: number }[]; startPerf?: number }[];
   tolerance: number; renderTolerance: number;
+  /** Pienin ajastusennakko kehyksinä: oletus = SAFE_LEAD_FRAMES (literaali, koska funktio sarjallistetaan sivulle; L5:ssä 128). */
+  safeLead?: number;
 }): Promise<SeamAnalysis> {
   type Rec = {
     context: BaseAudioContext; input: unknown; buffer: AudioBuffer; label: string; argCount: number; when: number; offset: number;
-    duration?: number; call: number; stop?: number; stoppedAt?: number; head: Float32Array[]; headFrom: number; tail?: Float32Array[]; tailFrom?: number;
+    duration?: number; call: number; perf: number; stop?: number; stoppedAt?: number; head: Float32Array[]; headFrom: number; tail?: Float32Array[]; tailFrom?: number;
   };
   type Piece = { recs: Record<string, Rec>; when: number; F: number; E: number; o: number; L: number; T: number; cancelled: boolean; early: boolean; stoppedAt?: number };
   const w = window as unknown as {
-    __saumat: { sources: Rec[]; decodeDelayMs: number; fetch: typeof fetch; recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null };
-    __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode>; events: { kind: string }[] } };
+    __saumat: { sources: Rec[]; decodeDelayMs: number; decodeHold: unknown; heldDecodes: number; jankTicks: number; fetch: typeof fetch;
+      recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null };
+    __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode>; events: { kind: string; [key: string]: unknown }[];
+      duration: number; bufferBytes: number } };
   };
   const probe = w.__saumat;
   const { context, player } = w.__kappaleD1;
@@ -270,21 +326,28 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
   const rate = context.sampleRate, MP3 = 48000;
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
   const grid = MP3 / gcd(MP3, Math.round(rate));
-  const N = 2048;
+  const N = 2048, LONG = 24000;
   const isInt = (x: number, eps = 1e-6) => Number.isFinite(x) && Math.abs(x - Math.round(x)) <= eps;
   const trackOf = (rec: Rec) => tracks.find(track => player.inputs[track] === rec.input);
 
-  // Riippumaton vertailu: koko MP3:n purku (alku riittää: ensimmäiset 40 s).
+  // Riippumaton vertailu: koko MP3:n purku. Talteen alku (40 s) ja loppu (12 s, L5.2: kappaleen loppu ja loopin sauma).
   probe.decodeDelayMs = 0;
-  const keep = 40 * MP3;
+  probe.decodeHold = null;
+  const songLength = Math.round(player.duration * MP3);
   const decoder = new OfflineAudioContext(2, 1, MP3);
-  const ref: Record<string, Float32Array[]> = {};
+  type Segment = { from: number; data: Float32Array[] };
+  const ref: Record<string, Segment[]> = {};
   for (const track of tracks) {
     const response = await probe.fetch(urls[track], { cache: 'no-store' });
     const full = await decoder.decodeAudioData(await response.arrayBuffer());
     if (full.sampleRate !== MP3 || full.numberOfChannels !== 2) fail(`${track}: vertailupurku ${full.sampleRate} Hz / ${full.numberOfChannels} kanavaa`);
-    ref[track] = [0, 1].map(c => full.getChannelData(Math.min(c, full.numberOfChannels - 1)).slice(0, keep));
+    const channel = (c: number) => full.getChannelData(Math.min(c, full.numberOfChannels - 1));
+    const tailFrom = Math.max(40 * MP3, songLength - 12 * MP3);
+    ref[track] = [{ from: 0, data: [0, 1].map(c => channel(c).slice(0, 40 * MP3)) },
+      { from: tailFrom, data: [0, 1].map(c => channel(c).slice(tailFrom, songLength)) }];
   }
+  /** Vertailun segmentti, joka kattaa välin [T, T + n), tai null. */
+  const segment = (track: string, T: number, n: number) => ref[track].find(seg => T >= seg.from && T + n <= seg.from + seg.data[0].length) ?? null;
   // Selaimen resamplaus kalibroidaan offline-kontekstissa: Chromium ja WebKit interpoloivat lineaarisesti,
   // Firefox käyttää Speex-resampleria (mitattu ero 0,004–0,012 lineaariseen malliin 44,1 kHz:llä).
   let engineLinear = true, engineError = 0;
@@ -307,28 +370,41 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
   /** Suurin poikkeama: puskurikopio (alkaen kohdasta at) vs. vertailu aikajanan kohdasta T alkaen, n näytettä. */
   const error = (copy: Float32Array[], at: number, track: string, T: number, n: number) => {
     let max = 0;
+    const seg = segment(track, T, n);
+    if (!seg) return Infinity;
     for (let c = 0; c < 2; c++) {
-      const a = copy[Math.min(c, copy.length - 1)], b = ref[track][c];
-      if (T < 0 || T + n > b.length || at < 0 || at + n > a.length) return Infinity;
-      for (let i = 0; i < n; i++) { const d = Math.abs(a[at + i] - b[T + i]); if (!(d <= max)) max = d; }
+      const a = copy[Math.min(c, copy.length - 1)], b = seg.data[c], base = T - seg.from;
+      if (T < 0 || at < 0 || at + n > a.length) return Infinity;
+      for (let i = 0; i < n; i++) { const d = Math.abs(a[at + i] - b[base + i]); if (!(d <= max)) max = d; }
     }
     return max;
   };
-  /** Sisältö vastaa kohtaa T (≤ tolerance) kaikilla raidoilla, ja ainakin yksi raita erottaa ±1 näytteen siirroksen. */
-  const match = (piece: Piece, which: 'head' | 'tail', T: number) => {
-    const n = Math.min(N, Math.floor(piece.L));
-    let worst = 0, discrimination = 0;
-    for (const track of tracks) {
-      const rec = piece.recs[track];
-      const copy = which === 'head' ? rec.head : rec.tail;
-      if (!copy) return { ok: false, worst: Infinity, discrimination: 0, missing: true };
-      // Virheellinen (ei-kokonainen) pituus on jo hylätty; indeksi pyöristetään, jotta poikkeama raportoidaan lukuna.
-      const at = which === 'head' ? 0 : (piece.o + Math.floor(piece.L) - n) - rec.tailFrom!;
-      const e0 = error(copy, at, track, T, n);
-      worst = Math.max(worst, e0);
-      discrimination = Math.max(discrimination, Math.min(error(copy, at, track, T - 1, n), error(copy, at, track, T + 1, n)));
+  /**
+   * Sisältö vastaa kohtaa (≤ tolerance) kaikilla raidoilla, ja ainakin yksi raita erottaa ±1 näytteen siirroksen.
+   * edge = palan alun aikajanakohta (head) tai lopun kohta (tail, ei mukaan). Ikkuna 2048 näytettä; jos sisältö vastaa,
+   * mutta hiljainen kohta ei erota siirrosta, ikkunaa pidennetään 24 000 näytteeseen (L5.2: loopin sauma kappaleen alussa).
+   */
+  const match = (piece: Piece, which: 'head' | 'tail', edge: number) => {
+    let result = { ok: false, worst: Infinity, discrimination: 0, missing: false, n: 0 };
+    for (const size of [N, LONG]) {
+      const n = Math.min(size, Math.floor(piece.L));
+      if (n <= result.n) break;
+      let worst = 0, discrimination = 0;
+      for (const track of tracks) {
+        const rec = piece.recs[track];
+        const copy = which === 'head' ? rec.head : rec.tail;
+        if (!copy) return { ok: false, worst: Infinity, discrimination: 0, missing: true, n };
+        // Virheellinen (ei-kokonainen) pituus on jo hylätty; indeksi pyöristetään, jotta poikkeama raportoidaan lukuna.
+        const at = which === 'head' ? 0 : (piece.o + Math.floor(piece.L) - n) - rec.tailFrom!;
+        const T = which === 'head' ? edge : edge - n;
+        const e0 = error(copy, at, track, T, n);
+        worst = Math.max(worst, e0);
+        discrimination = Math.max(discrimination, Math.min(error(copy, at, track, T - 1, n), error(copy, at, track, T + 1, n)));
+      }
+      result = { ok: worst <= tolerance && discrimination >= 10 * tolerance, worst, discrimination, missing: false, n };
+      if (result.ok || !(worst <= tolerance)) break;
     }
-    return { ok: worst <= tolerance && discrimination >= 10 * tolerance, worst, discrimination, missing: false };
+    return result;
   };
 
   const all = probe.sources.filter(rec => rec.context === context && rec.buffer && trackOf(rec));
@@ -369,7 +445,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       // Kehys ja näyte kokonaislukuina (tarkistettu yllä); liukulukujen pyöristysvirhe ei siirrä indeksiä.
       piece.F = Math.round(F);
       piece.o = Math.round(o);
-      if ((first.when - first.call) * rate < 128) fail(`${where(k)}: ajastettu vain ${((first.when - first.call) * rate).toFixed(1)} kehystä kellon edelle`);
+      if ((first.when - first.call) * rate < safeLead) fail(`${where(k)}: ajastettu vain ${((first.when - first.call) * rate).toFixed(1)} kehystä kellon edelle (raja ${safeLead})`);
       if (first.stop === undefined) { fail(`${where(k)}: palalle ei ajastettu pysäytystä`); piece.cancelled = true; continue; }
       const E = first.stop * rate;
       if (!isInt(E)) fail(`${where(k)}: pysäytys ${E.toFixed(4)} ei ole kokonainen kehys`);
@@ -413,8 +489,10 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         continue;
       }
       b.T = a.T + Math.round(a.L);
+      // Loopin sauma: kappaleen lopun jälkeen aikajana jatkuu kohdasta 0.
+      if (b.T === songLength) b.T = 0;
       const gap = b.F - a.E;
-      const tail = match(a, 'tail', a.T + Math.floor(a.L) - Math.min(N, Math.floor(a.L)));
+      const tail = match(a, 'tail', a.T + Math.floor(a.L));
       const head = match(b, 'head', b.T);
       const info = { aikajana: b.T, sekunnit: b.T / MP3, aukkoKehyksina: gap, loppu: tail, alku: head, kehys: b.F };
       seams.push(info);
@@ -424,6 +502,12 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       if (!head.ok) fail(`${spec.label}: palan ${k + 1} alku ei jatka aikajanaa saumasta ${(b.T / MP3).toFixed(4)} s (virhe ${head.worst}, erottelu ${head.discrimination})`);
       if (gap === 0) windows.push({ label: 'sauma', from: a.E - 1024, to: a.E + 1024, seam: b.T });
       else { windows.push({ label: 'ennen aukkoa', from: a.E - 1024, to: a.E + 256 }); windows.push({ label: 'aukon jälkeen', from: b.F - 256, to: b.F + 1024, seam: b.T }); }
+    }
+    // Kappaleen loppu: viimeinen pala pysähtyy loppukehykseensä (ei altaan vanhaa dataa sen jälkeen).
+    const lastPiece = played[played.length - 1];
+    if (spec.end) {
+      if (!Number.isFinite(lastPiece.T) || lastPiece.T + lastPiece.L !== songLength) fail(`${spec.label}: viimeinen pala ei päättynyt kappaleen loppuun (${lastPiece.T} + ${lastPiece.L} ≠ ${songLength})`);
+      else windows.push({ label: 'loppu', from: lastPiece.E - 1024, to: lastPiece.E + 1024 });
     }
     for (const seam of spec.seams) {
       const at = Math.round(seam * MP3);
@@ -459,7 +543,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     const recorder = probe.recorder;
     if (!recorder) fail(`${spec.label}: nauhuria ei kytketty`);
     const rendered: unknown[] = [];
-    const due = windows.filter(win => win.to <= nowFrame - 256);
+    const due = windows.filter(win => win.to <= nowFrame - 256 && win.from >= (spec.renderFromFrame ?? -Infinity));
     const dumped = recorder ? await recorder.dump(due.map(win => [Math.round(win.from), Math.round(win.to)])) : null;
     if (dumped) recorderState = { vanhentuneetKehysnumerot: dumped.stale, hypyt: dumped.jumps };
     for (const [i, win] of due.entries()) {
@@ -530,7 +614,8 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
             if (Number.isFinite(T) && first >= 0) {
               explained = 0;
               for (let f = first; f <= last; f++) {
-                const other = interp(ref[track][0], T + (f - rec.when * rate) * MP3 / rate);
+                const pos = T + (f - rec.when * rate) * MP3 / rate, seg = segment(track, Math.floor(pos), 2);
+                const other = seg ? interp(seg.data[0], pos - seg.from) : NaN;
                 explained = Math.max(explained, Math.abs(residual(f) - other));
               }
             }
@@ -544,6 +629,8 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     }
     for (const seam of spec.seams) {
       const at = Math.round(seam * MP3);
+      const piece = played.find(p => p.T === at);
+      if (piece && spec.renderFromFrame !== undefined && piece.F - 1024 < spec.renderFromFrame) continue;
       if (!rendered.some(r => (r as { seam?: number; compared: number }).seam === at && (r as { compared: number }).compared > 0))
         fail(`${spec.label}: sauman ${seam} s renderöityä ääntä ei tarkistettu`);
     }
@@ -552,7 +639,8 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     const sampleSets = positions.filter(set => set.label === spec.label);
     const positionReport: unknown[] = [];
     for (const { samples } of sampleSets) {
-      let worstSlope = 0, worstModel = 0, crossed = false;
+      let worstSlope = 0, worstModel = 0, crossed = false, wraps = 0;
+      const songSeconds = songLength / MP3;
       for (let i = 0; i < samples.length; i++) {
         const { t, p } = samples[i];
         const frame = t * rate;
@@ -570,25 +658,36 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         if (played.some(piece => piece !== played[0] && prev.t * rate < piece.F && t * rate >= piece.F)) crossed = true;
         // Monotonisuus ja nopeus vasta ajastuksen jälkeen (jatko pyöristää tauon kohdan ruudukkoon, ±1 ruudukko sallittu).
         if (!(prev.t > played[0].recs.backing.call)) continue;
-        if (p < prev.p) fail(`${spec.label}: toistokohta palasi taaksepäin ${prev.p} → ${p}`);
+        // Loopin kierto: kohta palaa alkuun vain, jos loopin sauma (T = 0) ohitettiin näytteiden välissä.
+        const loopSeam = played.some(piece => piece.T === 0 && piece !== played[0] && prev.t * rate < piece.F && t * rate >= piece.F);
+        if (loopSeam && p < prev.p) wraps++;
+        else if (p < prev.p) fail(`${spec.label}: toistokohta palasi taaksepäin ${prev.p} → ${p}`);
         const dt = t - prev.t;
-        if (dt <= 0) { if (p !== prev.p) fail(`${spec.label}: kohta muuttui ilman kellon etenemistä`); continue; }
-        const slope = (p - prev.p) / dt;
+        const step = p - prev.p + (loopSeam && p < prev.p ? songSeconds : 0);
+        if (dt <= 0) { if (step !== 0) fail(`${spec.label}: kohta muuttui ilman kellon etenemistä`); continue; }
+        const slope = step / dt;
         // Nopeus mitataan vasta, kun istunnon ensimmäinen pala soi (ennen sitä kohta pysyy aloituksessa, mallivertailu yllä).
-        const sounding = prev.t * rate >= played[0].F && (!played[0].early || t * rate < played[0].stoppedAt! * rate);
+        const sounding = prev.t * rate >= played[0].F && (!played[0].early || t * rate < played[0].stoppedAt! * rate) && t * rate <= lastPiece.E;
         if (!spec.allowWaitGap && sounding) worstSlope = Math.max(worstSlope, Math.abs(slope - 1));
       }
-      positionReport.push({ count: samples.length, worstSlope, worstModel, crossed });
+      positionReport.push({ count: samples.length, worstSlope, worstModel, crossed, loopinKierrot: wraps });
       if (worstSlope > 1e-3) fail(`${spec.label}: toistokohdan nopeus poikkesi ${worstSlope.toExponential(3)} (raja 1e-3)`);
       if (worstModel > 1 / rate + 1e-9) fail(`${spec.label}: soittimen kohta poikkesi ajastetusta sisällöstä ${(worstModel * rate).toFixed(3)} kehystä`);
       if (spec.seams.length && !crossed) fail(`${spec.label}: kohdan näytteet eivät ylittäneet saumaa`);
     }
+    // Aloitusviive (L5.2, ennen/jälkeen): kelauksen tai painalluksen hetkestä ensimmäisen palan ajastettuun alkuun.
+    const startSet = sampleSets.find(set => set.startPerf !== undefined);
+    const firstRec = played[0].recs.backing;
+    const aloitusviiveMs = startSet ? firstRec.perf + (firstRec.when - firstRec.call) * 1000 - startSet.startPerf! : null;
     report.push({
-      label: spec.label, rate, grid, aloitus: startInfo, saumat: seams, renderoity: rendered, kohta: positionReport,
+      label: spec.label, rate, grid, aloitus: startInfo, aloitusviiveMs, saumat: seams, renderoity: rendered, kohta: positionReport,
       palat: pieces.map(piece => ({ F: piece.F, E: piece.E, o: piece.o, L: piece.L, T: piece.T, peruttu: piece.cancelled, keskeytetty: piece.early,
         ennakkoKehyksina: piece.recs.backing ? (piece.recs.backing.when - piece.recs.backing.call) * rate : null })),
     });
   }
+  const timed = (kind: string) => player.events.filter(event => event.kind === kind).map(event => event.kesto as number);
   return { failures, sessions: report, events: kinds, nauhuri: recorderState,
-    resamplaus: { lineaarinen: engineLinear, poikkeamaLineaarisesta: engineError } } as SeamAnalysis;
+    resamplaus: { lineaarinen: engineLinear, poikkeamaLineaarisesta: engineError },
+    purkuMs: timed('pala'), esivalmisteluMs: timed('esivalmistelu'), allasTavut: player.bufferBytes,
+    pidatetytPurut: probe.heldDecodes, kuormitusjaksot: probe.jankTicks } as SeamAnalysis;
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
 import { analyzeSeams, attachSeamRecorder, installSeamProbe, samplePositions, type SeamProbeOptions, type SessionSpec } from './fixtures/d2-saumat';
+import { withLoad } from './fixtures/d2-saumat-sivu';
 
 /**
  * #225 / L5: D2-kappalesoittimen äänipalojen saumojen regressiosuoja (auditointi issuecomment-7442869481).
@@ -62,7 +63,8 @@ async function reach(page: Page, at: number, timeout = 10000) {
 }
 
 async function open(page: Page, rate: number, options: SeamProbeOptions = {}) {
-  await page.addInitScript(installSeamProbe, options);
+  // L5.2: hallittu kuormitus ympäristömuuttujasta L5_KUORMA (fixtures/d2-saumat-sivu.ts); oletuksena ei kuormaa.
+  await page.addInitScript(installSeamProbe, await withLoad(page, options));
   await page.goto(SONG + (rate === 44100 ? '&naytetaajuus=44100' : ''));
 }
 
