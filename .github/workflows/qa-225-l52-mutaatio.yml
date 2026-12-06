@@ -1,0 +1,50 @@
+name: QA 225 L5.2 Firefox-mutaatio M-L5.2-e (tutkimus, ei yhdistetä)
+# M-L5.2-e: kellon viiveen kompensointi poistettu (esivalmistelu säilyy). Chromiumissa ja WebKitissä ekvivalentti;
+# Firefoxissa (PulseAudio, pääsäikeen kuorma) odotetaan purun jälkeisen aloituksen 288 kehyksen myöhästymistä.
+# Kontrolli = sama ajo ilman mutaatiota (matriisin Firefox-kuormitustyö samalla commitilla).
+on:
+  push:
+    branches: [qa/225-l52-linux]
+    paths: ['.github/workflows/qa-225-l52-mutaatio.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l52-mutaatio-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  mutaatio-e:
+    name: Firefox jank, M-L5.2-e (3 toistoa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Mutaatio M-L5.2-e ja käännös lähteestä
+        run: |
+          python3 - <<'PY'
+          p = 'harjoittelija/chunkPlayer.ts'
+          s = open(p).read()
+          old = '        this.schedule(session, slot, start, this.clockLag(clock0, wall0));\n'
+          assert s.count(old) == 1
+          open(p, 'w').write(s.replace(old, '        this.schedule(session, slot, start);\n'))
+          PY
+          npm run build
+          git diff --stat
+      - run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Saumatestit mutantilla (odotetut hylkäykset)
+        continue-on-error: true
+        run: L5_KUORMA=jank PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/mutaatio-e.json npx playwright test -c qa225l52/playwright.firefox.config.ts --project=desktop --workers=1 --repeat-each=3 --reporter=dot,json --output=tulokset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l52-mutaatio-e, path: qa225l52/mutaatio-e.json, retention-days: 14 }
