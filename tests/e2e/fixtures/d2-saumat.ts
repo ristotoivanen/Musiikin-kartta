@@ -653,6 +653,14 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
           });
         (worstInfo as Record<string, unknown>).jaannos = { alku: first, loppu: last, muut: others };
       }
+      // L5.3 (diagnostiikka, ei vaikuta hyväksyntään): hylätyn ikkunan pahimman raidan renderöity ja mallinnettu ääni
+      // liitteeseen, jotta poikkeama voidaan luokitella (aikasiirros vai sisältöero) jälkikäteen.
+      if (!(worst <= renderTolerance) && worstInfo && engine) {
+        const k = tracks.indexOf((worstInfo as { track: string }).track), from = Math.round(win.from), to = Math.round(win.to);
+        (worstInfo as Record<string, unknown>).ikkuna = { from, actual: Array.from(data[k]),
+          model: Array.from(engine.data[k].slice(from - engine.base, to - engine.base)), mallinAlku: engine.base,
+          mallinEnnen: Array.from(engine.data[k].slice(Math.max(0, from - engine.base - 4096), from - engine.base)) };
+      }
       rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo });
       if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata`);
       else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst} ${JSON.stringify(worstInfo)}`);
