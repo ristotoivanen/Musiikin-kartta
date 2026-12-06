@@ -34,7 +34,7 @@
 
 ## Selain- ja näytetaajuusmatriisi
 
-Lopullinen testikoodi on `3c63da3e`. Paikalliset ajot tehtiin macOS 27.2.1:llä ja Playwright 1.56.1:llä. Jokainen rivi on 3 toistoa (`--repeat-each=3`), ja jokainen toisto kattaa molemmat taajuudet.
+Lopullinen testikoodi on `3c63da3e`. CI-ajo 47590592111 tehtiin commitilla `e1af5cb1`, jonka väitteet ovat samat (`3c63da3e` lisää vain diagnostiikkaa). Paikalliset ajot tehtiin macOS 27.2.1:llä ja Playwright 1.56.1:llä. Jokainen rivi on 3 toistoa (`--repeat-each=3`), ja jokainen toisto kattaa molemmat taajuudet.
 
 | Selain | Ympäristö | Projektit | Tulos | Kesto |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,8 @@ Kaikki muut kuin ekvivalentti mutantti hylätään tarkoitetussa väitteessä mi
 Läpi menneet testit ovat odotetusti niitä, joihin mutaatio ei vaikuta:
 - varasoitin
 - e2 48 kHz M-L5-1:ssä (odotuksen aukko sallittu)
-- c ja d M-L5-4:ssä (pala ajastetaan heti istunnon alussa).
+- c ja d M-L5-4:ssä (pala ajastetaan heti istunnon alussa)
+- e2 M-L5-4:ssä (odotuksen aukko sallittu).
 
 ## Löydökset
 
