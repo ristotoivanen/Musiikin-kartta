@@ -159,14 +159,14 @@ for (const rate of RATES) {
       await setLabel(page, 'g6');
       const startPerf = await page.evaluate(() => performance.now());
       await playButton(page).click();
-      // Nauhuri kytketään uuteen kontekstiin heti, kun se on luotu (lataus on vielä kesken).
-      await page.waitForFunction(() => {
+      // Nauhuri kytketään uuteen kontekstiin, kun uusi istunto on soinut 0,3 s (kuten muissa testeissä käynnissä olevaan
+      // kontekstiin): WebKitin juuri luodussa kontekstissa nauhurin kehysnumerointi hyppäsi mitatusti yhden jakson (128)
+      // liikaa. Renderöinti tarkistetaan 250 ms:n kuluttua kytkennästä; ajoitus ja sisältö kaikista saumoista.
+      await page.waitForFunction(at => {
         const w = window as unknown as TestWindow & { __vanhaKonteksti: AudioContext };
-        return w.__kappaleD1 && w.__kappaleD1.context !== w.__vanhaKonteksti;
-      }, undefined, { timeout: 20000, polling: 5 });
+        return w.__kappaleD1 && w.__kappaleD1.context !== w.__vanhaKonteksti && w.__kappaleD1.player.playing && w.__kappaleD1.player.position() >= at;
+      }, Math.min(saved + 0.3, 10.3), { timeout: 20000, polling: 10 });
       await page.evaluate(attachSeamRecorder, 30);
-      // Renderöinti tarkistetaan vasta 250 ms:n kuluttua: WebKitissä juuri luodun kontekstin ensimmäiset jaksot voivat
-      // puuttua nauhurista (kehyslaskurin hyppy). Ajoitus ja sisältö tarkistetaan silti kaikista saumoista.
       await page.waitForTimeout(250);
       const recordedFrom = await page.evaluate(async () => ((await (window as unknown as TestWindow).__saumat.recorder.dump([])) as unknown as { end: number }).end);
       // Uusi soitin purkaa latauksessa palan 0–10 s. Jatko ennen 10 s:ia käyttää sen loppua ja esivalmistelua (saumat
