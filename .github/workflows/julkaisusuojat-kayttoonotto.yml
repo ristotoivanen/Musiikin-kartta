@@ -3,7 +3,7 @@ name: Julkaisusuojat – käyttöönotto ja kehitys (ei julkaisuportti)
 # #225 JS-AUD-01: ensimmäisen käyttöönoton ja työkalumuutosten koe erillään julkaisuportista.
 # Ajaa PR:n omat testit ja PR:n oman julkaisuportin tilassa --kayttoonotto, jonka tulos on aina
 # "KÄYTTÖÖNOTTOKOE – EI JULKAISUHYVÄKSYNTÄ". Tätä työtä ei saa merkitä pakolliseksi tarkistukseksi;
-# julkaisuhyväksyntä tulee vain julkaisusuojat.yml:n portti-työstä.
+# Omistajan julkaisulupa annetaan erikseen kiinnitetylle raportille.
 
 on:
   pull_request:
@@ -12,6 +12,7 @@ on:
       - 'tools/julkaisu/**'
       - 'tests/julkaisusuojat-225.py'
       - 'tests/julkaisusuojat-ci-225.py'
+      - 'tests/julkaisuluottamus-225.py'
       - 'tests/julkaisualue-225.py'
       - 'tests/julkaisutarkistus-225.py'
       - '.github/workflows/julkaisusuojat*.yml'
@@ -38,6 +39,7 @@ jobs:
         run: |
           python3 tests/julkaisusuojat-225.py
           python3 tests/julkaisusuojat-ci-225.py
+          python3 tests/julkaisuluottamus-225.py
           python3 tests/julkaisualue-225.py
           python3 tests/julkaisutarkistus-225.py
       - name: Käyttöönottokoe PR:n omilla työkaluilla (ei julkaisuhyväksyntä)

@@ -402,15 +402,17 @@ class L11Tarkistin(Temp):
         self.assertEqual(code, 1)
 
     def test_uudet_ja_poistuneet(self):
-        old, new = self.pair({'assets/audio/uusi.mp3': b'ID3new', 'Images/F.png': b'\x89PNG' + b'f' * 16},
-                             remove=('images/g.jpg',))
+        old, new = self.pair({'assets/audio/uusi.mp3': b'ID3new', 'images/F.png': b'\x89PNG' + b'f' * 16},
+                             remove=('images/f.png', 'images/g.jpg'))
         code, report, _ = run(L11, '--vanha', old, '--uusi', new)
         self.assertEqual(code, 0, report)
         self.assertEqual(report['tilasto']['uusi'], 2)
         self.assertEqual(kinds(report, 'varoitukset'), ['kirjainkoko-muuttunut', 'poistunut'])
+        self.assertEqual(report['tilasto']['poistunut'], 2)
         code, report, _ = run(L11, '--vanha', old, '--uusi', new, '--hylkaa-poistot')
         self.assertEqual(code, 1)
         self.assertEqual(kinds(report), ['poistunut'])
+        self.assertEqual(len(report['virheet']), 2)
 
     def test_poikkeus_kiinnittaa_suunnan_ja_sisallon(self):
         changed = MEDIA['pdf/opas.pdf'] + b' uusi painos'
@@ -563,13 +565,13 @@ class L9Tarkistin(Temp):
 
     def test_ohitustunnisteet(self):
         code, rules, _ = self.check(self.event('beta', self.h.beta, 'poistaja', self.h.renamer, labels=['salli-beta-poisto']))
-        self.assertEqual((code, rules), (0, []))
+        self.assertEqual((code, rules), (1, ['R4']))
         code, rules, _ = self.check(self.event('beta', self.h.beta, 'kopio', self.h.rc,
                                                labels=['salli-rc-historia', 'salli-beta-poisto']))
-        self.assertEqual((code, rules), (0, []))
+        self.assertEqual((code, rules), (1, ['R3', 'R4']))
         code, rules, _ = self.check(self.event('beta', self.h.beta, 'release/2026-12', self.h.rc,
                                                labels=['salli-rc-historia', 'salli-beta-poisto']))
-        self.assertEqual((code, rules), (1, ['R1']), 'release/* betaan ei ohitu')
+        self.assertEqual((code, rules), (1, ['R1', 'R3', 'R4']), 'release/* betaan ei ohitu')
 
     def test_sallitut(self):
         cases = {
@@ -916,12 +918,10 @@ class Julkaisuportti(Temp):
         code, report = self.r.gate('beta', self.r.base, weak)
         self.assertEqual((code, stages(report)['julkaisualue']), (1, 'HYLÄTTY'))
         self.assertIn('tools/julkaisu/julkaisualue.json', report['suojatut_muutokset'])
-        main = self.r.commit(self.r.base, {'tools/julkaisu/julkaisualue.json': julkaisualue(preview=())},
-                             remove=['otelautaopas-beta.html'])
+        main = self.r.commit(self.r.base, remove=['otelautaopas-beta.html'])
         perusta, _ = self.r.pointer(main, main)
         code, report = self.r.gate('main', perusta, self.r.commit(perusta, {
-            'otelautaopas-beta.html': '<h1>Otelautaopas BETA</h1>',
-            'tools/julkaisu/julkaisualue.json': julkaisualue(preview=(), extra=('otelautaopas-beta.html',))}))
+            'otelautaopas-beta.html': '<h1>Otelautaopas BETA</h1>'}))
         self.assertEqual((code, stages(report)['kokoaja']), (1, 'HYLÄTTY'), report)
 
     def main_repo(self):
@@ -948,7 +948,8 @@ class Julkaisuportti(Temp):
         bypass, _ = self.r.pointer(m1, perusta)
         code, report = self.r.gate('main', perusta, bypass)
         self.assertEqual(code, 1, report)
-        self.assertEqual(report['edellinen_tuotanto']['lahdecommit'], m0)
+        self.assertEqual(stages(report)['julkaisualue'], 'HYLÄTTY')
+        self.assertNotIn('edellinen_tuotanto', report)
         self.assertIn('tools/julkaisu/edellinen-tuotanto.json', report['suojatut_muutokset'])
 
     def test_osoitin_puuttuu_tai_ei_tasmaa(self):
@@ -972,6 +973,7 @@ class Julkaisuportti(Temp):
         handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(site), **k)
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         url = f'http://127.0.0.1:{server.server_address[1]}'
         code, report = self.r.gate('main', perusta, head, '--elava-url', url)
@@ -990,11 +992,14 @@ class Julkaisuportti(Temp):
         head = self.r.commit(self.r.base, {'tools/julkaisu/julkaisusuojat-poikkeukset.json': json.dumps(good),
                                            'index.html': index(JS1) + '<script src="https://cdn.example.com/x.js"></script>'})
         code, report = self.r.gate('beta', self.r.base, head)
+        self.assertEqual((code, stages(report)['julkaisualue']), (1, 'HYLÄTTY'))
+        self.assertIn('tools/julkaisu/julkaisusuojat-poikkeukset.json', report['suojatut_muutokset'])
+        code, report = self.r.gate('beta', self.r.base, head, '--kayttoonotto')
         self.assertEqual(code, 0, report)
         self.assertEqual([p['tunniste'] for p in report['uudet_poikkeukset']], ['U-1'])
-        self.assertIn('tools/julkaisu/julkaisusuojat-poikkeukset.json', report['suojatut_muutokset'])
+        self.assertNotEqual(report['tulos'], 'HYVÄKSYTTY')
         broken = self.r.commit(self.r.base, {'tools/julkaisu/julkaisusuojat-poikkeukset.json': '{"versio": 1}'})
-        code, report = self.r.gate('beta', self.r.base, broken)
+        code, report = self.r.gate('beta', broken, self.r.commit(broken, {'index.html': index(JS1) + '<!-- QA -->'}))
         self.assertEqual((code, stages(report)['L6'], stages(report)['L11']), (2, 'KESKEYTYI', 'KESKEYTYI'))
 
     def test_odotettu_puu_ja_push(self):

@@ -12,12 +12,11 @@ Paikallisesti tai testeissä simuloidulla tapahtumalla:
 Hylkää betaan kohdistuvan muutoksen, jos
   R1  PR:n lähdehaara on julkaisuehdokashaara (oletus release/*),
   R2  PR:ssä on julkaisuehdokkaan tunniste (--rc-tunniste, oletuksena ei yhtään),
-  R3  muutos tuo betaan julkaisuehdokashaaran kärjen, jota betassa ei vielä ole (tuotantoon rajattu RC,
+  R3  muutos tuo betaan kiinnitetyn RC:n tai julkaisuehdokashaaran kärjen, jota betassa ei vielä ole (tuotantoon rajattu RC,
       myös toisella nimellä tai mainin kautta), tai yhdistää release-haaran merge-commitilla,
   R4  muutos poistaa, nimeää uudelleen tai muuttaa tyypiltään vain esikatseluun kuuluvan sivun
       (oletus otelautaopas-beta.html sekä kohdecommitin julkaisualue.json:n vain_esikatselu).
-R3 ohitetaan tunnisteella salli-rc-historia ja R4 tunnisteella salli-beta-poisto (omistajan päätös).
-R1 ja R2 eivät ohitu: julkaisuehdokas viedään mainiin, ei betaan.
+Tunnisteet eivät ohita R3- tai R4-sääntöä. RC-kiinnitykset luetaan luotetun työkaluversion rekisteristä.
 
 Mainiin kohdistuvat julkaisuehdokkaat ja tavalliset beta-PR:t hyväksytään. Push betaan tarkistetaan
 jälkikäteen samoilla säännöillä R3–R4 (hälytys, ei estä jo tehtyä pushia).
@@ -38,6 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = 'tools/julkaisu/julkaisualue.json'
+KIINNITYKSET = Path(__file__).with_name('rc-kiinnitykset.json')
 NOLLA = '0' * 40
 OLETUS_SUOJATUT = ('otelautaopas-beta.html',)
 RELEASE_MERGE = re.compile(r"^Merge (?:pull request #\d+ from \S+?/release/|branch '?release/|remote-tracking branch "
@@ -172,26 +172,36 @@ def arvioi(laji, tapahtuma, git, asetukset):
 
     # R3: tuotantoon rajatun RC:n historia tai release-haaran yhdistys.
     karjet = []
-    for ref, sha in git.rc_karjet(mallit):
+    kiinnitetyt = [('kiinnitetty RC', sha) for sha in asetukset.get('rc_kiinnitykset', ())]
+    for ref, sha in [*git.rc_karjet(mallit), *kiinnitetyt]:
         if git.esivanhempi(sha, muutos_loppu) and not git.esivanhempi(sha, base_sha):
             karjet.append({'ref': ref, 'commit': sha})
     viestit = git.yhdistysviestit(muutos_alku, muutos_loppu)
     if karjet or viestit:
-        if asetukset['salli_rc'] in tunnisteet:
-            huomiot.append(f'R3 ohitettu tunnisteella {asetukset["salli_rc"]}: {karjet or viestit}')
-        else:
-            rule('R3', 'muutos tuo betaan julkaisuehdokkaan historian, jota betassa ei ole', karjet=karjet,
-                 yhdistykset=viestit)
+        rule('R3', 'muutos tuo betaan julkaisuehdokkaan historian, jota betassa ei ole', karjet=karjet,
+             yhdistykset=viestit)
     # R4: vain esikatseluun kuuluvan sivun poisto betasta.
     suojatut = sorted(set(asetukset['suojatut']) | set(git.vain_esikatselu(base_sha)))
     poistot = git.poistot(muutos_alku, muutos_loppu, suojatut)
     if poistot:
-        if asetukset['salli_poisto'] in tunnisteet:
-            huomiot.append(f'R4 ohitettu tunnisteella {asetukset["salli_poisto"]}: {poistot}')
-        else:
-            rule('R4', 'muutos poistaa betasta vain esikatseluun kuuluvan sivun', poistot=poistot)
+        rule('R4', 'muutos poistaa betasta vain esikatseluun kuuluvan sivun', poistot=poistot)
     huomiot.append(f'suojatut polut: {suojatut}')
     return virheet, huomiot, kuvaus
+
+
+def lue_kiinnitykset(path):
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise Keskeytys(f'RC-kiinnityksiä ei voitu lukea: {error}') from error
+    if not isinstance(data, dict) or set(data) != {'versio', 'rc'} or data['versio'] != 1:
+        raise Keskeytys('RC-kiinnitysten skeema on virheellinen')
+    commits = data['rc']
+    if (not isinstance(commits, list)
+            or any(not isinstance(sha, str) or not re.fullmatch('[0-9a-f]{40}', sha) or sha == NOLLA
+                   for sha in commits) or len(set(commits)) != len(commits)):
+        raise Keskeytys('RC-kiinnitykset vaativat yksilölliset, täydet commit-SHA:t')
+    return commits
 
 
 def main(argv=None):
@@ -204,13 +214,11 @@ def main(argv=None):
     parser.add_argument('--rc-haara', action='append', help='julkaisuehdokashaaran malli (oletus release/*)')
     parser.add_argument('--rc-tunniste', action='append', default=[], help='julkaisuehdokkaan tunniste (label)')
     parser.add_argument('--suojattu', action='append', help='lisää vain esikatseluun kuuluva polku')
-    parser.add_argument('--salli-poisto-tunniste', default='salli-beta-poisto')
-    parser.add_argument('--salli-rc-tunniste', default='salli-rc-historia')
+    parser.add_argument('--rc-kiinnitykset', type=Path, default=KIINNITYKSET)
     parser.add_argument('--tulos-json')
     args = parser.parse_args(argv)
     asetukset = {'beta': args.beta, 'main': args.main, 'rc_haarat': args.rc_haara or ['release/*'],
-                 'rc_tunnisteet': args.rc_tunniste, 'suojatut': list(OLETUS_SUOJATUT) + (args.suojattu or []),
-                 'salli_poisto': args.salli_poisto_tunniste, 'salli_rc': args.salli_rc_tunniste}
+                 'rc_tunnisteet': args.rc_tunniste, 'suojatut': list(OLETUS_SUOJATUT) + (args.suojattu or [])}
     raportti = {'tarkistin': 'L9', 'tapahtumalaji': args.tapahtumalaji}
     try:
         if not args.tapahtuma or not args.tapahtumalaji:
@@ -219,6 +227,7 @@ def main(argv=None):
             tapahtuma = json.loads(Path(args.tapahtuma).read_text(encoding='utf-8'))
         except (OSError, UnicodeDecodeError, ValueError) as error:
             raise Keskeytys(f'tapahtumaa ei voi lukea: {error}')
+        asetukset['rc_kiinnitykset'] = lue_kiinnitykset(args.rc_kiinnitykset)
         virheet, huomiot, kuvaus = arvioi(args.tapahtumalaji, tapahtuma, GitTiedot(args.repo), asetukset)
         raportti.update(tulos='HYLÄTTY' if virheet else 'HYVÄKSYTTY', kuvaus=kuvaus, virheet=virheet, huomiot=huomiot)
         code = 1 if virheet else 0

@@ -12,7 +12,7 @@ muutoksen koodia. Vaiheet:
      ehdokas on pushattu commit. Ristiriita keskeyttää. --odotettu-puu vaatii täsmälleen hyväksytyn puun.
   2. Julkaisualueen määrittely verrataan kohdehaaraan: vain esikatseluun kuuluvia sivuja ei saa poistaa
      luettelosta. Tuotantoartefaktissa ei saa olla otelautaopas-beta.html:ää riippumatta luettelosta.
-     Suojattujen tiedostojen muutokset ja uudet poikkeukset raportoidaan omistajan katselmointia varten.
+     Suojattujen tiedostojen muutokset hylätään. Käyttöönottokoe raportoi ne ilman hyväksyntää.
   3. Ehdokas kootaan luotetulla kokoajalla kohteen profiililla (beta: esikatselu, main: tuotanto).
   4. Vertailu:
        beta: kohdehaaran artefakti (perustan koonti).
@@ -51,8 +51,12 @@ TUOTANTO = 'tools/julkaisu/edellinen-tuotanto.json'
 MANIFEST = 'julkaisu-manifesti.json'
 KOHTEET = {'beta': 'esikatselu', 'main': 'tuotanto'}
 OLETUS_SUOJATUT = ('otelautaopas-beta.html',)
-SUOJATUT_POLUT = ('.github/CODEOWNERS', '.github/workflows/julkaisusuojat', 'tools/julkaisu/', 'functions/',
-                  'tests/julkaisusuojat', 'tests/julkaisualue-225.py', 'tests/julkaisutarkistus-225.py')
+SUOJATUT_POLUT = {
+    '.gitattributes', 'CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS',
+    'tests/julkaisusuojat-225.py', 'tests/julkaisusuojat-ci-225.py', 'tests/julkaisualue-225.py',
+    'tests/julkaisutarkistus-225.py', 'tests/julkaisuluottamus-225.py',
+}
+SUOJATUT_HAKEMISTOT = ('.github/workflows', '.github/actions', 'tools/julkaisu', 'functions', 'docs/julkaisu')
 VAIHEET = ('ehdokas', 'julkaisualue', 'kokoaja', 'vertailu', 'L6', 'L11')
 HEX40 = re.compile(r'^[0-9a-f]{40}$')
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
@@ -73,6 +77,12 @@ def git(*args, check=True, binary=False):
         raise Keskeytys(f'git {" ".join(args)}: {result.stderr.decode(errors="replace").strip()[:300]}')
     return result if not check else (result.stdout if binary else result.stdout.decode().strip())
 
+
+def suojatut_muutokset(perusta, ehdokas):
+    raw = git('diff', '--name-only', '--no-renames', '-z', perusta, ehdokas, '--', binary=True)
+    return sorted(path for path in raw.decode('utf-8').split('\0')
+                  if path in SUOJATUT_POLUT or path.endswith('/.gitattributes') or any(path == directory or path.startswith(directory + '/')
+                                                 for directory in SUOJATUT_HAKEMISTOT))
 
 def commit(rev, nimi):
     if not rev or rev == NOLLA:
@@ -134,6 +144,7 @@ class Portti:
 
     # --- 2. julkaisualue ja suojatut muutokset -------------------------------------------------------
     def julkaisualue(self, perusta, ehdokas):
+        suojatut = self.raportti['suojatut_muutokset'] = suojatut_muutokset(perusta, ehdokas)
         base = show_json(perusta, CONFIG)
         cand = show_json(ehdokas, CONFIG)
         if base is None:
@@ -147,8 +158,8 @@ class Portti:
         # Luetteloa ei saa heikentää kohdehaaraan nähden. Tuotantoartefaktin oletussuojat (OLETUS_SUOJATUT)
         # tarkistetaan erikseen artefaktista, koska mainin rajauksessa luettelo voi olla tyhjä.
         heikennys = sorted(base_set - cand_set)
-        diff = git('diff', '--name-only', '--no-renames', perusta, ehdokas, '--').splitlines()
-        self.raportti['suojatut_muutokset'] = sorted(p for p in diff if p.startswith(SUOJATUT_POLUT))
+        if suojatut and not self.args.kayttoonotto:
+            return self.vaihe('julkaisualue', 1, 'suojattu muutos vaatii erillisen luotetun katselmoinnin')
         base_ex = show_json(perusta, POIKKEUKSET) or {}
         cand_ex = show_json(ehdokas, POIKKEUKSET) or {}
         tunnetut = {json.dumps(p, sort_keys=True) for p in base_ex.get('poikkeukset', []) if isinstance(p, dict)}
@@ -162,7 +173,7 @@ class Portti:
     # --- 3. kokoaja ----------------------------------------------------------------------------------
     def kokoa(self, ehdokas, profiili):
         out = self.work / 'ehdokas'
-        result = subprocess.run([sys.executable, str(TOOLS / 'kokoa-julkaisu.py'), '--revision', ehdokas,
+        result = subprocess.run([sys.executable, '-B', str(TOOLS / 'kokoa-julkaisu.py'), '--revision', ehdokas,
                                  '--profiili', profiili, '--tulos', str(out)], cwd=REPO, capture_output=True, text=True)
         if result.returncode != 0:
             return None, self.vaihe('kokoaja', 1, 'ehdokkaan julkaisualue hylättiin: '
@@ -188,7 +199,7 @@ class Portti:
         return out
 
     def kokoa_vertailu(self, rev, profiili, out, asetus_commit=None):
-        cmd = [sys.executable, str(TOOLS / 'kokoa-vertailuartefakti.py'), rev, '--profiili', profiili,
+        cmd = [sys.executable, '-B', str(TOOLS / 'kokoa-vertailuartefakti.py'), rev, '--profiili', profiili,
                '--tulos', str(out)]
         if asetus_commit:
             cmd += ['--asetus-commit', asetus_commit]
@@ -247,7 +258,7 @@ class Portti:
                 self.vaihe(nimi, 2, 'ei ajettu: vertailuartefakti puuttuu')
                 continue
             report_path = self.work / f'{nimi.lower()}.json'
-            proc = subprocess.run([sys.executable, *cmd, *base, '--tulos-json', str(report_path)], cwd=REPO,
+            proc = subprocess.run([sys.executable, '-B', *cmd, *base, '--tulos-json', str(report_path)], cwd=REPO,
                                   capture_output=True, text=True)
             try:
                 report = json.loads(report_path.read_text(encoding='utf-8'))
@@ -269,8 +280,15 @@ class Portti:
         profiili = KOHTEET[args.kohde]
         perusta = commit(args.perusta, 'kohdehaaran perusta')
         muutos = commit(args.muutos, 'muutos')
-        ehdokas, _ = self.ehdokas(perusta, muutos)
-        self.julkaisualue(perusta, ehdokas)
+        ehdokas, code = self.ehdokas(perusta, muutos)
+        if code == 0:
+            alue = self.julkaisualue(perusta, ehdokas)
+        else:
+            alue = self.vaihe('julkaisualue', 1, 'ei ajettu: ehdokkaan Git-puu hylättiin')
+        if code != 0 or (alue != 0 and not args.kayttoonotto):
+            for nimi in ('kokoaja', 'vertailu', 'L6', 'L11'):
+                self.vaihe(nimi, 1, 'ei ajettu: ehdokas tai suojattu muutos hylättiin')
+            return
         uusi, code = self.kokoa(ehdokas, profiili)
         if code != 0 or uusi is None:
             # Seuraus ehdokkaan hylkäyksestä: merkitään hylätyiksi, ei koskaan hyväksytyiksi.

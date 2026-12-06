@@ -1,111 +1,49 @@
-name: Julkaisusuojat – julkaisuportti
+name: Julkaisusuojat – luotettu PR-koe
 
-# #225 JS-AUD-01–03. Ajetaan pull_request_target-tapahtumassa, joten työnkulku ja tarkistimet tulevat
-# kohdehaarasta eikä PR voi muuttaa omaa tarkistustaan. PR:n koodia ei suoriteta: checkout on kohdehaaran
-# SHA, PR:n commit haetaan vain Git-datana, token on lukuoikeuksinen eikä salaisuuksia käytetä.
-# Kaikki vaiheet ovat fail closed: exit 1 ja exit 2 kaatavat työn, eikä työllä ole ehtoja, joiden takia se
-# ohitettaisiin. Hyväksyntä vaatii lisäksi raportin, jonka tulos on HYVÄKSYTTY.
-# Push-ajossa tarkistimet tulevat haaran edellisestä kärjestä (before), eivät pushatusta commitista. GitHub
-# ajaa push-tapahtumassa kuitenkin pushatun commitin työnkulkutiedoston, joten push-ajo on jälkivalvontaa:
-# varsinainen suoja on PR-portti. Pakolliseksi tarkistukseksi vain omistajan päätöksellä; haarasuojausta ei muuteta.
-# Ensimmäinen käyttöönotto: julkaisusuojat-kayttoonotto.yml (ei julkaisuhyväksyntä).
-
+# #225 JS-AUD-04–08. Oletushaaran kiinnitetty versio lukee PR:n vain Git-datana.
+# Tämä työnkulku on ehdotus. Vasta erikseen varmennettu tarkistuslähde voidaan vaatia yhdistämisessä.
 on:
   pull_request_target:
     branches: [beta, main]
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
-  push:
-    branches: [beta, main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
+  pull-requests: read
 
 defaults:
   run:
-    shell: bash   # bash -eo pipefail
+    shell: bash
 
 concurrency:
-  group: julkaisuportti-${{ github.event.pull_request.number || github.ref }}
+  group: julkaisuportti-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-env:
-  KOHDE: ${{ github.event_name == 'push' && github.ref_name || github.event.pull_request.base.ref }}
-  PERUSTA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
-  MUUTOS: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
-  LUOTETTU: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
-  PR: ${{ github.event.pull_request.number }}
-
 jobs:
-  rc-kohde:
-    name: L9 – RC-kohdeportti
+  portti:
+    name: L9, L6 ja L11 – luotettu PR-koe
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - name: Luotettu checkout (kohdehaara, ei PR:n koodia)
+      - name: Työnkulun luotettu Git-versio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.LUOTETTU }}
+          ref: ${{ github.workflow_sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Hae PR ja release-haarat datana
+      - name: Varmenna ajantasainen PR ja raportti
+        env:
+          LUOTETTU: ${{ github.workflow_sha }}
+          PR: ${{ github.event.pull_request.number }}
+          JULKAISU_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git fetch --no-tags origin '+refs/heads/release/*:refs/remotes/origin/release/*'
-          if [ -n "$PR" ]; then git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"; fi
-          git cat-file -e "$MUUTOS^{commit}"
-      - name: L9 (kohdehaaran tarkistin)
-        run: |
-          if [ ! -f tools/julkaisu/tarkista-rc-kohde.py ]; then
-            echo "::error::Luotettu L9-tarkistin puuttuu kohdehaarasta: ei hyväksyntää."
-            exit 2
-          fi
-          python3 tools/julkaisu/tarkista-rc-kohde.py --repo "$GITHUB_WORKSPACE" --tulos-json "$RUNNER_TEMP/l9.json"
-          jq -e '.tulos == "HYVÄKSYTTY"' "$RUNNER_TEMP/l9.json" > /dev/null
+          python3 -B tools/julkaisu/valvo-pr.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --luotettu "$LUOTETTU" \
+            --tapahtuma "$GITHUB_EVENT_PATH" --tulos-json "$RUNNER_TEMP/portti.json"
+          jq -e '.tulos == "HYVÄKSYTTY"' "$RUNNER_TEMP/portti.json" > /dev/null
       - name: Säilytä raportti
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: julkaisusuojat-l9
-          path: ${{ runner.temp }}/l9.json
-          if-no-files-found: ignore
-
-  portti:
-    name: L6 ja L11 – julkaisuportti
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Luotettu checkout (kohdehaara, ei PR:n koodia)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.LUOTETTU }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Hae PR datana
-        run: |
-          if [ -n "$PR" ]; then git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"; fi
-          git cat-file -e "$MUUTOS^{commit}"
-          git cat-file -e "$PERUSTA^{commit}"
-      - name: Julkaisuportti (yhdistetty puu, molemmat suunnat, fail closed)
-        env:
-          ELAVA_URL: ${{ vars.TUOTANTO_URL }}
-        run: |
-          if [ ! -f tools/julkaisu/julkaisuportti.py ]; then
-            echo "::error::Luotettu julkaisuportti puuttuu kohdehaarasta: ei hyväksyntää."
-            exit 2
-          fi
-          args=(--kohde "$KOHDE" --perusta "$PERUSTA" --muutos "$MUUTOS"
-                --tyohakemisto "$RUNNER_TEMP/portti" --tulos-json "$RUNNER_TEMP/portti.json"
-                --yhteenveto-md "$GITHUB_STEP_SUMMARY")
-          if [ "$GITHUB_EVENT_NAME" = push ]; then args+=(--push); fi
-          if [ "$KOHDE" = main ] && [ -n "$ELAVA_URL" ]; then args+=(--elava-url "$ELAVA_URL"); fi
-          python3 tools/julkaisu/julkaisuportti.py "${args[@]}" > /dev/null
-          jq -e '.tulos == "HYVÄKSYTTY"' "$RUNNER_TEMP/portti.json" > /dev/null
-      - name: Säilytä raportit
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
           name: julkaisuportti
-          path: |
-            ${{ runner.temp }}/portti.json
-            ${{ runner.temp }}/portti/l6.json
-            ${{ runner.temp }}/portti/l11.json
-          if-no-files-found: ignore
+          path: ${{ runner.temp }}/portti.json
+          if-no-files-found: error
