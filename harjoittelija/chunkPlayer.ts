@@ -30,6 +30,12 @@ export const PREPARE_SECONDS = 1;
 const PUMP_INTERVAL_MS = 400;
 /** Pala on myöhässä, jos sen alku ei ole vähintään näin monta kehystä renderöinnin edellä. */
 const LATE_FRAMES = 256;
+/**
+ * #225 / L5.2: tuore aloitus odottaa kontekstin kellon seuraavaa päivitystä enintään näin kauan. Firefoxin pääsäikeen
+ * kello päivittyy äänigraafin kierroksittain (Linux-CI:ssä 2432–3584 kehystä); kuormitettuna se voi olla kierroksen
+ * jäljessä, jolloin 50 ms:n päähän ajastettu aloitus osui jo renderöityyn kierrokseen (288 kehystä myöhässä).
+ */
+const FRESH_CLOCK_MAX_MS = 100;
 /** Suurin sallittu kohdistusruudukko (MP3-näytteinä), jos kontekstin taajuus poikkeaa MP3:sta (44,1 kHz → 160). */
 const MAX_GRID = 480;
 
@@ -61,6 +67,10 @@ export interface ChunkPlayerOptions {
   progressive?: boolean;
   /** Odotusväli aloitussäännön tarkistukselle (testit). */
   sleep?: (ms: number) => Promise<void>;
+  /** Tehtävänvaihto tuoreen kellon odotuksessa (testit). Oletus setTimeout 1 ms. */
+  yieldTask?: () => Promise<void>;
+  /** Tuore aloitus odottaa kontekstin kellon päivitystä (oletus päällä; yksikkötestien väärennetty kello ei etene). */
+  freshClock?: boolean;
 }
 
 /** Raidan tavut ja kehysrakenne. Virtalatauksessa ready() odottaa, että tavut [0, end) ovat saapuneet. */
@@ -113,6 +123,8 @@ export class ChunkSongPlayer {
   private streams: ProgressiveTrack[] = [];
   private readonly progressive: boolean;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly yieldTask: () => Promise<void>;
+  private readonly freshClockWait: boolean;
   private pumping = false;
   private pumpQueued = false;
   private timer: unknown = null;
@@ -130,6 +142,8 @@ export class ChunkSongPlayer {
     this.decoderFor = options.decoderFor;
     this.progressive = options.progressive ?? false;
     this.sleep = options.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    this.yieldTask = options.yieldTask ?? (() => new Promise<void>(resolve => setTimeout(resolve, 1)));
+    this.freshClockWait = options.freshClock ?? true;
     const inputs = {} as Record<BufferTrack, GainNode>, levels = {} as Record<BufferTrack, GainNode>;
     for (const track of BUFFER_TRACKS) {
       inputs[track] = context.createGain();
@@ -661,6 +675,7 @@ export class ChunkSongPlayer {
           const next = this.nextToPrepare(slot, start);
           if (next !== null && !(await this.prepareNext(session, slot, start, next))) return;
         }
+        if (this.freshClockWait && this.startsFresh(session) && !(await this.freshClock(session))) return;
         this.schedule(session, slot, start, this.clockLag(clock0, wall0));
       }
     } catch (error) {
@@ -717,6 +732,25 @@ export class ChunkSongPlayer {
    * (docs/qa/225-l52-saumakorjaus/). Tuore aloitus siirretään tämän verran myöhemmäksi. Chromiumissa ja WebKitissä
    * kello etenee odotuksen ajan, jolloin viive on noin 0.
    */
+  /** Ajastetaanko seuraava pala tuoreena aloituksena (istunnon ensimmäinen tai myöhästynyt pala, frame = earliest). */
+  private startsFresh(session: Session): boolean {
+    return session.nextFrame === null || session.nextFrame < Math.ceil(this.context.currentTime * this.context.sampleRate) + LATE_FRAMES;
+  }
+
+  /**
+   * #225 / L5.2: odottaa, kunnes kontekstin kello päivittyy (enintään FRESH_CLOCK_MAX_MS), jolloin pääsäikeen kello on
+   * tuore juuri ajastushetkellä. Chromiumissa ja WebKitissä kello päivittyy 128 kehyksen välein (≈ 3 ms). Palauttaa
+   * false, jos istunto vaihtui odotuksen aikana.
+   */
+  private async freshClock(session: Session): Promise<boolean> {
+    const clock = this.context.currentTime, wall = this.now();
+    for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - wall < FRESH_CLOCK_MAX_MS; i++) {
+      await this.yieldTask();
+      if (this.session !== session) return false;
+    }
+    return this.session === session;
+  }
+
   private clockLag(clock0: number, wall0: number): number {
     return Math.max(0, (this.now() - wall0) / 1000 - (this.context.currentTime - clock0));
   }

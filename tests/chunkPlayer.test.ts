@@ -99,7 +99,8 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
 }
 
 type SetupOptions = { fetch?: (url: string, init?: RequestInit) => Promise<Response>; decoderDelay?: number; silent?: boolean;
-  silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number } };
+  silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number };
+  freshClock?: boolean; yieldTask?: () => Promise<void> };
 function setup(frames = 8842, extra: SetupOptions = {}) {
   const fake = fakeContext(frames, { extra: extra.decoderDelay ?? 0, silent: extra.silent, silentFrames: extra.silentFrames, noise: extra.noise, rate: extra.rate });
   const mp3 = synthMp3(frames);
@@ -111,6 +112,8 @@ function setup(frames = 8842, extra: SetupOptions = {}) {
     // Seinäkello pysyy paikallaan, ellei testi aja omaa kelloaan: kontekstin kello ei etene itsestään, joten todellinen
     // seinäkello tekisi purun odotuksesta näennäisen kellon viiveen (clockLag).
     ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : { now: () => 0 }),
+    // Väärennetty kontekstin kello ei etene itsestään: tuoreen kellon odotus testataan erikseen (freshClock).
+    freshClock: extra.freshClock ?? false, yieldTask: extra.yieldTask,
     setInterval: callback => { tick = callback; return 1; }, clearInterval: () => { tick = null; },
   });
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
@@ -924,6 +927,26 @@ describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () =>
       expect(frames(sources.slice(6, 9))).toEqual([start + 2400, start + 2400, start + 2400]);
       expect(player.events.filter(e => e.kind === 'soitto').at(-1)!.kellonViive).toBe(advances ? 0 : 60);
     }
+  });
+
+  it('tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta (Firefoxin kierros)', async () => {
+    let yields = 0;
+    const holder: { context?: { currentTime: number } } = {};
+    // Ensimmäinen tehtävänvaihto: kello ei vielä päivity. Toinen: kello hyppää kokonaisen kierroksen (2688 kehystä).
+    const yieldTask = async () => { yields++; if (yields === 2) holder.context!.currentTime += 2688 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask }), { player, sources, flush, context } = fake;
+    holder.context = context;
+    await player.load(urls);
+    player.play(2); await flush();
+    expect(yields).toBe(2);
+    const expected = Math.ceil((10 + 2688 / RATE + START_LEAD_SECONDS) * RATE);
+    expect(frames(sources.slice(0, 3))).toEqual([expected, expected, expected]);
+    // Jatkopala ei ole tuore aloitus: ei odotusta.
+    const before = yields;
+    context.currentTime += 5;
+    await fake.advance(context.currentTime); await flush();
+    expect(sources.length).toBe(6);
+    expect(yields).toBe(before);
   });
 
   it('uusi kelaus esivalmistelun aikana: vanha istunto ei ajastu, ja paikat vapautuvat', async () => {
