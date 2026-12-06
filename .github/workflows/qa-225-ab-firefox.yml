@@ -1,0 +1,45 @@
+name: '#225 A/B-tallennuskoe (Firefox Linux)'
+
+on:
+  push:
+    branches: [qa/225-storage-reliability-firefox]
+
+permissions:
+  contents: read
+
+jobs:
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      H_COMMIT: 68b8a772ac228371744e32b7fbc84c500b073687
+      A_COMMIT: c588dc6f900555b7cb2bb4ccf631562c2d624ca9
+      A_TREE: 9a7c608eeebefbd1a7a7a61ce706a2e6e1a696cd
+      B_COMMIT: 3d993a2a3d0cb2f79208ca2354b04df0201ddbda
+      B_TREE: 8170951e7835f235b41f30e49edbbe1ed5bfbc7b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: c588dc6f900555b7cb2bb4ccf631562c2d624ca9
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.5'
+          cache: npm
+      - name: Tarkista Git-puut ja kokoa kokeen kolme versiota
+        run: |
+          git fetch --no-tags --depth=1 origin "$H_COMMIT" "$B_COMMIT"
+          test "$(git rev-parse HEAD)" = "$A_COMMIT"
+          test "$(git rev-parse "$A_COMMIT^{tree}")" = "$A_TREE"
+          test "$(git rev-parse "$B_COMMIT^{tree}")" = "$B_TREE"
+          git archive --prefix=h/ "$H_COMMIT" | tar -xf - -C "$RUNNER_TEMP"
+          python3 tools/julkaisu/kokoa-julkaisu.py --revision "$A_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/a"
+          python3 tools/julkaisu/kokoa-julkaisu.py --revision "$B_COMMIT" --profiili tuotanto --tulos "$RUNNER_TEMP/b"
+          sha256sum "$RUNNER_TEMP"/{a,b}/julkaisu-manifesti.json >> "$GITHUB_STEP_SUMMARY"
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox
+      - name: Kuuden kohteen Firefox-koe samalla originilla
+        run: |
+          set -o pipefail
+          node tools/julkaisu/tarkista-yhteensopivuus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox "$RUNNER_TEMP/h" |
+            tee -a "$GITHUB_STEP_SUMMARY"
