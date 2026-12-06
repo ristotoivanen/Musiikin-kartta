@@ -169,7 +169,9 @@ for (const rate of RATES) {
       await reach(page, 9.6);
       expect((await snapshot(page))!.waiting, 'esiehto: soitin odottaa palan 10–20 s tavuja').toBe(true);
       const burst = await page.evaluate(() => (window as unknown as R1Window).__kappaleD1.player.clockBurst);
-      await setProbe(page, { decodeHold: { seamOffsetMs: -40, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 200 } });
+      // Purku valmis 100 ms ennen saumaa: jatkopala päätetään rajan yläpuolella myös kuormassa (40 ms jäi CI:n kuormassa
+      // rajan alle, jolloin pala oli tavallinen alivuoto eikä tarkistusta tarvittu).
+      await setProbe(page, { decodeHold: { seamOffsetMs: -100, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 200 } });
       await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
       const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
       expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);

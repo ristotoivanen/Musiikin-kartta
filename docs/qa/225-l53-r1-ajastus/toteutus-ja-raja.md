@@ -5,7 +5,7 @@ Soitin `harjoittelija/chunkPlayer.ts`:
 - `c973f0fd` ja raja-commit (README): lopullinen suoran kellon raja, raitakohtainen tarkistus ja palan perän nollaus.
   Muutokset perustuvat CI-ajon 47679219722 löydöksiin, ks. kohta *CI-löydökset ja korjaukset*.
 
-Yksikkötestit: `tests/chunkPlayer.test.ts`, 16 uutta L5.3-testiä.
+Yksikkötestit: `tests/chunkPlayer.test.ts`, 15 uutta L5.3-testiä.
 
 ## Lähtökohta
 

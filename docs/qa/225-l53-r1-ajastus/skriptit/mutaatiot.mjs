@@ -129,8 +129,8 @@ const MUTATIONS = {
   'M-L5.3-d': {
     kuvaus: 'Kellon lajin koe luokittelee kaikki kellot suoriksi.',
     odotus: 'R1 (Firefox): kellon laji ristiriidassa testin mittauksen kanssa (ja hiljainen äänivirhe)',
-    muutokset: [["      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('tilannekuva', this.now() - wall, null);\n",
-      "      if (this.clockKind === null && this.context.currentTime !== clock) this.setClockKind('suora', this.now() - wall, RENDER_QUANTUM);\n"]],
+    muutokset: [["    this.setClockKind('tilannekuva', this.now() - wall, null);\n",
+      "    this.setClockKind('suora', this.now() - wall, RENDER_QUANTUM);\n"]],
   },
   'M-L5.3-e': {
     kuvaus: 'Kellon lajin koe luokittelee kaikki kellot tilannekuviksi (varovainen raja kaikkialla).',
