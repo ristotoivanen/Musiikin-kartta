@@ -66,7 +66,7 @@ function App({ mode }: { mode: Mode | null }) {
   if (loading) return <p role="status">Tarkistetaan selaintallennus…</p>;
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
-    {(store.unconfirmed.game.length > 0 || store.unconfirmed.practice) &&
+    {(store.unconfirmed.game.length > 0 || store.unconfirmed.practice.length > 0) &&
       <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
     {mode === 'harjoitus' ? <Practice store={store} /> : mode === 'peli' ? <Game store={store} /> : <StartPage store={store} />}
   </>;

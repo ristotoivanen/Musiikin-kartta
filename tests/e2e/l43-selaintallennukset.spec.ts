@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 const trainerKey = 'musiikin-kartta:harjoittelu';
@@ -178,6 +179,24 @@ test('UUSI-01: Riffikaiun pelitulos avautuu ja epäonnistunut tallennus näkyy',
   await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!', { timeout: 10_000 });
   await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
   expect((await stored(page, riffKey)).results).toBeUndefined();
+});
+
+test('UUSI-01.3: erillinen riffiharjoituksen vienti sisältää vain vahvistamattomat muutokset', async ({ page }) => {
+  const key = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+  await stallAndBlockStorage(page, key, {
+    version: 1, marked: { 'g-toisto': 10 }, heard: {}, last: null,
+  });
+  await page.goto('/riffikaiku.html?tila=harjoitus');
+  await page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' }).click();
+  await page.getByTestId('mark-practiced').click();
+  await expect(page.getByTestId('mark-practiced')).toHaveAttribute('aria-pressed', 'true');
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Lataa vahvistamattomat riffitulokset' }).click();
+  const data = JSON.parse(await readFile(await (await pending).path() as string, 'utf8'));
+  expect(data.game).toEqual([]);
+  expect(data.practice).toContainEqual({ kind: 'mark', riff: 'b-kaari', markedAt: expect.any(Number) });
+  expect(data.practice.map(({ riff }: { riff: string }) => riff)).not.toContain('g-toisto');
+  expect((await stored(page, key)).marked).toEqual({ 'g-toisto': 10 });
 });
 
 async function stallAndBlockStorage(page: Page, key: string, initial?: Record<string, unknown>) {
