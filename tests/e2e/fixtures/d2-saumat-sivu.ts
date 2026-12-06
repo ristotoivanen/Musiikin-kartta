@@ -28,7 +28,7 @@ export type Hook = { context: AudioContext; player: {
 } };
 export type Probe = { label: string; sources: unknown[]; decodeDelayMs: number; delayedDecodes: number;
   decodeHold: null | { seamOffsetMs: number; withinMs: number }; heldDecodes: number; lateHeldDecodes: number;
-  stallAfterFirstStart: null | { lead: number; maxMs: number }; stalls: number;
+  stallAfterFirstStart: null | { lead: number; maxMs: number }; stalls: number; stallLead: number; stallReached: boolean;
   gate: { requests: number; release(): void; fail(): void } | null;
   recorder: { dump(ranges: [number, number][]): Promise<{ out: (Float32Array[] | null)[] }> } };
 export type TestWindow = Window & { __kappaleD1: Hook; __saumat: Probe };
