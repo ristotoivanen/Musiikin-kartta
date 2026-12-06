@@ -1,4 +1,4 @@
-name: QA 225 L5.2 WebKit-mittauksen uusinta (tutkimus, ei yhdistetä)
+name: QA 225 L5.2 ennen/jälkeen-mittaus (tutkimus, ei yhdistetä)
 # #225 L5.2: V1/V2-korjauksen testimatriisi. Firefox PulseAudiolla (työpöytä ja puhelinkoko, kelauskoe 30 × taajuus
 # ennen ja jälkeen), Linux-Chromium ja macOS-WebKit normaalikuormalla ja hallitulla kuormalla, sekä ennen/jälkeen-
 # mittaus. "ennen" = muuttamattoman betan 334d3a84 soitinbundle (assets/harjoittelija/app.js, -.map ja sivu) samoilla
@@ -6,7 +6,7 @@ name: QA 225 L5.2 WebKit-mittauksen uusinta (tutkimus, ei yhdistetä)
 on:
   push:
     branches: [qa/225-l52-linux]
-    paths: ['.github/workflows/qa-225-l52-mittaus.yml', 'qa225l52/playwright.mittaus.config.ts']
+    paths: ['.github/workflows/qa-225-l52-mittaus.yml', 'qa225l52/playwright.mittaus.config.ts', 'qa225l52/mittaus.spec.ts']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { selain: [webkit], versio: [ennen, jalkeen] }
+      matrix: { selain: [chromium, firefox, webkit], versio: [ennen, jalkeen] }
     env: { L52_VERSIO: '${{ matrix.versio }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

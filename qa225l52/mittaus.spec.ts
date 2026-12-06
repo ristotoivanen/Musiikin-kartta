@@ -3,10 +3,12 @@ import { test, expect } from '@playwright/test';
 import { open, playButton, RATES, warmUp, type TestWindow } from '../tests/e2e/fixtures/d2-saumat-sivu';
 
 /**
- * #225 L5.2 (tutkimus, ei yhdistetä): ennen/jälkeen-mittaus. 32 kelausta: jokaisen 10 s:n palan loppuun 3 / 0,95 /
- * 0,5 / 0,05 s ennen palarajaa (8 rajaa), jokaisen jälkeen 0,4 s soittoa. Kirjataan aloitusviive (kelauksesta
- * ensimmäisen palan ajastettuun alkuun), esivalmistelu ja sen kesto, alivuodot, palojen purkuajat, pienin ennakko,
- * raitojen yhteinen ajastus, altaan koko ja paikat sekä Chromiumin JS-keko. Versio (ennen/jälkeen) tulee työnkulusta.
+ * #225 L5.2 (tutkimus, ei yhdistetä): ennen/jälkeen-mittaus. 20 koetta palarajoilla 10–200 s: ensin kelaus tasarajalle
+ * 10m (pala 10m…10m+10 altaaseen, seuraava ei vielä purettu), 0,3 s soittoa, sitten kelaus saman palan loppuun
+ * 0,05 / 0,5 / 0,95 / 3 s ennen rajaa (luokka m mod 4) ja 0,6 s soittoa sauman yli. Kirjataan jälkimmäisen
+ * kelauksen aloitusviive (kelauksesta ensimmäisen palan ajastettuun alkuun), esivalmistelu ja sen kesto, alivuodot,
+ * purkuajat, pienin ennakko, raitojen yhteinen ajastus, altaan koko ja paikat sekä Chromiumin JS-keko.
+ * Versio (ennen/jälkeen) tulee työnkulusta.
  */
 for (const rate of RATES) {
   test(`mittaus ${rate}: aloitusviive, purku, ennakko ja muisti kelauksissa palarajojen lähellä`, async ({ page }, testInfo) => {
@@ -22,9 +24,13 @@ for (const rate of RATES) {
       const rate = context.sampleRate;
       const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
       const rows: unknown[] = [];
-      const plan: { at: number; before: number }[] = [];
-      for (let k = 1; k <= 8; k++) for (const before of [3, 0.95, 0.5, 0.05]) plan.push({ at: 10 * k - before, before });
-      for (const [i, { at, before }] of plan.entries()) {
+      const plan: { base: number; at: number; before: number }[] = [];
+      const classes = [0.05, 0.5, 0.95, 3];
+      for (let m = 0; m < 20; m++) { const before = classes[m % 4]; plan.push({ base: 10 * m, at: 10 * m + 10 - before, before }); }
+      for (const [i, { base, at, before }] of plan.entries()) {
+        probe.label = `pohja${i}`;
+        player.seek(base);
+        for (let n = 0; n < 600 && player.position() < base + 0.3; n++) await wait(5);
         const label = `m${i}`;
         probe.label = label;
         const last = player.events[player.events.length - 1];
@@ -32,7 +38,7 @@ for (const rate of RATES) {
         player.seek(at);
         let first: Rec | undefined;
         for (let n = 0; n < 600 && !(first = probe.sources.find(s => s.label === label)); n++) await wait(5);
-        await wait(400);
+        await wait(Math.max(400, before * 1000 + 600));
         const events = player.events.slice(player.events.lastIndexOf(last) + 1);
         const recs = probe.sources.filter(s => s.label === label);
         const pieces = new Map<number, Rec[]>();
@@ -56,6 +62,6 @@ for (const rate of RATES) {
     await playButton(page).click();
     await testInfo.attach('l52-mittaus.json', { contentType: 'application/json',
       body: JSON.stringify({ versio: process.env.L52_VERSIO ?? 'jalkeen', kuorma: process.env.L5_KUORMA ?? '', rate, ...result }, null, 1) });
-    expect(result.rows).toHaveLength(32);
+    expect(result.rows).toHaveLength(20);
   });
 }
