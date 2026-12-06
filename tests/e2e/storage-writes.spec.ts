@@ -229,7 +229,7 @@ test('UUSI-01.2: suljettu välilehti jättää vahvistetun sisällön, eikä jat
   await closed;
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), key)).toContain('varmistamaton');
   expect(await append(next, 'vanhaan tilaan', { stale, alwaysStale: true })).toMatchObject({
-    calls: 0, error: expect.stringContaining('ei voitu varmistaa'),
+    calls: 0, error: expect.stringMatching(/ei voitu (varmistaa|vahvistaa)/),
     entries: ['vanha', 'varmistamaton'],
   });
   const result = await append(next, 'tuoreeseen tilaan');

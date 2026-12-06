@@ -83,7 +83,7 @@ export class ProgressStore {
   warning = '';
   private cached: string | null = null;
   private listeners = new Set<() => void>();
-  private pending = new Map<string, { result: Result; session: Session | null; failed: boolean }>();
+  private pending = new Map<string, { result: Result; failed: boolean }>();
   private queue = Promise.resolve();
   readonly ready: Promise<void>;
   loading = false;
@@ -110,7 +110,7 @@ export class ProgressStore {
   get unconfirmedResults() {
     return [...this.pending.values()].filter(({ failed, result }) =>
       failed && result.at > (this.data.replacedAt ?? -1) && !this.data.recent.some(row => row.id === result.id))
-      .map(({ result, session }) => ({ result, session }));
+      .map(({ result }) => ({ result }));
   }
   private show(raw: string | null) {
     this.data = decode(raw);
@@ -184,7 +184,7 @@ export class ProgressStore {
   }
   dismissNotice() { return this.edit(data => { delete data.notice; return data; }); }
   record(r: Result, summarizeSession?: (replacedAt?: number, confirmed?: Result[]) => Session | null) {
-    this.pending.set(r.id, { result: r, session: summarizeSession?.(this.data.replacedAt) ?? null, failed: false });
+    this.pending.set(r.id, { result: r, failed: false });
     this.notify();
     return this.edit(data => {
       if (r.at <= (data.replacedAt ?? -1) || data.recent.some(old => old.id === r.id)) return;

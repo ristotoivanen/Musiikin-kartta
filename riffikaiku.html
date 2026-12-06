@@ -28,7 +28,7 @@
   <footer>Musiikin kartta · Riffikaiku (beta) · Tulokset vain omassa selaimessasi.</footer>
   <script type="module">
     const dev = import.meta.env?.DEV === true;
-    import(/* @vite-ignore */ dev ? './riffikaiku/main.tsx' : './assets/riffikaiku/app.js?v=9111dc2e1be2').catch(error => {
+    import(/* @vite-ignore */ dev ? './riffikaiku/main.tsx' : './assets/riffikaiku/app.js?v=eca0c570141f').catch(error => {
       console.error('Riffikaiun lataus epäonnistui', error);
       document.getElementById('riffikaiku').textContent = 'Riffikaiun lataus ei onnistunut. Lataa sivu uudelleen. Kehitysympäristössä aja npm run build.';
     });

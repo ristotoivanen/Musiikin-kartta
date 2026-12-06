@@ -188,6 +188,7 @@ export class RiffStore {
 
   getWarning = () => [this.gameWarning, this.practiceWarning].filter(Boolean).join(' ');
   get unconfirmed() { return { game: [...this.unsavedGame], practice: this.unsavedPractice }; }
+  getUnconfirmedCount = () => this.unsavedGame.size + this.unsavedPractice.length;
 
   /** Synkroninen alustus palvelee myös selaintallennuksetonta peliä ja muistissa ajettavia harjoituksia. */
   constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
@@ -380,7 +381,6 @@ export class RiffStore {
    * ja tiedot uusista saavutuksista (ensimmäinen läpäisy, ensimmäinen tähti, uusi ennätys).
    */
   record(result: RiffResult, completed?: (outcome: RecordOutcome) => void): RecordOutcome {
-    if (this.ordered) this.unsavedGame.add(result);
     return this.change(data => {
       if (result.riff === TUTORIAL.id) {
         data.tutorialDone = true;
@@ -409,7 +409,10 @@ export class RiffStore {
       }
       return { levelComplete, firstPass, firstStar, newBest };
     }, (outcome, confirmed) => {
-      if (confirmed) this.unsavedGame.delete(result);
+      if (!confirmed && this.ordered) {
+        this.unsavedGame.add(result);
+        this.practiceListeners.forEach(listener => listener());
+      }
       completed?.(outcome);
     })!;
   }
