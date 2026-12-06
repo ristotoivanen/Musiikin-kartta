@@ -1,0 +1,64 @@
+{
+  "versio": 1,
+  "protokolla": "UUSI-01.4",
+  "lahde": "shared/storage-writes.ts",
+  "tietokanta": { "nimi": "musiikin-kartta:tallennusjarjestys", "versio": 2, "store": "writes", "durability": "strict" },
+  "rajat": { "kept": 3, "known": 16, "nakyvyysraja_ms": 2000, "lukko_ms": 5000, "tietokanta_ms": 2000, "julkaisukierrokset": 3 },
+  "tietue": {
+    "confirmed": "{ revision, id, raw, predecessor, mirrored, digest }",
+    "known": "[{ revision, digest }] (oma historia)",
+    "kept": "[{ digest, raw, reason: eriava|rikkinainen|tuntematon, at, revision }]",
+    "ambiguous": "{ kind: aie|kuittaus, revision, id, mirror, at }",
+    "last": "UUSI-01/UUSI-01.2-perintö, poistuu ensimmäisessä vahvistuksessa",
+    "intent": "UUSI-01.2-perintö, poistuu ensimmäisessä vahvistuksessa"
+  },
+  "peililuokat": {
+    "ajantasainen": { "vahvistus": "jatkuu", "julkaisu": "mirrored=true" },
+    "puuttuu": { "vahvistus": "jatkuu", "julkaisu": "setItem" },
+    "vanhempi": { "vahvistus": "jatkuu", "julkaisu": "setItem ilman kopiota" },
+    "talletettu": { "vahvistus": "jatkuu", "julkaisu": "setItem" },
+    "eriava": { "vahvistus": "kept += peili, jatkuu", "julkaisu": "kept += peili -> AGAIN -> setItem" },
+    "rikkinainen": { "vahvistus": "kept += peili, jatkuu", "julkaisu": "kept += peili -> AGAIN -> setItem" },
+    "tuntematon": { "vahvistus": "kept += peili, jatkuu", "julkaisu": "ei setItem ilman replace=digest" },
+    "lukuvirhe": { "vahvistus": "jatkuu vain, jos confirmed on olemassa", "julkaisu": "ei kirjoitusta" }
+  },
+  "tilat": {
+    "Tyhja": "ei tietuetta eikä peiliä",
+    "Perinto": "vain LocalStorage tai last/intent, ei confirmed",
+    "Hylatty": "perintöpohja on tuntematon versio; tavallinen tallennus ja nollaus hylätään",
+    "Odottaa": "confirmed, mirrored=false (puuttuu, vanhempi, kiintiö, lukuvirhe tai julkaisu kesken)",
+    "Ajantasainen": "confirmed, peili == confirmed.raw, mirrored=true",
+    "Vanhempi": "confirmed, peilin tiiviste on omaa historiaa",
+    "Eriava": "confirmed, peili on vieras kelvollinen tai rikkinäinen arvo, ei vielä kept-listassa",
+    "Talletettu": "confirmed, peilin arvo on kept-listassa",
+    "Tuntematon": "confirmed, peilissä tuntematon versio; kept-listassa"
+  },
+  "siirtymat": [
+    { "tilasta": "Tyhja", "tapahtuma": "vahvista", "tilaan": "Odottaa" },
+    { "tilasta": "Perinto", "tapahtuma": "vahvista (aie täsmää tai epäselvä 2 s jälkeen)", "tilaan": "Odottaa", "sivuvaikutus": "ambiguous säilyy" },
+    { "tilasta": "Perinto", "tapahtuma": "vahvista (tuntematon pohja)", "tilaan": "Hylatty" },
+    { "tilasta": "Hylatty", "tapahtuma": "vahvista replace=digest", "tilaan": "Odottaa", "sivuvaikutus": "kept += pohja" },
+    { "tilasta": "Odottaa", "tapahtuma": "julkaise", "tilaan": "Ajantasainen" },
+    { "tilasta": "Odottaa", "tapahtuma": "julkaisu keskeytyy tai kiintiövirhe", "tilaan": "Odottaa" },
+    { "tilasta": "Ajantasainen", "tapahtuma": "vahvista", "tilaan": "Odottaa" },
+    { "tilasta": "Ajantasainen", "tapahtuma": "kaatuminen ennen levylle vientiä tai vanha peili", "tilaan": "Vanhempi" },
+    { "tilasta": "Ajantasainen", "tapahtuma": "H tai vieras kirjoitus, rikkinäinen arvo", "tilaan": "Eriava" },
+    { "tilasta": "Ajantasainen", "tapahtuma": "tuntematon versio peiliin", "tilaan": "Tuntematon" },
+    { "tilasta": "Vanhempi", "tapahtuma": "vahvista tai julkaise", "tilaan": "Ajantasainen", "sivuvaikutus": "ei kopiota" },
+    { "tilasta": "Eriava", "tapahtuma": "vahvista tai julkaise", "tilaan": "Talletettu", "sivuvaikutus": "kept += peili" },
+    { "tilasta": "Talletettu", "tapahtuma": "julkaise", "tilaan": "Ajantasainen" },
+    { "tilasta": "Tuntematon", "tapahtuma": "vahvista", "tilaan": "Tuntematon", "sivuvaikutus": "confirmed päivittyy, peili ennallaan" },
+    { "tilasta": "Tuntematon", "tapahtuma": "replaceMirror(digest)", "tilaan": "Ajantasainen" },
+    { "tilasta": "*", "tapahtuma": "nollaus (forget)", "tilaan": "Ajantasainen tai Tuntematon", "sivuvaikutus": "kept = ambiguous = ∅; tuntematon peili ei korvaudu ja talletetaan uudelleen" },
+    { "tilasta": "*", "tapahtuma": "forgetKept", "tilaan": "julkaisun tulos", "sivuvaikutus": "kept = ambiguous = ∅" }
+  ],
+  "invariantit": [
+    "Vahvistus ei odota peilin korjaamista; vain Hylatty estää tavallisen tallennuksen.",
+    "Vierasta tai rikkinäistä arvoa ei korvata ennen kuin se on vahvistettu kept-listaan.",
+    "Tuntematonta versiota ei korvata ilman käyttäjän vahvistamaa tiivistettä.",
+    "Ristiriitaista sisältöä ei omaksuta confirmed-kenttään.",
+    "Julkaisu kirjoittaa vain transaktion uusimman confirmed.raw-arvon.",
+    "Uusi revisio on suurempi kuin mikään havaittu revisio (confirmed, last, intent, peili, ambiguous).",
+    "Orpoa aietta ei poisteta iän perusteella eikä tulkita onnistuneeksi."
+  ]
+}
