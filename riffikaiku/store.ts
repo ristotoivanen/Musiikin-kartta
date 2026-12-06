@@ -224,7 +224,7 @@ export class RiffStore {
     this.pendingWrites++;
     let actual = outcome;
     let committed: RiffData | undefined;
-    const commit = (raw: string | null, revision: number) => {
+    const commit = (raw: string | null, revision: number, id: string) => {
       const current = this.read(raw);
       const updated = current.fields ? edit(current.data) : undefined;
       if (updated === undefined) {
@@ -233,7 +233,7 @@ export class RiffStore {
         return;
       }
       actual = updated;
-      const saved = this.save(current.fields, current.data, revision);
+      const saved = this.save(current.fields, current.data, revision, id);
       if (saved !== undefined) committed = current.data;
       return saved;
     };
@@ -255,7 +255,7 @@ export class RiffStore {
     this.practiceListeners.forEach(listener => listener());
   }
 
-  private save(old: Fields | null, data: RiffData, revision?: number) {
+  private save(old: Fields | null, data: RiffData, revision?: number, id?: string) {
     if (!old || !this.storage) { this.warnGame(); return; }
     try {
       const game: Partial<RiffData> = { ...data };
@@ -269,7 +269,7 @@ export class RiffStore {
         }
         delete next.practice;
       }
-      const raw = JSON.stringify(tagged(next, revision));
+      const raw = JSON.stringify(tagged(next, revision, id));
       this.storage.setItem(RIFF_STORAGE_KEY, raw);
       return raw;
     } catch { this.warnGame(); }
@@ -279,13 +279,13 @@ export class RiffStore {
     const raw = this.current();
     const game = readFields(raw);
     if (game?.version !== 1 || !Object.hasOwn(game, 'practice') || !this.storage) return;
-    const apply = (current: string | null, revision?: number) => {
+    const apply = (current: string | null, revision?: number, id?: string) => {
       const old = readFields(current);
       if (old?.version !== 1 || !Object.hasOwn(old, 'practice') || !this.storage) return;
       try {
         if (readFields(this.storage.getItem(PRACTICE_STORAGE_KEY))?.version !== 1) return;
         delete old.practice;
-        const raw = JSON.stringify(tagged(old, revision));
+        const raw = JSON.stringify(tagged(old, revision, id));
         this.storage.setItem(RIFF_STORAGE_KEY, raw);
         return raw;
       } catch { this.warnGame(); }
@@ -424,7 +424,7 @@ export class RiffStore {
 
   private changePractice(change: (value: Fields) => boolean, migrationOnly = false) {
     let migrated = false;
-    const apply = (raw: string | null, revision?: number) => {
+    const apply = (raw: string | null, revision?: number, id?: string) => {
       const snapshot = this.practiceSnapshot(raw);
       const value = { ...snapshot.value };
       const changed = change(value);
@@ -435,7 +435,7 @@ export class RiffStore {
       let written: string | undefined;
       if (snapshot.writable && this.storage) {
         try {
-          written = JSON.stringify(tagged({ marked: {}, heard: {}, last: null, ...value, version: 1 }, revision));
+          written = JSON.stringify(tagged({ marked: {}, heard: {}, last: null, ...value, version: 1 }, revision, id));
           this.storage.setItem(PRACTICE_STORAGE_KEY, written);
           migrated = snapshot.migrate;
         } catch { written = undefined; this.warnPractice(); }
