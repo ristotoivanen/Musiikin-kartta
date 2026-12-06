@@ -272,8 +272,11 @@ try {
   await expect(page.getByTestId('storage-evidence').filter({ hasText: 'Riffiharjoitus' }))
     .toContainText('yhteensopivuuskopiossa on tuntematon tallennusversio');
   await assertFuture(practice);
-  console.log(engine, 'Tuntemattomat tallennusversiot säilyivät. B:n Ensikeikan bundle käytettiin uudelleen HTTP-välimuistista.');
-  console.log(engine, 'A → B → A → B: Ensikeikka, Riffikaiku-peli, Riffiharjoitus, Kitaraharjoittelija, lukumerkinnät ja Sointuhaaste läpäisivät.');
+  console.log(engine, 'Tuntemattomat tallennusversiot säilyivät.' + (engine === 'firefox'
+    ? ' Ensikeikan kappaleen toisto ja HTTP-välimuistin uudelleenkäyttö ohitettiin Linux-Firefoxissa (#222).'
+    : ' B:n Ensikeikan bundle käytettiin uudelleen HTTP-välimuistista.'));
+  console.log(engine, 'A → B → A → B: Ensikeikan tallenne' + (engine === 'firefox' ? '' : ' ja toisto') +
+    ', Riffikaiku-peli, Riffiharjoitus, Kitaraharjoittelija, lukumerkinnät ja Sointuhaaste läpäisivät.');
 } finally {
   await browser.close();
   if (server.listening) await new Promise(ready => {

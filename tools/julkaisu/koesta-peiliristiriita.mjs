@@ -274,6 +274,10 @@ async function hAfterReset(browser) {
     await idle(owner);
     const reset = await snapshot(owner, 'nollauksen jälkeen');
     assert.equal(reset.confirmedCount, 0);
+    // Nollaus palauttaa näkymään tallennetut asetukset, eivät osoitteen kieli- ja nauharajauksia. Avataan A samalla
+    // osoitteella uudelleen ennen H:n kirjoitusta, jotta seuraava kysymys on taas avoin E-kieli. Nollaus on jo vahvistettu.
+    await owner.goto(origin + trainerPath + '&release=A');
+    await expect(start(owner)).toBeEnabled(timeout);
     await answer(hTab);
     await expect.poll(async () => (await local(hTab))?.writeRevision ?? 'leimaton', timeout).toBe('leimaton');
     const hValue = await local(hTab);

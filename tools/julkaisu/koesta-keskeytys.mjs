@@ -291,10 +291,16 @@ async function concurrency(browser, n, locks) {
     const data = await verifyTrainer(verify, n);
     const writes = (await Promise.all(pages.map(page => page.evaluate(() => window.written)))).flat();
     writes.sort((x, y) => x[0] - y[0]);
-    assert.deepEqual(writes.map(([rev]) => rev), Array.from({ length: n }, (_, index) => index + 1));
-    assert.equal(new Set(writes.map(([, id]) => id)).size, n);
+    // UUSI-01.4: julkaisu tarkistaa ennen setItemiä, että sen revisio on yhä vahvistettu. Jos toinen välilehti ehti
+    // vahvistaa uudemman revision, vanhempaa ei julkaista lainkaan. Jokainen julkaistu revisio on silti vahvistettu,
+    // yksilöllinen ja järjestyksessä, ja viimeinen on lopullinen vahvistettu tila.
+    const revisions = writes.map(([rev]) => rev);
+    assert.ok(revisions.length >= 1 && revisions.every((rev, index) => Number.isInteger(rev) && rev >= 1 && rev <= n && (index === 0 || rev > revisions[index - 1])),
+      `julkaistut revisiot ${JSON.stringify(revisions)}`);
+    assert.equal(new Set(writes.map(([, id]) => id)).size, writes.length);
+    assert.equal(data.writeRevision, n);
     assert.deepEqual(writes.at(-1), [data.writeRevision, data.writeId]);
-    emit('concurrent-writers', { n, locks, revisions: writes.map(([revision]) => revision) });
+    emit('concurrent-writers', { n, locks, revisions, skipped: n - revisions.length });
   } finally { await context.close(); }
 }
 
