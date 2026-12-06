@@ -18,9 +18,13 @@ const SONG = '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaa
 const DIR = '/assets/audio/kappaleet/yksi-sointu-kaksi-askelta-normaali/yksi-sointu-kaksi-askelta-normaali-';
 const URLS = { backing: DIR + 'saestys.mp3', guitar: DIR + 'kitara.mp3', vocals: DIR + 'laulu.mp3' };
 const SONG_SECONDS = 212.17;
-/** Palan sisältö vs. koko tiedoston purku (mitattu 0 Chromiumissa ja WebKitissä; ±1 näytteen siirros ≥ 1,4e-4). */
-const TOLERANCE = 1e-5;
-/** Renderöity ääni vs. ajastettujen puskurien lineaarinen interpolointi (mitattu ≤ 7,6e-9). */
+/**
+ * Palan sisältö vs. koko tiedoston purku. Mitattu: macOS-Chromium ja -WebKit 0; Linux-Chromium ja Firefox 3,05e-5
+ * (yksi 16-bittinen LSB saumassa 10 s). Sama raja kuin D2:n kalibroinnin bittitarkkuusehto (mp3Layout.ts).
+ * ±1 näytteen siirroksen on erotuttava ≥ 10 × raja (mitattu ≥ 9,6e-3 istuntojen aluissa).
+ */
+const TOLERANCE = 1e-4;
+/** Renderöity ääni vs. malli: lineaarinen interpolointi (Chromium, WebKit; mitattu ≤ 7,6e-9) tai selaimen offline-renderöinti. */
 const RENDER_TOLERANCE = 1e-6;
 const FORBIDDEN = ['virhe', 'alivuoto', 'pala-lyhyt', 'allas-taynna', 'kalibrointi-epaonnistui'];
 const RATES = [48000, 44100] as const;
@@ -46,8 +50,16 @@ const snapshot = (page: Page) => page.evaluate(() => {
 });
 const setLabel = (page: Page, label: string) => page.evaluate(value => { (window as unknown as TestWindow).__saumat.label = value; }, label);
 /** Odottaa, kunnes soittimen kohta on vähintään at (kysely sivulla, ei Playwrightin viivettä). */
-const reach = (page: Page, at: number, timeout = 10000) => page.waitForFunction(
-  value => (window as unknown as TestWindow).__kappaleD1.player.position() >= value, at, { timeout, polling: 10 });
+async function reach(page: Page, at: number, timeout = 10000) {
+  try {
+    await page.waitForFunction(value => (window as unknown as TestWindow).__kappaleD1.player.position() >= value, at, { timeout, polling: 10 });
+  } catch (error) {
+    // Kerrotaan syy: esim. soittimen kellovahti pysäytti toiston ("Ääni pysähtyi"), kun äänikello ei edennyt.
+    const state = await snapshot(page).catch(() => null);
+    const alert = await page.getByRole('alert').allTextContents().catch(() => []);
+    throw new Error(`Kohta ei saavuttanut ${at} s:ia ${timeout} ms:ssa: ${JSON.stringify({ state: state && { ...state, events: state.events.slice(-12) }, alert })}`, { cause: error });
+  }
+}
 
 async function open(page: Page, rate: number, options: SeamProbeOptions = {}) {
   await page.addInitScript(installSeamProbe, options);
@@ -148,10 +160,9 @@ for (const rate of RATES) {
       const during = await page.evaluate(() => ({ at: (window as unknown as TestWindow).__kappaleD1.player.position(),
         sources: (window as unknown as TestWindow).__saumat.sources.length }));
       expect(during).toEqual({ at: paused.at, sources: paused.sources });
-      await setLabel(page, 'd-jatko');
-      await playButton(page).click();
+      // Jatkon painallus ja ensimmäinen näyte samassa sivukutsussa: sauma on vain ~20 ms jatkokohdan jälkeen.
+      const resumed = await page.evaluate(samplePositions, { until: 10.6, intervalMs: 50, timeoutMs: 8000, label: 'd-jatko', click: '.song-play' });
       await expect(playButton(page)).toHaveText(/Tauko/);
-      const resumed = await sample(page, 10.6);
       expect(resumed.reached, 'jatko ylitti sauman').toBe(true);
       await playButton(page).click();
       // Tauon aikana renderöity ääni on hiljaa kaikilla raidoilla (pysäytyksen jälkeisestä jaksosta jatkon alkuun).

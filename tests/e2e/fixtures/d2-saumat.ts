@@ -212,11 +212,15 @@ export async function attachSeamRecorder(ringSeconds: number) {
  * Näytteistää { kontekstin kello, soittimen kohta } väliajoin, kunnes kohta >= until tai aikaraja täyttyy.
  * seek: kelaa soittimen ensin samassa kutsussa, jolloin ensimmäinen näyte on varmasti ennen istunnon ensimmäistä saumaa.
  */
-export async function samplePositions({ until, intervalMs, timeoutMs, seek, label }: { until: number; intervalMs: number; timeoutMs: number; seek?: number; label?: string }) {
+export async function samplePositions({ until, intervalMs, timeoutMs, seek, label, click }: {
+  until: number; intervalMs: number; timeoutMs: number; seek?: number; label?: string; click?: string;
+}) {
   const w = window as unknown as { __saumat: { label: string }; __kappaleD1: { context: AudioContext; player: { position(t?: number): number; seek(at: number): void } } };
   const { context, player } = w.__kappaleD1;
   if (label !== undefined) w.__saumat.label = label;
   if (seek !== undefined) player.seek(seek);
+  // Käyttöliittymän painallus (esim. jatko) samassa kutsussa: ensimmäinen näyte on ennen istunnon ensimmäistä palaa.
+  if (click !== undefined) (document.querySelector(click) as HTMLElement).click();
   const samples: { t: number; p: number }[] = [];
   const started = performance.now();
   for (;;) {
@@ -280,6 +284,25 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     const full = await decoder.decodeAudioData(await response.arrayBuffer());
     if (full.sampleRate !== MP3 || full.numberOfChannels !== 2) fail(`${track}: vertailupurku ${full.sampleRate} Hz / ${full.numberOfChannels} kanavaa`);
     ref[track] = [0, 1].map(c => full.getChannelData(Math.min(c, full.numberOfChannels - 1)).slice(0, keep));
+  }
+  // Selaimen resamplaus kalibroidaan offline-kontekstissa: Chromium ja WebKit interpoloivat lineaarisesti,
+  // Firefox käyttää Speex-resampleria (mitattu ero 0,004–0,012 lineaariseen malliin 44,1 kHz:llä).
+  let engineLinear = true, engineError = 0;
+  if (Math.round(rate) !== MP3) {
+    const offline = new OfflineAudioContext(1, 4096, rate);
+    const buffer = offline.createBuffer(1, 8192, MP3), d = buffer.getChannelData(0);
+    let seed = 1;
+    for (let i = 0; i < d.length; i++) { seed = (seed * 16807) % 2147483647; d[i] = seed / 2147483647 - 0.5; }
+    const source = offline.createBufferSource();
+    source.buffer = buffer;
+    source.connect(offline.destination);
+    source.start(0, 480 / MP3);
+    const out = (await offline.startRendering()).getChannelData(0);
+    for (let f = 0; f < 2000; f++) {
+      const pos = 480 + f * MP3 / rate, i0 = Math.floor(pos + 1e-9), frac = pos - i0;
+      engineError = Math.max(engineError, Math.abs(out[f] - (frac < 1e-9 ? d[i0] : d[i0] + (d[i0 + 1] - d[i0]) * frac)));
+    }
+    engineLinear = engineError <= 1e-6;
   }
   /** Suurin poikkeama: puskurikopio (alkaen kohdasta at) vs. vertailu aikajanan kohdasta T alkaen, n näytettä. */
   const error = (copy: Float32Array[], at: number, track: string, T: number, n: number) => {
@@ -384,6 +407,11 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     for (let k = 0; k + 1 < played.length; k++) {
       const a = played[k], b = played[k + 1];
       if (a.early) break;
+      if (!Number.isFinite(a.T)) {
+        // Aloitusta ei löytynyt (hylätty yllä): saumoista tarkistetaan vain ajoitus.
+        if (!spec.allowWaitGap && b.F - a.E !== 0) fail(`${spec.label}: palojen ${k}–${k + 1} sauma: aukko ${(b.F - a.E).toFixed(3)} kehystä`);
+        continue;
+      }
       b.T = a.T + Math.round(a.L);
       const gap = b.F - a.E;
       const tail = match(a, 'tail', a.T + Math.floor(a.L) - Math.min(N, Math.floor(a.L)));
@@ -404,7 +432,30 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       if (nowFrame < piece.F + 1024 + 256) fail(`${spec.label}: saumaa ${seam} s ei ollut vielä renderöity analyysihetkellä`);
     }
 
-    // Renderöity ääni: tallennus vs. ajastettujen puskurien malli.
+    // Renderöity ääni: tallennus vs. ajastettujen puskurien malli. Lineaarinen malli, jos selain resampleroi
+    // lineaarisesti (kalibroitu yllä); muuten saman selaimen offline-renderöinti samoista paloista ja ajoista.
+    const offlineModel = async (from: number, to: number) => {
+      const active = played.filter(p => p.F < to && p.E > from);
+      if (!active.length || active.some(p => p.early && p.stoppedAt! * rate < to)) return null;
+      const base = Math.min(...active.map(p => p.F)), length = to - base;
+      const offline = new OfflineAudioContext(3, length, rate);
+      const merger = offline.createChannelMerger(3);
+      merger.connect(offline.destination);
+      for (const p of active) for (const [k, track] of tracks.entries()) {
+        const rec = p.recs[track];
+        const buffer = offline.createBuffer(1, rec.buffer.length, MP3);
+        const channel = buffer.getChannelData(0);
+        channel.set(rec.head[0], rec.headFrom);
+        if (rec.tail) channel.set(rec.tail[0], rec.tailFrom!);
+        const source = offline.createBufferSource();
+        source.buffer = buffer;
+        source.connect(merger, 0, k);
+        source.start((p.F - base) / rate, p.o / MP3);
+        source.stop((p.E - base) / rate);
+      }
+      const out = await offline.startRendering();
+      return { base, data: tracks.map((_, k) => out.getChannelData(k)) };
+    };
     const recorder = probe.recorder;
     if (!recorder) fail(`${spec.label}: nauhuria ei kytketty`);
     const rendered: unknown[] = [];
@@ -414,11 +465,14 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     for (const [i, win] of due.entries()) {
       const data = dumped?.out[i];
       if (!data) { fail(`${spec.label}: ${win.label} ${Math.round(win.from)}–${Math.round(win.to)} puuttuu nauhurista (ylikirjoitettu tai jakso puuttuu)`); continue; }
+      const engine = engineLinear ? null : await offlineModel(Math.round(win.from), Math.round(win.to));
+      if (!engineLinear && !engine) { fail(`${spec.label}: ${win.label}: offline-mallia ei voitu muodostaa`); continue; }
       let worst = 0, worstAt = -1, energy = 0, compared = 0, worstInfo: unknown = null;
       for (const [k, track] of tracks.entries()) {
         for (let f = Math.round(win.from); f < Math.round(win.to); f++) {
           let model = 0, unknown = false;
-          for (const piece of played) {
+          if (engine) model = engine.data[k][f - engine.base];
+          else for (const piece of played) {
             if (!(piece.F <= f && (f < piece.E || piece.early))) continue;
             if (piece.early && f >= piece.stoppedAt! * rate - 2048) { unknown = true; continue; }
             const rec = piece.recs[track];
@@ -452,7 +506,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
           }
         }
       }
-      rendered.push({ ...win, worst, worstAt, compared, energy, worstInfo });
+      rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo });
       if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata`);
       else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst} ${JSON.stringify(worstInfo)}`);
     }
@@ -472,12 +526,18 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         const frame = t * rate;
         let piece = played[0];
         for (const candidate of played) if (candidate.F <= frame && Number.isFinite(candidate.T)) piece = candidate;
-        if (Number.isFinite(piece.T) && (!piece.early || frame < piece.stoppedAt! * rate)) {
+        // Ennen istunnon ensimmäistä ajastusta soitin raportoi edellisen tilan (esim. tauon pyöristämättömän kohdan).
+        // Sama renderöintijakso voi olla sekä ennen että jälkeen ajastuksen, joten vaaditaan kellon eteneminen.
+        const scheduled = t > played[0].recs.backing.call;
+        if (scheduled && Number.isFinite(piece.T) && (!piece.early || frame < piece.stoppedAt! * rate)) {
           const into = Math.max(0, Math.min((frame - piece.F) * MP3 / rate, piece.L));
           worstModel = Math.max(worstModel, Math.abs(p - (piece.T + into) / MP3));
         }
         if (i === 0) continue;
         const prev = samples[i - 1];
+        if (played.some(piece => piece !== played[0] && prev.t * rate < piece.F && t * rate >= piece.F)) crossed = true;
+        // Monotonisuus ja nopeus vasta ajastuksen jälkeen (jatko pyöristää tauon kohdan ruudukkoon, ±1 ruudukko sallittu).
+        if (!(prev.t > played[0].recs.backing.call)) continue;
         if (p < prev.p) fail(`${spec.label}: toistokohta palasi taaksepäin ${prev.p} → ${p}`);
         const dt = t - prev.t;
         if (dt <= 0) { if (p !== prev.p) fail(`${spec.label}: kohta muuttui ilman kellon etenemistä`); continue; }
@@ -485,7 +545,6 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         // Nopeus mitataan vasta, kun istunnon ensimmäinen pala soi (ennen sitä kohta pysyy aloituksessa, mallivertailu yllä).
         const sounding = prev.t * rate >= played[0].F && (!played[0].early || t * rate < played[0].stoppedAt! * rate);
         if (!spec.allowWaitGap && sounding) worstSlope = Math.max(worstSlope, Math.abs(slope - 1));
-        if (played.some(piece => piece !== played[0] && prev.t * rate < piece.F && t * rate >= piece.F)) crossed = true;
       }
       positionReport.push({ count: samples.length, worstSlope, worstModel, crossed });
       if (worstSlope > 1e-3) fail(`${spec.label}: toistokohdan nopeus poikkesi ${worstSlope.toExponential(3)} (raja 1e-3)`);
@@ -498,5 +557,6 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         ennakkoKehyksina: piece.recs.backing ? (piece.recs.backing.when - piece.recs.backing.call) * rate : null })),
     });
   }
-  return { failures, sessions: report, events: kinds, nauhuri: recorderState } as SeamAnalysis;
+  return { failures, sessions: report, events: kinds, nauhuri: recorderState,
+    resamplaus: { lineaarinen: engineLinear, poikkeamaLineaarisesta: engineError } } as SeamAnalysis;
 }
