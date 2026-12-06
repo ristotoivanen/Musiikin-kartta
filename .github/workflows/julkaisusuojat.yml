@@ -1,0 +1,122 @@
+name: Julkaisusuojat (L6, L9, L11)
+
+# #225 CI-integraatioehdotus. Codex ottaa käyttöön integraatiovaiheessa; pakolliseksi tarkistukseksi
+# haarasuojaukseen vain omistajan päätöksellä. Tarkistimet ajetaan kohdehaaran (base) versiosta, jotta
+# PR ei voi heikentää omaa tarkistustaan. Jos kohdehaarassa ei vielä ole tarkistinta, käytetään PR:n
+# versiota ja siitä kirjataan varoitus.
+
+on:
+  pull_request:
+    branches: [beta, main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [beta]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: putken epäonnistuminen kaataa vaiheen
+
+concurrency:
+  group: julkaisusuojat-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rc-kohde:
+    name: L9 – RC-kohdeportti
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Hae release-haarat
+        run: git fetch --no-tags origin '+refs/heads/release/*:refs/remotes/origin/release/*'
+      - name: Valitse tarkistimen versio kohdehaarasta
+        env:
+          LUOTETTU: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/suojat"
+          if git cat-file -e "$LUOTETTU:tools/julkaisu/tarkista-rc-kohde.py" 2>/dev/null; then
+            git show "$LUOTETTU:tools/julkaisu/tarkista-rc-kohde.py" > "$RUNNER_TEMP/suojat/tarkista-rc-kohde.py"
+          else
+            echo "::warning::Kohdehaarassa ei ole L9-tarkistinta; käytetään tämän muutoksen versiota."
+            cp tools/julkaisu/tarkista-rc-kohde.py "$RUNNER_TEMP/suojat/"
+          fi
+      - name: L9
+        run: |
+          python3 "$RUNNER_TEMP/suojat/tarkista-rc-kohde.py" --repo "$GITHUB_WORKSPACE" \
+            --tulos-json "$RUNNER_TEMP/l9.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Säilytä raportti
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: julkaisusuojat-l9
+          path: ${{ runner.temp }}/l9.json
+          if-no-files-found: ignore
+
+  artefakti:
+    name: L6 ja L11 – julkaisuartefakti
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Valitse luotetut työkalut kohdehaarasta
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/luotettu" "$BASE"
+          T="$RUNNER_TEMP/luotettu/tools/julkaisu"
+          for f in kokoa-julkaisu.py kokoa-vertailuartefakti.py suojat_yhteiset.py tarkista-js-versiot.py vertaa-mediamanifestit.py; do
+            if [ ! -f "$T/$f" ]; then
+              echo "::warning::Kohdehaarassa ei ole tiedostoa $f; käytetään tämän muutoksen työkaluja."
+              T="$GITHUB_WORKSPACE/tools/julkaisu"
+              break
+            fi
+          done
+          echo "T=$T" >> "$GITHUB_ENV"
+      - name: Kokoa muutoksen ja kohdehaaran artefaktit
+        run: |
+          profiili=esikatselu
+          [ "${{ github.base_ref }}" = main ] && profiili=tuotanto
+          python3 "$T/kokoa-julkaisu.py" --revision "$HEAD" --profiili "$profiili" --tulos "$RUNNER_TEMP/uusi"
+          # Kohdehaara kootaan samalla profiililla. Jos sieltä puuttuu julkaisualue.json, käytetään muutoksen
+          # rajausta. Jos kokoaminen silti epäonnistuu, L6 ajetaan ilman vertailua ja L11 ohitetaan.
+          asetus=()
+          git cat-file -e "$BASE:tools/julkaisu/julkaisualue.json" 2>/dev/null \
+            || asetus=(--asetus "$GITHUB_WORKSPACE/tools/julkaisu/julkaisualue.json")
+          if python3 "$T/kokoa-vertailuartefakti.py" "$BASE" --profiili "$profiili" --tulos "$RUNNER_TEMP/vertailu" "${asetus[@]}"; then
+            echo "VERTAILU=$RUNNER_TEMP/vertailu" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Kohdehaaran vertailuartefaktia ei voitu koota; L11 ohitetaan."
+          fi
+      - name: L6 – JavaScript-resurssien versiointi
+        run: |
+          args=()
+          [ -n "${VERTAILU:-}" ] && args+=(--vertailu "$VERTAILU")
+          python3 "$T/tarkista-js-versiot.py" "$RUNNER_TEMP/uusi" "${args[@]}" \
+            --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l6.json" > /dev/null
+      - name: L11 – median välimuistieheys (julkaisu ja palautus)
+        if: ${{ env.VERTAILU != '' }}
+        run: |
+          python3 "$T/vertaa-mediamanifestit.py" --vanha "$VERTAILU" --uusi "$RUNNER_TEMP/uusi" \
+            --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l11.json" > /dev/null
+          if [ "${{ github.base_ref }}" = main ]; then
+            python3 "$T/vertaa-mediamanifestit.py" --vanha "$RUNNER_TEMP/uusi" --uusi "$VERTAILU" \
+              --poikkeukset tools/julkaisu/julkaisusuojat-poikkeukset.json --tulos-json "$RUNNER_TEMP/l11-palautus.json" > /dev/null
+          fi
+      - name: Säilytä raportit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: julkaisusuojat-l6-l11
+          path: ${{ runner.temp }}/l*.json
+          if-no-files-found: ignore
