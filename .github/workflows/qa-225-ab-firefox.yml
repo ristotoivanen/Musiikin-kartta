@@ -17,20 +17,21 @@ jobs:
       OLD_B_COMMIT: 2b1288679c349e6614412e898e6b7793556cbce2
       ORPHAN_A_COMMIT: 3f897825bd6335272ce29bd05ba0f7e8070cfc9d
       ORPHAN_B_COMMIT: d047add4a7bda2f81649f8d448d3fe0b35b72a6b
-      A_COMMIT: 64449128f7cefc075e8b7f98e6e414703cd282ec
-      A_TREE: 963928175a5fdacc2069b374cc0ab43963f5fdfa
-      B_COMMIT: 44c0cc7d0e8df6ecf506737b5b345bbc093747e9
-      B_TREE: 28653a630a146a63f8fe54035646a61d1609c3bf
+      A_COMMIT: dd8a36d6b128a655dd97c8ac9ea16aa856a3fe8b
+      A_TREE: 3aec7a7cac78a5029fd4d8a1af698406f8541b02
+      B_COMMIT: 36a017c5b32457128c697e2c8d542adbb9c77144
+      B_TREE: 8b4fddb5a6e82b38d7c5915a0b9806d24df17f97
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 64449128f7cefc075e8b7f98e6e414703cd282ec
+          ref: dd8a36d6b128a655dd97c8ac9ea16aa856a3fe8b
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22.23.5'
           cache: npm
-      - name: Tarkista Git-puut ja kokoa kokeen kolme versiota
+      - name: Tarkista Git-puut ja kokoa julkaisuversiot
+        id: releases
         run: |
           git fetch --no-tags --depth=1 origin "$H_COMMIT" "$B_COMMIT" "$OLD_A_COMMIT" "$OLD_B_COMMIT" "$ORPHAN_A_COMMIT" "$ORPHAN_B_COMMIT"
           test "$(git rev-parse HEAD)" = "$A_COMMIT"
@@ -47,6 +48,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps firefox
       - name: Firefoxin oikea Web Audio virtuaalisella äänilähdöllä
+        id: audio
         run: |
           sudo apt-get update
           sudo apt-get install -y pulseaudio
@@ -65,14 +67,16 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Keskeytysmatriisi ja vanhan aikeen negatiivinen kontrolli
+        if: ${{ !cancelled() && steps.releases.outcome == 'success' && steps.audio.outcome == 'success' }}
         run: |
           set -o pipefail
           {
-            node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/orphan-a" "$RUNNER_TEMP/orphan-b" firefox --negatiivinen
-            node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox
+            timeout 240s node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/orphan-a" "$RUNNER_TEMP/orphan-b" firefox --negatiivinen
+            timeout 240s node tools/julkaisu/koesta-keskeytys.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Kuuden kohteen Firefox-koe samalla originilla
+        if: ${{ !cancelled() && steps.releases.outcome == 'success' && steps.audio.outcome == 'success' }}
         run: |
           set -o pipefail
           node tools/julkaisu/tarkista-yhteensopivuus.mjs "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" firefox "$RUNNER_TEMP/h" |
