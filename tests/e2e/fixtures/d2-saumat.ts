@@ -506,6 +506,38 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
           }
         }
       }
+      if (!(worst <= renderTolerance) && worstInfo) {
+        // Diagnostiikka: missä poikkeama alkaa ja loppuu, ja selittääkö sen toisen istunnon lähde, joka soi yhä
+        // (välitön stop() toteutuu selaimessa myöhässä). Toisen lähteen sisältö arvioidaan vertailupurusta.
+        const k = tracks.indexOf((worstInfo as { track: string }).track), track = tracks[k], from = Math.round(win.from);
+        const residual = (f: number) => {
+          let model = 0;
+          if (engine) model = engine.data[k][f - engine.base];
+          return data[k][f - from] - model;
+        };
+        let first = -1, last = -1;
+        for (let f = Math.max(from, played[0].F); f < Math.round(win.to); f++) if (Math.abs(residual(f)) > 1e-3) { if (first < 0) first = f; last = f; }
+        const interp = (arr: Float32Array, pos: number) => { const i = Math.floor(pos), fr = pos - i; return arr[i] + ((arr[i + 1] ?? 0) - arr[i]) * fr; };
+        const others = all.filter(rec => rec.label !== spec.label && trackOf(rec) === track && rec.stoppedAt !== undefined && rec.when * rate < Math.round(win.to))
+          .map(rec => {
+            // Vanhan lähteen aikajana: kopion alku haetaan vertailusta (allaspaikan alku = T − o).
+            let T = NaN;
+            for (let c = -4000; c <= 4000 && !Number.isFinite(T); c++) {
+              const at = Math.round(rec.offset * MP3) + c;
+              if (at >= 0 && error(rec.head, 0, track, at, 512) <= tolerance) T = at;
+            }
+            let explained = NaN;
+            if (Number.isFinite(T) && first >= 0) {
+              explained = 0;
+              for (let f = first; f <= last; f++) {
+                const other = interp(ref[track][0], T + (f - rec.when * rate) * MP3 / rate);
+                explained = Math.max(explained, Math.abs(residual(f) - other));
+              }
+            }
+            return { label: rec.label, F: rec.when * rate, stoppedAt: rec.stoppedAt! * rate, T, jaannosMiinusVanha: explained };
+          });
+        (worstInfo as Record<string, unknown>).jaannos = { alku: first, loppu: last, muut: others };
+      }
       rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo });
       if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata`);
       else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst} ${JSON.stringify(worstInfo)}`);
