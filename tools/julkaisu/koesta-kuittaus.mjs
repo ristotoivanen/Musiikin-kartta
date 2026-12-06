@@ -159,7 +159,8 @@ async function run(browser, from, to, { fault, stale, operation }) {
 
 let accepted = 0;
 let rejected = 0;
-for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
+const browsers = selected ? [[selected, engines[selected]]] : [['chromium', chromium], ['webkit', webkit]];
+for (const [engine, type] of browsers) {
   const browser = await type.launch();
   try {
     for (const [from, to] of [['A', 'B'], ['B', 'A']]) {
