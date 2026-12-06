@@ -447,7 +447,7 @@ test.describe('Riffikaiku-peli – virtuaalikitara', () => {
     expect(await stored(page)).toMatchObject({ levels: { board: [1] } });
   });
 
-  test('kaikki kotitreenit suoritettu: loppunäkymä ilman olematonta seuraavaa; 0.2-tallennus ei avaa tasoja numerolla', async ({ page }) => {
+  test('kaikki kotitreenit suoritettu: loppunäkymä ilman olematonta seuraavaa', async ({ page }) => {
     await mockAudio(page);
     await seedRiff(page, { level: 2, passed: ['g-nousu', 'g-toisto', 'g-hyppy'] }, { levels: { mic: [], board: [1, 2] } });
     await page.goto('/riffikaiku.html?tila=peli');
@@ -458,16 +458,17 @@ test.describe('Riffikaiku-peli – virtuaalikitara', () => {
     await page.getByRole('button', { name: 'Pelin valikko' }).click();
     await page.getByTestId('levels').locator('li').nth(0).getByRole('button', { name: 'Pelaa uudelleen' }).click();
     await expect(heading(page)).toHaveText('Kotitreeni 1 · Riffi 1/3');
+  });
 
-    const fresh = await page.context().newPage();
-    await mockAudio(fresh);
-    await fresh.addInitScript(k => localStorage.setItem(k, JSON.stringify({ version: 1, tutorialDone: true, input: 'board',
+  test('0.2-tallennus ei avaa tasoja numerolla', async ({ page }) => {
+    await mockAudio(page);
+    await page.addInitScript(k => localStorage.setItem(k, JSON.stringify({ version: 1, tutorialDone: true, input: 'board',
       stats: { mic: {}, board: { 'b-kaari': { done: 1, solo: 1, passed: 1, lastAt: 1 } } }, results: [],
       run: { mic: { level: 1, passed: [] }, board: { level: 3, passed: [] } }, levels: { mic: [], board: [1, 2] } })), KEY);
-    await fresh.goto('/riffikaiku.html?tila=peli');
-    await expect(fresh.getByTestId('levels').locator('li').nth(1)).toContainText('lukittu');
-    await fresh.locator('.riff-play-button').click();
-    await expect(fresh.getByTestId('level-heading')).toHaveText('Kotitreeni 1 · Riffi 1/3');
+    await page.goto('/riffikaiku.html?tila=peli');
+    await expect(page.getByTestId('levels').locator('li').nth(1)).toContainText('lukittu');
+    await page.locator('.riff-play-button').click();
+    await expect(page.getByTestId('level-heading')).toHaveText('Kotitreeni 1 · Riffi 1/3');
   });
 });
 
