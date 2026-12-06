@@ -17,14 +17,14 @@ jobs:
       OLD_B_COMMIT: 2b1288679c349e6614412e898e6b7793556cbce2
       ORPHAN_A_COMMIT: 3f897825bd6335272ce29bd05ba0f7e8070cfc9d
       ORPHAN_B_COMMIT: d047add4a7bda2f81649f8d448d3fe0b35b72a6b
-      A_COMMIT: d4b23a57721ce47fe88c51cba19406fc35d22cde
-      A_TREE: e09c55333017673e2431f7b000747967785f7367
-      B_COMMIT: 36a017c5b32457128c697e2c8d542adbb9c77144
-      B_TREE: 8b4fddb5a6e82b38d7c5915a0b9806d24df17f97
+      A_COMMIT: 14b685665be91c898693b57f8644615e4248821c
+      A_TREE: d0947e7237b194dbf4fc232ac2a250940f376b54
+      B_COMMIT: 25e19cbfaaec6e37cb2edc8b07ec74464f584d67
+      B_TREE: 4a0bbcdf22cf5f574dd7895517b13d2d9898644f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: d4b23a57721ce47fe88c51cba19406fc35d22cde
+          ref: 14b685665be91c898693b57f8644615e4248821c
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
