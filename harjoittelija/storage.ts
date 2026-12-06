@@ -111,11 +111,11 @@ export class ProgressStore {
       this.warning = 'Vanhaa harjoitustallennusta ei voitu lukea. Se säilytetään koskemattomana; tämän käynnin tulokset ovat vain muistissa.';
     }
   }
-  private save(revision?: number) {
+  private save(revision?: number, id?: string) {
     if (!this.writable) return;
     try {
       if (!this.storage) throw new Error('Ei tallennusta');
-      const raw = JSON.stringify(tagged(this.data, revision));
+      const raw = JSON.stringify(tagged(this.data, revision, id));
       this.storage.setItem(STORAGE_KEY, raw);
       this.saved = raw;
       this.warning = '';
@@ -125,9 +125,9 @@ export class ProgressStore {
     }
   }
   private edit(change: () => boolean | void) {
-    const apply = (raw: string | null, revision?: number) => {
+    const apply = (raw: string | null, revision?: number, id?: string) => {
       this.refresh(raw);
-      const saved = change() === false ? undefined : this.save(revision);
+      const saved = change() === false ? undefined : this.save(revision, id);
       this.listeners.forEach(listener => listener());
       return saved;
     };

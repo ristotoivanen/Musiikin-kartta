@@ -191,3 +191,154 @@ async function stallAndBlockStorage(page: Page, key: string, initial?: Record<st
     IDBFactory.prototype.open = () => ({} as IDBOpenDBRequest);
   }, { key, initial });
 }
+
+async function abortReceipt(page: Page, key: string) {
+  await page.evaluate(key => {
+    const set = Storage.prototype.setItem;
+    const put = IDBObjectStore.prototype.put;
+    let wrote = false;
+    let aborted = false;
+    Storage.prototype.setItem = function (name, value) {
+      set.call(this, name, value);
+      if (name === key) wrote = true;
+    };
+    IDBObjectStore.prototype.put = function (value, name) {
+      const request = put.call(this, value, name);
+      if (name === key && wrote && !aborted) {
+        aborted = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  }, key);
+}
+
+async function staleReadOnce(page: Page, key: string, value: string) {
+  await page.evaluate(({ key, value }) => {
+    const getIdb = IDBObjectStore.prototype.get;
+    const getLocal = Storage.prototype.getItem;
+    let active = false;
+    let injected = false;
+    Storage.prototype.getItem = function (name) {
+      if (active && name === key && !injected) {
+        injected = true;
+        document.documentElement.dataset.storageStaleRead = name;
+        return value;
+      }
+      return getLocal.call(this, name);
+    };
+    IDBObjectStore.prototype.get = function (name) {
+      const request = getIdb.call(this, name);
+      if (name === key) {
+        const onsuccess = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'onsuccess')!;
+        Object.defineProperty(request, 'onsuccess', {
+          set(callback: (event: Event) => void) {
+            onsuccess.set!.call(this, (event: Event) => {
+              active = true;
+              try { callback.call(this, event); } finally { active = false; }
+            });
+          },
+        });
+      }
+      return request;
+    };
+  }, { key, value });
+}
+
+test('UUSI-01.2: Riffikaiku säilyttää kuittaamattoman läpäisyn ja parhaan tuloksen', async ({ context, page }) => {
+  const other = await context.newPage();
+  const raw = JSON.stringify({ version: 1, structure: 'kotitreenit', tutorialDone: true, input: 'board' });
+  await context.addInitScript(({ key, raw }) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, raw);
+  }, { key: riffKey, raw });
+  await Promise.all([page.goto('/riffikaiku.html?tila=peli'), other.goto('/riffikaiku.html?tila=peli')]);
+  for (const tab of [page, other]) {
+    await tab.locator('.riff-play-button').click();
+    await tab.getByRole('button', { name: 'Nyt riffataan!' }).click();
+    await expect(tab.getByTestId('riff-status')).toContainText('Sinun vuorosi');
+  }
+  await abortReceipt(page, riffKey);
+  const play = async (tab: Page, frets: number[]) => {
+    for (const fret of frets) {
+      await tab.locator(`.riff-board .practice-board button[data-string="1"][data-fret="${fret}"]`).click();
+    }
+  };
+  await play(page, [0, 1, 3, 1]);
+  await expect(page.getByTestId('riff-status')).toHaveText('Riffi läpäisty!');
+  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  expect((await stored(page, riffKey)).results).toHaveLength(1);
+  await staleReadOnce(other, riffKey, raw);
+  await play(other, [5, 0, 1, 3, 1]);
+  await expect(other.locator('html')).toHaveAttribute('data-storage-stale-read', riffKey);
+  await expect.poll(async () => (await stored(other, riffKey)).results.length).toBe(2);
+  expect((await stored(other, riffKey)).stats.board['b-kaari']).toMatchObject({ done: 2, passed: 1, best: 0 });
+});
+
+test('UUSI-01.2: harjoituskuittauksen poisto säilyy epävarman kuittauksen jälkeen', async ({ context, page }) => {
+  const key = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+  const raw = JSON.stringify({ version: 1, marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: null });
+  const other = await context.newPage();
+  await context.addInitScript(({ key, raw }) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, raw);
+  }, { key, raw });
+  await Promise.all([page.goto('/riffikaiku.html?tila=harjoitus'), other.goto('/riffikaiku.html?tila=harjoitus')]);
+  await page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' }).click();
+  await other.locator('.riff-set-item').filter({ hasText: 'Kaksi samaa' }).click();
+  await page.evaluate(key => navigator.locks.request(key, () => undefined), key);
+  const predecessor = await page.evaluate(key => localStorage.getItem(key)!, key);
+  await abortReceipt(page, key);
+  await page.getByTestId('mark-practiced').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa riffiharjoitusta' })).toBeVisible();
+  expect((await stored(page, key)).marked).toEqual({});
+
+  await staleReadOnce(other, key, predecessor);
+  await other.getByTestId('mark-practiced').click();
+  await expect(other.locator('html')).toHaveAttribute('data-storage-stale-read', key);
+  await expect.poll(async () => Object.keys((await stored(other, key)).marked)).toEqual(['g-toisto']);
+  expect((await stored(other, key)).heard).toEqual({ 'b-kaari': 2 });
+});
+
+test('UUSI-01.2: vanhan harjoituskentän siivouksen epävarma kuittaus säilyttää migroidut tiedot', async ({ page, context }) => {
+  const key = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+  const practice = { marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: null };
+  const raw = JSON.stringify({ version: 1, structure: 'kotitreenit', tutorialDone: true, input: 'board', practice });
+  await page.goto('/book/index.html');
+  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), { key: riffKey, raw });
+  // Asenna kuittausvika sivun alussa, sillä migraatio käynnistyy jo ladattaessa.
+  await page.addInitScript(key => {
+    const set = Storage.prototype.setItem;
+    const put = IDBObjectStore.prototype.put;
+    let removed = false;
+    Storage.prototype.setItem = function (name, value) {
+      set.call(this, name, value);
+      if (name === key && !Object.hasOwn(JSON.parse(value), 'practice')) removed = true;
+    };
+    IDBObjectStore.prototype.put = function (value, name) {
+      const request = put.call(this, value, name);
+      if (name === key && removed) {
+        removed = false;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  }, riffKey);
+  await page.goto('/riffikaiku.html?tila=harjoitus');
+  await expect(page.getByRole('status').filter({ hasText: 'Selain ei voinut tallentaa pelin edistymistä' })).toBeVisible();
+  expect((await stored(page, riffKey)).practice).toBeUndefined();
+  expect(await stored(page, key)).toMatchObject(practice);
+
+  const other = await context.newPage();
+  await other.goto('/riffikaiku.html?tila=peli');
+  await other.locator('.riff-play-button').click();
+  await other.getByRole('button', { name: 'Nyt riffataan!' }).click();
+  await expect(other.getByTestId('riff-status')).toContainText('Sinun vuorosi');
+  await staleReadOnce(other, riffKey, raw);
+  for (const fret of [0, 1, 3, 1]) {
+    await other.locator(`.riff-board .practice-board button[data-string="1"][data-fret="${fret}"]`).click();
+  }
+  await expect(other.locator('html')).toHaveAttribute('data-storage-stale-read', riffKey);
+  await expect(other.getByTestId('riff-status')).toHaveText('Riffi läpäisty!');
+  await expect.poll(async () => (await stored(other, riffKey)).results.length).toBe(1);
+  expect((await stored(other, riffKey)).practice).toBeUndefined();
+  expect(await stored(other, key)).toMatchObject(practice);
+});
