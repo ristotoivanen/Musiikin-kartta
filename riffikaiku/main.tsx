@@ -5,6 +5,7 @@ import { BrowserAudio } from './audioAdapter';
 import { RiffGame } from './game';
 import { Riffikaiku } from './Riffikaiku';
 import { RiffStore } from './store';
+import { StorageEvidence } from '../shared/StorageEvidence';
 import '../harjoittelija/style.css';
 import './style.css';
 
@@ -26,6 +27,7 @@ function App() {
   }, [store]);
   const warning = useSyncExternalStore(store.subscribe, store.getWarning);
   const unconfirmed = useSyncExternalStore(store.subscribe, store.getUnconfirmedCount);
+  const evidence = useSyncExternalStore(store.subscribe, store.getEvidence);
   function downloadUnconfirmed() {
     const blob = new Blob([JSON.stringify({ type: 'riffikaiku-vahvistamattomat', game: store.unconfirmed }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -37,6 +39,8 @@ function App() {
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
     {unconfirmed > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
+    <StorageEvidence notice={evidence} label="Riffikaiku" file="riffikaiku-eriavat-kopiot.json"
+      actions={{ exportEvidence: () => store.evidenceExport(), forget: () => store.forgetEvidence(), replace: () => store.replaceUnknown() }} />
     <Game store={store} />
   </>;
 }

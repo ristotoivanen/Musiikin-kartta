@@ -16,11 +16,13 @@
  * siirtyvät Kotitreeni 1:een vain, jos täsmälleen sama riffi kuuluu siihen. Vanhat tulokset merkitään
  * legacy-tunnisteella, koska niiden level-numero viittaa vanhaan rakenteeseen.
  */
-import { recoverStored, tagged, writeStored } from '../shared/storage-writes';
+import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type StoreNotice,
+  type StoreResult } from '../shared/storage-writes';
 import type { AnswerInput } from './sequence';
 import { LEVELS, TUTORIAL, levelOf, type Riff } from './riffs';
 
 export const RIFF_STORAGE_KEY = 'musiikin-kartta:riffikaiku:v1';
+const VERSIONS = [1] as const;
 const INPUTS = ['mic', 'board'] as const;
 
 export type RiffResult = {
@@ -133,6 +135,10 @@ export class RiffStore {
   get unconfirmed() { return [...this.unsavedGame]; }
   getUnconfirmedCount = () => this.unsavedGame.size;
   private memoryOnly = false;
+  /** UUSI-01.4: talletetut eriävät kopiot, epäselvä vanha aie ja tuntematon versio. */
+  private evidence: StoreNotice = { mirror: 'ajantasainen', kept: [] };
+  private stored: string | null = null;
+  getEvidence = () => this.evidence;
 
   constructor(private storage?: Pick<Storage, 'getItem' | 'setItem'>, private locks?: LockManager) {
     this.data = freshRiffData();
@@ -146,13 +152,65 @@ export class RiffStore {
   async recover() {
     if (!this.storage || !this.ordered) return;
     try {
-      const current = await recoverStored(RIFF_STORAGE_KEY, this.storage, this.locks);
+      const current = await recoverStored(RIFF_STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS });
+      this.remember(current);
       const snapshot = this.read(current.raw);
       if (!snapshot.fields) { this.warnGame(); return; }
       if (!this.pendingWrites) this.data = snapshot.data;
-      this.warning = current.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+      this.warning = this.mirrorWarning(current);
     } catch { this.warnGame(); }
     finally { this.listeners.forEach(listener => listener()); }
+  }
+
+  private remember(result: StoreResult) {
+    const { mirror, kept, ambiguous, unknown } = result;
+    // Julkaisun epäonnistuessa talletettuja kopioita ei luettu. Aiempi tieto niistä jää näkyviin.
+    this.evidence = result.unread ? { ...this.evidence, mirror } : { mirror, kept, ambiguous, unknown };
+    this.stored = result.raw;
+  }
+
+  private mirrorWarning(result: StoreResult) {
+    return result.mirror === 'ajantasainen' || result.mirror === 'tuntematon' ? ''
+      : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+  }
+
+  /** Eriävät kopiot, epäselvä aie ja korvaamaton tuntematon tallenne vientitiedostoksi. */
+  async evidenceExport() {
+    const { copies, ambiguous } = await readKept(RIFF_STORAGE_KEY, this.locks);
+    return { type: 'eriavat-selaintallenteet', key: RIFF_STORAGE_KEY, exportedAt: Date.now(),
+      copies: copies.map(({ reason, at, revision, digest, raw }) => ({ reason, at, revision, digest, raw })),
+      ambiguous: ambiguous ?? null, current: this.evidence.unknown?.where === 'tallenne' ? this.stored : null };
+  }
+
+  private async evidenceAction(action: (storage: Pick<Storage, 'getItem' | 'setItem'>) => Promise<StoreResult>) {
+    const storage = this.storage;
+    if (!storage || !this.ordered) return;
+    await (this.gameQueue = this.gameQueue.then(async () => {
+      try {
+        const result = await action(storage);
+        this.remember(result);
+        if (!this.pendingWrites) this.data = this.read(result.raw).data;
+        this.memoryOnly = false;
+        this.warning = this.mirrorWarning(result);
+      } catch { this.warnGame(); }
+      finally { this.listeners.forEach(listener => listener()); }
+    }));
+  }
+
+  forgetEvidence() {
+    return this.evidenceAction(storage => forgetKept(RIFF_STORAGE_KEY, storage, this.locks, { versions: VERSIONS }));
+  }
+
+  /** Erikseen vahvistettu korvaus. Tuntematon alkuperäinen jää talteen eriävien kopioiden joukkoon. */
+  replaceUnknown() {
+    const unknown = this.evidence.unknown;
+    if (!unknown) return Promise.resolve();
+    if (unknown.where === 'peili') {
+      return this.evidenceAction(storage => replaceMirror(RIFF_STORAGE_KEY, storage, unknown.digest, this.locks, { versions: VERSIONS }));
+    }
+    return this.evidenceAction(storage => writeStored(RIFF_STORAGE_KEY, storage,
+      (_raw, revision, id) => JSON.stringify(tagged(freshRiffData(), revision, id)), this.locks,
+      { versions: VERSIONS, replace: unknown.digest }));
   }
 
   private current(): string | null {
@@ -200,9 +258,10 @@ export class RiffStore {
           if (updated === undefined) return;
           actual = updated;
           return this.gameRaw(current.fields, current.data, revision, id);
-        }, this.locks);
+        }, this.locks, { versions: VERSIONS });
         this.memoryOnly = false;
-        this.warning = saved.mirrored ? '' : 'Pelin edistyminen on selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
+        this.remember(saved);
+        this.warning = this.mirrorWarning(saved);
         if (this.pendingWrites === 1) this.data = this.read(saved.raw).data;
         if (actual !== undefined) completed?.(actual, true);
       } catch {
