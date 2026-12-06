@@ -16,7 +16,9 @@ const wrongId = options.includes('--tunniste');
 const key = 'musiikin-kartta:harjoittelu';
 const path = '/kitaraharjoittelija.html?vanha=1&kielet=6&alku=0&loppu=0';
 const types = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
-const url = 'https://audit.test' + path;
+const origin = 'https://audit.test';
+const url = origin + path;
+const observerPath = '/selaintallennuksen-tarkistus';
 const start = page => page.getByRole('button', { name: 'Aloita harjoitus', exact: true }).click();
 const answer = page => page.locator('.practice-board button[data-string="5"][data-fret="0"]').click();
 const read = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
@@ -77,14 +79,19 @@ async function staleRead(page, previous) {
 }
 
 async function run(browser, from, to, { fault, stale, operation }) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ serviceWorkers: 'block' });
   let release = from;
   const open = async (page, version) => {
     release = version;
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
   };
-  await context.route('https://audit.test/**', async route => {
-    const { pathname } = new URL(route.request().url());
+  await context.route('**/*', async route => {
+    const requested = new URL(route.request().url());
+    if (requested.origin !== origin || route.request().method() !== 'GET') return route.abort('blockedbyclient');
+    const { pathname } = requested;
+    if (pathname === observerPath) {
+      return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>Tallennuksen tarkistus</title>' });
+    }
     try {
       const body = await readFile(resolve(releases[release], '.' + pathname));
       await route.fulfill({ contentType: types[extname(pathname)] ?? 'application/octet-stream', body });
@@ -136,7 +143,8 @@ async function run(browser, from, to, { fault, stale, operation }) {
     await settled(second);
     if (stale) assert.equal(await second.evaluate(() => window.auditStaleReads), 1);
     const next = await context.newPage();
-    await open(next, to);
+    // Uusi välilehti tarkistaa tallenteen käynnistämättä sovelluksen omaa kopion korjausta.
+    await next.goto(origin + observerPath, { waitUntil: 'domcontentloaded' });
     const after = await read(next);
     const check = () => {
       assert.ok(after.writeRevision > before.writeRevision, 'Revisio ei edennyt');
@@ -161,9 +169,9 @@ let accepted = 0;
 let rejected = 0;
 const browsers = selected ? [[selected, engines[selected]]] : [['chromium', chromium], ['webkit', webkit]];
 for (const [engine, type] of browsers) {
-  const browser = await type.launch();
-  try {
-    for (const [from, to] of [['A', 'B'], ['B', 'A']]) {
+  for (const [from, to] of [['A', 'B'], ['B', 'A']]) {
+    const browser = await type.launch();
+    try {
       for (const operation of (wrongId ? ['tulos'] : ['tulos', 'nollaus', ...(negative ? [] : ['palautus'])])) {
         for (const [fault, stale] of (wrongId ? [[true, true]] : [[false, true], [true, false], [true, true]])) {
           const label = { engine, direction: from + ' → ' + to, operation, fault, stale };
@@ -180,8 +188,8 @@ for (const [engine, type] of browsers) {
           console.log(JSON.stringify({ ...label, outcome: negative && fault && stale ? 'hylätty' : 'läpi', rows, revisions }));
         }
       }
-    }
-  } finally { await browser.close(); }
+    } finally { await browser.close(); }
+  }
 }
 const n = browsers.length;
 assert.deepEqual([accepted, rejected], wrongId ? [2 * n, 0] : negative ? [8 * n, 4 * n] : [18 * n, 0]);
