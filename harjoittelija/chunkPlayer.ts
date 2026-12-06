@@ -132,7 +132,9 @@ interface Slot {
 interface Scheduled { slot: Slot; frame: number; timelineStart: number; length: number; sources: AudioBufferSourceNode[]; done: boolean }
 interface Session { id: number; items: Scheduled[]; nextFrame: number | null; nextTimeline: number; ending: boolean;
   /** Seuraavan palan tavut eivät ole vielä saapuneet (virtalataus): istuntoa pumpataan uudelleen, kun ne ovat. */
-  byteWait?: AbortController }
+  byteWait?: AbortController;
+  /** #225 / L5.3: seuraava ajastus tehdään tavujen odotuksen jälkeen (alivuodon syy ilmoitusta varten). */
+  afterByteWait?: boolean }
 interface Pending { gen: number; start: number; length: number; promise: Promise<Slot | null> }
 
 export class ChunkSongPlayer {
@@ -147,6 +149,11 @@ export class ChunkSongPlayer {
   onError?: (message: string) => void;
   /** Virtalataus: toisto odottaa, että seuraavan palan tavut saapuvat (true) tai jatkuu (false). */
   onWaitingChange?: (waiting: boolean) => void;
+  /**
+   * #225 / L5.3: alivuoto (pala ajastettiin tuoreena aloituksena, saumaan tuli aukko). myohassa = kuinka paljon pala oli
+   * myöhässä päätöshetkellä (ms, negatiivinen = ennakko jäi alle rajan); verkko = sauma odotti tavuja juuri ennen.
+   */
+  onUnderrun?: (info: { myohassa: number; verkko: boolean; kilpailu: boolean }) => void;
   waiting = false;
   /** #225 / L5.3: kontekstin kellon mitattu laji (null: ei vielä mitattu, käsitellään kuten tilannekuvaa). */
   clockKind: ClockKind | null = null;
@@ -694,6 +701,7 @@ export class ChunkSongPlayer {
     missing(wait.signal).then(() => {
       if (this.session !== session) return;
       session.byteWait = undefined;
+      session.afterByteWait = true;
       this.setWaiting(false);
       void this.pump();
     }, error => { if (this.session === session) this.fail(error); });
@@ -943,10 +951,12 @@ export class ChunkSongPlayer {
     const earliest = (at: number) => Math.ceil((at + lag + Math.max(START_LEAD_SECONDS + step, limit / rate)) * rate);
     let frame = session.nextFrame ?? earliest(clock);
     let fresh = session.nextFrame === null;
+    const network = session.afterByteWait === true;
+    session.afterByteWait = false;
     if (session.nextFrame !== null && session.nextFrame < Math.ceil(clock * rate) + limit) {
       // Purku tai lataus ei ehtinyt ajoissa: jatketaan tuoreena aloituksena. Aikajana pysyy oikeana (kohta pysähtyy
       // aukon ajaksi). #225 / L5.3: raja on kellon lajin mukainen (lateLimit).
-      this.underrun(session.nextFrame, clock, limit, lag + step, {});
+      this.underrun(session.nextFrame, clock, limit, lag + step, { verkko: network });
       frame = earliest(clock);
       fresh = true;
     }
@@ -965,7 +975,7 @@ export class ChunkSongPlayer {
       const after = this.context.currentTime;
       const sounded = stopped > 0 ? Math.max(0, Math.ceil(after * rate) + RENDER_QUANTUM - frame) : 0;
       skip = Math.min(length - this.grid, Math.ceil(sounded * this.rate / rate / this.grid) * this.grid);
-      this.underrun(frame, after, limit, lag + step, { kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
+      this.underrun(frame, after, limit, lag + step, { verkko: network, kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
       frame = earliest(this.context.currentTime);
       sources = this.createSources(slot);
       this.startSources(sources, frame, Math.round((length - skip) * rate / this.rate), offsetInSlot + skip, 0);
@@ -983,10 +993,13 @@ export class ChunkSongPlayer {
     session.nextTimeline = start + length;
   }
 
-  private underrun(frame: number, clock: number, limit: number, lag: number, details: Record<string, unknown>) {
+  /** Kirjaa alivuodon diagnostiikkaan (kaikki alivuodot) ja ilmoittaa käyttöliittymälle (onUnderrun). */
+  private underrun(frame: number, clock: number, limit: number, lag: number, details: Record<string, unknown> & { verkko: boolean }) {
     const rate = this.context.sampleRate;
-    this.record('alivuoto', { myohassa: Math.round((clock * rate - frame) / rate * 1000), kellonViive: Math.round(lag * 1000),
+    const myohassa = Math.round((clock * rate - frame) / rate * 1000);
+    this.record('alivuoto', { myohassa, kellonViive: Math.round(lag * 1000),
       ennakko: frame - Math.ceil(clock * rate), kello: this.clockKind ?? 'tuntematon', ...details, raja: limit });
+    this.onUnderrun?.({ myohassa, verkko: details.verkko, kilpailu: details.kilpailu === true });
   }
 
   private createSources(slot: Slot): AudioBufferSourceNode[] {

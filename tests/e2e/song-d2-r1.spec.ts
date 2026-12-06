@@ -96,6 +96,9 @@ async function checkR1(page: Page, testInfo: TestInfo, spec: SessionSpec, positi
   // Käyttäjä: ei virheilmoitusta, verkko-odotuksen ilmoitus on poistunut, soitto jatkuu (tarkistetaan ennen pysäytystä).
   if (options.notice) await expect(waitStatus(page)).toBeHidden();
   await expect(page.getByRole('alert')).toHaveCount(0);
+  // Omistajan päätös: yksittäisestä lyhyestä alivuodosta ei näytetä ilmoitusta (vain diagnostiikka).
+  if (underruns.length < 3 && underruns.every(event => (event.myohassa as number) < 250))
+    await expect(page.locator('.song-interruption'), 'lyhyestä yksittäisestä alivuodosta ei ilmoitusta').toHaveCount(0);
   return { result, events, underruns, luokka };
 }
 
@@ -179,6 +182,35 @@ for (const rate of RATES) {
       const race = underruns.find(event => event.kilpailu);
       expect(race, 'raitakohtainen tarkistus aloitti palan tuoreena').toBeTruthy();
       expect(race!.raita, 'vain osa raidoista ehdittiin käynnistää').toBeGreaterThanOrEqual(1);
+    });
+
+    // Merkittävä katkos (omistajan päätös): purku valmistuu vasta ~1,5 s sauman jälkeen. Hillitty, syytä vastaava
+    // tilailmoitus näkyy, soitto jatkuu ja ääni jatkuu oikeasta kohdasta.
+    test(`r1-ilmoitus ${name}: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta`, async ({ page }, testInfo) => {
+      test.setTimeout(45000);
+      await open(page, rate);
+      await warmUp(page, rate);
+      await slider(page).fill('5');
+      await setLabel(page, 'r1i');
+      await setProbe(page, { decodeDelayMs: 6500 });
+      await playButton(page).click();
+      const kind = await checkClockKind(page);
+      const sampled = await page.evaluate(samplePositions, { until: 12, intervalMs: 50, timeoutMs: 15000 });
+      expect(sampled.reached, 'soitto jatkui katkoksen jälkeen').toBe(true);
+      const notice = page.locator('.song-interruption');
+      await expect(notice).toHaveAttribute('role', 'status');
+      await expect(notice).toHaveText('Toisto katkesi hetkeksi, koska laite ei ehtinyt valmistella ääntä ajoissa.');
+      await expect(playButton(page)).toHaveText(/Tauko/);
+      await playButton(page).click();
+      const result = await page.evaluate(analyzeSeams, { urls: URLS, sessions: [{ label: 'r1i', start: 5, seams: [10], allowWaitGap: true }],
+        positions: [{ label: 'r1i', samples: sampled.samples }], tolerance: TOLERANCE, renderTolerance: RENDER_TOLERANCE, safeLead: RENDER_QUANTUM }) as unknown as Analysis;
+      await testInfo.attach('l5-mittaus.json', { contentType: 'application/json', body: JSON.stringify({ ...result, kello: kind }, null, 1) });
+      expect(result.failures, 'katkoksen jälkeen: sisältö, raidat, renderöity ääni ja toistokohta').toEqual([]);
+      const events = await playerEvents(page);
+      const [underrun] = events.filter(event => event.kind === 'alivuoto');
+      expect(underrun, 'alivuoto kirjattiin diagnostiikkaan').toMatchObject({ verkko: false });
+      expect(underrun.myohassa as number).toBeGreaterThanOrEqual(250);
+      await expect(page.getByRole('alert')).toHaveCount(0);
     });
 
     // Purku juuri ennen saumaa ilman verkko-odotusta: soitto 8,5 s:sta, seuraavan palan purku pidätetään.
