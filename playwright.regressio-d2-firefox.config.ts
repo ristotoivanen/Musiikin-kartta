@@ -6,7 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
 // isMobile-emulointia, ja kokoemulointi ajetaan QA-matriisissa (docs/qa/225-l52-saumakorjaus/README.md).
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: ['song-d2-saumat.spec.ts', 'song-d2-saumakorjaus.spec.ts'],
+  // #225 L5.3: R1:n regressiosuoja (song-d2-r1.spec.ts) samaan porttiin.
+  testMatch: ['song-d2-saumat.spec.ts', 'song-d2-saumakorjaus.spec.ts', 'song-d2-r1.spec.ts'],
   workers: 1,
   retries: 0,
   timeout: 30000,
