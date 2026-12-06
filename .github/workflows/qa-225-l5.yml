@@ -1,0 +1,89 @@
+name: QA 225 L5 D2-saumat (tutkimus, ei yhdistetä)
+# Rajattu koe #225 L5:n saumatestille: Firefox PulseAudiolla, Linux-Chromium (= beta-regression selain),
+# macOS-WebKit kolmella toistolla ja Linux-WebKit tiedoksi. Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  push:
+    branches: [qa/225-l5-linux]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l5-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  firefox:
+    name: Firefox + PulseAudio (3 toistoa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -2 --format='%H %T %s'
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Saumatesti Firefoxissa
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l5/firefox.json npx playwright test -c qa225l5/playwright.firefox.config.ts --workers=1 --repeat-each=3 --reporter=list,json --output=tulokset-firefox
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l5-firefox, path: "qa225l5/firefox.json\ntulokset-firefox/", retention-days: 14 }
+  chromium:
+    name: Linux-Chromium desktop ja phone (3 toistoa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps chromium
+      - name: Saumatesti (beta-regression asetukset, 2 workeria)
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=chromium.json npx playwright test tests/e2e/song-d2-saumat.spec.ts --project=desktop --project=phone --workers=2 --repeat-each=3 --reporter=list,json --output=tulokset-chromium
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l5-chromium, path: "chromium.json\ntulokset-chromium/", retention-days: 14 }
+  macos-webkit:
+    name: macOS-WebKit desktop ja phone (3 toistoa)
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: Saumatesti (D2-macOS-asetukset, 1 worker)
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=webkit.json npx playwright test -c playwright.regressio-d2-macos.config.ts tests/e2e/song-d2-saumat.spec.ts --repeat-each=3 --reporter=list,json --output=tulokset-webkit
+        env: { DEBUG: 'pw:webserver' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l5-macos-webkit, path: "webkit.json\ntulokset-webkit/", retention-days: 14 }
+  linux-webkit:
+    name: Linux-WebKit (tiedoksi, tunnettu MP3-rajoite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+      - run: npx playwright install --with-deps webkit
+      - name: Saumatesti Linux-WebKitissä
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l5/webkit-linux.json npx playwright test -c qa225l5/playwright.webkit-linux.config.ts --reporter=list,json --output=tulokset-webkit-linux || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: l5-linux-webkit, path: "qa225l5/webkit-linux.json\ntulokset-webkit-linux/", retention-days: 14 }
