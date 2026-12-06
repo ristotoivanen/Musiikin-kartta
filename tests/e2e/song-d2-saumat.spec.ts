@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
 import { analyzeSeams, attachSeamRecorder, installSeamProbe, samplePositions, type SeamProbeOptions, type SessionSpec } from './fixtures/d2-saumat';
+import { withLoad } from './fixtures/d2-saumat-sivu';
 
 /**
  * #225 / L5: D2-kappalesoittimen äänipalojen saumojen regressiosuoja (auditointi issuecomment-7442869481).
@@ -62,7 +63,8 @@ async function reach(page: Page, at: number, timeout = 10000) {
 }
 
 async function open(page: Page, rate: number, options: SeamProbeOptions = {}) {
-  await page.addInitScript(installSeamProbe, options);
+  // L5.2: hallittu kuormitus ympäristömuuttujasta L5_KUORMA (fixtures/d2-saumat-sivu.ts); oletuksena ei kuormaa.
+  await page.addInitScript(installSeamProbe, await withLoad(page, options));
   await page.goto(SONG + (rate === 44100 ? '&naytetaajuus=44100' : ''));
 }
 
@@ -138,22 +140,38 @@ for (const rate of RATES) {
     test(`d ${name}: tauko juuri ennen saumaa (9,98 s) ja jatko 2 s:n kuluttua`, async ({ page }, testInfo) => {
       await open(page, rate);
       await warmUp(page, rate);
-      await slider(page).fill('9.5');
-      await setLabel(page, 'd-alku');
-      await playButton(page).click();
-      await reach(page, 9.9);
       // Tauko painetaan sivulla heti, kun soittimen kohta ohittaa 9,98 s (äänikellon mukaan, ei Playwrightin viiveellä).
-      const paused = await page.evaluate(async target => {
-        const { context, player } = (window as unknown as TestWindow).__kappaleD1;
-        const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
-        const started = performance.now();
-        while (player.position(context.currentTime) < target && performance.now() - started < 3000) await yieldTask();
-        (document.querySelector('.song-play') as HTMLButtonElement).click();
-        return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
-      }, 9.98);
+      // L5.2: jos pääsäikeen viive vie tauon sauman yli (macOS-CI:ssä mitattu 10,06 s), esiehto asetetaan uudelleen
+      // kohdasta 9,5 s enintään kolme kertaa omalla merkinnällään. Väitteet eivät muutu; ohitukset kirjataan liitteeseen.
+      type Paused = { at: number; time: number; playing: boolean; sources: number };
+      // Jatko pyöristää kohdan ruudukkoon: tauon on oltava vähintään ruudukon verran ennen saumaa, muuten jatko alkaa
+      // tasan 10 s:sta eikä saumaa synny (44,1 kHz: 9,99833 s → 10,0 s; mitattu Firefox-CI:ssä L5.2).
+      const upper = 10 - grid / 48000;
+      let paused: Paused = { at: NaN, time: NaN, playing: true, sources: 0 };
+      let startLabel = 'd-alku';
+      const misses: number[] = [];
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        startLabel = attempt === 1 ? 'd-alku' : `d-alku-${attempt}`;
+        await slider(page).fill('9.5');
+        await setLabel(page, startLabel);
+        await playButton(page).click();
+        await reach(page, 9.9);
+        paused = await page.evaluate(async target => {
+          const { context, player } = (window as unknown as TestWindow).__kappaleD1;
+          const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
+          const started = performance.now();
+          while (player.position(context.currentTime) < target && performance.now() - started < 3000) await yieldTask();
+          (document.querySelector('.song-play') as HTMLButtonElement).click();
+          return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
+        }, 9.98);
+        await expect(playButton(page)).toHaveText(/Soita kappale/);
+        if (paused.at >= 9.97 && paused.at < upper) break;
+        misses.push(paused.at);
+      }
+      if (misses.length) await testInfo.attach('d-esiehdon-ohitukset.json', { contentType: 'application/json', body: JSON.stringify({ misses }) });
       expect(paused.playing, 'tauko pysäytti soiton').toBe(false);
       expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeGreaterThanOrEqual(9.97);
-      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeLessThan(10);
+      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s (ruudukko huomioiden)').toBeLessThan(upper);
       await expect(playButton(page)).toHaveText(/Soita kappale/);
       // Tauon aikana kohta ei muutu eikä uusia lähteitä käynnistetä.
       await page.waitForTimeout(2000);
@@ -182,7 +200,7 @@ for (const rate of RATES) {
       expect(silence.to - silence.from, 'tauon mitattu kesto kehyksinä').toBeGreaterThan(1.5 * rate);
       expect(silence.max, 'tauon aikana ei kuulu ääntä').toBe(0);
       const result = await analyze(page, testInfo, [
-        { label: 'd-alku', start: 9.5, seams: [] },
+        { label: startLabel, start: 9.5, seams: [] },
         { label: 'd-jatko', start: paused.at, startTolerance: grid, seams: [10] },
       ], [{ label: 'd-jatko', samples: resumed.samples }]);
       expect(result.failures).toEqual([]);
@@ -276,9 +294,9 @@ for (const rate of RATES) {
       await open(page, rate);
       await warmUp(page, rate);
       await slider(page).fill('9');
-      await setLabel(page, 'f');
-      await playButton(page).click();
-      const sampling = sample(page, 10.9);
+      // L5.2: painallus ja ensimmäinen näyte samassa sivukutsussa (kuten d-jatko). macOS-CI:ssä erillinen näytteistys
+      // alkoi kerran vasta sauman jälkeen, jolloin ylitystä ei voitu todeta (kohta ja nopeus olivat oikein).
+      const sampling = page.evaluate(samplePositions, { until: 10.9, intervalMs: 50, timeoutMs: 8000, label: 'f', click: '.song-play' });
       const guitar = page.getByRole('checkbox', { name: 'Kitara kuuluu' }), vocals = page.getByRole('checkbox', { name: 'Laulu kuuluu' });
       await reach(page, 9.4);
       await guitar.uncheck();

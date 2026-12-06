@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgressiveTrack } from '../harjoittelija/progressiveLoad';
 import { START_LEAD_SECONDS } from '../harjoittelija/bufferPlayer';
-import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
+import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, PREPARE_SECONDS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
 import { parseMp3, planSegment, SAMPLES_PER_FRAME } from '../harjoittelija/mp3Layout';
 
 const RATE = 48000, FRAME_BYTES = 576, SEG = SEGMENT_SECONDS * RATE;
@@ -99,7 +99,8 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
 }
 
 type SetupOptions = { fetch?: (url: string, init?: RequestInit) => Promise<Response>; decoderDelay?: number; silent?: boolean;
-  silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number } };
+  silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number };
+  freshClock?: boolean; yieldTask?: () => Promise<void> };
 function setup(frames = 8842, extra: SetupOptions = {}) {
   const fake = fakeContext(frames, { extra: extra.decoderDelay ?? 0, silent: extra.silent, silentFrames: extra.silentFrames, noise: extra.noise, rate: extra.rate });
   const mp3 = synthMp3(frames);
@@ -108,7 +109,11 @@ function setup(frames = 8842, extra: SetupOptions = {}) {
     fetch: extra.fetch ?? (async (url: string) => new Response((extra.files?.[url] ?? mp3).slice())),
     decoderFor: () => fake.context,
     progressive: extra.progressive,
-    ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : {}),
+    // Seinäkello pysyy paikallaan, ellei testi aja omaa kelloaan: kontekstin kello ei etene itsestään, joten todellinen
+    // seinäkello tekisi purun odotuksesta näennäisen kellon viiveen (clockLag).
+    ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : { now: () => 0 }),
+    // Väärennetty kontekstin kello ei etene itsestään: tuoreen kellon odotus testataan erikseen (freshClock).
+    freshClock: extra.freshClock ?? false, yieldTask: extra.yieldTask,
     setInterval: callback => { tick = callback; return 1; }, clearInterval: () => { tick = null; },
   });
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
@@ -816,6 +821,163 @@ describe('Ensilataus (kokeilu): virtalataus D2:n syötteenä', () => {
       return fake.sources.map(s => [s.started, s.buffer!.data[0][1000], s.buffer!.data[1][1000]]);
     };
     expect(await run(true)).toEqual(await run(false));
+  });
+});
+
+describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () => {
+  type Internals = { slots: { users: number; filling: boolean; ready: boolean; start: number }[] };
+  const slots = (player: ChunkSongPlayer) => (player as unknown as Internals).slots;
+  const settle = async (fake: { decodes: { resolve: () => void }[] }, flush: () => Promise<void>) => {
+    for (let i = 0; i < 20 && fake.decodes.length; i++) { fake.decodes.splice(0).forEach(d => d.resolve()); await flush(); }
+  };
+  const frames = (list: FakeSource[]) => list.map(s => Math.round(s.started![0] * RATE));
+  const kinds = (player: ChunkSongPlayer) => player.events.map(e => e.kind);
+
+  it('kelaus 0,05 s ennen palan loppua: seuraava pala puretaan ennen aloitusta, ja molemmat ajastetaan saumattomasti', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes, context } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    expect(decodes).toHaveLength(0);
+    player.seek(9.95); await flush();
+    // Altaan pala 0–10 s kattaa kohdan, mutta osuus soisi vain 50 ms: mitään ei ajasteta ennen seuraavan palan purkua.
+    expect(decodes).toHaveLength(3);
+    expect(sources).toHaveLength(3);
+    context.currentTime = 10.2;
+    await settle(fake, flush);
+    const [first, next] = [sources.slice(3, 6), sources.slice(6, 9)];
+    expect(sources).toHaveLength(9);
+    const start = Math.ceil((10.2 + START_LEAD_SECONDS) * RATE);
+    expect(frames(first)).toEqual([start, start, start]);
+    expect(first.every(s => Math.abs(s.started![1] - 9.95) < 1e-9 && s.stopAt === (start + 2400) / RATE)).toBe(true);
+    expect(frames(next)).toEqual([start + 2400, start + 2400, start + 2400]);
+    expect(next.every(s => s.started![1] === 0)).toBe(true);
+    expect(next[0].buffer!.data[0][0]).toBe(SEG + delay);
+    expect(first[0].buffer!.data[0][Math.round(9.95 * RATE)]).toBe(Math.round(9.95 * RATE) + delay);
+    expect(kinds(player)).toContain('esivalmistelu');
+    expect(kinds(player)).not.toContain('alivuoto');
+    expect(player.position()).toBeCloseTo(9.95, 9);
+  });
+
+  it('seuraava pala jo valmiina tai osuus vähintään PREPARE_SECONDS: aloitus heti ilman purkua', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(10 - PREPARE_SECONDS); await flush();
+    // Osuus soi täsmälleen PREPARE_SECONDS: aloitus heti, seuraava pala puretaan rinnakkain kuten ennen.
+    expect(sources).toHaveLength(3);
+    expect(decodes).toHaveLength(3);
+    await settle(fake, flush);
+    expect(sources).toHaveLength(6);
+    player.seek(9.97); await flush();
+    expect(decodes).toHaveLength(0);
+    expect(sources).toHaveLength(12);
+    expect(kinds(player)).not.toContain('esivalmistelu');
+  });
+
+  it('kappaleen lopussa loopin alku puretaan ennen aloitusta, ja loopin sauma jatkuu samasta kehyksestä', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes, layout } = fake;
+    await player.load(urls);
+    manual();
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); await settle(fake, flush); }
+    expect(slots(player).some(s => s.ready && s.start === 0)).toBe(false);
+    const d = player.duration, before = sources.length;
+    player.setLoop(true);
+    player.play(d - 0.05); await flush();
+    expect(decodes).toHaveLength(3);
+    await settle(fake, flush);
+    const wrap = sources.slice(before);
+    const from = Math.round((d - 0.05) * RATE), end = frames(wrap.slice(0, 3))[0] + layout.length - from;
+    expect(frames(wrap.slice(3, 6))).toEqual([end, end, end]);
+    expect(wrap.slice(3, 6).every(s => s.started![1] === 0 && s.buffer!.data[0][0] === delay)).toBe(true);
+    expect(kinds(player)).toContain('esivalmistelu');
+    expect(kinds(player)).not.toContain('alivuoto');
+    expect(slots(player).length).toBeLessThanOrEqual(POOL_SLOTS);
+  });
+
+  it('kappaleen lopussa ilman looppia ei odoteta loopin alkua: lopun osuus soi heti purkunsa jälkeen', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); await settle(fake, flush); }
+    const d = player.duration, before = sources.length;
+    player.play(d - 0.05); await flush();
+    expect(decodes).toHaveLength(3);
+    decodes.splice(0).forEach(r => r.resolve()); await flush();
+    expect(sources.length).toBe(before + 3);
+    expect(kinds(player)).not.toContain('esivalmistelu');
+  });
+
+  it('kontekstin kello jäi purun aikana jälkeen (Firefox): tuore aloitus siirtyy viiveen verran, muuten ei', async () => {
+    for (const advances of [false, true]) {
+      const clock = { t: 0 };
+      const fake = setup(8842, { clock }), { player, sources, flush, manual, decodes, context } = fake;
+      await player.load(urls);
+      manual();
+      player.play(0); await flush();
+      player.seek(9.95); await flush();
+      expect(decodes).toHaveLength(3);
+      // Purku kesti 60 ms seinäkellolla. Firefoxissa pääsäikeen kello voi jäädä paikalleen; muissa se etenee.
+      clock.t += 60;
+      if (advances) context.currentTime += 0.06;
+      await settle(fake, flush);
+      const first = sources.slice(3, 6), lag = advances ? 0 : 0.06;
+      const start = Math.ceil((context.currentTime + START_LEAD_SECONDS + lag) * RATE);
+      expect(frames(first)).toEqual([start, start, start]);
+      expect(frames(sources.slice(6, 9))).toEqual([start + 2400, start + 2400, start + 2400]);
+      expect(player.events.filter(e => e.kind === 'soitto').at(-1)!.kellonViive).toBe(advances ? 0 : 60);
+    }
+  });
+
+  it('tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta päivitysvälin verran pidemmälle (Firefoxin kierros)', async () => {
+    let yields = 0;
+    const holder: { context?: { currentTime: number } } = {};
+    // Ensimmäinen tehtävänvaihto: kello ei vielä päivity. Toinen: kello hyppää kokonaisen kierroksen (2688 kehystä).
+    const yieldTask = async () => { yields++; if (yields === 2) holder.context!.currentTime += 2688 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask }), { player, sources, flush, context } = fake;
+    holder.context = context;
+    await player.load(urls);
+    player.play(2); await flush();
+    expect(yields).toBe(2);
+    // Ajastus päivitetystä kellosta, ennakkoon lisätään havaittu päivitysväli (graafi voi olla välin edellä).
+    const expected = Math.ceil((10 + 2688 / RATE + START_LEAD_SECONDS + 2688 / RATE) * RATE);
+    expect(frames(sources.slice(0, 3))).toEqual([expected, expected, expected]);
+    // Jatkopala ei ole tuore aloitus: ei odotusta.
+    const before = yields;
+    context.currentTime += 5;
+    await fake.advance(context.currentTime); await flush();
+    expect(sources.length).toBe(6);
+    expect(yields).toBe(before);
+  });
+
+  it('uusi kelaus esivalmistelun aikana: vanha istunto ei ajastu, ja paikat vapautuvat', async () => {
+    const fake = setup(), { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    player.seek(9.95); await flush();
+    expect(decodes).toHaveLength(3);
+    expect(slots(player).some(s => s.users > 0)).toBe(true);
+    player.seek(50); await flush();
+    await settle(fake, flush);
+    const scheduled = sources.slice(3).filter(s => s.started);
+    expect(scheduled.length).toBe(3);
+    expect(scheduled[0].buffer!.data[0][0]).toBe(50 * RATE + delay);
+    player.pause();
+    expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
+  });
+
+  it('esivalmistelun purkuvirhe pysäyttää toiston hallitusti ja säilyttää kelauskohdan', async () => {
+    const fake = setup(), { player, flush, manual, failNext } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    failNext();
+    player.seek(9.95); await flush(); await settle(fake, flush);
+    expect(player.state).toBe('virhe');
+    expect(player.playing).toBe(false);
+    expect(player.position()).toBeCloseTo(9.95, 9);
+    expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
   });
 });
 

@@ -20,9 +20,22 @@ export const SEGMENT_SECONDS = 10;
 export const POOL_SLOTS = 4;
 /** Seuraava pala ajastetaan, kun ajastettua ääntä on jäljellä alle tämän verran. */
 export const LOOKAHEAD_SECONDS = 6;
+/**
+ * #225 / L5.2: jos istunnon ensimmäinen osuus (kelaus tai jatko altaan palan loppuun) soi alle tämän verran eikä
+ * seuraava pala ole valmiina, seuraava pala puretaan ennen aloitusta. Muuten purku kilpailee lyhyen osuuden kanssa:
+ * pala ajastuu myöhään (Firefox kadottaa ≤ 1024 kehystä, V1) tai ei ehdi saumaan (alivuoto, V2). Peruste ja mitatut
+ * purkuajat: docs/qa/225-l52-saumakorjaus/README.md.
+ */
+export const PREPARE_SECONDS = 1;
 const PUMP_INTERVAL_MS = 400;
 /** Pala on myöhässä, jos sen alku ei ole vähintään näin monta kehystä renderöinnin edellä. */
 const LATE_FRAMES = 256;
+/**
+ * #225 / L5.2: tuore aloitus odottaa kontekstin kellon seuraavaa päivitystä enintään näin kauan. Firefoxin pääsäikeen
+ * kello päivittyy äänigraafin kierroksittain (Linux-CI:ssä 2432–3584 kehystä); kuormitettuna se voi olla kierroksen
+ * jäljessä, jolloin 50 ms:n päähän ajastettu aloitus osui jo renderöityyn kierrokseen (288 kehystä myöhässä).
+ */
+const FRESH_CLOCK_MAX_MS = 100;
 /** Suurin sallittu kohdistusruudukko (MP3-näytteinä), jos kontekstin taajuus poikkeaa MP3:sta (44,1 kHz → 160). */
 const MAX_GRID = 480;
 
@@ -54,6 +67,10 @@ export interface ChunkPlayerOptions {
   progressive?: boolean;
   /** Odotusväli aloitussäännön tarkistukselle (testit). */
   sleep?: (ms: number) => Promise<void>;
+  /** Tehtävänvaihto tuoreen kellon odotuksessa (testit). Oletus setTimeout 1 ms. */
+  yieldTask?: () => Promise<void>;
+  /** Tuore aloitus odottaa kontekstin kellon päivitystä (oletus päällä; yksikkötestien väärennetty kello ei etene). */
+  freshClock?: boolean;
 }
 
 /** Raidan tavut ja kehysrakenne. Virtalatauksessa ready() odottaa, että tavut [0, end) ovat saapuneet. */
@@ -106,6 +123,8 @@ export class ChunkSongPlayer {
   private streams: ProgressiveTrack[] = [];
   private readonly progressive: boolean;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly yieldTask: () => Promise<void>;
+  private readonly freshClockWait: boolean;
   private pumping = false;
   private pumpQueued = false;
   private timer: unknown = null;
@@ -123,6 +142,8 @@ export class ChunkSongPlayer {
     this.decoderFor = options.decoderFor;
     this.progressive = options.progressive ?? false;
     this.sleep = options.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    this.yieldTask = options.yieldTask ?? (() => new Promise<void>(resolve => setTimeout(resolve, 1)));
+    this.freshClockWait = options.freshClock ?? true;
     const inputs = {} as Record<BufferTrack, GainNode>, levels = {} as Record<BufferTrack, GainNode>;
     for (const track of BUFFER_TRACKS) {
       inputs[track] = context.createGain();
@@ -626,6 +647,8 @@ export class ChunkSongPlayer {
     this.pumping = true;
     try {
       while (!session.ending && !session.byteWait) {
+        // Kellon lähtökohta purun odotukselle (clockLag): kontekstin kello ja seinäkello ennen mahdollista purkua.
+        const clock0 = this.context.currentTime, wall0 = this.now();
         if (session.nextFrame !== null && session.nextFrame / this.context.sampleRate - this.context.currentTime >= LOOKAHEAD_SECONDS) return;
         let start = session.nextTimeline;
         if (start >= this.length) {
@@ -648,7 +671,17 @@ export class ChunkSongPlayer {
           this.endIfFinished(session);
           return;
         }
-        this.schedule(session, slot, start);
+        if (session.nextFrame === null) {
+          const next = this.nextToPrepare(slot, start);
+          if (next !== null && !(await this.prepareNext(session, slot, start, next))) return;
+        }
+        let step = 0;
+        if (this.freshClockWait && this.startsFresh(session)) {
+          const observed = await this.freshClock(session);
+          if (observed === null) return;
+          step = observed;
+        }
+        this.schedule(session, slot, start, this.clockLag(clock0, wall0) + step);
       }
     } catch (error) {
       if (this.session === session) this.fail(error);
@@ -658,15 +691,86 @@ export class ChunkSongPlayer {
     }
   }
 
-  private schedule(session: Session, slot: Slot, start: number) {
+  /**
+   * #225 / L5.2: istunnon ensimmäinen osuus on altaan palan loppu (slot kattaa kohdan start). Jos osuus soi alle
+   * PREPARE_SECONDS eikä seuraava pala (kappaleen lopussa loopin alku) ole valmiina, palauttaa sen aikajanakohdan,
+   * muuten null. Puuttuvia tavuja ei odoteta: verkko-odotus kulkee awaitBytesin kautta ja näkyy käyttäjälle.
+   * Synkroninen, jotta tavallinen aloitus ajastuu samalla kierroksella kuin ennen korjausta.
+   */
+  private nextToPrepare(slot: Slot, start: number): number | null {
+    const end = slot.start + slot.length;
+    if ((end - start) / this.rate >= PREPARE_SECONDS) return null;
+    let next = end;
+    if (next >= this.length) {
+      if (!this.looping) return null;
+      next = 0;
+    }
+    const data = this.data, gen = this.gen;
+    if (!data) return null;
+    const covers = (p: { gen: number; start: number; length: number }) => p.gen === gen && next >= p.start && next < p.start + p.length;
+    if (this.slots.some(s => s.ready && covers(s))) return null;
+    if (!this.pending.some(covers) && this.missingBytes(data, next, Math.min(this.segmentLength, this.length - next))) return null;
+    return next;
+  }
+
+  /**
+   * Purkaa seuraavan palan ennen istunnon aloitusta, jolloin molemmat ajastetaan samalla kierroksella ja saumat
+   * pysyvät palarajoilla. Ensimmäisen palan paikka varataan odotuksen ajaksi, jottei seuraavan palan purku käytä
+   * sitä. Palauttaa false, jos istunto vaihtui odotuksen aikana.
+   */
+  private async prepareNext(session: Session, slot: Slot, start: number, next: number): Promise<boolean> {
+    const started = this.now();
+    slot.users++;
+    try {
+      await this.obtain(next);
+    } finally {
+      slot.users = Math.max(0, slot.users - 1);
+    }
+    this.record('esivalmistelu', { kohta: start / this.rate, seuraava: next / this.rate, kesto: Math.round(this.now() - started) });
+    return this.session === session;
+  }
+
+  /**
+   * #225 / L5.2: kuinka paljon kontekstin kello (pääsäikeen currentTime) jäi seinäkellosta jälkeen purun odotuksen
+   * aikana. Firefoxin pääsäikeen kello voi purun jälkeen olla äänigraafia jäljessä kokonaisen kierroksen (Linux-CI:ssä
+   * 2688 kehystä): 50 ms:n päähän ajastettu aloitus osui jo renderöityyn kierrokseen ja alkoi 288 kehystä myöhässä
+   * (docs/qa/225-l52-saumakorjaus/). Tuore aloitus siirretään tämän verran myöhemmäksi. Chromiumissa ja WebKitissä
+   * kello etenee odotuksen ajan, jolloin viive on noin 0.
+   */
+  /** Ajastetaanko seuraava pala tuoreena aloituksena (istunnon ensimmäinen tai myöhästynyt pala, frame = earliest). */
+  private startsFresh(session: Session): boolean {
+    return session.nextFrame === null || session.nextFrame < Math.ceil(this.context.currentTime * this.context.sampleRate) + LATE_FRAMES;
+  }
+
+  /**
+   * #225 / L5.2: odottaa, kunnes kontekstin kello päivittyy (enintään FRESH_CLOCK_MAX_MS), jolloin pääsäikeen kello on
+   * tuore juuri ajastushetkellä. Palauttaa havaitun päivitysvälin sekunteina (0, jos kello ei päivittynyt; enintään
+   * FRESH_CLOCK_MAX_MS) tai null, jos istunto vaihtui. Väli lisätään aloituksen ennakkoon: äänigraafi voi renderöidä
+   * enintään yhden päivitysvälin pääsäikeen kellon edellä (Chromium 128 kehystä ≈ 3 ms, Firefox Linux-CI:ssä 2688).
+   */
+  private async freshClock(session: Session): Promise<number | null> {
+    const clock = this.context.currentTime, wall = this.now();
+    for (let i = 0; i < 100 && this.context.currentTime === clock && this.now() - wall < FRESH_CLOCK_MAX_MS; i++) {
+      await this.yieldTask();
+      if (this.session !== session) return null;
+    }
+    if (this.session !== session) return null;
+    return Math.min(FRESH_CLOCK_MAX_MS / 1000, Math.max(0, this.context.currentTime - clock));
+  }
+
+  private clockLag(clock0: number, wall0: number): number {
+    return Math.max(0, (this.now() - wall0) / 1000 - (this.context.currentTime - clock0));
+  }
+
+  private schedule(session: Session, slot: Slot, start: number, lag = 0) {
     const rate = this.context.sampleRate;
     const offsetInSlot = start - slot.start;
     const length = slot.length - offsetInSlot;
-    const earliest = Math.ceil((this.context.currentTime + START_LEAD_SECONDS) * rate);
+    const earliest = Math.ceil((this.context.currentTime + START_LEAD_SECONDS + lag) * rate);
     let frame = session.nextFrame ?? earliest;
     if (session.nextFrame !== null && session.nextFrame < Math.ceil(this.context.currentTime * rate) + LATE_FRAMES) {
       // Purku ei ehtinyt ajoissa: jatketaan heti. Aikajana pysyy oikeana (kohta pysähtyy aukon ajaksi).
-      this.record('alivuoto', { myohassa: Math.round((this.context.currentTime * rate - session.nextFrame) / rate * 1000) });
+      this.record('alivuoto', { myohassa: Math.round((this.context.currentTime * rate - session.nextFrame) / rate * 1000), kellonViive: Math.round(lag * 1000) });
       frame = earliest;
     }
     const when = frame / rate;
@@ -686,7 +790,7 @@ export class ChunkSongPlayer {
     slot.users++;
     sources[0].onended = () => this.finished(session, item);
     session.items.push(item);
-    if (session.items.length === 1) this.record('soitto', { when, offset: start / this.rate, contextTime: this.context.currentTime });
+    if (session.items.length === 1) this.record('soitto', { when, offset: start / this.rate, contextTime: this.context.currentTime, kellonViive: Math.round(lag * 1000) });
     else this.record('pala-ajastettu', { when, offset: start / this.rate, pituus: length / this.rate });
     session.nextFrame = frame + span;
     session.nextTimeline = start + length;
