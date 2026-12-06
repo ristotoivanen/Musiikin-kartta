@@ -165,12 +165,18 @@ for (const rate of RATES) {
         return w.__kappaleD1 && w.__kappaleD1.context !== w.__vanhaKonteksti;
       }, undefined, { timeout: 20000, polling: 5 });
       await page.evaluate(attachSeamRecorder, 30);
-      const recordedFrom = await page.evaluate(async () => ((await (window as unknown as TestWindow).__saumat.recorder.dump([])) as unknown as { first: number }).first);
-      // Uusi soitin purkaa latauksessa palan 0–10 s: jatko 0,03 s ennen sen loppua käyttää esivalmistelua, saumat 10 ja 20 s.
-      const sampled = await page.evaluate(samplePositions, { until: 20.6, intervalMs: 50, timeoutMs: 20000 });
-      expect(sampled.reached, 'uusi konteksti soitti saumojen 10 ja 20 s yli').toBe(true);
+      // Renderöinti tarkistetaan vasta 250 ms:n kuluttua: WebKitissä juuri luodun kontekstin ensimmäiset jaksot voivat
+      // puuttua nauhurista (kehyslaskurin hyppy). Ajoitus ja sisältö tarkistetaan silti kaikista saumoista.
+      await page.waitForTimeout(250);
+      const recordedFrom = await page.evaluate(async () => ((await (window as unknown as TestWindow).__saumat.recorder.dump([])) as unknown as { end: number }).end);
+      // Uusi soitin purkaa latauksessa palan 0–10 s. Jatko ennen 10 s:ia käyttää sen loppua ja esivalmistelua (saumat
+      // 10 ja 20 s). Jos sovellusvaihto osui 10 s:iin tai yli (kuormitettu kone), uusi pala puretaan jatkokohdasta.
+      const start = Math.round(saved * 48000 / grid) * grid;
+      const seams = start < 480000 ? [10, 20] : [(start + 480000) / 48000];
+      const sampled = await page.evaluate(samplePositions, { until: Math.max(...seams) + 0.6, intervalMs: 50, timeoutMs: 20000 });
+      expect(sampled.reached, `uusi konteksti soitti saumojen ${seams.join(', ')} s yli`).toBe(true);
       await playButton(page).click();
-      const result = await analyze(page, testInfo, [{ label: 'g6', start: saved, startTolerance: grid, seams: [10, 20], renderFromFrame: recordedFrom }],
+      const result = await analyze(page, testInfo, [{ label: 'g6', start: saved, startTolerance: grid, seams, renderFromFrame: recordedFrom }],
         [{ label: 'g6', samples: sampled.samples, startPerf }]);
       expect(result.failures).toEqual([]);
       const after = result.events.slice(result.events.lastIndexOf('lataus-alku'));
