@@ -21,7 +21,7 @@ on:
   # QA-haara (ei yhdistetä): sama portti ajetaan sellaisenaan tutkimushaarassa.
   push:
     branches: [qa/225-l52-linux]
-    paths-ignore: ['.github/workflows/qa-225-l52.yml', '.github/workflows/qa-225-l52-mittaus.yml', '.github/workflows/d2-saumat-firefox.yml', 'qa225l52/playwright.mittaus.config.ts']
+    paths-ignore: ['.github/workflows/qa-225-l52.yml', '.github/workflows/qa-225-l52-*.yml', '.github/workflows/d2-saumat-firefox.yml', 'qa225l52/playwright.mittaus.config.ts', 'qa225l52/aloitus.spec.ts', 'qa225l52/playwright.aloitus.config.ts']
 
 permissions:
   contents: read

@@ -1,0 +1,44 @@
+name: QA 225 L5.2 aloituksen myöhästyminen purun jälkeen (tutkimus, ei yhdistetä)
+# #225 L5.2: V1/V2-korjauksen testimatriisi. Firefox PulseAudiolla (työpöytä ja puhelinkoko, kelauskoe 30 × taajuus
+# ennen ja jälkeen), Linux-Chromium ja macOS-WebKit normaalikuormalla ja hallitulla kuormalla, sekä ennen/jälkeen-
+# mittaus. "ennen" = muuttamattoman betan 334d3a84 soitinbundle (assets/harjoittelija/app.js, -.map ja sivu) samoilla
+# testeillä. Ei kirjoitusoikeuksia, ei julkaisua, ei uusintoja.
+on:
+  push:
+    branches: [qa/225-l52-linux]
+    paths: ['.github/workflows/qa-225-l52-aloitus.yml', 'qa225l52/aloitus.spec.ts', 'qa225l52/playwright.aloitus.config.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l52-aloitus-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  BETA: 334d3a84468e7349adda7a02407e2a59bf7a8408
+  SPECS: tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts
+
+jobs:
+  aloitus:
+    name: Aloitus purun jälkeen (${{ matrix.selain }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { selain: [firefox, chromium] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Koe
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa225l52/aloitus-${{ matrix.selain }}.json npx playwright test -c qa225l52/playwright.aloitus.config.ts --project=${{ matrix.selain }} --reporter=list,json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l52-aloitus-${{ matrix.selain }}', path: "qa225l52/aloitus-${{ matrix.selain }}.json", retention-days: 14 }

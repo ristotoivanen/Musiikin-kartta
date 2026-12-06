@@ -7,7 +7,7 @@ on:
   push:
     branches: [qa/225-l52-linux]
     # Pelkkä WebKit-mittauksen uusinta (qa-225-l52-mittaus.yml) ei aja koko matriisia uudelleen.
-    paths-ignore: ['.github/workflows/qa-225-l52.yml', '.github/workflows/qa-225-l52-mittaus.yml', '.github/workflows/d2-saumat-firefox.yml', 'qa225l52/playwright.mittaus.config.ts']
+    paths-ignore: ['.github/workflows/qa-225-l52.yml', '.github/workflows/qa-225-l52-*.yml', '.github/workflows/d2-saumat-firefox.yml', 'qa225l52/playwright.mittaus.config.ts', 'qa225l52/aloitus.spec.ts', 'qa225l52/playwright.aloitus.config.ts']
   workflow_dispatch:
 permissions:
   contents: read
