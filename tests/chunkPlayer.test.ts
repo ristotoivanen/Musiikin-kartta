@@ -1271,6 +1271,16 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     }
   });
 
+  it('alivuoto ilmoitetaan käyttöliittymälle syyn kanssa (verkko-odotus vai purku) ja kirjataan diagnostiikkaan', async () => {
+    const f = await nearSeam('suora', 128);
+    const calls: { myohassa: number; verkko: boolean; kilpailu: boolean }[] = [];
+    f.player.onUnderrun = info => calls.push(info);
+    // Purku valmistui 100 ms sauman jälkeen; tuoreen kellon odotus lisää yhden päivityksen (128 kehystä ≈ 3 ms).
+    await f.finish(-4800);
+    expect(calls).toEqual([{ myohassa: 103, verkko: false, kilpailu: false }]);
+    expect(underruns(f.player)[0]).toMatchObject({ myohassa: 103, verkko: false });
+  });
+
   it('tuntematon laji (ei koetta, ei historiaa) käsitellään varovasti kuten tilannekuva', async () => {
     const f = await nearSeam(null, 896);
     await f.finish(2900);
