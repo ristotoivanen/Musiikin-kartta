@@ -30,6 +30,8 @@ const count = data => data?.recent?.length ?? 0;
 const timeout = { timeout: 12_000 };
 
 async function fixture(context) {
+  context.setDefaultTimeout(15_000);
+  context.setDefaultNavigationTimeout(20_000);
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin || route.request().method() !== 'GET') return route.abort('blockedbyclient');
@@ -215,6 +217,7 @@ async function browserCases(browser) {
   const stages = negative ? ['after-commit'] :
     ['before-transaction', 'during-transaction', 'after-commit', 'before-mirror', 'after-mirror', 'before-ack'];
   for (const stage of stages) {
+    emit('start-tab-cut', { stage });
     const context = await fixture(await browser.newContext({ serviceWorkers: 'block' }));
     try {
       const { previous, seen, committed } = await ownerCut(context, stage);
@@ -471,9 +474,12 @@ try {
   await browserCases(browser);
   if (!negative) {
     await latePublication(browser);
+    emit('start-indexeddb-block');
     await blockedDatabase(browser);
+    emit('start-legacy-intents');
     await legacyIntents(browser);
     for (const n of [2, 3]) for (const locks of [true, false]) await concurrency(browser, n, locks);
+    emit('start-riff-recovery');
     await riffCases(browser);
   }
 } finally { await browser.close(); }
