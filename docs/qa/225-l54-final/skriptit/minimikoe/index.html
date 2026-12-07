@@ -9,6 +9,13 @@
 //     käyttäjän eleestä; window.__param = kokeen asetukset, window.__tulos = trial()-lupaus;
 // (2) tila 'keskeytys': nauhurimoduuli ladataan ennen A:n aloitusta (kuten 'kontrolli'), ja A:n soidessa kontekstille
 //     tehdään suspend() + resume(). Mittaa, jättääkö kontekstin pysäytys ja jatko soivat lähteet kellosta jälkeen.
+// (3) A2 (WebKit): tilat 'pitka' (nauhuri ennen A:ta kuten 'kontrolli', 2,5 s mittaus), 'kuormitus' ('pitka' + soittimen
+//     valmistelua jäljittelevä pääsäikeen kuorma mittauksen aikana: 10 s allaspuskurin luonti ja täyttö copyToChannel()-
+//     kutsulla, lähteen luonti, start() ja stop() sekä decodeAudioData() 100 ms välein), 'pitka-sp' ja 'kuormitus-sp'
+//     (samat ScriptProcessorNode-nauhurilla ilman AudioWorkletia, jolloin WebKit renderöi ilman worklet-säiettä).
+//     Jättämä lasketaan koko mittauksen ajalta, joten kesken mittauksen syntyvä jättämä näkyy toisena arvona.
+//     Positiivinen kontrolli 'siirto' / 'siirto-sp': A pysäytetään kesken mittauksen ja korvataan samaa puskuria
+//     128 kehystä jäljessä soittavalla lähteellä (deterministinen A2:n kaltainen jättämä), jotta tunnistus todennetaan.
 // Lähde A soittaa rampin (arvo = puskurin lukuindeksi + 1). Lähde B (pilotti, kontekstin taajuus) aloitetaan vasta
 // addModule()-kutsun jälkeen: sen arvo kertoo renderöidyn kehyksen. A:n jättämä (slip) = odotettu − toteutunut lukukohta
 // kontekstin kehyksinä. Tila 'laukaisu': addModule() A:n soidessa. Tila 'kontrolli': addModule() ennen A:n aloitusta.
@@ -36,7 +43,43 @@ window.setJank = on => {
   if (jankTimer) { clearInterval(jankTimer); jankTimer = null; }
   if (on) jankTimer = setInterval(() => { const end = performance.now() + 40; while (performance.now() < end) {} }, 100);
 };
+// A2-kuorma: pieni WAV (0,25 s, 16-bit mono) decodeAudioData()-kutsua varten.
+function makeWav(rate, seconds) {
+  const n = Math.round(rate * seconds), bytes = new ArrayBuffer(44 + 2 * n), v = new DataView(bytes);
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, 2 * rate, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  s(36, 'data'); v.setUint32(40, 2 * n, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, Math.round(8000 * Math.sin(i / 20)), true);
+  return bytes;
+}
+// Soittimen palan valmistelua jäljittelevä pääsäikeen kuorma (A2): allaspaikka (10 s), täyttö, lähde, start/stop, purku.
+function startPoolLoad(ctx, sink) {
+  const rate = ctx.sampleRate, pcm = new Float32Array(10 * rate);
+  for (let i = 0; i < pcm.length; i++) pcm[i] = 0.001 * Math.sin(i / 50);
+  const wav = makeWav(rate, 0.25);
+  let stopped = false, rounds = 0;
+  const round = async () => {
+    while (!stopped) {
+      for (let track = 0; track < 3; track++) {
+        const slot = ctx.createBuffer(1, pcm.length, rate);
+        slot.copyToChannel(pcm, 0);
+        const s = ctx.createBufferSource(); s.buffer = slot; s.connect(sink);
+        const t = ctx.currentTime + 0.05; s.start(t); s.stop(t + 0.02);
+      }
+      try { await ctx.decodeAudioData(wav.slice(0)); } catch { /* purun virhe ei kuulu mittaukseen */ }
+      const end = performance.now() + 15; while (performance.now() < end) {}
+      rounds++;
+      await sleep(100);
+    }
+  };
+  const done = round();
+  return async () => { stopped = true; await done; return rounds; };
+}
 window.trial = async ({ rate, mode, leadMs = 100, playMs = 400, recordMs = 600, heavy = 0 }) => {
+  const longModes = ['pitka', 'kuormitus', 'pitka-sp', 'kuormitus-sp', 'siirto', 'siirto-sp'];
+  if (longModes.includes(mode)) recordMs = 2500;
+  const useSP = mode.endsWith('-sp'), load = mode.startsWith('kuormitus'), shift = mode.startsWith('siirto');
   const ctx = new AudioContext({ sampleRate: rate });
   let preloadDone = mode !== 'korjattu', aStarted = false, preloadBeforeA = null;
   // L5.4-final: 'korjattu' odottaa esilatauksen ennen A:n aloitusta kuten valjaan esiehto (aiemmin A saattoi alkaa ensin).
@@ -49,7 +92,7 @@ window.trial = async ({ rate, mode, leadMs = 100, playMs = 400, recordMs = 600, 
     const BR = 48000, len = 8 * BR;
     const buf = ctx.createBuffer(1, len, BR), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = i + 1;
-    if (mode === 'kontrolli' || mode === 'keskeytys') await ctx.audioWorklet.addModule(recorderURL);
+    if (mode === 'kontrolli' || mode === 'keskeytys' || mode === 'pitka' || mode === 'kuormitus' || mode === 'siirto') await ctx.audioWorklet.addModule(recorderURL);
     const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
     // Renderöintikuorma (valinnainen): heavy kpl HRTF-panoroijia, joita vedetään joka jaksossa. Pidentää äänisäikeen
     // RequestRender-silmukkaa ja siten ikkunaa, jossa pääsäikeen DisablePullingAudioGraph() osuu kesken silmukan.
@@ -75,19 +118,61 @@ window.trial = async ({ rate, mode, leadMs = 100, playMs = 400, recordMs = 600, 
     if (mode === 'laukaisu' || mode === 'korjattu') await ctx.audioWorklet.addModule(recorderURL);
     const addMs = performance.now() - addStart;
     const n = Math.ceil(recordMs / 1000 * rate / 128) * 128 + 128 * 64;
-    const rec = new AudioWorkletNode(ctx, 'a3-rec', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { n } });
-    rec.connect(sink);
-    A.connect(rec, 0, 0);
     const pilot = ctx.createBuffer(1, Math.ceil(3 * rate), rate), pd = pilot.getChannelData(0);
     for (let i = 0; i < pd.length; i++) pd[i] = i + 1;
-    const B = ctx.createBufferSource(); B.buffer = pilot; B.connect(rec, 0, 1);
-    const FB = Math.ceil(ctx.currentTime * rate) + Math.round(0.05 * rate);
-    B.start(FB / rate);
-    await sleep(recordMs);
-    const dump = await new Promise(resolve => { rec.port.onmessage = e => resolve(e.data); rec.port.postMessage(0); });
+    const B = ctx.createBufferSource(); B.buffer = pilot;
+    let dump, spBuffers = 0, shiftAt = null;
+    // Positiivinen kontrolli: A korvataan 0,8 s:n kuluttua lähteellä, joka soittaa samaa puskuria 128 kehystä jäljessä.
+    const shiftA = async connectA => {
+      await sleep(800);
+      const TF = Math.ceil(ctx.currentTime * rate) + Math.round(0.1 * rate);
+      A.stop(TF / rate);
+      const A2 = ctx.createBufferSource(); A2.buffer = buf; connectA(A2);
+      A2.start(TF / rate, (TF - FA - 128) / rate);
+      return TF;
+    };
+    if (useSP) {
+      // ScriptProcessorNode-nauhuri (ei AudioWorkletia): A kanavaan 0 ja pilotti kanavaan 1 yhdistäjän kautta.
+      // Kehysnumerointia ei ole; jättämä lasketaan A:n ja pilotin arvoista samassa puskurissa.
+      const merger = ctx.createChannelMerger(2), sp = ctx.createScriptProcessor(1024, 2, 1);
+      const ra = new Float32Array(n), rb = new Float32Array(n);
+      let q = 0;
+      sp.onaudioprocess = e => {
+        spBuffers++;
+        const ia = e.inputBuffer.getChannelData(0), ib = e.inputBuffer.getChannelData(1);
+        if (q + ia.length <= n) { ra.set(ia, q); rb.set(ib, q); q += ia.length; }
+      };
+      A.connect(merger, 0, 0); B.connect(merger, 0, 1); merger.connect(sp); sp.connect(sink);
+      const FB0 = Math.ceil(ctx.currentTime * rate) + Math.round(0.05 * rate);
+      B.start(FB0 / rate);
+      const stopLoad = load ? startPoolLoad(ctx, sink) : null;
+      const shiftP = shift ? shiftA(node => node.connect(merger, 0, 0)) : null;
+      await sleep(recordMs);
+      const rounds = stopLoad ? await stopLoad() : 0;
+      shiftAt = shiftP ? await shiftP : null;
+      sp.onaudioprocess = null;
+      dump = { a: ra, b: rb, cf: new Float64Array(0), q: Math.floor(q / 128), FB: FB0, rounds };
+    } else {
+      const rec = new AudioWorkletNode(ctx, 'a3-rec', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { n } });
+      rec.connect(sink);
+      A.connect(rec, 0, 0);
+      B.connect(rec, 0, 1);
+      const FB0 = Math.ceil(ctx.currentTime * rate) + Math.round(0.05 * rate);
+      B.start(FB0 / rate);
+      const stopLoad = load ? startPoolLoad(ctx, sink) : null;
+      const shiftP = shift ? shiftA(node => node.connect(rec, 0, 0)) : null;
+      await sleep(recordMs);
+      const rounds = stopLoad ? await stopLoad() : 0;
+      shiftAt = shiftP ? await shiftP : null;
+      dump = await new Promise(resolve => { rec.port.onmessage = e => resolve(e.data); rec.port.postMessage(0); });
+      dump.FB = FB0; dump.rounds = rounds;
+    }
+    const FB = dump.FB;
     // Arvioi A:n jättämä jokaisessa kehyksessä, jossa pilotti soi (B > 1 ja ei interpoloitu ensimmäinen näyte).
-    const ratio = BR / rate, slips = new Map();
-    let cfOff = 0, cfChecked = 0;
+    const ratio = BR / rate, slips = new Map(), hasCf = dump.cf.length > 0;
+    let cfOff = 0, cfChecked = 0, prevSlip = null;
+    // Jättämän muutokset mittauksen aikana: [pilotin kehys, edellinen, uusi] (A2: kesken soiton syntyvä jättämä).
+    const slipChanges = [];
     for (let i = 0; i < dump.q * 128; i++) {
       const b = dump.b[i], a = dump.a[i];
       if (!(b >= 2) || !(a > 0)) continue;
@@ -96,19 +181,22 @@ window.trial = async ({ rate, mode, leadMs = 100, playMs = 400, recordMs = 600, 
       const actualPos = a - 1;
       const slip = Math.round((expectedPos - actualPos) / ratio);
       slips.set(slip, (slips.get(slip) || 0) + 1);
-      if (i % 128 === 0) { cfChecked++; if (dump.cf[i / 128] !== frame) cfOff++; }
+      if (prevSlip !== null && slip !== prevSlip && slipChanges.length < 6) slipChanges.push([frame, prevSlip, slip]);
+      prevSlip = slip;
+      if (hasCf && i % 128 === 0) { cfChecked++; if (dump.cf[i / 128] !== frame) cfOff++; }
     }
     // Nauhurin kehyshypyt: peräkkäisten jaksojen currentFrame-ero ≠ 128 (jakso, jossa nauhuria ei kutsuttu).
     // Hypyn kohta (jakso nauhurin ensimmäisestä kutsusta) ja koko kehyksinä sekä pilotin alku samassa asteikossa.
     let cfJumps = 0;
     const jumps = [];
-    for (let q = 1; q < dump.q; q++) if (dump.cf[q] - dump.cf[q - 1] !== 128) { cfJumps++; if (jumps.length < 4) jumps.push([q, dump.cf[q] - dump.cf[q - 1] - 128]); }
-    const pilotAt = (FB - dump.cf[0]) / 128;
+    if (hasCf) for (let q = 1; q < dump.q; q++) if (dump.cf[q] - dump.cf[q - 1] !== 128) { cfJumps++; if (jumps.length < 4) jumps.push([q, dump.cf[q] - dump.cf[q - 1] - 128]); }
+    const pilotAt = hasCf ? (FB - dump.cf[0]) / 128 : null;
     // Hyppy todellinen vai currentFrame-alustuksen artefakti: A:n rampin askel nauhurin 1. ja 2. jakson välillä
     // kontekstin kehyksinä (128 = jaksot ovat peräkkäiset, eli 1. jakson currentFrame oli vanhentunut).
     const firstStep = dump.q > 1 && dump.a[0] > 0 && dump.a[128] > 0 ? (dump.a[128] - dump.a[0]) / ratio : null;
     return { rate: ctx.sampleRate, mode, addMs: Math.round(addMs * 10) / 10, slips: [...slips.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4),
-      cfChecked, cfOff, cfJumps, jumps, pilotAt, firstStep, preloadBeforeA, baseLatency: ctx.baseLatency, beforeAdd };
+      cfChecked, cfOff, cfJumps, jumps, pilotAt, firstStep, preloadBeforeA, baseLatency: ctx.baseLatency, beforeAdd,
+      slipChanges, measured: [...slips.values()].reduce((x, y) => x + y, 0), loadRounds: dump.rounds || 0, spBuffers, shiftAt };
   } finally {
     await ctx.close();
   }

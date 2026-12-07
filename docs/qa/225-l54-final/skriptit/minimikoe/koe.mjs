@@ -2,6 +2,7 @@
 // docs/qa/225-l54-a3/skriptit/minimikoe/koe.mjs (Chromium) lisättynä Firefoxilla ja WebKitillä.
 // Käyttö: KOE_SELAIN=chromium|firefox|webkit node koe.mjs <url> <toistot> [taajuudet=44100,48000]
 //         [tilat=laukaisu,kontrolli,korjattu,keskeytys] [jank=0|1] [raskas=0]
+//         A2-tilat (2,5 s mittaus): pitka, kuormitus, pitka-sp, kuormitus-sp (ks. index.html).
 // Palvelin: python3 -m http.server 8791 --bind 127.0.0.1 tässä hakemistossa.
 // Chromium: samat käynnistysvalitsimet kuin playwright.config.ts; selain Playwrightin oletus tai PLAYWRIGHT_CHROME_EXECUTABLE.
 // Firefox: samat automaattisen toiston asetukset kuin playwright.regressio-d2-firefox.config.ts.
@@ -29,13 +30,21 @@ for (let r = 0; r < Number(repeatsArg); r++) {
       const result = await page.evaluate(() => window.__tulos);
       const key = `${rate} ${mode}`;
       const top = result.slips[0]?.[0] ?? null;
-      summary[key] ??= { kokeet: 0, jattamat: {}, nauhurinHypyt: 0, esilatausEnnenA: 0, todellinenTaajuus: {} };
-      summary[key].kokeet++;
-      summary[key].jattamat[top] = (summary[key].jattamat[top] || 0) + 1;
-      summary[key].todellinenTaajuus[result.rate] = (summary[key].todellinenTaajuus[result.rate] || 0) + 1;
-      if (result.cfJumps > 0) summary[key].nauhurinHypyt++;
-      if (result.preloadBeforeA === true) summary[key].esilatausEnnenA++;
-      if (top !== 0 || result.cfJumps > 0) console.log(JSON.stringify({ r, ...result }));
+      // L5.4-final (A2): myös kesken mittauksen syntyvä jättämä (toinen arvo) ja mitattujen näytteiden määrä.
+      const nonZero = result.slips.some(([slip]) => slip !== 0);
+      summary[key] ??= { kokeet: 0, jattamat: {}, nauhurinHypyt: 0, esilatausEnnenA: 0, todellinenTaajuus: {},
+        jattamaKesken: 0, nollastaPoikkeava: 0, mitattujaNaytteitaMin: null, kuormaKierroksetMin: null };
+      const s = summary[key];
+      s.kokeet++;
+      s.jattamat[top] = (s.jattamat[top] || 0) + 1;
+      s.todellinenTaajuus[result.rate] = (s.todellinenTaajuus[result.rate] || 0) + 1;
+      if (result.cfJumps > 0) s.nauhurinHypyt++;
+      if (result.preloadBeforeA === true) s.esilatausEnnenA++;
+      if ((result.slipChanges || []).length > 0) s.jattamaKesken++;
+      if (nonZero) s.nollastaPoikkeava++;
+      if (result.measured !== undefined) s.mitattujaNaytteitaMin = Math.min(s.mitattujaNaytteitaMin ?? Infinity, result.measured);
+      if (result.loadRounds !== undefined) s.kuormaKierroksetMin = Math.min(s.kuormaKierroksetMin ?? Infinity, result.loadRounds);
+      if (top !== 0 || nonZero || result.cfJumps > 0) console.log(JSON.stringify({ r, ...result }));
     }
   }
 }

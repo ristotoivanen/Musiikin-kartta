@@ -1,0 +1,69 @@
+name: QA 225 L5.4 – A2:n kohdennettu minimikoe (tutkimus, ei yhdistetä)
+# A2 (WebKit): L5.3:n alkuperäisissä hylkäyksissä soiva pala alkoi oikein ja jäi kesken soiton tasan 128 kehystä
+# jälkeen (leikkaus palan absoluuttisessa loppukehyksessä). Tämä minimikoe ilman soitinta mittaa, syntyykö soivaan
+# lähteeseen kesken mittauksen jättämä, kun pääsäie tekee soittimen palan valmistelua jäljittelevää työtä
+# (allaspuskuri 10 s + copyToChannel, lähde, start/stop, decodeAudioData) AudioWorklet- ja ScriptProcessor-nauhurilla.
+# Lisäksi WebKitin kuormattoman (raskas 0) perusajon uusinta (ensimmäinen ajo jäi sivun latauksen aikakatkaisuun).
+# Tulokset lokiin (lokiin.sh) ja artefaktiin. Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  push:
+    branches: [qa/225-l54-final]
+    paths: ['.github/workflows/qa-225-l54-webkit-a2.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l54-webkit-a2-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  a2-minimikoe:
+    name: a2-minimikoe ${{ matrix.selain }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        selain: [webkit, chromium, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain ja äänilaite (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: |
+          npx playwright install webkit
+          sw_vers || true
+          system_profiler SPAudioDataType 2>/dev/null | head -60 || true
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Minimikoe
+        run: |
+          (cd docs/qa/225-l54-final/skriptit/minimikoe && nohup python3 -m http.server 8791 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8791/index.html && break; sleep 1; done
+          curl -sf -o /dev/null http://127.0.0.1:8791/index.html && echo "palvelin valmis"
+          mkdir -p a2koe
+          KOE="node docs/qa/225-l54-final/skriptit/minimikoe/koe.mjs http://127.0.0.1:8791/index.html"
+          if [ "${{ matrix.selain }}" = webkit ]; then
+            # Kuormattoman perusajon uusinta (sama kuin qa-225-l54-webkit.yml, raskas 0).
+            KOE_SELAIN=webkit $KOE 20 44100,48000 laukaisu,kontrolli,korjattu,keskeytys 1 0 | tee a2koe/perus-kuorma0.txt || true
+          fi
+          # Positiivinen kontrolli: deterministinen 128 kehyksen jättämä kesken mittauksen (worklet- ja ScriptProcessor-nauhuri).
+          KOE_SELAIN=${{ matrix.selain }} $KOE 5 44100,48000 siirto,siirto-sp 0 0 | tee a2koe/kontrolli-siirto.txt || true
+          # A2-tilat ilman jankia (alkuperäinen A2 normaalikuormalla) ja jankilla.
+          KOE_SELAIN=${{ matrix.selain }} $KOE 20 44100,48000 pitka,kuormitus,pitka-sp,kuormitus-sp 0 0 | tee a2koe/a2-normaali.txt || true
+          KOE_SELAIN=${{ matrix.selain }} $KOE 10 44100,48000 pitka,kuormitus,pitka-sp,kuormitus-sp 1 0 | tee a2koe/a2-jank.txt || true
+          bash docs/qa/225-l54-final/skriptit/lokiin.sh a2koe-${{ matrix.selain }} a2koe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l54-a2koe-${{ matrix.selain }}', path: a2koe/, retention-days: 14 }
