@@ -8,8 +8,10 @@
 // docs/qa/225-uusi014-mallivarmennus/vastaesimerkit/u14-v-poisto-u-poisto.json (21 askelta) ja
 // u14-e3-k-oma-nollauksen-julkaisu-kesken-u-nollaus-keskeytys.json (15 askelta).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve } from 'node:path';
 import { expect } from '@playwright/test';
 import { chromium, firefox, webkit } from 'playwright';
 
@@ -341,6 +343,62 @@ async function e3kRead(browser) {
   } finally { await context.close(); }
 }
 
+/**
+ * E3-K!, oikea kaatuminen (vain Chromium, pysyvä profiili): nollaus valmistuu, selainprosessi tapetaan ennen kuin
+ * LocalStorage on levyllä. Levylle jää nollausta edeltävä H:n arvo. Seuraava käynnistys julkaisee.
+ */
+async function e3kCrash() {
+  const profile = await mkdtemp(join(tmpdir(), '225-e3k-chromium-'));
+  const launch = async () => fixture(await chromium.launchPersistentContext(profile, { serviceWorkers: 'block' }));
+  let context;
+  try {
+    context = await launch();
+    const owner = await pageAt(context, 'A');
+    await answer(owner);
+    await answer(owner);
+    await idle(owner);
+    const hTab = await pageAt(context, 'H');
+    await answer(hTab);
+    await expect.poll(async () => (await local(hTab))?.writeRevision ?? 'leimaton', timeout).toBe('leimaton');
+    const preReset = await localRaw(hTab);
+    await hTab.close();
+    // Chromium vie LocalStoragen levylle ajastimella. Odotetaan, että H:n arvo ehtii levylle.
+    await owner.waitForTimeout(15_000);
+    await openSettings(owner);
+    await owner.getByRole('button', { name: 'Poista harjoitustulokset' }).click();
+    await idle(owner);
+    const reset = await snapshot(owner, 'nollaus valmis ennen katkosta');
+    assert.equal(reset.confirmedCount, 0);
+    assert.equal(reset.mirrorIsConfirmed, true, 'nollauksen julkaisu korjasi peilin muistissa');
+    const pids = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
+      .filter(line => line.includes('--user-data-dir=' + profile) && !line.includes('--type='));
+    assert.equal(pids.length, 1, 'selaimen pääprosessi löytyy');
+    const closed = context.waitForEvent('close');
+    process.kill(Number(pids[0].trim().split(/\s+/)[0]), 'SIGKILL');
+    await closed;
+    context = await launch();
+    const watch = await observer(context);
+    const disk = await localRaw(watch);
+    const lost = disk !== reset.state.confirmed.raw;
+    emit('e3-k-sigkill-katkos', { mirrorOnDiskIsPreReset: disk === preReset, mirrorLost: lost });
+    const next = await pageAt(context, 'B');
+    const opened = await snapshot(watch, 'uudelleenkäynnistys julkaisi', next);
+    assert.equal(opened.confirmedCount, 0, 'nollaus säilyi IndexedDB:ssä');
+    if (lost && disk === preReset) {
+      if (negative) assert.equal(opened.kept.length, 1, 'korjaamaton UUSI-01.4 tallettaa nollausta edeltävän arvon kopioksi');
+      else {
+        assert.equal(opened.kept.length, 0, 'nollausta edeltävää arvoa ei talletettu kopioksi');
+        assert.equal(opened.mirrorIsConfirmed, true);
+        assert.equal(opened.notice, '');
+      }
+    }
+    emit('e3-k-sigkill', { mirrorLost: lost, diskWasPreReset: disk === preReset, preResetCopy: opened.kept.length > 0 });
+  } finally {
+    await context?.close().catch(() => undefined);
+    await rm(profile, { recursive: true, force: true });
+  }
+}
+
 const browser = await type.launch();
 emit('ymparisto', { version: browser.version(), releases: roots });
 const run = async (name, task) => {
@@ -355,4 +413,5 @@ try {
   for (const fault of ['sulje', 'keskeytys', 'kiintio']) await run('e3-k-' + fault, () => e3k(browser, fault));
   await run('e3-k-lukuvirhe', () => e3kRead(browser));
 } finally { await browser.close(); }
+if (engine === 'chromium') await run('e3-k-sigkill', e3kCrash);
 emit('pass');
