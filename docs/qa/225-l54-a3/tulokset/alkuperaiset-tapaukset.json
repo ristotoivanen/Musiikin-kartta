@@ -1,0 +1,33 @@
+{
+ "SIM-225": {
+  "ikkuna": "ennen aukkoa",
+  "kehys": 107468,
+  "amplitudi": 0.23559820129961295,
+  "raita": "guitar",
+  "leikkaus": 107800,
+  "guitar": {
+   "siirros": 384,
+   "jaksoina": 3.0,
+   "jaannos": 2.310108313668957e-08,
+   "energia": 0.1563473641872406
+  }
+ },
+ "L5.3 ilman leikkausta": {
+  "leikkaus": null,
+  "tallennettu": {
+   "siirros": 9,
+   "jaksoina": 0.0703125,
+   "jaannos": 0.07490944015338072,
+   "energia": 0.1563473641872406
+  }
+ },
+ "L5.3": {
+  "leikkaus": 105003,
+  "tallennettu": {
+   "siirros": 512,
+   "jaksoina": 4.0,
+   "jaannos": 2.310108313668957e-08,
+   "energia": 0.1563473641872406
+  }
+ }
+}
