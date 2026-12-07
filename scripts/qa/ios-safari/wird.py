@@ -40,6 +40,11 @@ def sock_path():
     c = sorted(found)
     return c[0] if c else None
 
+def matches(url):
+    """URL-osa: alkuun $ = osoitteen on päätyttävä osaan (SIM-225.2: erottaa ...valilehti=uusi ja ...uusib)."""
+    url = url or ''
+    return url.endswith(URLPART[1:]) if URLPART.startswith('$') else URLPART in url
+
 class Conn:
     def __init__(self):
         self.lock = threading.RLock()
@@ -183,7 +188,7 @@ class Conn:
 
     def choose(self):
         safari = [k for k, v in self.apps.items() if v.get('WIRApplicationBundleIdentifierKey') == 'com.apple.mobilesafari']
-        c = [(k, v) for k, v in self.pages.items() if k[0] in safari and URLPART in v.get('WIRURLKey', '')]
+        c = [(k, v) for k, v in self.pages.items() if k[0] in safari and matches(v.get('WIRURLKey', ''))]
         if not c:
             return
         # Suosi aktiivista välilehteä, jos tieto on saatavilla, muuten uusinta.
@@ -231,7 +236,7 @@ def loop():
                 if C.app is None:
                     C.choose()
                 else:
-                    ids = [int(k[1]) for k, v in C.pages.items() if k[0] == C.app and str(k[1]).isdigit() and URLPART in v.get('WIRURLKey', '')]
+                    ids = [int(k[1]) for k, v in C.pages.items() if k[0] == C.app and str(k[1]).isdigit() and matches(v.get('WIRURLKey', ''))]
                     if ids and str(C.page).isdigit() and max(ids) > int(C.page):
                         log({'ev': 'switch-newest', 'from': C.page, 'to': max(ids)}); C.detach(); C.choose()
         except Exception as e:
