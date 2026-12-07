@@ -93,8 +93,10 @@ export function installSeamProbe(options: SeamProbeOptions) {
       rec.headFrom = Math.max(0, Math.min(buffer.length, Math.round(offset * buffer.sampleRate)));
       queueMicrotask(() => { [rec.headFrom, rec.head] = snapshot(buffer, Math.round(offset * buffer.sampleRate), SNAP); });
       probe.sources.push(rec);
+      // Vain jatkopala (alku = saman istunnon edellisen palan pysäytys): tuoreen aloituksen viive ei testaa tarkistusta.
       const stall = probe.stallAfterFirstStart;
-      if (stall) {
+      const continuation = probe.sources.some(other => other !== rec && other.label === rec.label && other.stop === rec.when);
+      if (stall && continuation) {
         probe.stallAfterFirstStart = null;
         const rate = this.context.sampleRate, until = performance.now() + stall.maxMs;
         while ((rec.when - this.context.currentTime) * rate >= stall.lead && performance.now() < until) { /* kello etenee */ }
@@ -277,12 +279,14 @@ export async function attachSeamRecorder(ringSeconds: number) {
  * Näytteistää { kontekstin kello, soittimen kohta } väliajoin, kunnes kohta >= until tai aikaraja täyttyy.
  * seek: kelaa soittimen ensin samassa kutsussa, jolloin ensimmäinen näyte on varmasti ennen istunnon ensimmäistä saumaa.
  */
-export async function samplePositions({ until, intervalMs, timeoutMs, seek, label, click, afterWrap }: {
+export async function samplePositions({ until, intervalMs, timeoutMs, seek, label, click, afterWrap, releaseGate }: {
   until: number; intervalMs: number; timeoutMs: number; seek?: number; label?: string; click?: string;
+  /** L5.3: verkkoportti avataan ensimmäisen näytteen jälkeen samassa kutsussa (näytteet alkavat varmasti ennen saumaa). */
+  releaseGate?: boolean;
   /** L5.2: kohta saavutetaan vasta loopin kierron jälkeen (kohta pienenee ja on sitten ≥ until). */
   afterWrap?: boolean;
 }) {
-  const w = window as unknown as { __saumat: { label: string }; __kappaleD1: { context: AudioContext; player: { position(t?: number): number; seek(at: number): void } } };
+  const w = window as unknown as { __saumat: { label: string; gate: { release(): void } | null }; __kappaleD1: { context: AudioContext; player: { position(t?: number): number; seek(at: number): void } } };
   const { context, player } = w.__kappaleD1;
   if (label !== undefined) w.__saumat.label = label;
   const startPerf = performance.now();
@@ -297,6 +301,7 @@ export async function samplePositions({ until, intervalMs, timeoutMs, seek, labe
     const p = player.position(t);
     if (samples.length && p < samples[samples.length - 1].p) wrapped = true;
     samples.push({ t, p });
+    if (releaseGate && samples.length === 1) w.__saumat.gate?.release();
     if (wrapped && p >= until) return { samples, reached: true, startPerf };
     if (performance.now() - started > timeoutMs) return { samples, reached: false, startPerf };
     await new Promise(resolve => setTimeout(resolve, intervalMs));
