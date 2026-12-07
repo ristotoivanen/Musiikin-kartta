@@ -71,11 +71,20 @@ def varmista_haara(args):
         raise Keskeytys('todellinen main-HEAD ei vastaa ehdokasta')
 
 
+class EiUudelleenohjausta(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        fp.close()
+        raise Keskeytys('varmennusosoite ohjautui uudelleen')
+
+
 def hae(url, headers):
     request = urllib.request.Request(url, headers={**headers, 'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(request, timeout=30) as reply:
+    opener = urllib.request.build_opener(EiUudelleenohjausta())
+    with opener.open(request, timeout=30) as reply:
         if reply.geturl() != url:
             raise Keskeytys('varmennusosoite ohjautui uudelleen')
+        if reply.headers.get_content_type() != 'application/json':
+            raise Keskeytys('varmennusvastauksen Content-Type ei ole application/json')
         return reply.read(8 * 1024 * 1024 + 1)
 
 
@@ -108,7 +117,8 @@ def varmista_cloudflare(args, vertailu):
     if args.vaihe == 'B':
         for endpoint in (vertailu['deployment_url'], vertailu['alias']):
             url = endpoint.rstrip('/') + '/' + MANIFEST
-            if sha256(hae(url, {})) != vertailu['manifesti_sha256']:
+            headers = {'User-Agent': 'musiikin-kartta-julkaisuportti/1', 'Accept-Encoding': 'identity'}
+            if sha256(hae(url, headers)) != vertailu['manifesti_sha256']:
                 raise Keskeytys(f'A:n elävä manifesti ei vastaa varmennettua manifestia: {endpoint}')
 
 

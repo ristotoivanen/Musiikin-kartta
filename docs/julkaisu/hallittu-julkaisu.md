@@ -8,8 +8,8 @@
 | **B · `pull_request_target`** | Toimitettu PR-tarkistus käyttää oletushaaran työnkulkua ja sen `github.workflow_sha`-versiota. PR-kärki ja yhdistetty testipuu haetaan Git-datana. Tokenilla on `contents: read` ja `pull-requests: read`. GitHubin julkisen repon tapahtumaesto, samannimisten tarkistusten kohdistus ja vanhojen vihreiden tulosten mitätöinti on ratkaistava ja koestettava ennen pakollisuutta. |
 | **C · GitHub App** | Tarkistus voidaan sitoa omaan luotettuun tarkistuslähteeseen ja päivittää kohdehaaran edetessä. Tämä vaatisi sovelluksen, ylläpidon ja erillisen päätöksen. |
 
-A hallitsee **julkaisua**. Automaattinen yhdistämisesto on NO-GO, kunnes lähde, ajantasaisuus ja pakollisuus
-on todennettu julkaisun repossa. GitHubin `workflow_dispatch` kelpaa omistajan käynnistystavaksi vain,
+Omistaja käyttää käsin ajettavaa porttia yhdistämispäätökseen ja antaa erillisen luvan tuotantojulkaisulle.
+Automaattinen GitHubin merge-esto puuttuu ja sen käyttöönotto jää myöhempään kehitykseen. GitHubin `workflow_dispatch` kelpaa omistajan käynnistystavaksi vain,
 jos työnkulun lähde ja ajetun version valinta ovat luotettuja. Tässä käytetään paikallista luotettua
 checkoutia, jotta erillistä dispatch-työnkulkua tai GitHubiin tallennettua Cloudflare-tunnistetta ei tarvita.
 [GitHubin tapahtumakäytäntö](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
@@ -33,7 +33,8 @@ samat elävät tiedot tarkistetaan uudelleen. Ristiriita tai vielä valmistumato
 ajon. Uusi ajo käynnistetään, kun GitHubin PR-tiedot ja viitteet ovat yhdenmukaisia.
 
 Vertaa hyväksynnän `repo`-, `pr`-, `kohde`-, `perusta`-, `head`- ja `puu`-arvoja elävään PR:ään juuri
-ennen yhdistämistä. Kohdehaaran eteneminen mitätöi tämän käyttäjän hyväksynnän, vaikka GitHubissa näkyisi
+ennen omistajan erikseen hyväksymää yhdistämistä. Tarkista myös, että raportin `luotettu` vastaa
+omistajan kiinnittämää työkalukommittia. Kohdehaaran eteneminen mitätöi tämän käyttäjän hyväksynnän, vaikka GitHubissa näkyisi
 vanha vihreä tarkistus samalla HEADilla. Aja uudelleen ja hyväksy uusi puu. Tarkista yhdistetyn commitin
 puu ennen erillistä Pages-lupaa. Tarkistus ei lukitse GitHub-viitteitä ajon jälkeen.
 
@@ -75,7 +76,10 @@ tuotantojulkaisu on poissa ja beta-esikatselu jää päälle, varmistetaan koeju
 [Pages Git -integraatio](https://developers.cloudflare.com/pages/configuration/git-integration/) ja
 [haara-asetukset](https://developers.cloudflare.com/pages/configuration/branch-build-controls/).
 
-Kiinnitä asennettu Wrangler-versio ennen testiä. Työkalu kokoaa julkaistavan Git-commitin artefaktin
+Kokeessa varmennettu Wrangler-versio on **4.171.0**. Kiinnitä luotetun asennuksen absoluuttinen
+Wrangler-polku ja varmista ennen julkaisuvuoroa, että sen `--version` tulostaa täsmälleen `4.171.0`.
+Kirjaa versio ja katselmoidun työkalukommitin täydet SHA:t hyväksyntäaineiston yhteyteen. Työkalu kokoaa
+julkaistavan Git-commitin artefaktin
 väliaikaiseen kansioon ja kopioi vain manifestissa listatut, uudelleen SHA-256-varmennetut Functions-lähteet
 saman työhakemiston `functions/`-kansioon. Tiedostot luetaan Gitistä. Wrangler saa staattisen hakemiston,
 täsmällisen commitin ja `--branch main` -arvon. Näin Wrangler paketoi Functions-lähteet projektin juuresta.
@@ -96,7 +100,19 @@ Koetapa:
    K2 varmistaa betaesikatselun, K3 toimivan tuotantoprofiilin, K4/K5a epäonnistumisen säilyttämän deploymentin,
    K5b hallitun Git-palautuksen, K6 Pages Rollbackin ja K7 uuden onnistuneen julkaisun. K4/K5a:n pysäytysehto
    on tässä mallissa epäonnistunut tarkistus **ennen** Wrangler-kutsua.
-   Aiemman Git-buildin K-kokeista ei voi päätellä Wrangler-koetta onnistuneeksi.
+   Aiemman Git-buildin erillinen näyttö ja hallitun Wrangler-kokeen näyttö ovat
+   [K2–K7-koepöytäkirjassa](https://github.com/ristotoivanen/Musiikin-kartta/issues/225#issuecomment-7473527132).
+
+K5b:n ensimmäinen manifestivarmennus sai 403/1010:n. Portti lähettää manifestilukuun tunnistettavan
+`User-Agent`-otsakkeen ja `Accept-Encoding: identity`. API:n tai manifestin väärä sisältötyyppi,
+HTTP-virhe, uudelleenohjaus tai väärä manifestitiiviste pysäyttää julkaisun ennen Wrangleria.
+[Cloudflare 1010 -ohje](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/).
+
+Kun luotettu työkaluversio vaihtuu, tee uudet raportit sen tarkalla commitilla. Uusi kohdennetusti
+B:n API- ja manifestitarkistus, HTTP-hylkäykset, aktiivisen ID:n kontrolli, vanhan raportin kontrolli
+ja yksi hyväksytty Wrangler-ajo testiprojektissa erillisellä julkaisuluvalla. Varmenna uuden deploymentin
+alias, hash, commit, manifesti ja Functions. Aiempi autenttinen K6-rollback ja K2:n haarasäätönäyttö
+säilyvät näyttönä samalle projektille ja asetuksille. Uusi ne, jos rollback-menettely tai haarasäädöt muuttuvat.
 
 ## H → A → B · omistajan päätökset ja komennot
 
@@ -106,12 +122,14 @@ Koetapa:
    aukot. Jos H julkaistiin ennen manifestia, rakenna rajattu toistettava vertailu esimerkiksi
    `kokoa-vertailuartefakti.py <H> --profiili tuotanto --asetus-commit <katselmoitu rajaus> --tulos <hakemisto>`
    ja kiinnitä tiiviste erilliseen näyttöön. H:n overlay kuvaa vertailuinventaariota. Oikea H-deployment
-   ja sen luotettava vertailu on silti varmennettava. [Pages-projektin API](https://developers.cloudflare.com/api/resources/pages/subresources/projects/methods/get/).
+   ja sen luotettava vertailu on silti varmennettava. [H:n vertailuaineisto](h-vertailu.md) ·
+   [Pages-projektin API](https://developers.cloudflare.com/api/resources/pages/subresources/projects/methods/get/).
 2. **Ensimmäinen A.** Katselmoi A:n puu, johon kuuluvat #234 ja yhteensopivuuskorjaukset. Työkalujen oma
    käyttöönottokoe ei anna hyväksyntää. Omistajan käsitarkistus käyttää kohdassa 1 varmennettua H-aineistoa
    repon ulkopuolelta, joten A:n julkaisu ei tarvitse tulevaa A-osoitinta. Hyväksy H ↔ A:n L6/L11,
    H-varmennus, testattu A-puu ja Change/RC-katselmointi ennen A:n erillisen julkaisuluvan antamista.
-   Oikean projektin auto-production pitää olla pois käytöstä ennen A:n mahdollista yhdistämistä.
+   Omistaja hyväksyy asetusten muutoksen erikseen. Oikean projektin automaattisen main-julkaisun pitää
+   olla pois käytöstä ennen A:n mahdollista yhdistämistä, ja betaesikatselu säilytetään.
 3. **Varmenna A ennen B:tä.** Tallenna A:n deployment-ID, hash-osoite, Git-commit ja puu sekä elävän
    manifestin SHA-256 alias- ja hash-osoitteesta. Varmenna Function-lähteiden tiivisteet ja reititys,
    Range sekä vanhat URLit. Päivitä sen jälkeen `edellinen-tuotanto.json` erillisellä suojatulla huolto-PR:llä
@@ -123,7 +141,9 @@ Koetapa:
    muut testit. Sido erillinen B-lupa B-raporttiin vasta uudelleen kootun yhdistetyn Git-puun ja paikallisen
    raportin varmistuttua. B:n epäonnistuessa valitse Pages Rollbackissa nimenomaan varmennettu A:n
    deployment-ID. Varmista A uudelleen commitista, manifestista, alias- ja hash-osoitteesta sekä R3-savukokeella.
-   Säilytä A:n deployment ja palautustiedot ennen B:tä. [Pages Rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+   Säilytä A:n deployment ja palautustiedot ennen B:tä. Git-puun palauttaminen vaatii uuden varmennuksen
+   ja erikseen luvitetun Wrangler-julkaisun, jos palautettu puu halutaan Pagesiin.
+   [Pages Rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/).
 
 Vertailutodiste on omistajan hallussa työpuun ulkopuolella. Tallenna alla olevat kentät varmennetusta H:sta
 A:ta varten ja varmennetusta A:sta B:tä varten. Tallenna raa'an varmennusaineiston tiiviste

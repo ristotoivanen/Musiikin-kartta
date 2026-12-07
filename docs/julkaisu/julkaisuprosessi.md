@@ -1,14 +1,14 @@
 # Rajattu julkaisualue Cloudflare Pagesissa (#225 L1)
 
-Tila: **prototyyppi, ei käytössä.** Cloudflare-asetuksia ei ole muutettu. Arkkitehtuuri (Git-integraatio ja
-rajattu `dist/`) on omistajan hyväksymä tavoitetila. Käyttöönotto vaatii kokeen erillisessä Pages-testiprojektissa
-`musiikin-kartta-julkaisukoe` (kohta 4) ja katselmoinnin.
+**Tila · GO KORJAUKSIN testiprojektin koenäytön perusteella.** Omistaja päättää oikean tuotantoprojektin
+käyttöönotosta erikseen. [K2–K7-koepöytäkirja](https://github.com/ristotoivanen/Musiikin-kartta/issues/225#issuecomment-7473527132).
 
 ## 1. Periaate
 
-Pages-projekti säilyy Git-integraatiossa. Buildin ainoa tehtävä on koota committoiduista tiedostoista
-rajattu julkaisualue hakemistoon `dist/`. Sivuston JS-, CSS- ja HTML-tiedostot käännetään ja versioidaan
-kuten ennenkin kehityksessä (`npm run build`) ja committoidaan. Pages ei käännä mitään.
+Pages-projekti säilyy Git-integraatiossa betaesikatselua varten. Automaattinen main-julkaisu kytketään pois
+omistajan erillisellä luvalla. Julkaisuportti kokoaa tuotantoprofiilin valitusta commitista ja kutsuu
+kiinnitettyä Wrangleria vasta erillisellä, saman raportin tiivisteeseen sidotulla julkaisuluvalla.
+Sivuston JS-, CSS- ja HTML-tiedostot tuotetaan ja versioidaan kehityksessä (`npm run build`) ja committoidaan.
 
 - `tools/julkaisu/kokoa-julkaisu.py` kokoaa julkaisualueen ja kirjoittaa `julkaisu-manifesti.json`:n.
 - `tools/julkaisu/julkaisualue.json` luettelee juuren tiedostot, lisenssiliitteet ja vain esikatseluun
@@ -16,10 +16,10 @@ kuten ennenkin kehityksessä (`npm run build`) ja committoidaan. Pages ei kään
 - `tools/julkaisu/tarkista-julkaisu.py` vertaa julkaistua sivustoa manifestiin ja Gitiin HTTP:n yli.
 - `tests/julkaisualue-225.py` ja `tests/julkaisutarkistus-225.py` sisältävät regressiot.
 
-Profiili valitaan Pagesissa haarasta: `CF_PAGES_BRANCH == main` (tai `JULKAISU_TUOTANTOHAARA`) on
-**tuotanto**, kaikki muut haarat ovat **esikatselu**. Ero:
+Julkaisuportti käyttää aina profiilia **tuotanto**. Git-integroitu beta-build käyttää profiilia **esikatselu**
+haarasta `CF_PAGES_BRANCH`.
 
-| | tuotanto | esikatselu (beta, PR-haarat) |
+| | tuotanto | esikatselu (beta) |
 | --- | --- | --- |
 | `vain_esikatselu`-sivut (Otelautaopas BETA) | puu, jossa sivu on, hylätään | julkaistaan, jos puussa on |
 | Linkki tai skriptiviittaus vain esikatseluun kuuluvaan sivuun | hylätään | sallitaan |
@@ -47,10 +47,10 @@ kokoamisen eikä julkaise kiellettyä tiedostoa: piste- tai alaviiva-alkuiset po
 `LICENSE`). Markdown- ja tekstitiedostot julkaistaan vain lisenssiluettelon kautta ja vain
 `assets/audio/`-lisenssiliitteinä tai `THIRD-PARTY-NOTICES.txt`-tiedostoina.
 
-Pages Functions (`functions/assets/audio/[[path]].ts`, äänten Range-vastaukset) käännetään edelleen
-**repon juuren** `functions/`-hakemistosta. Cloudflaren ohjeen mukaan hakemisto on projektin juuressa,
-ei staattisessa tuloshakemistossa. Kokoaja varmistaa, että levyn `functions/` vastaa commitia (ei muutettuja
-eikä committoimattomia tiedostoja), ja kirjaa manifestin `functions`-osioon tiedostojen tiivisteet ja reitit.
+Beta-build kääntää Pages Functionsin repon juuressa. Hallittu tuotantoajo käyttää erillisen tilapäisen
+työhakemiston `functions/`-kansiota, johon portti kopioi vain Gitistä luetut ja SHA-256-tarkistetut
+manifestin lähteet. Wrangler kääntää Functionsin samassa työhakemistossa. Staattinen artefakti ja
+Functions-reitti `/assets/audio/*` varmennetaan julkaisun jälkeen HTTP:llä.
 
 ## 3. Turvallinen epäonnistuminen
 
@@ -66,54 +66,58 @@ Kokoaja palauttaa koodin 1 eikä luo `dist/`:iä, jos
 - tuloshakemisto on olemassa, ei ole `.gitignore`ssa tai on repon juuri
 - Pagesissa haaraa ei tunneta
 
-Pagesissa epäonnistunut build ei korvaa voimassa olevaa julkaisua.
+Epäonnistunut beta-build jättää aiemman esikatselun voimaan. Hallitun tuotantoajon tarkistusvirhe
+pysäyttää komennon ennen Wrangleria. Ulkoisesta virheestä keskeytyneen uploadin tila tarkistetaan
+Pagesista ennen uutta yritystä.
 
-## 4. Cloudflare-asetukset (omistaja tekee, ei vielä tehty)
+## 4. Cloudflare-asetukset omistajan luvalla
 
-**Vaihe A, testiprojekti (suositus ennen tuotantoprojektia).** Erillinen Pages-projekti erillisestä
-repokopiosta tai haarasta, jotta nykyinen projekti ei rakenna mitään ylimääräistä. Samat asetukset kuin
-vaiheessa B. Tuotantohaaraksi esimerkiksi `julkaisu/koe`. Tarkista:
-`python3 tools/julkaisu/tarkista-julkaisu.py https://<testiprojekti>.pages.dev --revision <commit> --profiili tuotanto`.
+Pidä tuotantohaara `main`. Poista **Enable automatic production branch deployments** käytöstä ja
+valitse esikatseluun **Custom branches**, mukaan `beta`. Tallenna asetukset ja kirjaa nykyinen
+aktiivinen deployment-ID ennen ensimmäistä main-yhdistämistä. Todennä testinäytön mukainen haarojen
+erottelu ennen kuin jatkat tuotantoon. [Pagesin haarasäädöt](https://developers.cloudflare.com/pages/configuration/branch-build-controls/).
 
-**Vaihe B, tuotantoprojekti `musiikin-kartta`.** Settings → Builds & deployments:
-
-| Asetus | Arvo |
+| Betaesikatselun asetus | Arvo |
 | --- | --- |
 | Framework preset | None |
 | Build command | `python3 tools/julkaisu/kokoa-julkaisu.py` |
 | Build output directory | `dist` |
-| Root directory | tyhjä (repon juuri) |
-| Build system version | nykyinen, v2 tai v3, Python ≥ 3.11 riittää |
-| Production branch | `main` (ennallaan) |
-| Ympäristömuuttuja, Production ja Preview | `SKIP_DEPENDENCY_INSTALL=1` (Pages ei asenna npm-riippuvuuksia turhaan) |
+| Root directory | repon juuri |
+| Build system | Python vähintään 3.11 |
+| Preview-ympäristömuuttuja | `SKIP_DEPENDENCY_INSTALL=1` |
 
-Muut asetukset (custom domainit, Browser Cache TTL, Web Analytics, Functions) pysyvät ennallaan.
+Katselmoi tuotantoaliaksen välimuisti ja runtime-asetukset erikseen. Testin Pages-aliaksen välimuistinäyttö
+ei ratkaise `rinnepelto.com`:n havaittua neljän tunnin välimuistia. [H:n vertailuaineisto](h-vertailu.md).
 
 ## 5. Käyttöönoton järjestys
 
-1. Tämä muutos katselmoidaan ja yhdistetään betaan (beta julkaisee vielä koko juuren vanhoilla asetuksilla).
-2. Sama muutos tulee RC-haaraan. Kuivaharjoitus:
-   `python3 tools/julkaisu/kokoa-julkaisu.py --revision <RC> --profiili tuotanto --tulos /tmp/julkaisu --manifesti /tmp/m.json`
+1. Varmenna H ja pyydä omistajan hyväksyntä sen rajatulle vertailuaineistolle. Valmistele A:n tarkka
+   Git-puu ja varmista H ↔ A:n L6/L11 molempiin suuntiin. Varmista PR:n elävät viitteet ja L9 omistajan
+   käsin ajamalla luotetulla portilla.
+2. Pyydä omistajan päätös mainiin yhdistämisestä. Varmista ensin, että automaattinen main-julkaisu
+   on poissa käytöstä ja betaesikatselu säilyy. Vertaa yhdistämisen jälkeistä main-committia ja -puuta
+   hyväksyttyyn ehdokkaaseen. Main-pushin jälkeen aktiivinen Pages-deployment pysyy aiemmassa ID:ssä.
+3. Aja luotetussa, puhtaassa checkoutissa `julkaise-hallitusti.py tarkista`. Katselmoi raportin
+   työkalukommitti, main-commit, Git-puu, vertailudeployment, manifestitiiviste ja tarkistukset. Omistaja
+   antaa erillisen tuotantojulkaisuluvan saman raportin täydelle SHA-256:lle. Aja vasta sen jälkeen
+   `julkaise-hallitusti.py julkaise`, joka tarkistaa samat sidokset uudelleen ja käynnistää Wranglerin.
+4. Varmenna uusi deployment-ID, commit ja manifestin tavut sekä hash-osoitteesta että aliaksesta.
+   Aja HTTP- ja Functions-tarkistukset sekä julkaisuajokirjan savutestit. Tallenna A omistajan hyväksymäksi
+   vertailudeploymentiksi ennen B:tä. B:llä on oma main-puu, hyväksyntäraportti ja julkaisulupa.
 
-Tarkistimen tulos: exit 0 HYVÄKSYTTY, 1 HYLÄTTY (sisältö, Range-tavut, Functionin otsakkeet, vuoto tai
-manifesti eroaa), 2 KESKEYTYI (verkkovirhe, aikakatkaisu, vieras uudelleenohjaus, puuttuva vertailuaineisto).
-Molemmat nollasta poikkeavat ovat hylkäyksiä. Range-vastaukset verrataan Gitin alkuperäisen tiedoston tavuihin.
-3. Vaihe A testiprojektissa, tarkistin vihreä.
-4. Omistaja vaihtaa vaiheen B asetukset **juuri ennen** RC → main -yhdistämistä. Mainin uudelleenbuildi
-   ennen yhdistämistä epäonnistuisi turvallisesti, koska mainista puuttuu kokoaja, ja vanha tuotanto jäisi voimaan.
-5. Betaan tehdään tyhjä commit, jotta beta rakentuu uudella tavalla. Tarkistus `--profiili esikatselu`.
-6. RC yhdistetään mainiin merge-commitilla. Pages rakentaa tuotannon. Tarkistus tuotanto-osoitteeseen
-   `--revision <merge-commit> --profiili tuotanto` sekä savutestit S1–S14.
-
-Haarat, joista kokoaja puuttuu, eivät uusien asetusten jälkeen saa esikatselua (build epäonnistuu).
-Ne on päivitettävä betasta.
+Tarkat komennot, hyväksyntäkentät, vaiheiden järjestys ja varmistukset ovat
+[hallitun julkaisun ajokirjassa](hallittu-julkaisu.md).
 
 ## 6. Palautus
 
-1. **Ensisijainen:** Pages → Deployments → edellinen tuotantojulkaisu → Rollback. Vain onnistuneet
-   tuotantojulkaisut kelpaavat. Buildia ei ajeta uudelleen, joten asetusmuutos ei estä palautusta.
-2. **Git-palautus:** `git revert -m 1 <merge>` palauttaa mainin puun, josta kokoaja puuttuu. Pages ei
-   silloin rakenna mitään, ja rikkinäinen julkaisu jää voimaan. Git-palautus tehdään siksi valmiiksi
-   valmistellusta palautushaarasta (vanha sisältö, kokoaja ja vanhan puun `julkaisualue.json`). Toinen tapa
-   on palauttaa samalla Build command tyhjäksi ja output `/`, jolloin vanha koko juuren julkaisu palaa.
-3. Palautuksen jälkeen ajetaan tarkistin palautetun commitin manifestia vasten.
+1. B:n ensisijainen palautus on Pages → Deployments → **varmennettu A:n deployment-ID** → Rollback.
+   Tarkista aktiivinen ID, lähdecommit, sama elävä manifesti aliaksesta ja hash-osoitteesta, Functions
+   sekä A:n savukoe. Säilytä A:n deployment ja palautustiedot ennen B:tä. [Pages Rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+2. Git-revert tai palautushaaran yhdistäminen muuttaa mainin Git-puuta. Automaattinen main-julkaisu on
+   poissa käytöstä, joten Git-toimi jättää aktiivisen Pages-deploymentin ennalleen. Valmistele palautuspuu
+   kokoajan ja yhteensopivien julkaisualueasetusten kanssa. Jos palautettu Git-puu on tarkoitus julkaista,
+   varmista uusi main-commit, täsmällinen puu, senhetkinen aktiivinen vertailudeployment sekä L6/L11 molempiin
+   suuntiin. Varmista valitun julkaisuvaiheen vertailuedellytykset ja hanki erillinen lupa uudelle
+   raporttitiivisteelle ennen Wrangler-julkaisua.
+3. Tee samat HTTP-tarkistukset palautuksen tai uuden hallitun julkaisun jälkeen. Säilytä havaittu
+   deployment-ID ja palautuksen tulos pöytäkirjassa.

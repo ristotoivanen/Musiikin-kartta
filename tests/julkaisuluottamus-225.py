@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """#225 JS-AUD-04–09. Git- ja julkaisukontrollit synteettisillä syötteillä."""
+import io
 import json
 import os
 import runpy
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
+import urllib.response
 from argparse import Namespace
 from dataclasses import replace
+from email.message import Message
+from http import HTTPStatus
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -155,7 +161,7 @@ class HallittuJulkaisu(Temp):
             out = self.path('H')
             p = gate.Portti(Namespace(kohde='main', kayttoonotto=False, tyohakemisto=self.path('prep')))
             self.assertEqual(p.kokoa_vertailu(h, 'tuotanto', out).returncode, 0)
-        raw = (out / gate.MANIFEST).read_bytes()
+        raw = self.manifest = (out / gate.MANIFEST).read_bytes()
         self.vertailu = {'versio': 1, 'vaihe': 'H', 'deployment': '12345678-1234-1234-1234-123456789abc',
                          'deployment_url': 'https://12345678.qa.pages.dev', 'alias': 'https://qa.pages.dev',
                          'lahdecommit': h, 'asetus_commit': None, 'profiili': 'tuotanto',
@@ -165,6 +171,7 @@ class HallittuJulkaisu(Temp):
         self.args = Namespace(toiminto='tarkista', vaihe='A', ymparisto='koe', repo='omistaja/repo', tili='a' * 32,
                               projekti='qa', luotettu=a, commit=a, puu=git(repo.root, 'rev-parse', a + '^{tree}'),
                               vertailu=self.ticket, naytto=self.naytto, raportti=self.path('raportti.json'), lupa=None)
+        self.varmista_cloudflare = deploy.varmista_cloudflare
         for obj, attr, val in [(gate, 'REPO', repo.root), (gate, 'TOOLS', repo.root / 'tools/julkaisu'),
                                (deploy, 'varmista_haara', Mock()), (deploy, 'varmista_cloudflare', Mock()),
                                (deploy, 'julkaise', Mock())]:
@@ -216,6 +223,104 @@ class HallittuJulkaisu(Temp):
             self.aja()
         deploy.julkaise.assert_not_called()
 
+
+    def test_vanha_tyokalu_ja_vaaran_tyokalun_raportti_hylataan(self):
+        self.aja()
+        self.args.lupa = deploy.sha256(self.args.raportti.read_bytes())
+        self.args.toiminto = 'julkaise'
+        blob = (TOOLS / 'julkaise-hallitusti.py').read_bytes() + b'\n# Uusi tyokaluversio\n'
+        uusi = self.repo.commit(self.a, {'tools/julkaisu/julkaise-hallitusti.py': blob})
+        with self.assertRaisesRegex(gate.Keskeytys, 'työkalujen HEAD'):
+            self.aja()
+        self.args.luotettu = uusi
+        with self.assertRaisesRegex(gate.Keskeytys, 'raportin SHA-256'):
+            self.aja()
+        deploy.varmista_cloudflare.assert_not_called()
+        deploy.julkaise.assert_not_called()
+
+    def test_b_manifestin_http_ehdot_pysayttavat_wranglerin(self):
+        self.args.vaihe = 'B'
+        self.vertailu['vaihe'] = 'A'
+        self.ticket.write_text(json.dumps(self.vertailu))
+        pointer = {key: self.vertailu[key] for key in deploy.OSOITINAVAIMET}
+        self.args.luotettu = self.repo.commit(self.a, {gate.TUOTANTO: json.dumps(pointer)})
+        self.aja()
+        self.args.toiminto = 'julkaise'
+        self.args.lupa = deploy.sha256(self.args.raportti.read_bytes())
+
+        api_url = f'https://api.cloudflare.com/client/v4/accounts/{self.args.tili}/pages/projects/qa'
+        alias = self.vertailu['alias'] + '/' + gate.MANIFEST
+        pinned = self.vertailu['deployment_url'] + '/' + gate.MANIFEST
+        settings = {'owner': 'omistaja', 'repo_name': 'repo', 'production_deployments_enabled': False,
+                    'preview_deployment_setting': 'custom', 'preview_branch_includes': ['beta']}
+        actual = {'id': self.vertailu['deployment'], 'url': self.vertailu['deployment_url'],
+                  'environment': 'production', 'latest_stage': {'status': 'success'}, 'deployment_trigger': {
+                      'metadata': {'branch': 'main', 'commit_dirty': False, 'commit_hash': self.h}}}
+
+        def api(deployment):
+            return json.dumps({'success': True, 'result': {
+                'name': 'qa', 'production_branch': 'main', 'source': {'type': 'github', 'config': settings},
+                'canonical_deployment': deployment}}).encode()
+
+        cases = [
+            ('oikea manifesti', None, None, None),
+            ('väärä manifesti', alias, (200, 'application/json', b'{}'), 'elävä manifesti'),
+            ('HTTP 403', pinned, (403, 'text/plain', b'Forbidden'), 'HTTP Error 403'),
+            ('Cloudflare 1010', alias, (403, 'text/plain', b'error code: 1010'), 'HTTP Error 403'),
+            ('väärä sisältötyyppi samoilla tavuilla', pinned, (200, 'text/html', self.manifest), 'Content-Type'),
+            ('puuttuva sisältötyyppi', alias, (200, None, self.manifest), 'Content-Type'),
+            ('väärä aktiivinen deployment', api_url,
+             (200, 'application/json', api({**actual, 'id': 'eri'})), 'aktiivinen Pages'),
+            ('alias ohjaa hash-osoitteeseen', alias, (302, 'text/html', b'', pinned), 'ohjautui uudelleen'),
+            ('hash ohjaa toiseen originiin', pinned,
+             (301, 'text/html', b'', 'https://other.invalid/manifest.json'), 'ohjautui uudelleen'),
+            ('API ohjaa toiseen originiin', api_url,
+             (307, 'text/html', b'', 'https://other.invalid/project'), 'ohjautui uudelleen'),
+        ]
+
+        for name, failing_url, failing_reply, error in cases:
+            with self.subTest(name=name):
+                requests = []
+
+                def https_open(request):
+                    url = request.full_url
+                    requests.append(url)
+                    if url == api_url:
+                        self.assertEqual(request.get_header('Authorization'), 'Bearer qa-fixture')
+                        response = (200, 'application/json; charset=utf-8', api(actual))
+                    else:
+                        self.assertIn(url, (pinned, alias))
+                        self.assertFalse(request.has_header('Authorization'))
+                        self.assertEqual(request.get_header('User-agent'), 'musiikin-kartta-julkaisuportti/1')
+                        self.assertEqual(request.get_header('Accept-encoding'), 'identity')
+                        response = (200, 'application/json', self.manifest)
+                    self.assertEqual(request.get_header('Cache-control'), 'no-cache')
+                    if url == failing_url:
+                        response = failing_reply
+                    status, content_type, body, *location = response
+                    headers = Message()
+                    if content_type:
+                        headers['Content-Type'] = content_type
+                    if location:
+                        headers['Location'] = location[0]
+                    reply = urllib.response.addinfourl(io.BytesIO(body), headers, url, status)
+                    reply.msg = HTTPStatus(status).phrase
+                    self.addCleanup(reply.close)
+                    return reply
+
+                deploy.julkaise.reset_mock()
+                with patch.object(deploy, 'varmista_cloudflare', self.varmista_cloudflare), \
+                     patch.object(urllib.request.HTTPSHandler, 'https_open', side_effect=https_open), \
+                     patch.dict(os.environ, {'CLOUDFLARE_API_TOKEN': 'qa-fixture'}):
+                    if error:
+                        with self.assertRaisesRegex((gate.Keskeytys, urllib.error.HTTPError), error):
+                            self.aja()
+                        deploy.julkaise.assert_not_called()
+                        self.assertEqual(requests[-1], failing_url)
+                    else:
+                        self.aja()
+                        deploy.julkaise.assert_called_once()
+                        self.assertEqual(requests, [api_url, pinned, alias])
 
 class PagesPreflight(unittest.TestCase):
     def test_vain_oikea_projekti_ja_varmennettu_a_kelpaa(self):

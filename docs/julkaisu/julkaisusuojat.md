@@ -111,8 +111,11 @@ python3 tools/julkaisu/tarkista-rc-kohde.py --tapahtuma pr.json --tapahtumalaji 
 | R3 | muutos tuo kiinnitetyn RC:n, release-haaran kärjen tai release-merge-commitin, jota betassa ei vielä ole |
 | R4 | muutos poistaa, nimeää uudelleen tai muuttaa tyypiltään vain esikatseluun kuuluvan sivun |
 
-Tunnisteet eivät ohita R3:a tai R4:ää. Katso [RC:n kiinnittäminen ja omistajan huoltomenettely](hallittu-julkaisu.md#rcn-kiinnittäminen).
+Omistaja ajaa L9:n osana `valvo-pr.py`-komentoa luotetusta Git-versiosta ja vertaa hyväksyntää
+elävään kohdehaaraan juuri ennen yhdistämistä. Kohdehaaran eteneminen mitätöi hyväksynnän.
+Automaattista GitHubin merge-estoa ei ole otettu käyttöön. Tunnisteet eivät ohita R3:a tai R4:ää.
 Tarkistus tarvitsee koko Git-historian, kiinnitetyt commitit ja release-haarat.
+[RC:n kiinnittäminen ja omistajan huoltomenettely](hallittu-julkaisu.md#rcn-kiinnittäminen).
 
 ## 5. Poikkeukset
 
@@ -218,12 +221,12 @@ Jokaisella hylkäyssäännöllä on testi, joka rikkoo syötteen ja vaatii hylk�
 - Tiivisteellisen nimen tunnistus olettaa Viten oletusmuodon `[name]-[hash]` (8 merkkiä).
 - Versioimattoman resurssin muuttumattomuus todennetaan vain annettua vertailua vastaan. Sitä vanhemmat
   julkaisut ja auki jääneet historialliset välilehdet ovat erillinen jäännösriski.
-- L9 tunnistaa tuotantoon rajatun RC:n haaranimestä, tunnisteesta, release-kärjistä ja merge-viesteistä.
-  Poistettu release-haara, jonka historia tuodaan ilman merge-viestiä, jää huomaamatta. R4 kattaa silti
-  BETA-sivun poiston.
-- Julkaisuportti tarkistaa PR:n ja kohdehaaran yhdistetyn puun tapahtumahetkellä. Jos kohdehaara etenee
-  ennen yhdistämistä, lopullinen puu voi poiketa. Push-ajo tarkistaa todellisen yhdistetyn puun jälkikäteen,
-  mutta se ei estä Pagesin automaattista julkaisua (kohta 10).
+- L9 tunnistaa tuotantoon rajatun RC:n kiinnitetystä commitista, haaranimestä, tunnisteesta,
+  release-kärjistä ja merge-viesteistä. Kiinnitetty commit suojataan release-viitteen poistamisen
+  jälkeenkin. Uudelleenkirjoitetun historian ja puuttuvien kiinnitysten kattavuus on rajattu.
+- Luotettu PR-tarkistus tarkistaa elävät viitteet ennen ajoa ja sen jälkeen. Kohdehaaran eteneminen
+  ajon jälkeen edellyttää uutta hyväksyntää. Tämä tarkistus on omistajan yhdistämispäätöksen näyttö.
+  Pagesin hallittu julkaisu vaatii omistajan erillisen, julkaisuportin raporttitiivisteeseen sidotun luvan.
 
 ## 9. Julkaisuportti (JS-AUD-01, yhdistetty puu, tuotantovertailu)
 
