@@ -1,0 +1,254 @@
+{
+ "versio": 2,
+ "tunniste": "P2-tunniste-u14-tunniste-e5",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "P",
+ "skenaario": "P2 aikeen tarkistus: oikea revisio, väärä tunniste",
+ "protokolla": "U14!tunniste",
+ "tila": "nopea",
+ "vaatimus": "E5",
+ "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50,
+    52
+   ],
+   "writeRevision": 3,
+   "writeId": "muu",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "intent": {
+    "revision": 3,
+    "id": "v12"
+   }
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "U14!tunniste",
+   "operaatiot": [
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {},
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: avaa välilehden (U14!tunniste)",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 3,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "kuvaus": "T0: julkaisu: ei vahvistettua sisältöä, perintötila luetaan",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "kuvaus": "T0: käyttäjä kirjaa tuloksen 101",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,52}@3/muu | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "kuvaus": "T0: vahvistustransaktio: rec vahvistuu IndexedDB:hen (rev 4)",
+   "tiivis": "LS {50,52}@3/muu | IDB conf={50,52,101}@4/102*",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     52
+    ],
+    "writeRevision": 3,
+    "writeId": "muu",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 102,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       52,
+       101
+      ],
+      "writeRevision": 4,
+      "writeId": 102,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       52
+      ],
+      "writeRevision": 3,
+      "writeId": "muu",
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       52
+      ],
+      "writeRevision": 3,
+      "writeId": "muu",
+      "replacedAt": null
+     }
+    ]
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "P2-tunniste",
+ "lisaviat": false
+}

@@ -1,0 +1,342 @@
+{
+ "versio": 2,
+ "tunniste": "K4b-u14-e1-h(nollaus)",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "K",
+ "skenaario": "K4b H-välilehti kirjoittaa nollauksen jälkeen",
+ "protokolla": "U14",
+ "tila": "nopea",
+ "vaatimus": "E1-H(nollaus)",
+ "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50
+   ],
+   "writeRevision": null,
+   "writeId": null,
+   "replacedAt": null
+  },
+  "indexedDB": null
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "H",
+   "operaatiot": [
+    "hrec"
+   ]
+  },
+  {
+   "tunnus": "T1",
+   "protokolla": "U14",
+   "operaatiot": [
+    "reset",
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {},
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: H: avaa välilehden ja lataa muistitilan",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 2,
+   "kuvaus": "T1: avaa välilehden (U14)",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 3,
+   "kuvaus": "T1: saa Web Locks -vuoron",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 4,
+   "kuvaus": "T1: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 5,
+   "kuvaus": "T1: julkaisu: ei vahvistettua sisältöä, perintötila luetaan",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 6,
+   "kuvaus": "T1: käyttäjä nollaa tulokset",
+   "tiivis": "LS {50} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 7,
+   "kuvaus": "T0: H: tallentaa tuloksen 104 koko muistitilan päälle",
+   "tiivis": "LS {50,104} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 8,
+   "kuvaus": "T1: saa Web Locks -vuoron",
+   "tiivis": "LS {50,104} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 9,
+   "kuvaus": "T1: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,104} | IDB ∅",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": null
+  },
+  {
+   "n": 10,
+   "kuvaus": "T1: vahvistustransaktio: reset vahvistuu IndexedDB:hen (rev 1)",
+   "tiivis": "LS {50,104} | IDB conf={}@1/102R101*",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": 102,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [],
+      "writeRevision": 1,
+      "writeId": 102,
+      "replacedAt": 101
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "kuvaus": "T1: julkaisu: peili luokiteltu korjattavaksi, setItem seuraa",
+   "tiivis": "LS {50,104} | IDB conf={}@1/102R101*",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": 102,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [],
+      "writeRevision": 1,
+      "writeId": 102,
+      "replacedAt": 101
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "kuvaus": "T1: julkaisu: localStorage.setItem(vahvistettu arvo)",
+   "tiivis": "LS {}@1/102R101 | IDB conf={}@1/102R101*",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [],
+    "writeRevision": 1,
+    "writeId": 102,
+    "replacedAt": 101
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": 102,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [],
+      "writeRevision": 1,
+      "writeId": 102,
+      "replacedAt": 101
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       104
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "K4b",
+ "lisaviat": false
+}

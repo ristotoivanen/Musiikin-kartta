@@ -1,0 +1,317 @@
+OK   testi_c3v1b_alkuperainen: UUSI-01.3: ['E1-HV', 'L1', 'L1-H', 'L2']; UUSI-01.4: ['E1-H(havaitsematon-kirjoitus)', 'E1-HV', 'V']
+OK   testi_kopioraja: kept lopuksi 3: tuntematon kopio syrjäytyi = True; vanhin H-arvo syrjäytyi = True
+OK   testi_known16: known 16 tiivistettä (vanhin revisio 3); revisio 1 luokitellaan "eriava", talletetaan kopioksi = True, seuraava tallennus ok
+OK   testi_kaksivaihe: 1. transaktio: talleta; 2. transaktio: kirjoita
+OK   testi_nollauksen_poistohaara: eriävä peili nollauksessa: kirjoita (ei talletusta); tuntematon peili: talleta, sitten tuntematon (ei korvausta)
+OK   testi_tuntematon_pohja: ilman tiivistettä: hylättiin; tiivisteellä: korvattu, alkuperäinen kopiona = True
+OK   testi_orpo_aie: ennen rajaa: ODOTA; rajan jälkeen ambiguous = ('aie', 3, 'v12'), revisio 4
+OK   testi_u13_pudottaa_kentat: UUSI-01.3:n put: kept 0, known 0, ambiguous None
+
+269 tilaavaruushakua, tila nopea, rinnakkain 4
+C3-V1                  U14              lukot                     176 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U13              lukot                     213 tilaa     0.0 s E1-HV, L1, L1-H, L2
+C3-V1                  U14!yksivaihe    lukot                     171 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U14!omaksu       lukot                     197 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-HV, E1-P, R, V
+C3-V1                  U14!esto         lukot                     173 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, L1-H, V
+C3-V1                  U14+korjattu     lukot                     176 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U14              ei-lukkoja                155 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U14!yksivaihe    ei-lukkoja                150 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U14!omaksu       ei-lukkoja                174 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E1-P, R, V
+C3-V1                  U14!esto         ei-lukkoja                150 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, L1-H, V
+C3-V1                  U14+korjattu     ei-lukkoja                155 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1                  U14              sama-prosessi             113 tilaa     0.0 s E1-HV
+C3-V1                  U14!yksivaihe    sama-prosessi             108 tilaa     0.0 s E1-HV, V
+C3-V1                  U14!omaksu       sama-prosessi             128 tilaa     0.0 s E1-HV, E1-P, R
+C3-V1                  U14!esto         sama-prosessi             120 tilaa     0.0 s E1-HV, L1-H
+C3-V1                  U14+korjattu     sama-prosessi             113 tilaa     0.0 s E1-HV
+C3-V1b                 U14              lukot                      55 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1b                 U13              lukot                      62 tilaa     0.0 s E1-HV, L1, L1-H, L2
+C3-V1b                 U14!yksivaihe    lukot                      54 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1b                 U14!omaksu       lukot                      56 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, R, V
+C3-V1b                 U14!esto         lukot                      50 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, L1-H, V
+C3-V1b                 U14              ei-lukkoja                 49 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1b                 U14!yksivaihe    ei-lukkoja                 48 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+C3-V1b                 U14!omaksu       ei-lukkoja                 50 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, R, V
+C3-V1b                 U14!esto         ei-lukkoja                 44 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, L1-H, V
+C3-V1b                 U14              sama-prosessi              37 tilaa     0.0 s E1-HV
+C3-V1b                 U14!yksivaihe    sama-prosessi              36 tilaa     0.0 s E1-HV, V
+C3-V1b                 U14!omaksu       sama-prosessi              38 tilaa     0.0 s E1-HV, R
+C3-V1b                 U14!esto         sama-prosessi              36 tilaa     0.0 s E1-HV, L1-H
+C3-V2                  U14              lukot                      75 tilaa     0.0 s –
+C3-V2                  U13              lukot                      70 tilaa     0.0 s L1, L2
+C3-V2                  U14!esto         lukot                      75 tilaa     0.0 s –
+C3-V2                  U14              ei-lukkoja                 68 tilaa     0.0 s –
+C3-V2                  U14!esto         ei-lukkoja                 68 tilaa     0.0 s –
+C3-V2                  U14              sama-prosessi              57 tilaa     0.0 s –
+C3-V2                  U14!esto         sama-prosessi              57 tilaa     0.0 s –
+C3-V3                  U14              lukot                      21 tilaa     0.0 s –
+C3-V3                  U13              lukot                      22 tilaa     0.0 s L1, L2
+C3-V3                  U14!ika          lukot                      21 tilaa     0.0 s E5
+C3-V3                  U14!tunniste     lukot                      21 tilaa     0.0 s –
+C3-V3                  U14              ei-lukkoja                 18 tilaa     0.0 s –
+C3-V3                  U14!ika          ei-lukkoja                 18 tilaa     0.0 s E5
+C3-V3                  U14!tunniste     ei-lukkoja                 18 tilaa     0.0 s –
+C3-V3                  U14              sama-prosessi              17 tilaa     0.0 s –
+C3-V3                  U14!ika          sama-prosessi              17 tilaa     0.0 s E5
+C3-V3                  U14!tunniste     sama-prosessi              17 tilaa     0.0 s –
+K0                     U14              lukot                     646 tilaa     0.0 s –
+K0                     U13              lukot                     298 tilaa     0.0 s –
+K0                     U14              ei-lukkoja                910 tilaa     0.0 s –
+K0                     U14              sama-prosessi             486 tilaa     0.0 s –
+K0b                    U14              lukot                     292 tilaa     0.0 s –
+K0b                    U13              lukot                     292 tilaa     0.0 s –
+K0b                    U14              ei-lukkoja                654 tilaa     0.0 s –
+K0b                    U14              sama-prosessi             212 tilaa     0.0 s –
+K1                     U14              lukot                    1148 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-HV, H, V
+K1                     U13              lukot                     955 tilaa     0.0 s E1-HV, H, L1, L2
+K1                     U14              ei-lukkoja               1036 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-HV, H, V
+K1                     U14              sama-prosessi             667 tilaa     0.1 s E1-HV, H
+K2                     U14              lukot                      13 tilaa     0.0 s –
+K2                     U13              lukot                      13 tilaa     0.0 s –
+K2                     U14              ei-lukkoja                 11 tilaa     0.0 s –
+K2                     U14              sama-prosessi              11 tilaa     0.0 s –
+K2b                    U14              lukot                      74 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E3-K, V
+K2b                    U13              lukot                      83 tilaa     0.0 s E1-HV, L1, L2
+K2b                    U14+korjattu     lukot                      74 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E3-K, V
+K2b                    U14              ei-lukkoja                 65 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E3-K, V
+K2b                    U14+korjattu     ei-lukkoja                 65 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E3-K, V
+K2b                    U14              sama-prosessi              54 tilaa     0.0 s E1-HV, E3-K
+K2b                    U14+korjattu     sama-prosessi              54 tilaa     0.0 s E1-HV, E3-K
+K2c                    U14              lukot                      14 tilaa     0.0 s –
+K2c                    U13              lukot                      15 tilaa     0.0 s L1, L2
+K2c                    U14!ika          lukot                      14 tilaa     0.0 s –
+K2c                    U14              ei-lukkoja                 12 tilaa     0.0 s –
+K2c                    U14!ika          ei-lukkoja                 12 tilaa     0.0 s –
+K2c                    U14              sama-prosessi              12 tilaa     0.0 s –
+K2c                    U14!ika          sama-prosessi              12 tilaa     0.0 s –
+K3                     U14              lukot                     356 tilaa     0.0 s –
+K3                     U13              lukot                     270 tilaa     0.0 s L1, L2
+K3                     U14!ika          lukot                     356 tilaa     0.0 s E5
+K3                     U14              ei-lukkoja               1020 tilaa     0.0 s –
+K3                     U14!ika          ei-lukkoja               1020 tilaa     0.1 s E5
+K3                     U14              sama-prosessi             276 tilaa     0.0 s –
+K3                     U14!ika          sama-prosessi             276 tilaa     0.0 s E5
+K3b                    U14              lukot                      35 tilaa     0.0 s –
+K3b                    U13              lukot                      35 tilaa     0.0 s L1, L2
+K3b                    U14              ei-lukkoja                 31 tilaa     0.0 s –
+K3b                    U14              sama-prosessi              29 tilaa     0.0 s –
+K4                     U14              lukot                     172 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+K4                     U13              lukot                     190 tilaa     0.0 s E1-HV, L1, L1-H, L2
+K4                     U14!yksivaihe    lukot                     169 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+K4                     U14!omaksu       lukot                     176 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E1-P, R, V
+K4                     U14              ei-lukkoja                151 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+K4                     U14!yksivaihe    ei-lukkoja                148 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+K4                     U14!omaksu       ei-lukkoja                155 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, E1-P, R, V
+K4                     U14              sama-prosessi             112 tilaa     0.0 s E1-HV
+K4                     U14!yksivaihe    sama-prosessi             109 tilaa     0.0 s E1-HV, V
+K4                     U14!omaksu       sama-prosessi             115 tilaa     0.0 s E1-HV, E1-P, R
+K4b                    U14              lukot                     163 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U13              lukot                     190 tilaa     0.0 s E1-H(palautus-UUSI-01.3), E1-HV, L1, L1-H, L2
+K4b                    U14!nollaus      lukot                     163 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U14+korjattu     lukot                     163 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U14              ei-lukkoja                143 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U14!nollaus      ei-lukkoja                143 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U14+korjattu     ei-lukkoja                143 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+K4b                    U14              sama-prosessi             112 tilaa     0.0 s E1-H(nollaus), E1-HV, E3-K
+K4b                    U14!nollaus      sama-prosessi             112 tilaa     0.0 s E1-H(nollaus), E1-HV, E3-K
+K4b                    U14+korjattu     sama-prosessi             112 tilaa     0.0 s E1-H(nollaus), E1-HV, E3-K
+N1                     U14              lukot                      12 tilaa     0.0 s –
+N1                     U13              lukot                      13 tilaa     0.0 s –
+N1                     U14              ei-lukkoja                 10 tilaa     0.0 s –
+N1                     U14              sama-prosessi              10 tilaa     0.0 s –
+N2                     U14              lukot                      32 tilaa     0.0 s –
+N2                     U13              lukot                      47 tilaa     0.0 s L1, L2
+N2                     U14!ika          lukot                      32 tilaa     0.0 s E5
+N2                     U14              ei-lukkoja                 28 tilaa     0.0 s –
+N2                     U14!ika          ei-lukkoja                 28 tilaa     0.0 s E5
+N2                     U14              sama-prosessi              26 tilaa     0.0 s –
+N2                     U14!ika          sama-prosessi              26 tilaa     0.0 s E5
+N3                     U14              lukot                      14 tilaa     0.0 s –
+N3                     U13              lukot                      15 tilaa     0.0 s L1, L2
+N3                     U14              ei-lukkoja                 12 tilaa     0.0 s –
+N3                     U14              sama-prosessi              12 tilaa     0.0 s –
+N3b                    U14              lukot                      12 tilaa     0.0 s –
+N3b                    U13              lukot                      15 tilaa     0.0 s L1, L2
+N3b                    U14              ei-lukkoja                 10 tilaa     0.0 s –
+N3b                    U14              sama-prosessi              10 tilaa     0.0 s –
+N4                     U14              lukot                      35 tilaa     0.0 s –
+N4                     U13              lukot                      35 tilaa     0.0 s L1, L2
+N4                     U14              ei-lukkoja                 31 tilaa     0.0 s –
+N4                     U14              sama-prosessi              29 tilaa     0.0 s –
+N5                     U14              lukot                      64 tilaa     0.0 s –
+N5                     U13              lukot                      22 tilaa     0.0 s L1, L2
+N5                     U14!lukuvirhe    lukot                      71 tilaa     0.0 s E1-P, S
+N5                     U14              ei-lukkoja                 56 tilaa     0.0 s –
+N5                     U14!lukuvirhe    ei-lukkoja                 63 tilaa     0.0 s E1-P, S
+N5                     U14              sama-prosessi              51 tilaa     0.0 s –
+N5                     U14!lukuvirhe    sama-prosessi              54 tilaa     0.0 s E1-P, S
+N6                     U14              lukot                      37 tilaa     0.0 s –
+N6                     U13              lukot                      29 tilaa     0.0 s –
+N6                     U14!vahvistamaton lukot                      37 tilaa     0.0 s E1-P, E9
+N6                     U14              ei-lukkoja                 32 tilaa     0.0 s –
+N6                     U14!vahvistamaton ei-lukkoja                 32 tilaa     0.0 s E1-P, E9
+N6                     U14              sama-prosessi              29 tilaa     0.0 s –
+N6                     U14!vahvistamaton sama-prosessi              29 tilaa     0.0 s E1-P, E9
+N7                     U14              lukot                      89 tilaa     0.0 s V
+N7                     U13              lukot                      82 tilaa     0.0 s L1, L2
+N7                     U14!ika          lukot                      89 tilaa     0.0 s E5, V
+N7                     U14              ei-lukkoja                 79 tilaa     0.0 s V
+N7                     U14!ika          ei-lukkoja                 79 tilaa     0.0 s E5, V
+N7                     U14              sama-prosessi              57 tilaa     0.0 s –
+N7                     U14!ika          sama-prosessi              57 tilaa     0.0 s E5
+N8                     U14              lukot                      53 tilaa     0.0 s –
+N8                     U13              lukot                      20 tilaa     0.0 s –
+N8                     U14!lukuvirhe    lukot                      57 tilaa     0.0 s E1-P, S
+N8                     U14              ei-lukkoja                 46 tilaa     0.0 s –
+N8                     U14!lukuvirhe    ei-lukkoja                 50 tilaa     0.0 s E1-P, S
+N8                     U14              sama-prosessi              40 tilaa     0.0 s –
+N8                     U14!lukuvirhe    sama-prosessi              42 tilaa     0.0 s E1-P, S
+N8b                    U14              lukot                      41 tilaa     0.0 s –
+N8b                    U13              lukot                      20 tilaa     0.0 s –
+N8b                    U14              ei-lukkoja                 35 tilaa     0.0 s –
+N8b                    U14              sama-prosessi              32 tilaa     0.0 s –
+P2-tunniste            U14              lukot                      14 tilaa     0.0 s –
+P2-tunniste            U13              lukot                      15 tilaa     0.0 s L1, L2
+P2-tunniste            U14!tunniste     lukot                      12 tilaa     0.0 s E5
+P2-tunniste            U14!ika          lukot                      14 tilaa     0.0 s E5
+P2-tunniste            U14              ei-lukkoja                 12 tilaa     0.0 s –
+P2-tunniste            U14!tunniste     ei-lukkoja                 10 tilaa     0.0 s E5
+P2-tunniste            U14!ika          ei-lukkoja                 12 tilaa     0.0 s E5
+P2-tunniste            U14              sama-prosessi              12 tilaa     0.0 s –
+P2-tunniste            U14!tunniste     sama-prosessi              10 tilaa     0.0 s E5
+P2-tunniste            U14!ika          sama-prosessi              12 tilaa     0.0 s E5
+P3-peili               U14              lukot                     114 tilaa     0.0 s –
+P3-peili               U13              lukot                     124 tilaa     0.0 s –
+P3-peili               U14!peili        lukot                     114 tilaa     0.0 s –
+P3-peili               U14              ei-lukkoja                332 tilaa     0.0 s –
+P3-peili               U14!peili        ei-lukkoja                348 tilaa     0.0 s E6
+P3-peili               U14              sama-prosessi              90 tilaa     0.0 s –
+P3-peili               U14!peili        sama-prosessi              90 tilaa     0.0 s –
+P3-nollaus             U14              lukot                      21 tilaa     0.0 s –
+P3-nollaus             U13              lukot                      28 tilaa     0.0 s L1, L2
+P3-nollaus             U14!nollaus      lukot                      21 tilaa     0.0 s E3-K!
+P3-nollaus             U14+korjattu     lukot                      21 tilaa     0.0 s –
+P3-nollaus             U14              ei-lukkoja                 18 tilaa     0.0 s –
+P3-nollaus             U14!nollaus      ei-lukkoja                 18 tilaa     0.0 s E3-K!
+P3-nollaus             U14+korjattu     ei-lukkoja                 18 tilaa     0.0 s –
+P3-nollaus             U14              sama-prosessi              15 tilaa     0.0 s –
+P3-nollaus             U14!nollaus      sama-prosessi              15 tilaa     0.0 s E3-K!
+P3-nollaus             U14+korjattu     sama-prosessi              15 tilaa     0.0 s –
+P3-vahvistamaton       U14              lukot                      14 tilaa     0.0 s –
+P3-vahvistamaton       U13              lukot                      14 tilaa     0.0 s –
+P3-vahvistamaton       U14!vahvistamaton lukot                      14 tilaa     0.0 s E1-P, E9
+P3-vahvistamaton       U14              ei-lukkoja                 12 tilaa     0.0 s –
+P3-vahvistamaton       U14!vahvistamaton ei-lukkoja                 12 tilaa     0.0 s E1-P, E9
+P3-vahvistamaton       U14              sama-prosessi              12 tilaa     0.0 s –
+P3-vahvistamaton       U14!vahvistamaton sama-prosessi              12 tilaa     0.0 s E1-P, E9
+U-kaksivaihe           U14              lukot                     435 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U13              lukot                     221 tilaa     0.0 s E1-HV, L1, L2, LS-kesto
+U-kaksivaihe           U14!yksivaihe    lukot                     381 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14+korjattu     lukot                     435 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14              ei-lukkoja                409 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14!yksivaihe    ei-lukkoja                359 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14+korjattu     ei-lukkoja                409 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14              sama-prosessi             313 tilaa     0.0 s E1-HV, LS-kesto
+U-kaksivaihe           U14!yksivaihe    sama-prosessi             266 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, LS-kesto, V
+U-kaksivaihe           U14+korjattu     sama-prosessi             313 tilaa     0.0 s E1-HV, LS-kesto
+U-kopioraja-H          U14              lukot                  200156 tilaa    30.8 s E1-H(havaitsematon-kirjoitus), E1-H(kopioraja), E1-HV, V
+U-kopioraja-H          U13              lukot                   24225 tilaa     0.8 s E1-HV, L1, L2
+U-tuntematon           U14              lukot                      30 tilaa     0.0 s –
+U-tuntematon           U13              lukot                      40 tilaa     0.0 s L1, L2
+U-tuntematon           U14!tuntematon   lukot                      26 tilaa     0.0 s T
+U-tuntematon           U14+korjattu     lukot                      30 tilaa     0.0 s –
+U-tuntematon           U14              ei-lukkoja                 25 tilaa     0.0 s –
+U-tuntematon           U14!tuntematon   ei-lukkoja                 22 tilaa     0.0 s T
+U-tuntematon           U14+korjattu     ei-lukkoja                 25 tilaa     0.0 s –
+U-tuntematon           U14              sama-prosessi              26 tilaa     0.0 s –
+U-tuntematon           U14!tuntematon   sama-prosessi              22 tilaa     0.0 s T
+U-tuntematon           U14+korjattu     sama-prosessi              26 tilaa     0.0 s –
+U-tuntematon-tallenne  U14              lukot                      23 tilaa     0.0 s –
+U-tuntematon-tallenne  U13              lukot                      17 tilaa     0.0 s L1, L2
+U-tuntematon-tallenne  U14              ei-lukkoja                 19 tilaa     0.0 s –
+U-tuntematon-tallenne  U14              sama-prosessi              19 tilaa     0.0 s –
+U-poisto               U14              lukot                    1709 tilaa     0.2 s E1-H(havaitsematon-kirjoitus), E1-H(kopioiden-poisto), E1-HV, V, V-poisto
+U-poisto               U13              lukot                    1260 tilaa     0.1 s E1-HV, L1, L2
+U-poisto               U14+korjattu     lukot                    1679 tilaa     0.2 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-poisto               U14              ei-lukkoja               6887 tilaa     0.4 s E1-H(havaitsematon-kirjoitus), E1-H(kopioiden-poisto), E1-HV, V, V-poisto
+U-poisto               U14+korjattu     ei-lukkoja               6264 tilaa     0.3 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-poisto               U14              sama-prosessi            1330 tilaa     0.1 s E1-H(kopioiden-poisto), E1-HV, V-poisto
+U-poisto               U14+korjattu     sama-prosessi            1304 tilaa     0.1 s E1-HV
+U-palautus             U14              lukot                     176 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-palautus             U13              lukot                     213 tilaa     0.0 s E1-HV, L1, L2
+U-palautus             U14+korjattu     lukot                     176 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-palautus             U14              ei-lukkoja                155 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-palautus             U14+korjattu     ei-lukkoja                155 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-HV, V
+U-palautus             U14              sama-prosessi             113 tilaa     0.0 s E1-HV
+U-palautus             U14+korjattu     sama-prosessi             113 tilaa     0.0 s E1-HV
+U-nollaus-H            U14              lukot                     251 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, V
+U-nollaus-H            U13              lukot                     221 tilaa     0.0 s E1-HV, L1, L2
+U-nollaus-H            U14!nollaus      lukot                     251 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K!, V
+U-nollaus-H            U14+korjattu     lukot                     251 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, V
+U-nollaus-H            U14              ei-lukkoja                224 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, V
+U-nollaus-H            U14!nollaus      ei-lukkoja                224 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K!, V
+U-nollaus-H            U14+korjattu     ei-lukkoja                224 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, V
+U-nollaus-H            U14              sama-prosessi             158 tilaa     0.0 s E1-H(nollaus), E1-HV
+U-nollaus-H            U14!nollaus      sama-prosessi             158 tilaa     0.0 s E1-H(nollaus), E1-HV, E3-K!
+U-nollaus-H            U14+korjattu     sama-prosessi             158 tilaa     0.0 s E1-H(nollaus), E1-HV
+U-nollaus-keskeytys    U14              lukot                     835 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, E3-K!(nollauksen-julkaisu-kesken), V
+U-nollaus-keskeytys    U13              lukot                     680 tilaa     0.0 s E1-HV, L1, L2
+U-nollaus-keskeytys    U14!nollaus      lukot                     817 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, E3-K!, V
+U-nollaus-keskeytys    U14+korjattu     lukot                     817 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+U-nollaus-keskeytys    U14              ei-lukkoja                729 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, E3-K!(nollauksen-julkaisu-kesken), V
+U-nollaus-keskeytys    U14!nollaus      ei-lukkoja                713 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, E3-K!, V
+U-nollaus-keskeytys    U14+korjattu     ei-lukkoja                713 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(nollaus), E1-HV, E3-K, V
+U-nollaus-keskeytys    U14              sama-prosessi             521 tilaa     0.0 s E1-H(nollaus), E1-HV, E3-K, E3-K!(nollauksen-julkaisu-kesken)
+U-nollaus-keskeytys    U14!nollaus      sama-prosessi             519 tilaa     0.1 s E1-H(nollaus), E1-HV, E3-K, E3-K!
+U-nollaus-keskeytys    U14+korjattu     sama-prosessi             519 tilaa     0.1 s E1-H(nollaus), E1-HV, E3-K
+U-rinnakkain           U14              lukot                    1874 tilaa     0.2 s E3-K, V
+U-rinnakkain           U13              lukot                    3352 tilaa     0.1 s L1, L2
+U-rinnakkain           U14!peili        lukot                    1874 tilaa     0.1 s E3-K, V
+U-rinnakkain           U14+korjattu     lukot                    1874 tilaa     0.2 s E3-K, V
+U-rinnakkain           U14              ei-lukkoja              13977 tilaa     0.6 s E1-P(nollausjärjestys), E3-K, E3-K!(nollauksen-julkaisu-kesken), E9(nollausjärjestys), V
+U-rinnakkain           U14!peili        ei-lukkoja              15701 tilaa     1.2 s E1-P(nollausjärjestys), E3-K, E3-K!(nollauksen-julkaisu-kesken), E6, E9(nollausjärjestys), V
+U-rinnakkain           U14+korjattu     ei-lukkoja              13541 tilaa     1.1 s E1-P(nollausjärjestys), E3-K, E9(nollausjärjestys), V
+U-rinnakkain           U14              sama-prosessi            1093 tilaa     0.1 s E3-K
+U-rinnakkain           U14!peili        sama-prosessi            1093 tilaa     0.1 s E3-K
+U-rinnakkain           U14+korjattu     sama-prosessi            1093 tilaa     0.1 s E3-K
+U-paluu-U13            U14              lukot                     711 tilaa     0.0 s E1-H(havaitsematon-kirjoitus), E1-H(palautus-UUSI-01.3), E1-HV, V
+U-paluu-U13            U14              ei-lukkoja               3255 tilaa     0.1 s E1-H(havaitsematon-kirjoitus), E1-H(palautus-UUSI-01.3), E1-HV, V
+U-paluu-U13            U14              sama-prosessi             592 tilaa     0.0 s E1-H(palautus-UUSI-01.3), E1-HV
+
+UUSI-01.4:n havainnot:
+  E1-H(havaitsematon-kirjoitus)    suunnittelurajoitus, dokumentaatio tarkennettava C3-V1/ei-lukkoja, C3-V1/lukot, C3-V1b/ei-lukkoja, C3-V1b/lukot, K1/ei-lukkoja, K1/lukot, K2b/ei-lukkoja, K2b/lukot, K4/ei-lukkoja, K4/lukot, K4b/ei-lukkoja, K4b/lukot, U-kaksivaihe/ei-lukkoja, U-kaksivaihe/lukot, U-kopioraja-H/lukot, U-nollaus-H/ei-lukkoja, U-nollaus-H/lukot, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-palautus/ei-lukkoja, U-palautus/lukot, U-paluu-U13/ei-lukkoja, U-paluu-U13/lukot, U-poisto/ei-lukkoja, U-poisto/lukot
+  E1-H(kopioiden-poisto)           uusi virhe                                       U-poisto/ei-lukkoja, U-poisto/lukot, U-poisto/sama-prosessi
+  E1-H(kopioraja)                  hyväksytty suunnittelurajoitus                   U-kopioraja-H/lukot
+  E1-H(nollaus)                    suunnittelurajoitus, dokumentaatio tarkennettava K4b/ei-lukkoja, K4b/lukot, K4b/sama-prosessi, U-nollaus-H/ei-lukkoja, U-nollaus-H/lukot, U-nollaus-H/sama-prosessi, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-nollaus-keskeytys/sama-prosessi
+  E1-H(palautus-UUSI-01.3)         dokumentoitu palautusrajoitus                    U-paluu-U13/ei-lukkoja, U-paluu-U13/lukot, U-paluu-U13/sama-prosessi
+  E1-HV                            hyväksytty suunnittelurajoitus                   C3-V1/ei-lukkoja, C3-V1/lukot, C3-V1/sama-prosessi, C3-V1b/ei-lukkoja, C3-V1b/lukot, C3-V1b/sama-prosessi, K1/ei-lukkoja, K1/lukot, K1/sama-prosessi, K2b/ei-lukkoja, K2b/lukot, K2b/sama-prosessi, K4/ei-lukkoja, K4/lukot, K4/sama-prosessi, K4b/ei-lukkoja, K4b/lukot, K4b/sama-prosessi, U-kaksivaihe/ei-lukkoja, U-kaksivaihe/lukot, U-kaksivaihe/sama-prosessi, U-kopioraja-H/lukot, U-nollaus-H/ei-lukkoja, U-nollaus-H/lukot, U-nollaus-H/sama-prosessi, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-nollaus-keskeytys/sama-prosessi, U-palautus/ei-lukkoja, U-palautus/lukot, U-palautus/sama-prosessi, U-paluu-U13/ei-lukkoja, U-paluu-U13/lukot, U-paluu-U13/sama-prosessi, U-poisto/ei-lukkoja, U-poisto/lukot, U-poisto/sama-prosessi
+  E1-P(nollausjärjestys)           suunnittelurajoitus, dokumentaatio tarkennettava U-rinnakkain/ei-lukkoja
+  E3-K                             hyväksytty suunnittelurajoitus                   K2b/ei-lukkoja, K2b/lukot, K2b/sama-prosessi, K4b/ei-lukkoja, K4b/lukot, K4b/sama-prosessi, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-nollaus-keskeytys/sama-prosessi, U-rinnakkain/ei-lukkoja, U-rinnakkain/lukot, U-rinnakkain/sama-prosessi
+  E3-K!(nollauksen-julkaisu-kesken) uusi virhe                                       U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-nollaus-keskeytys/sama-prosessi, U-rinnakkain/ei-lukkoja
+  E9(nollausjärjestys)             suunnittelurajoitus, dokumentaatio tarkennettava U-rinnakkain/ei-lukkoja
+  H                                hyväksytty suunnittelurajoitus                   K1/ei-lukkoja, K1/lukot, K1/sama-prosessi
+  LS-kesto                         hyväksytty suunnittelurajoitus                   U-kaksivaihe/ei-lukkoja, U-kaksivaihe/lukot, U-kaksivaihe/sama-prosessi
+  V                                suunnittelurajoitus, dokumentaatio tarkennettava C3-V1/ei-lukkoja, C3-V1/lukot, C3-V1b/ei-lukkoja, C3-V1b/lukot, K1/ei-lukkoja, K1/lukot, K2b/ei-lukkoja, K2b/lukot, K4/ei-lukkoja, K4/lukot, K4b/ei-lukkoja, K4b/lukot, N7/ei-lukkoja, N7/lukot, U-kaksivaihe/ei-lukkoja, U-kaksivaihe/lukot, U-kopioraja-H/lukot, U-nollaus-H/ei-lukkoja, U-nollaus-H/lukot, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-palautus/ei-lukkoja, U-palautus/lukot, U-paluu-U13/ei-lukkoja, U-paluu-U13/lukot, U-poisto/ei-lukkoja, U-poisto/lukot, U-rinnakkain/ei-lukkoja, U-rinnakkain/lukot
+  V-poisto                         uusi virhe                                       U-poisto/ei-lukkoja, U-poisto/lukot, U-poisto/sama-prosessi
+
+UUSI-01.3 toistaa C3:n (L1): C3-V1=kyllä, C3-V1b=kyllä, C3-V2=kyllä, C3-V3=kyllä
+Mutaatiot (negatiiviset kontrollit):
+  esto           odotus L1/L1-H                            havaittu: C3-V1/ei-lukkoja, C3-V1/lukot, C3-V1/sama-prosessi, C3-V1b/ei-lukkoja, C3-V1b/lukot, C3-V1b/sama-prosessi
+  ika            odotus E5                                 havaittu: C3-V3/ei-lukkoja, C3-V3/lukot, C3-V3/sama-prosessi, K3/ei-lukkoja, K3/lukot, K3/sama-prosessi, N2/ei-lukkoja, N2/lukot, N2/sama-prosessi, N7/ei-lukkoja, N7/lukot, N7/sama-prosessi, P2-tunniste/ei-lukkoja, P2-tunniste/lukot, P2-tunniste/sama-prosessi
+  lukuvirhe      odotus S                                  havaittu: N5/ei-lukkoja, N5/lukot, N5/sama-prosessi, N8/ei-lukkoja, N8/lukot, N8/sama-prosessi
+  nollaus        odotus E3-K!                              havaittu: P3-nollaus/ei-lukkoja, P3-nollaus/lukot, P3-nollaus/sama-prosessi, U-nollaus-H/ei-lukkoja, U-nollaus-H/lukot, U-nollaus-H/sama-prosessi, U-nollaus-keskeytys/ei-lukkoja, U-nollaus-keskeytys/lukot, U-nollaus-keskeytys/sama-prosessi
+  omaksu         odotus R                                  havaittu: C3-V1/ei-lukkoja, C3-V1/lukot, C3-V1/sama-prosessi, C3-V1b/ei-lukkoja, C3-V1b/lukot, C3-V1b/sama-prosessi, K4/ei-lukkoja, K4/lukot, K4/sama-prosessi
+  peili          odotus E6                                 havaittu: P3-peili/ei-lukkoja, U-rinnakkain/ei-lukkoja
+  tunniste       odotus E5                                 havaittu: P2-tunniste/ei-lukkoja, P2-tunniste/lukot, P2-tunniste/sama-prosessi
+  tuntematon     odotus T                                  havaittu: U-tuntematon/ei-lukkoja, U-tuntematon/lukot, U-tuntematon/sama-prosessi
+  vahvistamaton  odotus E1-P/E9                            havaittu: N6/ei-lukkoja, N6/lukot, N6/sama-prosessi, P3-vahvistamaton/ei-lukkoja, P3-vahvistamaton/lukot, P3-vahvistamaton/sama-prosessi
+  yksivaihe      odotus E1-H(havaitsematon-kirjoitus)/V    havaittu: C3-V1/sama-prosessi, C3-V1b/sama-prosessi, K4/sama-prosessi, U-kaksivaihe/sama-prosessi
+
+Korjausehdotukset (U14+korjattu, vain mallissa) verrattuna UUSI-01.4:ään:
+  poistui E1-H(kopioiden-poisto)               3 hakua
+  poistui E3-K!(nollauksen-julkaisu-kesken)    4 hakua
+  poistui V-poisto                             3 hakua
+
+Yhteensä 341098 tilaa, 32 s. tarkistus kelpaa: ei odottamattomia rikkeitä, kontrollit toimivat.
+Luokitellut uudet virheet UUSI-01.4:ssä: E1-H(kopioiden-poisto), E3-K!(nollauksen-julkaisu-kesken), V-poisto
+34 vastaesimerkkiä hakemistoon docs/qa/225-uusi014-mallivarmennus/vastaesimerkit

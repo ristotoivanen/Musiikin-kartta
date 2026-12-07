@@ -1,0 +1,62 @@
+{
+ "versio": 2,
+ "tunniste": "C3-V3-u13-l1",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "C3",
+ "skenaario": "C3-V3 vanha ristiriitainen UUSI-01.2-aie",
+ "protokolla": "U13",
+ "tila": "nopea",
+ "vaatimus": "L1",
+ "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50
+   ],
+   "writeRevision": 2,
+   "writeId": "v11",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "intent": {
+    "revision": 3,
+    "id": "v12"
+   }
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "U13",
+   "operaatiot": [
+    "rec",
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {},
+ "polku": [],
+ "koetin": {
+  "koetin": "sulje",
+  "tulos": {
+   "L1": false,
+   "L1_tapa": "suoraan",
+   "reset": false,
+   "restore": false,
+   "export": true,
+   "L2": false
+  }
+ },
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "C3-V3",
+ "lisaviat": false
+}

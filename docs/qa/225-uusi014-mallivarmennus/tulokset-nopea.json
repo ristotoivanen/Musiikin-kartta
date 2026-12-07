@@ -1,0 +1,6874 @@
+{
+ "tila": "nopea",
+ "python": "3.13.18",
+ "kesto_s": 31.6,
+ "tarkistus_kelpaa": true,
+ "uudet_virheet": [
+  "E1-H(kopioiden-poisto)",
+  "E3-K!(nollauksen-julkaisu-kesken)",
+  "V-poisto"
+ ],
+ "vaatimukset": {
+  "L1": "Kun viat ovat poistuneet ja aikaa on kulunut, uusi välilehti voi tallentaa tuloksen (tuntematon tai rikkinäinen tallenne vasta käyttäjän erillisen korvauksen jälkeen).",
+  "L1-H": "Ilman vikoja tallennus ei epäonnistu sen vuoksi, että muita välilehtiä (myös H) on auki.",
+  "L2": "Nollaus, varmuuskopion palautus ja kopioiden vienti onnistuvat vikojen poistuttua.",
+  "L3": "Mikään operaatio ei jää pysyvästi odottamaan (ei umpikujaa).",
+  "E1-P": "Protokollan käyttäjälle tallennetuksi ilmoittama tulos on vahvistetussa tilassa, ellei käyttäjä ole nollannut tai palauttanut sen päälle.",
+  "E9": "Tulosta ei ilmoiteta tallennetuksi ennen kuin se on vahvistetussa tilassa.",
+  "E1-H": "H:n käyttäjälle tallennetuksi ilmoittama tulos ei katoa pysyvästä tallennuksesta (peili, vahvistettu tila tai kopio) protokollan askeleessa, ellei käyttäjä poista sitä tietoisesti. Suluissa syy.",
+  "E1-HV": "H:n tallentama tulos päätyy lopulta vahvistettuun tilaan.",
+  "H": "H-välilehti ei kadota toisen H-välilehden tallentamaa tulosta (H:n oma ominaisuus).",
+  "LS-kesto": "H:n tulos ei katoa selainprosessin kaatumisessa ennen LocalStoragen levylle vientiä.",
+  "E3": "Nollattu tai palautuksella korvattu tulos ei palaa vahvistettuun tilaan.",
+  "E3-K": "Nollauksen jälkeen ulkoisen kirjoittajan (H, vanha välilehti) arvo talletetaan kopioksi, vaikka se sisältää nollausta edeltäviä tuloksia.",
+  "E3-K!": "Protokolla itse ei talleta nollausta edeltävää arvoa kopioksi eikä jätä sellaista nollauksen jälkeen.",
+  "E5": "Orpo aie tai ristiriitainen kuittaus ratkaistaan vain täsmäävällä näkymällä tai epäselvänä merkintänä, merkintä säilyy käyttäjän toimeen asti, ja uusi revisio ylittää perintötilan revisiot.",
+  "E6": "Peiliin kirjoitetaan vain transaktion uusin vahvistettu arvo.",
+  "S": "Ilman vahvistettua sisältöä vahvistus tehdään todellisen lähtötilan päälle.",
+  "T": "Tuntematon tallennusversio korvataan vain käyttäjän vahvistamalla tiivisteellä.",
+  "V": "Eriävä peili talletetaan ja talletus vahvistetaan ennen peilin korvaamista (kaksivaiheisuus).",
+  "V-poisto": "Kopioiden poisto koskee vain kopioita, jotka käyttäjä on nähnyt ja ladannut.",
+  "B": "kept-listassa on enintään 3 ja known-listassa enintään 16 merkintää.",
+  "R": "H:n tuloksia ei omaksuta vahvistettuun tilaan (paitsi siirtopohjana ennen ensimmäistä vahvistusta)."
+ },
+ "yksikkotestit": [
+  {
+   "testi": "testi_c3v1b_alkuperainen",
+   "ok": true,
+   "kuvaus": "UUSI-01.3: ['E1-HV', 'L1', 'L1-H', 'L2']; UUSI-01.4: ['E1-H(havaitsematon-kirjoitus)', 'E1-HV', 'V']",
+   "tarkoitus": "Alkuperäinen C3-V1b: UUSI-01.3 rikkoo L1:n, UUSI-01.4 ei."
+  },
+  {
+   "testi": "testi_kopioraja",
+   "ok": true,
+   "kuvaus": "kept lopuksi 3: tuntematon kopio syrjäytyi = True; vanhin H-arvo syrjäytyi = True",
+   "tarkoitus": "Neljä eriävää peiliä: kept sisältää kolme uusinta. Tuntemattoman version kopio syrjäytyy samalla tavalla."
+  },
+  {
+   "testi": "testi_known16",
+   "ok": true,
+   "kuvaus": "known 16 tiivistettä (vanhin revisio 3); revisio 1 luokitellaan \"eriava\", talletetaan kopioksi = True, seuraava tallennus ok",
+   "tarkoitus": "known pitää 16 viimeisintä tiivistettä. 17 revisiota vanhempi oma peili luokitellaan eriäväksi ja talletetaan."
+  },
+  {
+   "testi": "testi_kaksivaihe",
+   "ok": true,
+   "kuvaus": "1. transaktio: talleta; 2. transaktio: kirjoita",
+   "tarkoitus": "Eriävä peili: ensimmäinen julkaisutransaktio vain tallettaa, toinen korvaa."
+  },
+  {
+   "testi": "testi_nollauksen_poistohaara",
+   "ok": true,
+   "kuvaus": "eriävä peili nollauksessa: kirjoita (ei talletusta); tuntematon peili: talleta, sitten tuntematon (ei korvausta)",
+   "tarkoitus": "Nollauksen julkaisu (forget) korvaa eriävän peilin tallettamatta sitä; tuntematon talletetaan eikä sitä korvata."
+  },
+  {
+   "testi": "testi_tuntematon_pohja",
+   "ok": true,
+   "kuvaus": "ilman tiivistettä: hylättiin; tiivisteellä: korvattu, alkuperäinen kopiona = True",
+   "tarkoitus": "Tuntematonta pohjaa ei korvata ilman tiivistettä; oikea tiiviste korvaa ja tallettaa alkuperäisen."
+  },
+  {
+   "testi": "testi_orpo_aie",
+   "ok": true,
+   "kuvaus": "ennen rajaa: ODOTA; rajan jälkeen ambiguous = ('aie', 3, 'v12'), revisio 4",
+   "tarkoitus": "Orpo aie: odotus ennen 2 s, sitten epäselvä merkintä ja revisio 4 > 3."
+  },
+  {
+   "testi": "testi_u13_pudottaa_kentat",
+   "ok": true,
+   "kuvaus": "UUSI-01.3:n put: kept 0, known 0, ambiguous None",
+   "tarkoitus": "UUSI-01.3:n vahvistus UUSI-01.4-tietueen päälle pudottaa kept-, known- ja ambiguous-kentät."
+  }
+ ],
+ "luokitus_uusi014": {
+  "E1-H(havaitsematon-kirjoitus)": {
+   "luokka": "suunnittelurajoitus, dokumentaatio tarkennettava",
+   "selitys": "Sama ikkuna: UUSI-01.4:n oma peilikorjaus peittää H:n kirjoituksen, jota mikään välilehti ei ehtinyt lukea.",
+   "skenaariot": [
+    "C3-V1/ei-lukkoja",
+    "C3-V1/lukot",
+    "C3-V1b/ei-lukkoja",
+    "C3-V1b/lukot",
+    "K1/ei-lukkoja",
+    "K1/lukot",
+    "K2b/ei-lukkoja",
+    "K2b/lukot",
+    "K4/ei-lukkoja",
+    "K4/lukot",
+    "K4b/ei-lukkoja",
+    "K4b/lukot",
+    "U-kaksivaihe/ei-lukkoja",
+    "U-kaksivaihe/lukot",
+    "U-kopioraja-H/lukot",
+    "U-nollaus-H/ei-lukkoja",
+    "U-nollaus-H/lukot",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-palautus/ei-lukkoja",
+    "U-palautus/lukot",
+    "U-paluu-U13/ei-lukkoja",
+    "U-paluu-U13/lukot",
+    "U-poisto/ei-lukkoja",
+    "U-poisto/lukot"
+   ]
+  },
+  "E1-HV": {
+   "luokka": "hyväksytty suunnittelurajoitus",
+   "selitys": "H ei osallistu protokollaan; tulos jää kopioksi (225-tallennuseheys.md, Rajoitukset).",
+   "skenaariot": [
+    "C3-V1/ei-lukkoja",
+    "C3-V1/lukot",
+    "C3-V1/sama-prosessi",
+    "C3-V1b/ei-lukkoja",
+    "C3-V1b/lukot",
+    "C3-V1b/sama-prosessi",
+    "K1/ei-lukkoja",
+    "K1/lukot",
+    "K1/sama-prosessi",
+    "K2b/ei-lukkoja",
+    "K2b/lukot",
+    "K2b/sama-prosessi",
+    "K4/ei-lukkoja",
+    "K4/lukot",
+    "K4/sama-prosessi",
+    "K4b/ei-lukkoja",
+    "K4b/lukot",
+    "K4b/sama-prosessi",
+    "U-kaksivaihe/ei-lukkoja",
+    "U-kaksivaihe/lukot",
+    "U-kaksivaihe/sama-prosessi",
+    "U-kopioraja-H/lukot",
+    "U-nollaus-H/ei-lukkoja",
+    "U-nollaus-H/lukot",
+    "U-nollaus-H/sama-prosessi",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/sama-prosessi",
+    "U-palautus/ei-lukkoja",
+    "U-palautus/lukot",
+    "U-palautus/sama-prosessi",
+    "U-paluu-U13/ei-lukkoja",
+    "U-paluu-U13/lukot",
+    "U-paluu-U13/sama-prosessi",
+    "U-poisto/ei-lukkoja",
+    "U-poisto/lukot",
+    "U-poisto/sama-prosessi"
+   ]
+  },
+  "V": {
+   "luokka": "suunnittelurajoitus, dokumentaatio tarkennettava",
+   "selitys": "Muu kirjoittaja kirjoittaa julkaisun luvun ja setItem-kutsun väliin; UUSI-01.4 ei näe arvoa.",
+   "skenaariot": [
+    "C3-V1/ei-lukkoja",
+    "C3-V1/lukot",
+    "C3-V1b/ei-lukkoja",
+    "C3-V1b/lukot",
+    "K1/ei-lukkoja",
+    "K1/lukot",
+    "K2b/ei-lukkoja",
+    "K2b/lukot",
+    "K4/ei-lukkoja",
+    "K4/lukot",
+    "K4b/ei-lukkoja",
+    "K4b/lukot",
+    "N7/ei-lukkoja",
+    "N7/lukot",
+    "U-kaksivaihe/ei-lukkoja",
+    "U-kaksivaihe/lukot",
+    "U-kopioraja-H/lukot",
+    "U-nollaus-H/ei-lukkoja",
+    "U-nollaus-H/lukot",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-palautus/ei-lukkoja",
+    "U-palautus/lukot",
+    "U-paluu-U13/ei-lukkoja",
+    "U-paluu-U13/lukot",
+    "U-poisto/ei-lukkoja",
+    "U-poisto/lukot",
+    "U-rinnakkain/ei-lukkoja",
+    "U-rinnakkain/lukot"
+   ]
+  },
+  "H": {
+   "luokka": "hyväksytty suunnittelurajoitus",
+   "selitys": "H-välilehtien keskinäinen ylikirjoitus on H:n ominaisuus.",
+   "skenaariot": [
+    "K1/ei-lukkoja",
+    "K1/lukot",
+    "K1/sama-prosessi"
+   ]
+  },
+  "E3-K": {
+   "luokka": "hyväksytty suunnittelurajoitus",
+   "selitys": "Ulkoisen kirjoittajan nollauksen jälkeinen arvo talletetaan kopioksi; käyttäjä voi poistaa sen (225-tallennuseheys.md, Tietosuoja ja nollaus).",
+   "skenaariot": [
+    "K2b/ei-lukkoja",
+    "K2b/lukot",
+    "K2b/sama-prosessi",
+    "K4b/ei-lukkoja",
+    "K4b/lukot",
+    "K4b/sama-prosessi",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/sama-prosessi",
+    "U-rinnakkain/ei-lukkoja",
+    "U-rinnakkain/lukot",
+    "U-rinnakkain/sama-prosessi"
+   ]
+  },
+  "E1-H(nollaus)": {
+   "luokka": "suunnittelurajoitus, dokumentaatio tarkennettava",
+   "selitys": "Nollauksen aikana (napautuksesta julkaisuun) kirjoitettu H-arvo poistetaan ilman kopiota (forget-haara).",
+   "skenaariot": [
+    "K4b/ei-lukkoja",
+    "K4b/lukot",
+    "K4b/sama-prosessi",
+    "U-nollaus-H/ei-lukkoja",
+    "U-nollaus-H/lukot",
+    "U-nollaus-H/sama-prosessi",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/sama-prosessi"
+   ]
+  },
+  "LS-kesto": {
+   "luokka": "hyväksytty suunnittelurajoitus",
+   "selitys": "Selain voi menettää LocalStorage-kirjoituksen ennen levylle vientiä.",
+   "skenaariot": [
+    "U-kaksivaihe/ei-lukkoja",
+    "U-kaksivaihe/lukot",
+    "U-kaksivaihe/sama-prosessi"
+   ]
+  },
+  "E1-H(kopioraja)": {
+   "luokka": "hyväksytty suunnittelurajoitus",
+   "selitys": "Kolme uudempaa eriävää kopiota syrjäyttää vanhimman (dokumentoitu raja).",
+   "skenaariot": [
+    "U-kopioraja-H/lukot"
+   ]
+  },
+  "E1-H(kopioiden-poisto)": {
+   "luokka": "uusi virhe",
+   "selitys": "Seuraus: H:n tulos, jota käyttäjä ei nähnyt, poistuu.",
+   "skenaariot": [
+    "U-poisto/ei-lukkoja",
+    "U-poisto/lukot",
+    "U-poisto/sama-prosessi"
+   ]
+  },
+  "V-poisto": {
+   "luokka": "uusi virhe",
+   "selitys": "forgetKept poistaa koko kept-listan, myös näyttämisen jälkeen talletetut kopiot.",
+   "skenaariot": [
+    "U-poisto/ei-lukkoja",
+    "U-poisto/lukot",
+    "U-poisto/sama-prosessi"
+   ]
+  },
+  "E3-K!(nollauksen-julkaisu-kesken)": {
+   "luokka": "uusi virhe",
+   "selitys": "Nollaus vahvistui, mutta sen oma julkaisu ei korvannut peiliä (sulkeminen, kaatuminen, kiintiö tai keskeytys; ilman Web Locksia myös toisen välilehden julkaisu). Seuraava julkaisu tallettaa nollausta edeltäneen peilin kopioksi.",
+   "skenaariot": [
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/sama-prosessi",
+    "U-rinnakkain/ei-lukkoja"
+   ]
+  },
+  "E1-P(nollausjärjestys)": {
+   "luokka": "suunnittelurajoitus, dokumentaatio tarkennettava",
+   "selitys": "Ilman Web Locksia myöhemmin napautettu tulos voi vahvistua ennen aiemmin napautettua nollausta, joka korvaa tulokset (freshData ei suodata replacedAt-aikaa uudempia tuloksia). Sovelluksen nollaussemantiikka.",
+   "skenaariot": [
+    "U-rinnakkain/ei-lukkoja"
+   ]
+  },
+  "E9(nollausjärjestys)": {
+   "luokka": "suunnittelurajoitus, dokumentaatio tarkennettava",
+   "selitys": "Sama järjestys: tulos ilmoitetaan tallennetuksi, vaikka nollaus ehti jo korvata sen.",
+   "skenaariot": [
+    "U-rinnakkain/ei-lukkoja"
+   ]
+  },
+  "E1-H(palautus-UUSI-01.3)": {
+   "luokka": "dokumentoitu palautusrajoitus",
+   "selitys": "UUSI-01.3-palautus kirjoittaa pelkän confirmed-kentän (dokumentoitu: A/B-palautuskohteen on oltava UUSI-01.4:n mukainen).",
+   "skenaariot": [
+    "U-paluu-U13/ei-lukkoja",
+    "U-paluu-U13/lukot",
+    "U-paluu-U13/sama-prosessi"
+   ]
+  }
+ },
+ "uusi013_toistaa_c3": {
+  "C3-V1": true,
+  "C3-V1b": true,
+  "C3-V2": true,
+  "C3-V3": true
+ },
+ "mutaatiot": {
+  "yksivaihe": {
+   "odotus": [
+    "E1-H(havaitsematon-kirjoitus)",
+    "V"
+   ],
+   "havaittu": [
+    "C3-V1/sama-prosessi",
+    "C3-V1b/sama-prosessi",
+    "K4/sama-prosessi",
+    "U-kaksivaihe/sama-prosessi"
+   ],
+   "skenaariot": {
+    "C3-V1/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V1/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V1/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "V"
+     ]
+    },
+    "C3-V1b/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V1b/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V1b/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "V"
+     ]
+    },
+    "K4/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "K4/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "K4/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "V"
+     ]
+    },
+    "U-kaksivaihe/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "LS-kesto",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "U-kaksivaihe/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "LS-kesto",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "U-kaksivaihe/sama-prosessi": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "LS-kesto",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "V"
+     ]
+    }
+   }
+  },
+  "omaksu": {
+   "odotus": [
+    "R"
+   ],
+   "havaittu": [
+    "C3-V1/ei-lukkoja",
+    "C3-V1/lukot",
+    "C3-V1/sama-prosessi",
+    "C3-V1b/ei-lukkoja",
+    "C3-V1b/lukot",
+    "C3-V1b/sama-prosessi",
+    "K4/ei-lukkoja",
+    "K4/lukot",
+    "K4/sama-prosessi"
+   ],
+   "skenaariot": {
+    "C3-V1/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "E1-P",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    },
+    "C3-V1/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "E1-P",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    },
+    "C3-V1/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "E1-P",
+      "R"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    },
+    "C3-V1b/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "R"
+     ]
+    },
+    "C3-V1b/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "R"
+     ]
+    },
+    "C3-V1b/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "R"
+     ],
+     "uudet_perustasoon_nahden": [
+      "R"
+     ]
+    },
+    "K4/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "E1-P",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    },
+    "K4/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "E1-P",
+      "R",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    },
+    "K4/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "E1-P",
+      "R"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "R"
+     ]
+    }
+   }
+  },
+  "esto": {
+   "odotus": [
+    "L1",
+    "L1-H"
+   ],
+   "havaittu": [
+    "C3-V1/ei-lukkoja",
+    "C3-V1/lukot",
+    "C3-V1/sama-prosessi",
+    "C3-V1b/ei-lukkoja",
+    "C3-V1b/lukot",
+    "C3-V1b/sama-prosessi"
+   ],
+   "skenaariot": {
+    "C3-V1/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "L1-H",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V1/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "L1-H",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V1/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "L1-H"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V1b/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "L1-H",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V1b/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-HV",
+      "L1-H",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V1b/sama-prosessi": {
+     "rikkeet": [
+      "E1-HV",
+      "L1-H"
+     ],
+     "uudet_perustasoon_nahden": [
+      "L1-H"
+     ]
+    },
+    "C3-V2/lukot": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V2/ei-lukkoja": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V2/sama-prosessi": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    }
+   }
+  },
+  "ika": {
+   "odotus": [
+    "E5"
+   ],
+   "havaittu": [
+    "C3-V3/ei-lukkoja",
+    "C3-V3/lukot",
+    "C3-V3/sama-prosessi",
+    "K3/ei-lukkoja",
+    "K3/lukot",
+    "K3/sama-prosessi",
+    "N2/ei-lukkoja",
+    "N2/lukot",
+    "N2/sama-prosessi",
+    "N7/ei-lukkoja",
+    "N7/lukot",
+    "N7/sama-prosessi",
+    "P2-tunniste/ei-lukkoja",
+    "P2-tunniste/lukot",
+    "P2-tunniste/sama-prosessi"
+   ],
+   "skenaariot": {
+    "C3-V3/lukot": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "C3-V3/ei-lukkoja": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "C3-V3/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "K2c/lukot": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "K2c/ei-lukkoja": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "K2c/sama-prosessi": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "K3/lukot": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "K3/ei-lukkoja": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "K3/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N2/lukot": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N2/ei-lukkoja": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N2/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N7/lukot": {
+     "rikkeet": [
+      "E5",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N7/ei-lukkoja": {
+     "rikkeet": [
+      "E5",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "N7/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "P2-tunniste/lukot": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "P2-tunniste/ei-lukkoja": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "P2-tunniste/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    }
+   }
+  },
+  "tunniste": {
+   "odotus": [
+    "E5"
+   ],
+   "havaittu": [
+    "P2-tunniste/ei-lukkoja",
+    "P2-tunniste/lukot",
+    "P2-tunniste/sama-prosessi"
+   ],
+   "skenaariot": {
+    "C3-V3/lukot": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V3/ei-lukkoja": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "C3-V3/sama-prosessi": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "P2-tunniste/lukot": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "P2-tunniste/ei-lukkoja": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    },
+    "P2-tunniste/sama-prosessi": {
+     "rikkeet": [
+      "E5"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E5"
+     ]
+    }
+   }
+  },
+  "nollaus": {
+   "odotus": [
+    "E3-K!"
+   ],
+   "havaittu": [
+    "P3-nollaus/ei-lukkoja",
+    "P3-nollaus/lukot",
+    "P3-nollaus/sama-prosessi",
+    "U-nollaus-H/ei-lukkoja",
+    "U-nollaus-H/lukot",
+    "U-nollaus-H/sama-prosessi",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/sama-prosessi"
+   ],
+   "skenaariot": {
+    "K4b/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "K4b/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "K4b/sama-prosessi": {
+     "rikkeet": [
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "P3-nollaus/lukot": {
+     "rikkeet": [
+      "E3-K!"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "P3-nollaus/ei-lukkoja": {
+     "rikkeet": [
+      "E3-K!"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "P3-nollaus/sama-prosessi": {
+     "rikkeet": [
+      "E3-K!"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-H/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K!",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-H/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K!",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-H/sama-prosessi": {
+     "rikkeet": [
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K!"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-keskeytys/lukot": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K",
+      "E3-K!",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-keskeytys/ei-lukkoja": {
+     "rikkeet": [
+      "E1-H(havaitsematon-kirjoitus)",
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K",
+      "E3-K!",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    },
+    "U-nollaus-keskeytys/sama-prosessi": {
+     "rikkeet": [
+      "E1-H(nollaus)",
+      "E1-HV",
+      "E3-K",
+      "E3-K!"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E3-K!"
+     ]
+    }
+   }
+  },
+  "lukuvirhe": {
+   "odotus": [
+    "S"
+   ],
+   "havaittu": [
+    "N5/ei-lukkoja",
+    "N5/lukot",
+    "N5/sama-prosessi",
+    "N8/ei-lukkoja",
+    "N8/lukot",
+    "N8/sama-prosessi"
+   ],
+   "skenaariot": {
+    "N5/lukot": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    },
+    "N5/ei-lukkoja": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    },
+    "N5/sama-prosessi": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    },
+    "N8/lukot": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    },
+    "N8/ei-lukkoja": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    },
+    "N8/sama-prosessi": {
+     "rikkeet": [
+      "E1-P",
+      "S"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "S"
+     ]
+    }
+   }
+  },
+  "vahvistamaton": {
+   "odotus": [
+    "E1-P",
+    "E9"
+   ],
+   "havaittu": [
+    "N6/ei-lukkoja",
+    "N6/lukot",
+    "N6/sama-prosessi",
+    "P3-vahvistamaton/ei-lukkoja",
+    "P3-vahvistamaton/lukot",
+    "P3-vahvistamaton/sama-prosessi"
+   ],
+   "skenaariot": {
+    "N6/lukot": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    },
+    "N6/ei-lukkoja": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    },
+    "N6/sama-prosessi": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    },
+    "P3-vahvistamaton/lukot": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    },
+    "P3-vahvistamaton/ei-lukkoja": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    },
+    "P3-vahvistamaton/sama-prosessi": {
+     "rikkeet": [
+      "E1-P",
+      "E9"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E1-P",
+      "E9"
+     ]
+    }
+   }
+  },
+  "peili": {
+   "odotus": [
+    "E6"
+   ],
+   "havaittu": [
+    "P3-peili/ei-lukkoja",
+    "U-rinnakkain/ei-lukkoja"
+   ],
+   "skenaariot": {
+    "P3-peili/lukot": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "P3-peili/ei-lukkoja": {
+     "rikkeet": [
+      "E6"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E6"
+     ]
+    },
+    "P3-peili/sama-prosessi": {
+     "rikkeet": [],
+     "uudet_perustasoon_nahden": []
+    },
+    "U-rinnakkain/lukot": {
+     "rikkeet": [
+      "E3-K",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": []
+    },
+    "U-rinnakkain/ei-lukkoja": {
+     "rikkeet": [
+      "E1-P(nollausjärjestys)",
+      "E3-K",
+      "E3-K!(nollauksen-julkaisu-kesken)",
+      "E6",
+      "E9(nollausjärjestys)",
+      "V"
+     ],
+     "uudet_perustasoon_nahden": [
+      "E6"
+     ]
+    },
+    "U-rinnakkain/sama-prosessi": {
+     "rikkeet": [
+      "E3-K"
+     ],
+     "uudet_perustasoon_nahden": []
+    }
+   }
+  },
+  "tuntematon": {
+   "odotus": [
+    "T"
+   ],
+   "havaittu": [
+    "U-tuntematon/ei-lukkoja",
+    "U-tuntematon/lukot",
+    "U-tuntematon/sama-prosessi"
+   ],
+   "skenaariot": {
+    "U-tuntematon/lukot": {
+     "rikkeet": [
+      "T"
+     ],
+     "uudet_perustasoon_nahden": [
+      "T"
+     ]
+    },
+    "U-tuntematon/ei-lukkoja": {
+     "rikkeet": [
+      "T"
+     ],
+     "uudet_perustasoon_nahden": [
+      "T"
+     ]
+    },
+    "U-tuntematon/sama-prosessi": {
+     "rikkeet": [
+      "T"
+     ],
+     "uudet_perustasoon_nahden": [
+      "T"
+     ]
+    }
+   }
+  }
+ },
+ "korjausehdotukset": {
+  "poistuneet": {
+   "E1-H(kopioiden-poisto)": [
+    "U-poisto/lukot",
+    "U-poisto/ei-lukkoja",
+    "U-poisto/sama-prosessi"
+   ],
+   "V-poisto": [
+    "U-poisto/lukot",
+    "U-poisto/ei-lukkoja",
+    "U-poisto/sama-prosessi"
+   ],
+   "E3-K!(nollauksen-julkaisu-kesken)": [
+    "U-nollaus-keskeytys/lukot",
+    "U-nollaus-keskeytys/ei-lukkoja",
+    "U-nollaus-keskeytys/sama-prosessi",
+    "U-rinnakkain/ei-lukkoja"
+   ]
+  },
+  "uudet": {}
+ },
+ "odottamattomat": [],
+ "katkaistut": [],
+ "haut": [
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 176,
+   "siirtymia": 209,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 213,
+   "siirtymia": 245,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L1-H": {
+     "havainto": "U13: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 23
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 171,
+   "siirtymia": 204,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 7
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 7
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 197,
+   "siirtymia": 225,
+   "lopputiloja": 17,
+   "katkaistu": false,
+   "kesto_s": 0.05,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 17
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 10
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 173,
+   "siirtymia": 201,
+   "lopputiloja": 17,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 176,
+   "siirtymia": 209,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 155,
+   "siirtymia": 181,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 150,
+   "siirtymia": 176,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 6
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 174,
+   "siirtymia": 195,
+   "lopputiloja": 17,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 14
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 8
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 150,
+   "siirtymia": 171,
+   "lopputiloja": 17,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 11
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 11
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 155,
+   "siirtymia": 181,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 113,
+   "siirtymia": 137,
+   "lopputiloja": 9,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 108,
+   "siirtymia": 132,
+   "lopputiloja": 9,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 128,
+   "siirtymia": 147,
+   "lopputiloja": 14,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 15
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 120,
+   "siirtymia": 139,
+   "lopputiloja": 14,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1",
+   "perhe": "C3",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 113,
+   "siirtymia": 137,
+   "lopputiloja": 9,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 55,
+   "siirtymia": 65,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 62,
+   "siirtymia": 71,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 14
+    },
+    "L1-H": {
+     "havainto": "U13: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 23
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 54,
+   "siirtymia": 64,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 56,
+   "siirtymia": 65,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "R": {
+     "havainto": "H:n tulokset [107] omaksuttiin vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 50,
+   "siirtymia": 59,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 49,
+   "siirtymia": 57,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 48,
+   "siirtymia": 56,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 50,
+   "siirtymia": 57,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "R": {
+     "havainto": "H:n tulokset [107] omaksuttiin vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 44,
+   "siirtymia": 51,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 37,
+   "siirtymia": 43,
+   "lopputiloja": 4,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 36,
+   "siirtymia": 42,
+   "lopputiloja": 4,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 38,
+   "siirtymia": 43,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "R": {
+     "havainto": "H:n tulokset [107] omaksuttiin vahvistettuun tilaan",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V1b",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 36,
+   "siirtymia": 41,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "L1-H": {
+     "havainto": "U14!esto: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 75,
+   "siirtymia": 124,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 70,
+   "siirtymia": 117,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (kaatuminen): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 17
+    },
+    "L2": {
+     "havainto": "koetin (kaatuminen): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 17
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 75,
+   "siirtymia": 124,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 68,
+   "siirtymia": 107,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 68,
+   "siirtymia": 107,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 57,
+   "siirtymia": 85,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V2",
+   "perhe": "C3",
+   "protokolla": "U14!esto",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 57,
+   "siirtymia": 85,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 22,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 18,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 18,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 18,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 17,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 17,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "C3-V3",
+   "perhe": "C3",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 17,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 646,
+   "siirtymia": 892,
+   "lopputiloja": 37,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 298,
+   "siirtymia": 418,
+   "lopputiloja": 10,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 910,
+   "siirtymia": 1422,
+   "lopputiloja": 20,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 486,
+   "siirtymia": 672,
+   "lopputiloja": 37,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 292,
+   "siirtymia": 444,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0b",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 292,
+   "siirtymia": 466,
+   "lopputiloja": 22,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 654,
+   "siirtymia": 1302,
+   "lopputiloja": 48,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K0b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 212,
+   "siirtymia": 328,
+   "lopputiloja": 22,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K1",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1148,
+   "siirtymia": 1457,
+   "lopputiloja": 94,
+   "katkaistu": false,
+   "kesto_s": 0.08,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [101, 102] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "H": {
+     "havainto": "H:n tulos 100 katosi toisen H-välilehden kirjoitukseen",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K1",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 955,
+   "siirtymia": 1322,
+   "lopputiloja": 44,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "H": {
+     "havainto": "H:n tulos 100 katosi toisen H-välilehden kirjoitukseen",
+     "askelia": 4
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "K1",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 1036,
+   "siirtymia": 1293,
+   "lopputiloja": 94,
+   "katkaistu": false,
+   "kesto_s": 0.12,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 9
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [101, 102] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "H": {
+     "havainto": "H:n tulos 100 katosi toisen H-välilehden kirjoitukseen",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "K1",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 667,
+   "siirtymia": 858,
+   "lopputiloja": 70,
+   "katkaistu": false,
+   "kesto_s": 0.05,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [101, 102] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "H": {
+     "havainto": "H:n tulos 100 katosi toisen H-välilehden kirjoitukseen",
+     "askelia": 4
+    }
+   }
+  },
+  {
+   "skenaario": "K2",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 13,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 13,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 11,
+   "siirtymia": 10,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 11,
+   "siirtymia": 10,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 74,
+   "siirtymia": 92,
+   "lopputiloja": 7,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 13
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 9
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 13
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 83,
+   "siirtymia": 100,
+   "lopputiloja": 7,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 74,
+   "siirtymia": 92,
+   "lopputiloja": 7,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 13
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 9
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 13
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 65,
+   "siirtymia": 79,
+   "lopputiloja": 7,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 11
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 7
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 65,
+   "siirtymia": 79,
+   "lopputiloja": 7,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 11
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 7
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 54,
+   "siirtymia": 68,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 11
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "K2b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 54,
+   "siirtymia": 68,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 11
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K2c",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 356,
+   "siirtymia": 562,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 270,
+   "siirtymia": 492,
+   "lopputiloja": 10,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 356,
+   "siirtymia": 562,
+   "lopputiloja": 26,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 1020,
+   "siirtymia": 2258,
+   "lopputiloja": 48,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 1020,
+   "siirtymia": 2258,
+   "lopputiloja": 48,
+   "katkaistu": false,
+   "kesto_s": 0.05,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 276,
+   "siirtymia": 446,
+   "lopputiloja": 22,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3",
+   "perhe": "K",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 276,
+   "siirtymia": 446,
+   "lopputiloja": 22,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K3b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 35,
+   "siirtymia": 58,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3b",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 35,
+   "siirtymia": 60,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (kaatuminen): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (kaatuminen): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "K3b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 31,
+   "siirtymia": 48,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K3b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 29,
+   "siirtymia": 45,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 172,
+   "siirtymia": 204,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 190,
+   "siirtymia": 222,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 12
+    },
+    "L1-H": {
+     "havainto": "U13: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 23
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 169,
+   "siirtymia": 201,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 176,
+   "siirtymia": 205,
+   "lopputiloja": 16,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 17
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 151,
+   "siirtymia": 176,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 148,
+   "siirtymia": 173,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 155,
+   "siirtymia": 177,
+   "lopputiloja": 16,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 14
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 112,
+   "siirtymia": 135,
+   "lopputiloja": 10,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 109,
+   "siirtymia": 132,
+   "lopputiloja": 10,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "K4",
+   "perhe": "K",
+   "protokolla": "U14!omaksu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 115,
+   "siirtymia": 135,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 15
+    },
+    "R": {
+     "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 163,
+   "siirtymia": 195,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 190,
+   "siirtymia": 222,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(palautus-UUSI-01.3)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: UUSI-01.3: julkaisu (kirjoita)",
+     "askelia": 14
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 12
+    },
+    "L1-H": {
+     "havainto": "U13: rec epäonnistui ilman vikoja muiden välilehtien ollessa auki",
+     "askelia": 23
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 163,
+   "siirtymia": 195,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 163,
+   "siirtymia": 195,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 19
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 143,
+   "siirtymia": 168,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 143,
+   "siirtymia": 168,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 143,
+   "siirtymia": 168,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 107 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 16
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 112,
+   "siirtymia": 134,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 112,
+   "siirtymia": 134,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "K4b",
+   "perhe": "K",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 112,
+   "siirtymia": 134,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "N1",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N1",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 13,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N1",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N1",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 32,
+   "siirtymia": 40,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 47,
+   "siirtymia": 58,
+   "lopputiloja": 4,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 32,
+   "siirtymia": 40,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 28,
+   "siirtymia": 34,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 28,
+   "siirtymia": 34,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 26,
+   "siirtymia": 34,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N2",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 26,
+   "siirtymia": 34,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "N3",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N3",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N3",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N3",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N3b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N3b",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N3b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N3b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N4",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 35,
+   "siirtymia": 58,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N4",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 35,
+   "siirtymia": 60,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (kaatuminen): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (kaatuminen): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N4",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 31,
+   "siirtymia": 48,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N4",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 29,
+   "siirtymia": 45,
+   "lopputiloja": 11,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 64,
+   "siirtymia": 69,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 22,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 71,
+   "siirtymia": 75,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 10
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 56,
+   "siirtymia": 61,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 63,
+   "siirtymia": 67,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 8
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 51,
+   "siirtymia": 56,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N5",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 54,
+   "siirtymia": 58,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 10
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 37,
+   "siirtymia": 36,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 29,
+   "siirtymia": 28,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 37,
+   "siirtymia": 36,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 12
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 32,
+   "siirtymia": 31,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 32,
+   "siirtymia": 31,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 9
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 29,
+   "siirtymia": 28,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N6",
+   "perhe": "N",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 29,
+   "siirtymia": 28,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 12
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 89,
+   "siirtymia": 106,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 13
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 82,
+   "siirtymia": 99,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 89,
+   "siirtymia": 106,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 13
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 79,
+   "siirtymia": 93,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 79,
+   "siirtymia": 93,
+   "lopputiloja": 6,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 57,
+   "siirtymia": 71,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N7",
+   "perhe": "N",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 57,
+   "siirtymia": 71,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 53,
+   "siirtymia": 53,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 20,
+   "siirtymia": 19,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 57,
+   "siirtymia": 57,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 8
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 46,
+   "siirtymia": 46,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 50,
+   "siirtymia": 50,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 6
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 40,
+   "siirtymia": 40,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8",
+   "perhe": "N",
+   "protokolla": "U14!lukuvirhe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 42,
+   "siirtymia": 42,
+   "lopputiloja": 5,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [50] puuttuvat vahvistetusta tilasta",
+     "askelia": 8
+    },
+    "S": {
+     "havainto": "vahvistus tehtiin muun kuin todellisen lähtötilan päälle",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "N8b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 41,
+   "siirtymia": 43,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8b",
+   "perhe": "N",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 20,
+   "siirtymia": 19,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 35,
+   "siirtymia": 37,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "N8b",
+   "perhe": "N",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 32,
+   "siirtymia": 34,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!ika",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!ika",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!tunniste",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 10,
+   "siirtymia": 9,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P2-tunniste",
+   "perhe": "P",
+   "protokolla": "U14!ika",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 12,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E5": {
+     "havainto": "orpo aie (rev 3) poistui ilman epäselvää merkintää tai täsmäävää näkymää",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 114,
+   "siirtymia": 152,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 124,
+   "siirtymia": 166,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14!peili",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 114,
+   "siirtymia": 152,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 332,
+   "siirtymia": 502,
+   "lopputiloja": 4,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14!peili",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 348,
+   "siirtymia": 518,
+   "lopputiloja": 4,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E6": {
+     "havainto": "peiliin kirjoitettiin muu kuin transaktion uusin vahvistettu arvo",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 90,
+   "siirtymia": 120,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-peili",
+   "perhe": "P",
+   "protokolla": "U14!peili",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 90,
+   "siirtymia": 120,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 20,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 28,
+   "siirtymia": 27,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 20,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E3-K!": {
+     "havainto": "nollaus jätti nollausta edeltäviä tuloksia sisältävän kopion",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 21,
+   "siirtymia": 20,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E3-K!": {
+     "havainto": "nollaus jätti nollausta edeltäviä tuloksia sisältävän kopion",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 18,
+   "siirtymia": 17,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E3-K!": {
+     "havainto": "nollaus jätti nollausta edeltäviä tuloksia sisältävän kopion",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P3-nollaus",
+   "perhe": "P",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 15,
+   "siirtymia": 14,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 13,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 13,
+   "lopputiloja": 2,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 14,
+   "siirtymia": 13,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 8
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 6
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "P3-vahvistamaton",
+   "perhe": "P",
+   "protokolla": "U14!vahvistamaton",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 12,
+   "siirtymia": 11,
+   "lopputiloja": 3,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "E1-P": {
+     "havainto": "vahvistetut tulokset [101] puuttuvat vahvistetusta tilasta",
+     "askelia": 8
+    },
+    "E9": {
+     "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 435,
+   "siirtymia": 831,
+   "lopputiloja": 207,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 221,
+   "siirtymia": 513,
+   "lopputiloja": 61,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 381,
+   "siirtymia": 718,
+   "lopputiloja": 183,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 100 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 7
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 7
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 435,
+   "siirtymia": 831,
+   "lopputiloja": 207,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 409,
+   "siirtymia": 741,
+   "lopputiloja": 207,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 359,
+   "siirtymia": 642,
+   "lopputiloja": 183,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 100 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 6
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 409,
+   "siirtymia": 741,
+   "lopputiloja": 207,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 313,
+   "siirtymia": 544,
+   "lopputiloja": 158,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14!yksivaihe",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 266,
+   "siirtymia": 447,
+   "lopputiloja": 137,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 100 katosi pysyvästä tallennuksesta: setItem tehty, kuittaus keskeytyy → operaatio epäonnistuu",
+     "askelia": 6
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 6
+    }
+   }
+  },
+  {
+   "skenaario": "U-kaksivaihe",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 313,
+   "siirtymia": 544,
+   "lopputiloja": 158,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [100] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 4
+    },
+    "LS-kesto": {
+     "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+     "askelia": 4
+    }
+   }
+  },
+  {
+   "skenaario": "U-kopioraja-H",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 200156,
+   "siirtymia": 254145,
+   "lopputiloja": 13817,
+   "katkaistu": false,
+   "kesto_s": 30.77,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-H(kopioraja)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: julkaisu: talleta peilin arvo kept-listaan (kierros 2), korjaus seuraavassa transaktiossa",
+     "askelia": 21
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [113, 114, 115, 116] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 40
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-kopioraja-H",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 24225,
+   "siirtymia": 38212,
+   "lopputiloja": 315,
+   "katkaistu": false,
+   "kesto_s": 0.8,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [113, 114, 115, 116] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 41
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 30,
+   "siirtymia": 29,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 40,
+   "siirtymia": 39,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14!tuntematon",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 26,
+   "siirtymia": 25,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "T": {
+     "havainto": "tuntematon tallennusversio korvattiin ilman käyttäjän vahvistamaa tiivistettä",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 30,
+   "siirtymia": 29,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 25,
+   "siirtymia": 24,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14!tuntematon",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 22,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "T": {
+     "havainto": "tuntematon tallennusversio korvattiin ilman käyttäjän vahvistamaa tiivistettä",
+     "askelia": 13
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 25,
+   "siirtymia": 24,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 26,
+   "siirtymia": 25,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14!tuntematon",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 22,
+   "siirtymia": 21,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "T": {
+     "havainto": "tuntematon tallennusversio korvattiin ilman käyttäjän vahvistamaa tiivistettä",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 26,
+   "siirtymia": 25,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon-tallenne",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 23,
+   "siirtymia": 22,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon-tallenne",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 17,
+   "siirtymia": 16,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 0
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 0
+    }
+   }
+  },
+  {
+   "skenaario": "U-tuntematon-tallenne",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 19,
+   "siirtymia": 18,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-tuntematon-tallenne",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 19,
+   "siirtymia": 18,
+   "lopputiloja": 1,
+   "katkaistu": false,
+   "kesto_s": 0.0,
+   "rikkeet": {}
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1709,
+   "siirtymia": 2431,
+   "lopputiloja": 62,
+   "katkaistu": false,
+   "kesto_s": 0.16,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-H(kopioiden-poisto)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: forgetKept: kopiot ja epäselvä aie poistetaan",
+     "askelia": 21
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 26
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    },
+    "V-poisto": {
+     "havainto": "poisto poisti kopion, jota käyttäjä ei ollut ladannut",
+     "askelia": 21
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1260,
+   "siirtymia": 1855,
+   "lopputiloja": 48,
+   "katkaistu": false,
+   "kesto_s": 0.06,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 25
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1679,
+   "siirtymia": 2405,
+   "lopputiloja": 58,
+   "katkaistu": false,
+   "kesto_s": 0.2,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 26
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 6887,
+   "siirtymia": 11097,
+   "lopputiloja": 96,
+   "katkaistu": false,
+   "kesto_s": 0.4,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-H(kopioiden-poisto)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: forgetKept: kopiot ja epäselvä aie poistetaan",
+     "askelia": 17
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    },
+    "V-poisto": {
+     "havainto": "poisto poisti kopion, jota käyttäjä ei ollut ladannut",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 6264,
+   "siirtymia": 10330,
+   "lopputiloja": 83,
+   "katkaistu": false,
+   "kesto_s": 0.27,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 1330,
+   "siirtymia": 1920,
+   "lopputiloja": 57,
+   "katkaistu": false,
+   "kesto_s": 0.08,
+   "rikkeet": {
+    "E1-H(kopioiden-poisto)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: forgetKept: kopiot ja epäselvä aie poistetaan",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 24
+    },
+    "V-poisto": {
+     "havainto": "poisto poisti kopion, jota käyttäjä ei ollut ladannut",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "U-poisto",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 1304,
+   "siirtymia": 1900,
+   "lopputiloja": 51,
+   "katkaistu": false,
+   "kesto_s": 0.14,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 24
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 176,
+   "siirtymia": 209,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 213,
+   "siirtymia": 245,
+   "lopputiloja": 13,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 21
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 176,
+   "siirtymia": 209,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 20
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 155,
+   "siirtymia": 181,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 155,
+   "siirtymia": 181,
+   "lopputiloja": 12,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 17
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 113,
+   "siirtymia": 137,
+   "lopputiloja": 9,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "U-palautus",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 113,
+   "siirtymia": 137,
+   "lopputiloja": 9,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [107] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 251,
+   "siirtymia": 294,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 9
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 221,
+   "siirtymia": 286,
+   "lopputiloja": 10,
+   "katkaistu": false,
+   "kesto_s": 0.01,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 251,
+   "siirtymia": 294,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 9
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 10
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 251,
+   "siirtymia": 294,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.06,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 9
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 14
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 224,
+   "siirtymia": 257,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 8
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 224,
+   "siirtymia": 257,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 8
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 8
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 224,
+   "siirtymia": 257,
+   "lopputiloja": 25,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 102 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 8
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 8
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 158,
+   "siirtymia": 182,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 158,
+   "siirtymia": 182,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-H",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 158,
+   "siirtymia": 182,
+   "lopputiloja": 23,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104, 105] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 835,
+   "siirtymia": 1094,
+   "lopputiloja": 109,
+   "katkaistu": false,
+   "kesto_s": 0.1,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 14
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    },
+    "E3-K!(nollauksen-julkaisu-kesken)": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 15
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 680,
+   "siirtymia": 1008,
+   "lopputiloja": 61,
+   "katkaistu": false,
+   "kesto_s": 0.02,
+   "rikkeet": {
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 16
+    },
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 2
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 2
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 817,
+   "siirtymia": 1078,
+   "lopputiloja": 107,
+   "katkaistu": false,
+   "kesto_s": 0.06,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 14
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 10
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 817,
+   "siirtymia": 1078,
+   "lopputiloja": 107,
+   "katkaistu": false,
+   "kesto_s": 0.11,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 14
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 15
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 14
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 729,
+   "siirtymia": 924,
+   "lopputiloja": 109,
+   "katkaistu": false,
+   "kesto_s": 0.06,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 12
+    },
+    "E3-K!(nollauksen-julkaisu-kesken)": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 12
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 713,
+   "siirtymia": 910,
+   "lopputiloja": 107,
+   "katkaistu": false,
+   "kesto_s": 0.08,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 12
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 8
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 713,
+   "siirtymia": 910,
+   "lopputiloja": 107,
+   "katkaistu": false,
+   "kesto_s": 0.09,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 105 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 12
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 521,
+   "siirtymia": 692,
+   "lopputiloja": 80,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    },
+    "E3-K!(nollauksen-julkaisu-kesken)": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14!nollaus",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 519,
+   "siirtymia": 690,
+   "lopputiloja": 80,
+   "katkaistu": false,
+   "kesto_s": 0.07,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    },
+    "E3-K!": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-nollaus-keskeytys",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 519,
+   "siirtymia": 690,
+   "lopputiloja": 80,
+   "katkaistu": false,
+   "kesto_s": 0.05,
+   "rikkeet": {
+    "E1-H(nollaus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: setItem ja kuittaus samassa tehtävässä",
+     "askelia": 11
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 13
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 15
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1874,
+   "siirtymia": 2820,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.2,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 23
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U13",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 3352,
+   "siirtymia": 4658,
+   "lopputiloja": 86,
+   "katkaistu": false,
+   "kesto_s": 0.11,
+   "rikkeet": {
+    "L1": {
+     "havainto": "koetin (sulje): uusi välilehti ei voi tallentaa vikojen poistuttua ja ajan kuluttua",
+     "askelia": 1
+    },
+    "L2": {
+     "havainto": "koetin (sulje): käyttäjän palautumistoimet epäonnistuvat: reset, restore",
+     "askelia": 1
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14!peili",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1874,
+   "siirtymia": 2820,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.15,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 23
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 1874,
+   "siirtymia": 2820,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.21,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 23
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 11
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 13977,
+   "siirtymia": 21493,
+   "lopputiloja": 392,
+   "katkaistu": false,
+   "kesto_s": 0.59,
+   "rikkeet": {
+    "E1-P(nollausjärjestys)": {
+     "havainto": "vahvistetut tulokset [108] puuttuvat vahvistetusta tilasta",
+     "askelia": 21
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 16
+    },
+    "E3-K!(nollauksen-julkaisu-kesken)": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 16
+    },
+    "E9(nollausjärjestys)": {
+     "havainto": "tulos [108] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 21
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14!peili",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 15701,
+   "siirtymia": 24060,
+   "lopputiloja": 469,
+   "katkaistu": false,
+   "kesto_s": 1.25,
+   "rikkeet": {
+    "E1-P(nollausjärjestys)": {
+     "havainto": "vahvistetut tulokset [108] puuttuvat vahvistetusta tilasta",
+     "askelia": 21
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 16
+    },
+    "E3-K!(nollauksen-julkaisu-kesken)": {
+     "havainto": "nollausta edeltänyt arvo talletettiin kopioksi nollauksen jälkeen",
+     "askelia": 16
+    },
+    "E6": {
+     "havainto": "peiliin kirjoitettiin muu kuin transaktion uusin vahvistettu arvo",
+     "askelia": 14
+    },
+    "E9(nollausjärjestys)": {
+     "havainto": "tulos [108] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 21
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 13541,
+   "siirtymia": 21027,
+   "lopputiloja": 350,
+   "katkaistu": false,
+   "kesto_s": 1.1,
+   "rikkeet": {
+    "E1-P(nollausjärjestys)": {
+     "havainto": "vahvistetut tulokset [108] puuttuvat vahvistetusta tilasta",
+     "askelia": 21
+    },
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 16
+    },
+    "E9(nollausjärjestys)": {
+     "havainto": "tulos [108] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+     "askelia": 21
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 9
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 1093,
+   "siirtymia": 1664,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.08,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14!peili",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 1093,
+   "siirtymia": 1664,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.08,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "U-rinnakkain",
+   "perhe": "U",
+   "protokolla": "U14+korjattu",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 1093,
+   "siirtymia": 1664,
+   "lopputiloja": 55,
+   "katkaistu": false,
+   "kesto_s": 0.1,
+   "rikkeet": {
+    "E3-K": {
+     "havainto": "H:n nollauksen jälkeinen kirjoitus sisältää nollausta edeltäviä tuloksia (kopio)",
+     "askelia": 19
+    }
+   }
+  },
+  {
+   "skenaario": "U-paluu-U13",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "lukot",
+   "lisaviat": false,
+   "tiloja": 711,
+   "siirtymia": 940,
+   "lopputiloja": 19,
+   "katkaistu": false,
+   "kesto_s": 0.04,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 12
+    },
+    "E1-H(palautus-UUSI-01.3)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: UUSI-01.3: vahvistus { confirmed } (muut kentät poistuvat)",
+     "askelia": 19
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 33
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 12
+    }
+   }
+  },
+  {
+   "skenaario": "U-paluu-U13",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "ei-lukkoja",
+   "lisaviat": false,
+   "tiloja": 3255,
+   "siirtymia": 5057,
+   "lopputiloja": 37,
+   "katkaistu": false,
+   "kesto_s": 0.1,
+   "rikkeet": {
+    "E1-H(havaitsematon-kirjoitus)": {
+     "havainto": "H:n tallentama tulos 104 katosi pysyvästä tallennuksesta: julkaisu: localStorage.setItem(vahvistettu arvo)",
+     "askelia": 10
+    },
+    "E1-H(palautus-UUSI-01.3)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: UUSI-01.3: julkaisu (kirjoita)",
+     "askelia": 15
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 27
+    },
+    "V": {
+     "havainto": "peilin eriävä arvo korvattiin ennen kuin se oli talletettu (ei havaittu)",
+     "askelia": 10
+    }
+   }
+  },
+  {
+   "skenaario": "U-paluu-U13",
+   "perhe": "U",
+   "protokolla": "U14",
+   "kokoonpano": "sama-prosessi",
+   "lisaviat": false,
+   "tiloja": 592,
+   "siirtymia": 770,
+   "lopputiloja": 19,
+   "katkaistu": false,
+   "kesto_s": 0.03,
+   "rikkeet": {
+    "E1-H(palautus-UUSI-01.3)": {
+     "havainto": "H:n tallentama tulos 101 katosi pysyvästä tallennuksesta: UUSI-01.3: vahvistus { confirmed } (muut kentät poistuvat)",
+     "askelia": 17
+    },
+    "E1-HV": {
+     "havainto": "H:n tulokset [104] eivät siirtyneet vahvistettuun tilaan",
+     "askelia": 31
+    }
+   }
+  }
+ ]
+}
