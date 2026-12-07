@@ -309,7 +309,7 @@ async function e3k(browser, fault) {
   } finally { await context.close(); }
 }
 
-/** E3-K!-jäännös: nollauksen vahvistuksessa LocalStorage-lukuvirhe. UUSI-01.5 hylkää nollauksen. */
+/** E3-K!-jäännös: nollauksen vahvistuksessa LocalStorage-lukuvirhe. UUSI-01.5 hylkää nollauksen, UUSI-01.6 kertoo siitä. */
 async function e3kRead(browser) {
   const context = await fixture(await browser.newContext({ serviceWorkers: 'block' }));
   try {
@@ -327,19 +327,29 @@ async function e3kRead(browser) {
     await owner.waitForFunction(() => window.cut.hit, null, timeout);
     await idle(owner);
     const failed = await snapshot(watch, 'nollaus lukuvirheen aikana', owner);
-    await owner.evaluate(() => { window.cut.restore = true; });
-    if (negative) assert.equal(failed.confirmedCount, 0, 'korjaamaton UUSI-01.4 nollaa ilman peilin lukua');
-    else {
+    let shown = '';
+    if (negative) {
+      await owner.evaluate(() => { window.cut.restore = true; });
+      assert.equal(failed.confirmedCount, 0, 'korjaamaton UUSI-01.4 nollaa ilman peilin lukua');
+    } else {
       assert.equal(failed.confirmedCount, 1, 'nollausta ei vahvistettu ilman peilin lukua');
-      assert.equal(failed.warning, true, 'käyttäjä näkee, ettei nollausta vahvistettu');
+      // UUSI-01.6, Y1: oma ilmoitus nollauksen hylkäyksestä, ei yleistä tallennusvaroitusta.
+      const note = owner.getByTestId('progress-note');
+      await expect(note).toContainText('Tuloksia ei poistettu', timeout);
+      shown = await note.innerText();
+      for (const part of ['Aiemmat tiedot ovat ennallaan.', 'Voit yrittää nollausta uudelleen.', 'Jos virhe toistuu']) {
+        assert.ok(shown.includes(part), `ilmoitus kertoo: ${part}`);
+      }
+      await owner.evaluate(() => { window.cut.restore = true; });
       await owner.getByRole('button', { name: 'Poista harjoitustulokset' }).click();
+      await expect(note).toHaveText('Harjoitustulokset poistettu.', timeout);
       await idle(owner);
       const retried = await snapshot(watch, 'nollaus uudelleen ilman vikaa', owner);
       assert.equal(retried.confirmedCount, 0);
       assert.equal(retried.mirrorIsConfirmed, true);
       assert.equal(retried.kept.length, 0);
     }
-    emit('e3-k-lukuvirhe', { resetWithoutRead: failed.confirmedCount === 0 });
+    emit('e3-k-lukuvirhe', { resetWithoutRead: failed.confirmedCount === 0, note: shown });
   } finally { await context.close(); }
 }
 

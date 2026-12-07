@@ -11,6 +11,9 @@ import './style.css';
 
 function storage(): Storage | undefined { try { return localStorage; } catch { return undefined; } }
 
+/** Riffikaiussa ei ole nollausta, joten tuntemattoman version kopiolle ei ole omaa poistoa (UUSI-01.6, Y3). */
+const UNKNOWN_REMOVAL = 'Riffikaiussa kopiota ei voi poistaa erikseen. Se poistuu vasta, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta. Sivuston tietojen poisto poistaa myös kaikki muut tämän sivuston tallennetut tiedot.';
+
 function Game({ store }: { store: RiffStore }) {
   const [game] = useState(() => new RiffGame(new BrowserAudio(), store));
   useEffect(() => () => { game.stop(); }, [game]);
@@ -39,7 +42,7 @@ function App() {
   return <>
     {warning && <p role="status" className="riff-help">{warning}</p>}
     {unconfirmed > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
-    <StorageEvidence notice={evidence} label="Riffikaiku" file="riffikaiku-eriavat-kopiot.json"
+    <StorageEvidence notice={evidence} label="Riffikaiku" file="riffikaiku-eriavat-kopiot.json" unknownRemoval={UNKNOWN_REMOVAL}
       actions={{ exportEvidence: () => store.evidenceExport(), forget: shown => store.forgetEvidence(shown), replace: () => store.replaceUnknown() }} />
     <Game store={store} />
   </>;
