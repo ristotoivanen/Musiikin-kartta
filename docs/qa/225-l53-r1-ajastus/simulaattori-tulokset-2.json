@@ -1,0 +1,191 @@
+[
+ {
+  "tila": "kilpailu",
+  "rate": 44100,
+  "kohdeMs": 0,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 3,
+  "myohassa": 0,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": -12,
+    "kellonViive": 0,
+    "ennakko": 550,
+    "kello": "suora",
+    "kilpailu": true,
+    "raita": 1,
+    "tarkistusEnnakko": 550,
+    "ohitettu": 0,
+    "raja": 768
+   }
+  ],
+  "aukot": [
+   1655
+  ],
+  "renderPahin": 2.7901524646267717e-08,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": null,
+  "loppu": null,
+  "pysaytykset": 1,
+  "failures": []
+ },
+ {
+  "tila": "kilpailu",
+  "rate": 48000,
+  "kohdeMs": 0,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 3,
+  "myohassa": 0,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": -13,
+    "kellonViive": 0,
+    "ennakko": 608,
+    "kello": "suora",
+    "kilpailu": true,
+    "raita": 1,
+    "tarkistusEnnakko": 608,
+    "ohitettu": 0,
+    "raja": 768
+   }
+  ],
+  "aukot": [
+   1792
+  ],
+  "renderPahin": 3.892719480091955e-15,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": null,
+  "loppu": null,
+  "pysaytykset": 1,
+  "failures": []
+ },
+ {
+  "tila": "loop",
+  "rate": 44100,
+  "kohdeMs": 4,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 3,
+  "myohassa": 0,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 6,
+    "kellonViive": 19,
+    "ennakko": -253,
+    "kello": "suora",
+    "raja": 640
+   }
+  ],
+  "aukot": [
+   3308
+  ],
+  "renderPahin": 4.054735214253924e-09,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": true,
+  "loppu": false,
+  "pysaytykset": null,
+  "failures": []
+ },
+ {
+  "tila": "loop",
+  "rate": 48000,
+  "kohdeMs": 40,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 3,
+  "myohassa": 0,
+  "alivuodot": [],
+  "aukot": [
+   0
+  ],
+  "renderPahin": 3.5083047578154947e-14,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": true,
+  "loppu": false,
+  "pysaytykset": null,
+  "failures": []
+ },
+ {
+  "tila": "loppu",
+  "rate": 44100,
+  "kohdeMs": 40,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 6,
+  "myohassa": 0,
+  "alivuodot": [],
+  "aukot": [
+   0
+  ],
+  "renderPahin": 3.3958453826699042e-09,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": true,
+  "loppu": true,
+  "pysaytykset": null,
+  "failures": []
+ },
+ {
+  "tila": "loppu",
+  "rate": 48000,
+  "kohdeMs": 4,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "purske": 512,
+  "pidatetyt": 6,
+  "myohassa": 0,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 7,
+    "kellonViive": 14,
+    "ennakko": -353,
+    "kello": "suora",
+    "raja": 640
+   }
+  ],
+  "aukot": [
+   3408
+  ],
+  "renderPahin": 0,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "soiLoppuun": true,
+  "loppu": true,
+  "pysaytykset": null,
+  "failures": []
+ },
+ {
+  "tila": "sovellusvaihto",
+  "rate": 48000,
+  "kohdeMs": 12,
+  "huom": "oikea sovellusvaihto (Koti + paluu), uusi konteksti ja soitin; laji suora, purske 512, koe 16 ms; jatko kohdasta 6,88 s; sauma 10 s saumaton (ennakko 1105, raja 768); renderöinti 1.5e-15; toistokohdan näytteet puuttuvat (skenaarion nimiö, korjattu)",
+  "failures": []
+ }
+]

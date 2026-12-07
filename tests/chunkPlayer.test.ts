@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgressiveTrack } from '../harjoittelija/progressiveLoad';
 import { START_LEAD_SECONDS } from '../harjoittelija/bufferPlayer';
-import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, PREPARE_SECONDS, SEGMENT_SECONDS, type ChunkPlayerContext } from '../harjoittelija/chunkPlayer';
+import { ChunkSongPlayer, LOOKAHEAD_SECONDS, POOL_SLOTS, PREPARE_SECONDS, SEGMENT_SECONDS, type ChunkPlayerContext, type ClockKind } from '../harjoittelija/chunkPlayer';
 import { parseMp3, planSegment, SAMPLES_PER_FRAME } from '../harjoittelija/mp3Layout';
 
 const RATE = 48000, FRAME_BYTES = 576, SEG = SEGMENT_SECONDS * RATE;
@@ -100,7 +100,7 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
 
 type SetupOptions = { fetch?: (url: string, init?: RequestInit) => Promise<Response>; decoderDelay?: number; silent?: boolean;
   silentFrames?: number; noise?: boolean; rate?: number; files?: Record<string, Uint8Array>; progressive?: boolean; clock?: { t: number };
-  freshClock?: boolean; yieldTask?: () => Promise<void> };
+  freshClock?: boolean; yieldTask?: () => Promise<void>; clockKind?: ClockKind | null; clockProbe?: boolean };
 function setup(frames = 8842, extra: SetupOptions = {}) {
   const fake = fakeContext(frames, { extra: extra.decoderDelay ?? 0, silent: extra.silent, silentFrames: extra.silentFrames, noise: extra.noise, rate: extra.rate });
   const mp3 = synthMp3(frames);
@@ -114,6 +114,8 @@ function setup(frames = 8842, extra: SetupOptions = {}) {
     ...(extra.clock ? { now: () => extra.clock!.t, sleep: () => new Promise<void>(resolve => setTimeout(resolve, 0)) } : { now: () => 0 }),
     // Väärennetty kontekstin kello ei etene itsestään: tuoreen kellon odotus testataan erikseen (freshClock).
     freshClock: extra.freshClock ?? false, yieldTask: extra.yieldTask,
+    // #225 / L5.3: aiemmat testit olettavat suoran kellon (raja LATE_FRAMES); null = laji mitataan kokeella.
+    clockKind: extra.clockKind === null ? undefined : extra.clockKind ?? 'suora', clockProbe: extra.clockProbe ?? false,
     setInterval: callback => { tick = callback; return 1; }, clearInterval: () => { tick = null; },
   });
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
@@ -978,6 +980,292 @@ describe('#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2)', () =>
     expect(player.playing).toBe(false);
     expect(player.position()).toBeCloseTo(9.95, 9);
     expect(slots(player).every(s => s.users === 0 && !s.filling)).toBe(true);
+  });
+});
+
+describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan', () => {
+  const frames = (list: FakeSource[]) => list.map(s => Math.round(s.started![0] * RATE));
+  const underruns = (player: ChunkSongPlayer) => player.events.filter(e => e.kind === 'alivuoto');
+  /**
+   * Tilannekuvakello (Firefoxin kaltainen): kello muuttuu vain tehtävänvaihdossa (yieldTask), step kehystä kerrallaan.
+   * Seinäkello etenee 1 ms jokaisella tehtävänvaihdolla. Jatkopalan purku jää odottamaan (manual).
+   */
+  async function nearSeam(kind: ClockKind | null, step: number) {
+    const clock = { t: 0 }, frozen = { value: false };
+    const holder: { context?: { currentTime: number } } = {};
+    let yields = 0;
+    const yieldTask = async () => { yields++; clock.t += 1; if (!frozen.value) holder.context!.currentTime += step / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: kind });
+    holder.context = fake.context;
+    await fake.player.load(urls);
+    fake.manual();
+    fake.player.play(5); await fake.flush();
+    // Ensimmäinen pala (5–10 s) ajastettiin tuoreena aloituksena; seuraavan palan purku odottaa.
+    expect(fake.sources).toHaveLength(3);
+    expect(fake.decodes).toHaveLength(3);
+    const seam = frames(fake.sources)[0] + 5 * RATE;
+    /**
+     * Purku valmistuu, kun ennakko päätöshetkellä on lead kehystä. Tilannekuvakello odottaa päivityksen (step kehystä),
+     * suora ei odota.
+     */
+    const finish = async (lead: number, waits = kind === 'suora' || frozen.value ? 0 : 1) => {
+      fake.context.currentTime = (seam - lead - waits * step) / RATE;
+      fake.decodes.splice(0).forEach(d => d.resolve());
+      // Pysähtynyt kello: tuoreen kellon odotus kestää 100 tehtävänvaihtoa.
+      for (let i = 0; i < 10; i++) await fake.flush();
+    };
+    return { ...fake, clock, frozen, seam, finish, yields: () => yields };
+  }
+
+  it('tilannekuvakello: jatkopala alle rajan (3 × päivitysväli + vanheneminen) on ilmoitettu alivuoto, rajan yli saumaton', async () => {
+    // Raja Firefoxin päivitysvälillä 896: 256 + 3 × 896 + 1 ms:n vanheneminen (48 kehystä) = 2992.
+    for (const [lead, late] of [[2900, true], [3100, false], [1500, true], [300, true]] as const) {
+      const f = await nearSeam('tilannekuva', 896);
+      const before = f.yields();
+      await f.finish(lead);
+      // Päätös tehtiin tuoreella kellolla: odotettiin yksi päivitys.
+      expect(f.yields()).toBe(before + 1);
+      const next = frames(f.sources.slice(3, 6));
+      if (late) {
+        const [event] = underruns(f.player);
+        expect(event).toMatchObject({ raja: 2992, ennakko: lead, kello: 'tilannekuva' });
+        // Tuore aloitus vähintään START_LEAD + päivitysväli (L5.2) ja vähintään raja.
+        expect(next[0]).toBe(Math.ceil((f.context.currentTime + START_LEAD_SECONDS + 896 / RATE) * RATE));
+        expect(next[0] - f.seam).toBeGreaterThan(0);
+      } else {
+        expect(underruns(f.player)).toHaveLength(0);
+        expect(next).toEqual([f.seam, f.seam, f.seam]);
+      }
+    }
+  });
+
+  it('suora kello: jatkopala rajan (purske + 2 × 128) yli on saumaton eikä odota kelloa – ei tarpeettomia alivuotoja', async () => {
+    // Yhden renderöintijakson purske: raja 384 (tilannekuvakellolla sama ennakko 2900 olisi alivuoto).
+    for (const lead of [400, 1500, 2900]) {
+      const f = await nearSeam('suora', 128);
+      const before = f.yields();
+      await f.finish(lead);
+      expect(f.yields()).toBe(before);
+      expect(underruns(f.player)).toHaveLength(0);
+      expect(frames(f.sources.slice(3, 6))).toEqual([f.seam, f.seam, f.seam]);
+    }
+    // Suoran kellon myöhästynyt pala (ennakko < raja): tuore kello ja tuore aloitus kuten L5.2:ssa.
+    const f = await nearSeam('suora', 128);
+    const before = f.yields();
+    await f.finish(300, 0);
+    expect(f.yields()).toBe(before + 1);
+    expect(underruns(f.player)[0]).toMatchObject({ raja: 384, ennakko: 300 - 128, kello: 'suora' });
+  });
+
+  it('raja seuraa havaittua päivitysväliä (mukautuva): pieni väli → pieni raja, suuri väli → suuri raja', async () => {
+    const small = await nearSeam('tilannekuva', 128);
+    await small.finish(900);
+    // 256 + 3 × 128 + 48 = 688 < 900: saumaton.
+    expect(underruns(small.player)).toHaveLength(0);
+    const large = await nearSeam('tilannekuva', 2688);
+    await large.finish(7000);
+    // 256 + 3 × 2688 + 48 = 8368 > 7000: alivuoto, ja tuore aloitus vähintään rajan päähän.
+    expect(underruns(large.player)[0]).toMatchObject({ raja: 8368 });
+    const next = frames(large.sources.slice(3, 6))[0];
+    expect(next - Math.ceil(large.context.currentTime * RATE)).toBeGreaterThanOrEqual(8368);
+  });
+
+  it('kello ei päivity odotuksen aikana (pysähdyksissä tai keskeytetty): oletusväli ja odotuksen kesto rajaan', async () => {
+    const f = await nearSeam('tilannekuva', 896);
+    f.frozen.value = true;
+    await f.finish(6000);
+    // 100 tehtävänvaihtoa à 1 ms: vanheneminen 100 ms (4800) + 3 × 25 ms (3600) + 256 = 8656.
+    expect(underruns(f.player)[0]).toMatchObject({ raja: 8656, ennakko: 6000 });
+  });
+
+  it('vanhentunut havainto ei kelpaa: kello muuttui tai havainnosta on yli 5 ms → odotetaan tuore kello', async () => {
+    const f = await nearSeam('tilannekuva', 896);
+    // Tuore havainto ensimmäisestä aloituksesta on vanha (seinäkello eteni 10 ms), vaikka kello on ennallaan.
+    f.clock.t += 10;
+    const before = f.yields();
+    await f.finish(3100);
+    expect(f.yields()).toBe(before + 1);
+    expect(underruns(f.player)).toHaveLength(0);
+  });
+
+  it('havainnon vanheneminen kasvattaa rajaa: pitkä väli edellisestä luvusta (pääsäikeen kuorma) → alivuoto', async () => {
+    const clock = { t: 0 };
+    const holder: { context?: { currentTime: number } } = {};
+    let slow = false;
+    // Kuormitettu pääsäie: tehtävänvaihto kestää 40 ms.
+    const yieldTask = async () => { clock.t += slow ? 40 : 1; holder.context!.currentTime += 896 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: 'tilannekuva' });
+    holder.context = fake.context;
+    await fake.player.load(urls);
+    fake.manual();
+    fake.player.play(5); await fake.flush();
+    const seam = frames(fake.sources)[0] + 5 * RATE;
+    slow = true;
+    fake.context.currentTime = (seam - 3100 - 896) / RATE;
+    fake.decodes.splice(0).forEach(d => d.resolve()); await fake.flush();
+    // Sama ennakko 3100 oli saumaton 1 ms:n välillä; 40 ms:n vanheneminen (1920) nostaa rajan 4864:ään.
+    expect(underruns(fake.player)[0]).toMatchObject({ raja: 256 + 2688 + 1920, ennakko: 3100 });
+  });
+
+  it('esivalmisteltu pari samassa tehtävässä käyttää tuoretta havaintoa ilman uutta odotusta', async () => {
+    const clock = { t: 0 };
+    const holder: { context?: { currentTime: number } } = {};
+    let yields = 0;
+    const yieldTask = async () => { yields++; clock.t += 1; holder.context!.currentTime += 896 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: 'tilannekuva' });
+    holder.context = fake.context;
+    const { player, sources, flush, manual, decodes } = fake;
+    await player.load(urls);
+    manual();
+    player.play(0); await flush();
+    const before = yields;
+    player.seek(9.99); await flush();
+    for (let i = 0; i < 5 && decodes.length; i++) { decodes.splice(0).forEach(d => d.resolve()); await flush(); }
+    const pair = sources.filter(s => s.started).slice(-6);
+    const [a, b] = [frames(pair.slice(0, 3))[0], frames(pair.slice(3, 6))[0]];
+    // Toinen pala jatkaa saumattomasti ensimmäisen perään (ennakko ≥ tuoreen aloituksen ennakko > raja).
+    expect(b - a).toBe(Math.round(0.01 * RATE));
+    expect(underruns(player)).toHaveLength(0);
+    // Vain tuoreen aloituksen odotus; jatkopala käytti samaa havaintoa.
+    expect(yields).toBe(before + 1);
+  });
+
+  /** Suora kello, jatkopala ennakolla lead: ensimmäisen raidan start() siirtää kelloa jump kehystä (äänisäikeen jakso). */
+  async function raceAt(lead: number, jump: number) {
+    const f = await nearSeam('suora', 128);
+    const original = f.context.createBufferSource.bind(f.context);
+    let raced = false;
+    f.context.createBufferSource = () => {
+      const source = original() as unknown as FakeSource;
+      const start = source.start.bind(source);
+      source.start = (when: number, offset?: number) => {
+        start(when, offset);
+        if (!raced) { raced = true; f.context.currentTime += jump / RATE; }
+      };
+      return source as unknown as AudioBufferSourceNode;
+    };
+    await f.finish(lead);
+    return { ...f, attempt: f.sources.slice(3, 6), next: f.sources.slice(6, 9) };
+  }
+
+  it('suora kello etenee kesken start()-kutsujen: muut raidat jätetään käynnistämättä, pala alkaa tuoreena eikä mitään toistu', async () => {
+    // Ennakko 400, kello etenee 200 kehystä ensimmäisen raidan jälkeen: toisen raidan ennakko 200 < raja 384.
+    const f = await raceAt(400, 200);
+    expect(f.attempt[0].started).not.toBeNull();
+    expect(f.attempt.slice(1).every(s => s.started === null)).toBe(true);
+    // Käynnistetty raita pysäytetään, kun palan alku on vielä yli renderöintijakson päässä: se ei ole soinut.
+    expect(f.attempt.every(s => s.stopped && !s.connected && s.onended === null)).toBe(true);
+    expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 384, kello: 'suora', purske: 128 });
+    // Kello eteni ajastuksen aikana 200 kehystä > purske 128: arvio nousee (jakson tarkkuudella) seuraavia päätöksiä varten.
+    expect(f.player.clockBurst).toBe(256);
+    expect(f.player.events.find(e => e.kind === 'purske')).toMatchObject({ purske: 256 });
+    // Uusi aloitus kaikille raidoille samaan kehykseen ja samasta kohdasta (palan alku), aikajana oikein.
+    const frames0 = frames(f.next);
+    expect(new Set(frames0).size).toBe(1);
+    expect(frames0[0]).toBe(Math.ceil((f.context.currentTime + START_LEAD_SECONDS) * RATE));
+    expect(f.next.every(s => s.started![1] === 0)).toBe(true);
+    expect(f.player.position(frames0[0] / RATE)).toBeCloseTo(10, 9);
+  });
+
+  it('suora kello ohittaa palan alun kesken start()-kutsujen: uusi aloitus ohittaa jo mahdollisesti soineen osuuden', async () => {
+    // Ennakko 400, kello etenee 600 kehystä: ensimmäinen raita on voinut soida enintään nykyisen jakson loppuun.
+    const f = await raceAt(400, 600);
+    const [event] = underruns(f.player);
+    // Kello 200 kehystä palan alun yli + renderöintijakso 128 = 328 näytettä ohitetaan (48 kHz: ruudukko 1).
+    expect(event).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 328 });
+    expect(f.next.every(s => Math.abs(s.started![1] - 328 / RATE) < 1e-9)).toBe(true);
+    const frames0 = frames(f.next);
+    expect(new Set(frames0).size).toBe(1);
+    expect(f.player.position(frames0[0] / RATE)).toBeCloseTo(10 + 328 / RATE, 9);
+    // Seuraava pala jatkaa tästä palasta saumattomasti (palan loppu ennallaan).
+    expect(f.next.every(s => Math.abs(s.stopAt! - (frames0[0] + 480000 - 328) / RATE) < 1e-9)).toBe(true);
+  });
+
+  it('kappaleen lopun lyhyen palan perä nollataan allaspaikassa (uudelleennäytteistin ei lue edellisen käytön dataa)', async () => {
+    type Internals = { slots: { buffers: Record<string, FakeBuffer>; start: number; length: number }[] };
+    const fake = setup(), { player, flush } = fake;
+    await player.load(urls);
+    // Allas täyteen kaukaisilla kohdilla: kappaleen lopun pala puretaan käytettyyn paikkaan.
+    for (const at of [60, 100, 150, 190]) { player.play(at); await flush(); }
+    for (const slot of (player as unknown as Internals).slots) for (const b of Object.values(slot.buffers)) b.data.forEach(c => c.fill(0.25));
+    player.play(player.duration - 0.05); await flush();
+    const slot = (player as unknown as Internals).slots.find(s => s.length < SEG)!;
+    for (const buffer of Object.values(slot.buffers)) {
+      for (const channel of buffer.data) {
+        expect(channel.subarray(slot.length, slot.length + 2048).every(v => v === 0)).toBe(true);
+        expect(channel[slot.length + 2048]).toBe(0.25);
+      }
+    }
+  });
+
+  it('alivuoto ilmoitetaan käyttöliittymälle syyn kanssa (verkko-odotus vai purku) ja kirjataan diagnostiikkaan', async () => {
+    const f = await nearSeam('suora', 128);
+    const calls: { myohassa: number; verkko: boolean; kilpailu: boolean }[] = [];
+    f.player.onUnderrun = info => calls.push(info);
+    // Purku valmistui 100 ms sauman jälkeen; tuoreen kellon odotus lisää yhden päivityksen (128 kehystä ≈ 3 ms).
+    await f.finish(-4800);
+    expect(calls).toEqual([{ myohassa: 103, verkko: false, kilpailu: false }]);
+    expect(underruns(f.player)[0]).toMatchObject({ myohassa: 103, verkko: false });
+  });
+
+  /**
+   * Kellon lajin koe ensimmäisessä tuoreessa aloituksessa. Väärennetty kello: tehtävänvaihto (yieldTask) siirtää
+   * seinäkelloa 1 ms ja kello etenee tehtävien välissä; synkroninen luku siirtää seinäkelloa 0,01 ms. live = kello
+   * etenee myös luettaessa (äänisäikeen purskeet seinäkellon mukaan: quanta jaksoa 0,02 ms:n välein 10,7 ms:n jaksolla).
+   */
+  async function probed(mode: 'suora' | 'tilannekuva' | 'pysahtynyt', quanta = 1, state = 'running') {
+    let wall = 0, value = 10, t0 = 0;
+    const clock = { get t() { wall += 0.01; return wall; } };
+    const live = () => { const t = wall - t0, k = Math.floor(t / 10.7), j = Math.min(quanta, Math.floor((t - k * 10.7) / 0.02) + 1); return (k * quanta + j) * 128 / RATE; };
+    const yieldTask = async () => { wall += 1; if (mode === 'tilannekuva') value += 896 / RATE; };
+    const fake = setup(8842, { freshClock: true, yieldTask, clock, clockKind: null, clockProbe: true });
+    await fake.player.load(urls);
+    (fake.context as { state?: string }).state = state;
+    t0 = wall;
+    Object.defineProperty(fake.context, 'currentTime', { configurable: true, set: v => { value = v; },
+      get: () => value + (mode === 'suora' ? live() : 0) });
+    fake.player.play(2); await fake.flush();
+    return fake;
+  }
+
+  it('kellon lajin koe ennen ensimmäistä ajastusta: muutos saman tehtävän aikana → suora, vain välissä → tilannekuva', async () => {
+    const live = await probed('suora');
+    expect(live.player.clockKind).toBe('suora');
+    expect(live.player.clockBurst).toBe(128);
+    expect(live.player.events.map(e => e.kind).indexOf('kello')).toBeLessThan(live.player.events.map(e => e.kind).indexOf('soitto'));
+    const snap = await probed('tilannekuva');
+    expect(snap.player.clockKind).toBe('tilannekuva');
+    expect(snap.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'tilannekuva' });
+    // Koe vanhensi tilannekuvan: aloitus ajastetaan uudesta päivityksestä (kaksi odotusta, kello +2 × 896).
+    expect(snap.sources.length).toBe(3);
+  });
+
+  it('kello ei etene (pysähtynyt) tai konteksti keskeytetty: lajia ei päätellä, koe toistetaan seuraavassa aloituksessa', async () => {
+    const stopped = await probed('pysahtynyt');
+    for (let i = 0; i < 10; i++) await stopped.flush();
+    expect(stopped.player.clockKind).toBeNull();
+    const suspended = await probed('tilannekuva', 1, 'suspended');
+    expect(suspended.player.clockKind).toBeNull();
+    expect(suspended.player.events.filter(e => e.kind === 'kello')).toHaveLength(0);
+    (suspended.context as { state?: string }).state = 'running';
+    suspended.player.pause();
+    suspended.player.play(3); await suspended.flush();
+    expect(suspended.player.clockKind).toBe('tilannekuva');
+  });
+
+  it('suoran kellon purske mitataan kokeessa: raja on purske + kaksi renderöintijaksoa', async () => {
+    // Linux-Chromium: 4 × 128 kehystä 0,02 ms:n välein 10,7 ms:n jaksolla.
+    const f = await probed('suora', 4);
+    expect(f.player.clockKind).toBe('suora');
+    expect(f.player.clockBurst).toBe(512);
+    expect(f.player.events.find(e => e.kind === 'kello')).toMatchObject({ laji: 'suora', purske: 512 });
+    expect((f.player as unknown as { lateLimit(): number }).lateLimit()).toBe(768);
+  });
+
+  it('tuntematon laji (ei koetta, ei historiaa) käsitellään varovasti kuten tilannekuva', async () => {
+    const f = await nearSeam(null, 896);
+    await f.finish(2900);
+    expect(underruns(f.player)[0]).toMatchObject({ raja: 2992, kello: 'tuntematon' });
   });
 });
 

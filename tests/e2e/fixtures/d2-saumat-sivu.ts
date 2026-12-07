@@ -27,7 +27,8 @@ export type Hook = { context: AudioContext; player: {
   duration: number; bufferBytes: number; level(track: string): number; events: { kind: string; [key: string]: unknown }[];
 } };
 export type Probe = { label: string; sources: unknown[]; decodeDelayMs: number; delayedDecodes: number;
-  decodeHold: null | { seamOffsetMs: number; withinMs: number }; heldDecodes: number;
+  decodeHold: null | { seamOffsetMs: number; withinMs: number }; heldDecodes: number; lateHeldDecodes: number;
+  stallAfterFirstStart: null | { lead: number; maxMs: number }; stalls: number; stallLead: number; stallReached: boolean;
   gate: { requests: number; release(): void; fail(): void } | null;
   recorder: { dump(ranges: [number, number][]): Promise<{ out: (Float32Array[] | null)[] }> } };
 export type TestWindow = Window & { __kappaleD1: Hook; __saumat: Probe };
@@ -43,7 +44,7 @@ export const snapshot = (page: Page) => page.evaluate(() => {
     levels: ['backing', 'guitar', 'vocals'].map(track => Math.round(h.player.level(track) * 1000) / 1000) } : null;
 });
 export const setLabel = (page: Page, label: string) => page.evaluate(value => { (window as unknown as TestWindow).__saumat.label = value; }, label);
-export const setProbe = (page: Page, values: Partial<Pick<Probe, 'decodeDelayMs' | 'decodeHold'>>) =>
+export const setProbe = (page: Page, values: Partial<Pick<Probe, 'decodeDelayMs' | 'decodeHold' | 'stallAfterFirstStart'>>) =>
   page.evaluate(next => { Object.assign((window as unknown as TestWindow).__saumat, next); }, values);
 
 /** Odottaa, kunnes soittimen kohta on vähintään at (kysely sivulla). Virheessä kerrotaan soittimen tila ja hälytys. */

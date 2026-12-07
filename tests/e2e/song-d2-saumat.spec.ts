@@ -90,6 +90,48 @@ async function analyze(page: Page, testInfo: TestInfo, sessions: SessionSpec[],
 const sample = (page: Page, until: number, timeoutMs = 8000) =>
   page.evaluate(samplePositions, { until, intervalMs: 50, timeoutMs });
 
+/**
+ * d ja d2: tauon aikana kohta ei muutu eikä uusia lähteitä käynnistetä, jatko ylittää sauman, tauon aikana
+ * renderöity ääni on hiljaa ja jatkon sauma, sisältö, renderöity ääni ja toistokohta ovat oikein (L5:n väitteet).
+ */
+async function pausedThenResumed(page: Page, testInfo: TestInfo, rate: number, grid: number, startLabel: string,
+  paused: { at: number; time: number; playing: boolean; sources: number }) {
+  expect(paused.playing, 'tauko pysäytti soiton').toBe(false);
+  await expect(playButton(page)).toHaveText(/Soita kappale/);
+  // Tauon aikana kohta ei muutu eikä uusia lähteitä käynnistetä.
+  await page.waitForTimeout(2000);
+  const during = await page.evaluate(() => ({ at: (window as unknown as TestWindow).__kappaleD1.player.position(),
+    sources: (window as unknown as TestWindow).__saumat.sources.length }));
+  expect(during).toEqual({ at: paused.at, sources: paused.sources });
+  // Jatkon painallus ja ensimmäinen näyte samassa sivukutsussa: sauma on vain ~20 ms jatkokohdan jälkeen.
+  const resumed = await page.evaluate(samplePositions, { until: 10.6, intervalMs: 50, timeoutMs: 8000, label: 'd-jatko', click: '.song-play' });
+  await expect(playButton(page)).toHaveText(/Tauko/);
+  expect(resumed.reached, 'jatko ylitti sauman').toBe(true);
+  await playButton(page).click();
+  // Tauon aikana renderöity ääni on hiljaa kaikilla raidoilla (pysäytyksen jälkeisestä jaksosta jatkon alkuun).
+  const silence = await page.evaluate(async ({ pausedAt }) => {
+    const w = window as unknown as TestWindow;
+    const rate = w.__kappaleD1.context.sampleRate;
+    const sources = w.__saumat.sources as { label: string; when: number }[];
+    const resume = sources.find(source => source.label === 'd-jatko')!.when * rate;
+    const from = Math.round(pausedAt * rate) + 4096, to = Math.round(resume) - 256;
+    const { out } = await w.__saumat.recorder.dump([[from, to]]);
+    if (!out[0]) return { from, to, ok: false, max: NaN };
+    let max = 0;
+    for (const channel of out[0]) for (const value of channel) max = Math.max(max, Math.abs(value));
+    return { from, to, ok: true, max };
+  }, { pausedAt: paused.time });
+  expect(silence.ok, 'tauon ääni on nauhurissa').toBe(true);
+  expect(silence.to - silence.from, 'tauon mitattu kesto kehyksinä').toBeGreaterThan(1.5 * rate);
+  expect(silence.max, 'tauon aikana ei kuulu ääntä').toBe(0);
+  const result = await analyze(page, testInfo, [
+    { label: startLabel, start: 9.5, seams: [] },
+    { label: 'd-jatko', start: paused.at, startTolerance: grid, seams: [10] },
+  ], [{ label: 'd-jatko', samples: resumed.samples }]);
+  expect(result.failures).toEqual([]);
+  for (const kind of FORBIDDEN) expect(result.events, kind).not.toContain(kind);
+}
+
 for (const rate of RATES) {
   const name = rate === 48000 ? '48 kHz' : '44,1 kHz';
   const grid = GRID[rate];
@@ -137,25 +179,57 @@ for (const rate of RATES) {
       for (const kind of FORBIDDEN) expect(result.events, kind).not.toContain(kind);
     });
 
-    test(`d ${name}: tauko juuri ennen saumaa (9,98 s) ja jatko 2 s:n kuluttua`, async ({ page }, testInfo) => {
+    // #225 L5.3 (omistajan päätös): d-testin esiehto on deterministinen menetelmä D. Tauko painetaan noin 9,7 s:ssa
+    // ja kohta kelataan tauon aikana 9,98 s:iin (soittimen seek, jota käyttöliittymän liukusäädin kutsuu; liukusäätimen
+    // askel 0,1 s ei salli kohtaa 9,98). Jatko kulkee saman polun kautta (play(offset)) ja ylittää sauman ~20 ms:n päästä.
+    // Aiempi esiehto (tauko painetaan, kun kohta ohittaa 9,98 s) osui Firefoxissa 48/60 ja kuormassa 38–47/60
+    // (docs/qa/225-r1-tutkimus/README.md, kohta 6); alkuperäinen taukopolku on testissä d2.
+    test(`d ${name}: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua`, async ({ page }, testInfo) => {
       await open(page, rate);
       await warmUp(page, rate);
-      // Tauko painetaan sivulla heti, kun soittimen kohta ohittaa 9,98 s (äänikellon mukaan, ei Playwrightin viiveellä).
-      // L5.2: jos pääsäikeen viive vie tauon sauman yli (macOS-CI:ssä mitattu 10,06 s), esiehto asetetaan uudelleen
-      // kohdasta 9,5 s enintään kolme kertaa omalla merkinnällään. Väitteet eivät muutu; ohitukset kirjataan liitteeseen.
+      await slider(page).fill('9.5');
+      await setLabel(page, 'd-alku');
+      await playButton(page).click();
+      await reach(page, 9.5);
+      // Odotus ja tauko samassa sivukutsussa: kuormitetulla macOS-runnerilla erillinen Playwright-kutsu vei kohdan
+      // 9,7 s:sta yli 9,98 s:n (CI 47714901145).
+      const paused = await page.evaluate(async target => {
+        const w = window as unknown as TestWindow;
+        const { context, player } = w.__kappaleD1;
+        const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
+        const started = performance.now();
+        while (player.position(context.currentTime) < 9.7 && performance.now() - started < 3000) await yieldTask();
+        (document.querySelector('.song-play') as HTMLButtonElement).click();
+        const stoppedAt = player.position();
+        player.seek(target);
+        return { stoppedAt, at: player.position(), time: context.currentTime, playing: player.playing, sources: w.__saumat.sources.length };
+      }, 9.98);
+      await expect(playButton(page)).toHaveText(/Soita kappale/);
+      expect(paused.stoppedAt, 'tauko osui ennen kelauskohtaa').toBeLessThan(9.98);
+      expect(paused.at, 'esiehto: kohta tauolla on 9,98 s').toBe(9.98);
+      await pausedThenResumed(page, testInfo, rate, grid, 'd-alku', paused);
+    });
+
+    // Alkuperäinen taukopolku (L5): tauko painetaan soiton aikana, kun kohta ohittaa 9,85 s (äänikellon mukaan), ja
+    // jatko ylittää sauman. Ikkuna [9,80, 10 − ruudukko) on leveämpi kuin pääsäikeen kellon harppaus (Firefox ≤ 75 ms)
+    // ja kuormituksen varaus (40 ms), joten esiehto ei riipu kellon karkeudesta; jatko on yhä sauman viimeisellä
+    // sekunnilla (esivalmistelu, L5.2). Ohitukset (enintään kaksi uutta yritystä) kirjataan liitteeseen.
+    test(`d2 ${name}: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua`, async ({ page }, testInfo) => {
+      await open(page, rate);
+      await warmUp(page, rate);
       type Paused = { at: number; time: number; playing: boolean; sources: number };
       // Jatko pyöristää kohdan ruudukkoon: tauon on oltava vähintään ruudukon verran ennen saumaa, muuten jatko alkaa
       // tasan 10 s:sta eikä saumaa synny (44,1 kHz: 9,99833 s → 10,0 s; mitattu Firefox-CI:ssä L5.2).
       const upper = 10 - grid / 48000;
       let paused: Paused = { at: NaN, time: NaN, playing: true, sources: 0 };
-      let startLabel = 'd-alku';
+      let startLabel = 'd2-alku';
       const misses: number[] = [];
       for (let attempt = 1; attempt <= 3; attempt++) {
-        startLabel = attempt === 1 ? 'd-alku' : `d-alku-${attempt}`;
+        startLabel = attempt === 1 ? 'd2-alku' : `d2-alku-${attempt}`;
         await slider(page).fill('9.5');
         await setLabel(page, startLabel);
         await playButton(page).click();
-        await reach(page, 9.9);
+        await reach(page, 9.7);
         paused = await page.evaluate(async target => {
           const { context, player } = (window as unknown as TestWindow).__kappaleD1;
           const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
@@ -163,48 +237,15 @@ for (const rate of RATES) {
           while (player.position(context.currentTime) < target && performance.now() - started < 3000) await yieldTask();
           (document.querySelector('.song-play') as HTMLButtonElement).click();
           return { at: player.position(), time: context.currentTime, playing: player.playing, sources: (window as unknown as TestWindow).__saumat.sources.length };
-        }, 9.98);
+        }, 9.85);
         await expect(playButton(page)).toHaveText(/Soita kappale/);
-        if (paused.at >= 9.97 && paused.at < upper) break;
+        if (paused.at >= 9.8 && paused.at < upper) break;
         misses.push(paused.at);
       }
-      if (misses.length) await testInfo.attach('d-esiehdon-ohitukset.json', { contentType: 'application/json', body: JSON.stringify({ misses }) });
-      expect(paused.playing, 'tauko pysäytti soiton').toBe(false);
-      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s').toBeGreaterThanOrEqual(9.97);
-      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,97–10,00 s (ruudukko huomioiden)').toBeLessThan(upper);
-      await expect(playButton(page)).toHaveText(/Soita kappale/);
-      // Tauon aikana kohta ei muutu eikä uusia lähteitä käynnistetä.
-      await page.waitForTimeout(2000);
-      const during = await page.evaluate(() => ({ at: (window as unknown as TestWindow).__kappaleD1.player.position(),
-        sources: (window as unknown as TestWindow).__saumat.sources.length }));
-      expect(during).toEqual({ at: paused.at, sources: paused.sources });
-      // Jatkon painallus ja ensimmäinen näyte samassa sivukutsussa: sauma on vain ~20 ms jatkokohdan jälkeen.
-      const resumed = await page.evaluate(samplePositions, { until: 10.6, intervalMs: 50, timeoutMs: 8000, label: 'd-jatko', click: '.song-play' });
-      await expect(playButton(page)).toHaveText(/Tauko/);
-      expect(resumed.reached, 'jatko ylitti sauman').toBe(true);
-      await playButton(page).click();
-      // Tauon aikana renderöity ääni on hiljaa kaikilla raidoilla (pysäytyksen jälkeisestä jaksosta jatkon alkuun).
-      const silence = await page.evaluate(async ({ pausedAt }) => {
-        const w = window as unknown as TestWindow;
-        const rate = w.__kappaleD1.context.sampleRate;
-        const sources = w.__saumat.sources as { label: string; when: number }[];
-        const resume = sources.find(source => source.label === 'd-jatko')!.when * rate;
-        const from = Math.round(pausedAt * rate) + 4096, to = Math.round(resume) - 256;
-        const { out } = await w.__saumat.recorder.dump([[from, to]]);
-        if (!out[0]) return { from, to, ok: false, max: NaN };
-        let max = 0;
-        for (const channel of out[0]) for (const value of channel) max = Math.max(max, Math.abs(value));
-        return { from, to, ok: true, max };
-      }, { pausedAt: paused.time });
-      expect(silence.ok, 'tauon ääni on nauhurissa').toBe(true);
-      expect(silence.to - silence.from, 'tauon mitattu kesto kehyksinä').toBeGreaterThan(1.5 * rate);
-      expect(silence.max, 'tauon aikana ei kuulu ääntä').toBe(0);
-      const result = await analyze(page, testInfo, [
-        { label: startLabel, start: 9.5, seams: [] },
-        { label: 'd-jatko', start: paused.at, startTolerance: grid, seams: [10] },
-      ], [{ label: 'd-jatko', samples: resumed.samples }]);
-      expect(result.failures).toEqual([]);
-      for (const kind of FORBIDDEN) expect(result.events, kind).not.toContain(kind);
+      if (misses.length) await testInfo.attach('d2-esiehdon-ohitukset.json', { contentType: 'application/json', body: JSON.stringify({ misses }) });
+      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,80–10,00 s').toBeGreaterThanOrEqual(9.8);
+      expect(paused.at, 'esiehto: tauko osui sauman edelle välille 9,80–10,00 s (ruudukko huomioiden)').toBeLessThan(upper);
+      await pausedThenResumed(page, testInfo, rate, grid, startLabel, paused);
     });
 
     test(`e1 ${name}: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä`, async ({ page }, testInfo) => {
