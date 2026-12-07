@@ -1,0 +1,60 @@
+name: QA 225 SIM-0 – A2–A4 riippumaton varmennus (tutkimus, ei yhdistetä)
+# Nauhurista riippumaton varmennus (SIM_RIIPPUMATON=1: pilotti, numerointivahti, AudioWorklet- ja ScriptProcessor-
+# kaappaus) #248:n ja #245:n soittimella samoissa olosuhteissa sekä A4:n aikakatkaisun diagnostiikka.
+# Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  push:
+    branches: [qa/225-sim]
+    paths: ['.github/workflows/qa-225-sim-0.yml', 'tests/e2e/fixtures/d2-saumat.ts']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-sim-0-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  V245: 880bf19cf4a44932dbbeec1d8638966e1f96af6a
+jobs:
+  toisto:
+    name: ${{ matrix.nimi }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nimi: a3-chromium-jank-248, selain: chromium, kuorma: jank, versio: '248', projekti: desktop, toistot: 50, grep: '(g6|r1-sovellusvaihto) 44,1' }
+          - { nimi: a3-chromium-jank-245, selain: chromium, kuorma: jank, versio: '245', projekti: desktop, toistot: 50, grep: 'g6 44,1' }
+          - { nimi: a2-webkit-phone-248, selain: webkit, kuorma: '', versio: '248', projekti: phone, toistot: 10, grep: '(g5|g7) 44,1|r1-verkko 44,1 kHz: purku valmis (12|6|2) ms|r1-loppu 44,1' }
+          - { nimi: a2-webkit-phone-245, selain: webkit, kuorma: '', versio: '245', projekti: phone, toistot: 20, grep: '(g5|g7) 44,1' }
+          - { nimi: a4-webkit-desktop-248, selain: webkit, kuorma: '', versio: '248', projekti: desktop, toistot: 40, grep: 'c 48 kHz: kelaus' }
+    env: { L5_KUORMA: '${{ matrix.kuorma }}', SIM_RIIPPUMATON: '1' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: git log -2 --format='%H %T %s'
+      - name: Soitin #245 (sama valjas)
+        if: ${{ matrix.versio == '245' }}
+        run: git checkout "$V245" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html && git status --short
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Toisto
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=sim0-${{ matrix.nimi }}.json npx playwright test -c "$CONFIG" tests/e2e/song-d2-r1.spec.ts tests/e2e/song-d2-saumat.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts --project=${{ matrix.projekti }} -g "${{ matrix.grep }}" --workers=1 --repeat-each=${{ matrix.toistot }} --reporter=dot,json --output="$RUNNER_TEMP/tulokset" || true
+          test -s sim0-${{ matrix.nimi }}.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'sim0-${{ matrix.nimi }}', path: 'sim0-${{ matrix.nimi }}.json', retention-days: 14 }

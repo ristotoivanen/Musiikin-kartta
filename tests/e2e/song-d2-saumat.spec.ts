@@ -87,6 +87,31 @@ async function analyze(page: Page, testInfo: TestInfo, sessions: SessionSpec[],
   return result as typeof result & { events: string[]; sessions: { saumat: { aukkoKehyksina: number }[] }[] };
 }
 
+/**
+ * SIM-225 (A4): aikakatkaisun diagnostiikka sivulla. Äänikellon eteneminen erottaa runnerin/äänilaitteen (kello
+ * seisoo) soittimesta (kello etenee, kohta ei); soittimen tapahtumat ja hälytys erottavat kellovahdin, verkon ja purun;
+ * resurssiajat erottavat testipalvelimen; ajastimen viive mittaa pääsäikeen kuormaa.
+ */
+async function diagnoseStall(samples: { t: number; p: number }[]) {
+  const w = window as unknown as { __kappaleD1: { context: AudioContext; player: { position(): number; playing: boolean; state: string; waiting: boolean;
+    events: { kind: string; [key: string]: unknown }[] } } };
+  const { context, player } = w.__kappaleD1;
+  const t0 = context.currentTime, p0 = performance.now();
+  const lags: number[] = [];
+  for (let i = 0; i < 10; i++) { const s = performance.now(); await new Promise(r => setTimeout(r, 50)); lags.push(Math.round(performance.now() - s - 50)); }
+  const clockRate = (context.currentTime - t0) / ((performance.now() - p0) / 1000);
+  const resources = performance.getEntriesByType('resource').filter(e => /\.mp3|app\.js/.test(e.name)).slice(-12)
+    .map(e => { const r = e as PerformanceResourceTiming; return { nimi: r.name.split('/').pop(), alku: Math.round(r.startTime), kesto: Math.round(r.duration), vastaus: Math.round(r.responseEnd - r.responseStart), status: (r as unknown as { responseStatus?: number }).responseStatus }; });
+  const first = samples[0], last = samples[samples.length - 1];
+  return {
+    naytteet: samples.length, ensimmainen: first, viimeinen: last, kelloEteni: last && first ? last.t - first.t : null, kohtaEteni: last && first ? last.p - first.p : null,
+    viimeiset: samples.slice(-8), kontekstinTila: context.state, kellonNopeusNyt: clockRate, ajastimenViiveMs: lags,
+    soitin: { kohta: player.position(), soi: player.playing, tila: player.state, odottaa: player.waiting, tapahtumat: player.events.slice(-20) },
+    halytys: [...document.querySelectorAll('[role=alert]')].map(e => e.textContent), tila: [...document.querySelectorAll('[role=status]')].map(e => e.textContent),
+    painike: document.querySelector('.song-play')?.textContent, resurssit: resources, nakyvyys: document.visibilityState,
+  };
+}
+
 const sample = (page: Page, until: number, timeoutMs = 8000) =>
   page.evaluate(samplePositions, { until, intervalMs: 50, timeoutMs });
 
@@ -169,6 +194,8 @@ for (const rate of RATES) {
         const label = `c-${at.toFixed(2)}`;
         // Kelaus, istunnon merkintä ja ensimmäinen näyte samassa sivukutsussa: 9,95 s:n sauma on vain 0,1 s kelauksen jälkeen.
         const sampled = await page.evaluate(samplePositions, { until: at + 1, intervalMs: 50, timeoutMs: 8000, seek: at, label });
+        // SIM-225 (A4, tutkimus): aikakatkaisun luokittelu – äänikello, soittimen tila, kellovahti, verkko ja pääsäie.
+        if (!sampled.reached) await testInfo.attach('a4-diagnostiikka.json', { contentType: 'application/json', body: JSON.stringify(await page.evaluate(diagnoseStall, sampled.samples), null, 1) });
         expect(sampled.reached, `${label}: kohta saavutti ${at + 1} s`).toBe(true);
         sessions.push({ label, start: at, seams: at < 10 ? [10] : [] });
         positions.push({ label, samples: sampled.samples });
