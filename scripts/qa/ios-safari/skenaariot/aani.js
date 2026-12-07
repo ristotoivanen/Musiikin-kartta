@@ -15,6 +15,8 @@
   await until(() => !player.playing, 3000);
   await wait(200);
   await L5.attachSeamRecorder(30);
+  // Riippumattoman kaappauksen pilotti alkaa 250 ms kytkennän jälkeen: odotetaan, jotta alkuikkunakin katetaan.
+  await wait(350);
   const dir = `/assets/audio/kappaleet/yksi-sointu-kaksi-askelta-${P.versio}/yksi-sointu-kaksi-askelta-${P.versio}-`;
   const urls = { backing: dir + 'saestys.mp3', guitar: dir + 'kitara.mp3', vocals: dir + 'laulu.mp3' };
   const grid = context.sampleRate === 48000 ? 1 : 160;

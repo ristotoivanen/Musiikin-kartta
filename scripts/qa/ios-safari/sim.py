@@ -30,6 +30,7 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -161,11 +162,13 @@ def cmd_avaa(args):
     sh('xcrun', 'simctl', 'openurl', d['udid'], url, check=True)
     if fresh:
         time.sleep(3)
+        # Uusi Safari-prosessi: tarkastin liitetään uudelleen ja sivusuodatin vaihdetaan avatun osoitteen palvelimeen.
+        host = urllib.parse.urlsplit(url).netloc
         try:
-            urllib.request.urlopen(f'http://127.0.0.1:{wir_port()}/reconnect', timeout=10).read()
+            urllib.request.urlopen(f'http://127.0.0.1:{wir_port()}/reconnect?url={host}', timeout=15).read()
         except Exception:
             pass
-    for _ in range(20):
+    for _ in range(8):
         try:
             r = evaluate('location.href', 5)
             if isinstance(r, str) and r.startswith('http'):
@@ -243,12 +246,22 @@ def cmd_kuva(args):
 
 
 def cmd_muisti(args):
+    """Laitteen launchd_sim-prosessin jälkeläisistä WebContent-, GPU-, Networking- ja Safari-prosessien RSS (Mt)."""
     d = current(args)
-    rows = []
-    for line in sh('ps', '-axo', 'pid=,rss=,command=').splitlines():
-        if d['udid'] in line and re.search(r'WebContent|GPU|Networking|MobileSafari', line):
-            pid, rss, command = line.split(None, 2)
-            rows.append({'pid': int(pid), 'rss_mt': round(int(rss) / 1024, 1), 'prosessi': re.sub(r'.*/', '', command.split(' ')[0])})
+    procs = {}
+    for line in sh('ps', '-axo', 'pid=,ppid=,rss=,command=').splitlines():
+        pid, ppid, rss, command = line.split(None, 3)
+        procs[int(pid)] = (int(ppid), int(rss), command)
+    roots = [pid for pid, (_, _, cmd) in procs.items() if 'launchd_sim' in cmd and d['udid'] in cmd]
+    def under(pid):
+        while pid in procs and pid > 1:
+            if pid in roots:
+                return True
+            pid = procs[pid][0]
+        return False
+    names = ('com.apple.WebKit.WebContent', 'com.apple.WebKit.GPU', 'com.apple.WebKit.Networking', 'MobileSafari.app/MobileSafari')
+    rows = [{'pid': pid, 'rss_mt': round(rss / 1024, 1), 'prosessi': next(n for n in names if n in cmd).split('/')[-1].replace('com.apple.WebKit.', '')}
+            for pid, (ppid, rss, cmd) in procs.items() if under(pid) and any(n in cmd for n in names)]
     print(json.dumps({'laite': d['name'], 'aika': time.strftime('%H:%M:%S'), 'prosessit': rows}, ensure_ascii=False))
 
 
