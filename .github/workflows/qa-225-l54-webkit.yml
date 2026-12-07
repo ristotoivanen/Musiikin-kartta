@@ -1,0 +1,148 @@
+name: QA 225 L5.4 – A2, A4, minimikokeet ja L5.3:n raakadata (tutkimus, ei yhdistetä)
+# A2 (WebKit, puhelin, 44,1 kHz, r1-verkko 12 ms ja r1-loppu) ja A4 (WebKit, työpöytä, 48 kHz, L5 c) korjatulla
+# tutkimusvaljaalla (3ce03c44, tämä haara): vuorottelu korjaamaton (L54_A3_ESILATAUS=0) / korjattu, nauhurista
+# riippumaton varmennus (SIM_RIIPPUMATON=1: pilotti, numerointivahti, B1, B2) ja A4:n vianmääritys (#249).
+# Minimikoe: AudioWorkletin ensimmäinen rekisteröinti ja kontekstin keskeytys soivassa kontekstissa ilman soitinta
+# (WebKit macOS, Firefox Linux, Chromium Linux). Raakadata: L5.3:n alkuperäisten WebKit-hylkäysten liitteet.
+# Tulokset lokiin (lokiin.sh) ja artefaktiin. Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  push:
+    branches: [qa/225-l54-final]
+    paths: ['.github/workflows/qa-225-l54-webkit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l54-webkit-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  webkit-d2:
+    name: ${{ matrix.nimi }}
+    runs-on: macos-15-intel
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nimi: a2-webkit-puhelin, projekti: phone, kierrokset: 10, toistot: 4, grep: 'r1-verkko 44,1 kHz: purku valmis 12 ms|r1-loppu 44,1' }
+          - { nimi: a4-webkit-tyopoyta, projekti: desktop, kierrokset: 10, toistot: 5, grep: 'c 48 kHz: kelaus' }
+    env: { SIM_RIIPPUMATON: '1' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: Versiot ja kone
+        run: |
+          git log -1 --format='%H %T %s'
+          node -p "'Playwright ' + require('@playwright/test/package.json').version"
+          node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === 'webkit'))"
+          sw_vers; sysctl -n hw.ncpu hw.memsize machdep.cpu.brand_string
+          system_profiler SPAudioDataType 2>/dev/null | head -30 || true
+      - name: Resurssiseuranta (taustalla)
+        run: |
+          nohup bash -c 'while true; do echo "== $(date -u +%T)"; top -l 1 -n 8 -o cpu -stats pid,command,cpu,mem | sed -n "1,20p"; sleep 20; done' > "$RUNNER_TEMP/resurssit.log" 2>&1 &
+      - name: Ajo (vuorottelu ennen/jälkeen)
+        run: |
+          mkdir -p tulokset
+          for i in $(seq 1 ${{ matrix.kierrokset }}); do
+            for arm in ennen jalkeen; do
+              if [ "$arm" = ennen ]; then export L54_A3_ESILATAUS=0; else unset L54_A3_ESILATAUS; fi
+              echo "== $arm kierros $i $(date -u +%T)"
+              PLAYWRIGHT_JSON_OUTPUT_FILE="tulokset/$arm-$i.json" npx playwright test -c playwright.regressio-d2-macos.config.ts \
+                tests/e2e/song-d2-r1.spec.ts tests/e2e/song-d2-saumat.spec.ts --project=${{ matrix.projekti }} -g "${{ matrix.grep }}" \
+                --workers=1 --retries=0 --repeat-each=${{ matrix.toistot }} --reporter=dot,json --output="$RUNNER_TEMP/out-$arm-$i" || true
+            done
+          done
+          ls -la tulokset
+      - name: Yhteenveto lokiin
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p tapaukset
+          python3 -I docs/qa/225-l54-a3/skriptit/yhteenveto.py "ennen=tulokset/ennen-*.json" "jalkeen=tulokset/jalkeen-*.json" \
+            --json yhteenveto.json --poimi tapaukset --testit testit.json || true
+          python3 -I docs/qa/225-l54-final/skriptit/matriisi-yhteenveto.py --liitteet --json matriisi.json tulokset
+          cp "$RUNNER_TEMP/resurssit.log" resurssit.log || true
+          bash docs/qa/225-l54-final/skriptit/lokiin.sh ${{ matrix.nimi }} yhteenveto.json testit.json matriisi.json tapaukset resurssit.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: l54-${{ matrix.nimi }}
+          path: |
+            tulokset/
+            yhteenveto.json
+            testit.json
+            matriisi.json
+            tapaukset/
+            resurssit.log
+          retention-days: 14
+
+  minimikoe:
+    name: minimikoe ${{ matrix.selain }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        selain: [webkit, firefox, chromium]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Minimikoe (kuorma 0 ja 48 HRTF-panoroijaa, jank)
+        run: |
+          (cd docs/qa/225-l54-final/skriptit/minimikoe && nohup python3 -m http.server 8791 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &)
+          sleep 2
+          mkdir -p minimikoe
+          for heavy in 0 48; do
+            KOE_SELAIN=${{ matrix.selain }} node docs/qa/225-l54-final/skriptit/minimikoe/koe.mjs http://127.0.0.1:8791/index.html 20 \
+              44100,48000 laukaisu,kontrolli,korjattu,keskeytys 1 $heavy | tee minimikoe/kuorma$heavy.txt || true
+          done
+          bash docs/qa/225-l54-final/skriptit/lokiin.sh minimikoe-${{ matrix.selain }} minimikoe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l54-minimikoe-${{ matrix.selain }}', path: minimikoe/, retention-days: 14 }
+
+  raakadata:
+    name: L5.3:n WebKit-hylkäysten raakadata (A1, A2, A4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Aiempien ajojen WebKit-artefaktit (vain luku)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p raaka
+          for run in 47728984553 47721554672; do
+            for name in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.name | test("webkit")) | .name'); do
+              echo "== $run $name"
+              gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D "raaka/$run/$name" || echo "lataus epäonnistui: $run $name"
+            done
+          done
+          find raaka -type f | sed 's/^/  /' | head -200
+      - name: Hylätyt testit ja liitteet lokiin
+        run: |
+          python3 -I docs/qa/225-l54-final/skriptit/matriisi-yhteenveto.py --liitteet --json raakadata.json raaka
+          bash docs/qa/225-l54-final/skriptit/lokiin.sh raakadata raakadata.json

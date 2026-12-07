@@ -1,0 +1,89 @@
+name: QA 225 L5.4 – A3:n lopullinen varmennus Chromium 141:llä (tutkimus, ei yhdistetä)
+# Korjattu valjas (3ce03c44) tämän haaran puussa, soitin = #248 (bdffcc50, sama soitin ja bundlet).
+# Vuorottelu: korjaamaton (L54_A3_ESILATAUS=0) ja korjattu samassa valjaassa kierros kerrallaan.
+# A, B1 ja B2: SIM_RIIPPUMATON=1. Hyväksyntärajat, ikkunat ja hylkäyslogiikka ennallaan.
+# Tulokset lokiin (docs/qa/225-l54-final/skriptit/lokiin.sh) ja artefaktiin. Ei kirjoitusoikeuksia, ei julkaisua.
+on:
+  push:
+    branches: [qa/225-l54-final]
+    paths: ['.github/workflows/qa-225-l54-a3.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l54-a3-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  a3:
+    name: ${{ matrix.nimi }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nimi: a3-normaali, kuorma: '', renderkuorma: '', mutantti: '', kierrokset: 15, toistot: 5, vuorottelu: '1', grep: '(r1-sovellusvaihto|g6) 44,1' }
+          - { nimi: a3-jank, kuorma: jank, renderkuorma: '', mutantti: '', kierrokset: 15, toistot: 5, vuorottelu: '1', grep: '(r1-sovellusvaihto|g6) 44,1' }
+          - { nimi: a3-vahvistettu, kuorma: jank, renderkuorma: '160', mutantti: '', kierrokset: 10, toistot: 5, vuorottelu: '1', grep: '(r1-sovellusvaihto|g6) 44,1' }
+          - { nimi: a3-mutantti, kuorma: jank, renderkuorma: '', mutantti: '384', kierrokset: 1, toistot: 5, vuorottelu: '0', grep: '(r1-sovellusvaihto|g6) (44,1|48)' }
+    env:
+      L5_KUORMA: ${{ matrix.kuorma }}
+      SIM_RIIPPUMATON: '1'
+      L54_RENDERKUORMA: ${{ matrix.renderkuorma }}
+      L54_A3_MUTANTTI: ${{ matrix.mutantti }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Playwright 1.56.1:n kiinnittämä Chromium)
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps chromium
+      - name: Versiot
+        run: |
+          git log -1 --format='%H %T %s'
+          node -p "'Playwright ' + require('@playwright/test/package.json').version"
+          node -e "const { chromium } = require('@playwright/test'); (async () => { const b = await chromium.launch({ args: ['--mute-audio', '--disable-audio-output'] }); console.log('Chromium', b.version(), chromium.executablePath()); await b.close(); })()"
+          nproc; free -m | head -2
+      - name: Ajo (vuorottelu ennen/jälkeen)
+        run: |
+          mkdir -p tulokset
+          for i in $(seq 1 ${{ matrix.kierrokset }}); do
+            for arm in ennen jalkeen; do
+              if [ "$arm" = ennen ]; then
+                [ "${{ matrix.vuorottelu }}" = 1 ] || continue
+                export L54_A3_ESILATAUS=0
+              else
+                unset L54_A3_ESILATAUS
+              fi
+              echo "== $arm kierros $i $(date -u +%T)"
+              PLAYWRIGHT_JSON_OUTPUT_FILE="tulokset/$arm-$i.json" npx playwright test -c playwright.config.ts \
+                tests/e2e/song-d2-r1.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts --project=desktop -g "${{ matrix.grep }}" \
+                --workers=1 --retries=0 --repeat-each=${{ matrix.toistot }} --reporter=dot,json --output="$RUNNER_TEMP/out-$arm-$i" || true
+            done
+          done
+          ls -la tulokset
+      - name: Yhteenveto lokiin
+        if: ${{ !cancelled() }}
+        run: |
+          ARGS="jalkeen=tulokset/jalkeen-*.json"
+          if [ "${{ matrix.vuorottelu }}" = 1 ]; then ARGS="ennen=tulokset/ennen-*.json $ARGS"; fi
+          mkdir -p tapaukset
+          python3 -I docs/qa/225-l54-a3/skriptit/yhteenveto.py $ARGS --json yhteenveto.json --poimi tapaukset --testit testit.json
+          python3 -I docs/qa/225-l54-final/skriptit/matriisi-yhteenveto.py --json matriisi.json tulokset > /dev/null
+          echo "::group::YHTEENVETO"; cat yhteenveto.json; echo "::endgroup::"
+          bash docs/qa/225-l54-final/skriptit/lokiin.sh ${{ matrix.nimi }} yhteenveto.json testit.json matriisi.json tapaukset
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: l54-${{ matrix.nimi }}
+          path: |
+            tulokset/
+            yhteenveto.json
+            testit.json
+            matriisi.json
+            tapaukset/
+          retention-days: 14
