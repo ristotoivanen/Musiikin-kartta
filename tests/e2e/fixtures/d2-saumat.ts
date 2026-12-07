@@ -261,7 +261,7 @@ export async function attachSeamRecorder(ringSeconds: number) {
   // SIM-225 (SIM-0, tutkimus): nauhurista riippumaton varmennus (SeamProbeOptions.riippumaton). Valmistelu ennen
   // nauhurin solmua, jotta nauhuri ja numerointivahti luodaan samassa tehtävässä (sama ensimmäinen jakso).
   const rate = context.sampleRate;
-  let independent: null | { base: number; K: number; calibration: unknown; PILOT: number; pilotBuffer: AudioBuffer } = null;
+  let independent: null | { c: number; calibration: { arvo: number; [key: string]: number }; PILOT: number; pilotBuffer: AudioBuffer } = null;
   if (w.__saumat.riippumaton) {
     // Pilotin alkuhetken käsittely (pyöristys tai interpolointi) kalibroidaan saman moottorin offline-kontekstissa:
     // alku kehyksessä K + 0,5 → kehys f = v + K + c, missä v on pilotin arvo.
@@ -285,12 +285,13 @@ export async function attachSeamRecorder(ringSeconds: number) {
       constructor(options) {
         super();
         const o = options.processorOptions;
-        this.n = o.quanta; this.base = o.base; this.pilot = o.pilot; this.size = o.size;
+        this.n = o.quanta; this.base = NaN; this.pilot = o.pilot; this.size = o.size; this.first = null;
         this.cf = new Float64Array(this.n); this.pv = new Float64Array(this.n); this.af = new Float64Array(this.n); this.count = 0;
         this.end = -1; this.stale = 0; this.jumps = 0;
         this.rings = [0, 1, 2].map(() => new Float32Array(this.size)); this.stamps = new Float64Array(this.size).fill(-1);
-        this.prev = NaN; this.wraps = 0; this.breaks = 0; this.maxFrame = -1;
+        this.last = NaN; this.gap = 0; this.wraps = 0; this.breaks = 0; this.maxFrame = -1;
         this.port.onmessage = event => {
+          if (event.data.base !== undefined) { this.base = event.data.base; return; }
           const { id, ranges } = event.data;
           const out = (ranges || []).map(([from, to]) => {
             if (to <= from) return null;
@@ -305,7 +306,7 @@ export async function attachSeamRecorder(ringSeconds: number) {
             return { data, missing, present };
           });
           this.port.postMessage({ id, out, count: this.count, cf: this.cf.slice(), pv: this.pv.slice(), af: this.af.slice(),
-            stale: this.stale, jumps: this.jumps, breaks: this.breaks, maxFrame: this.maxFrame });
+            stale: this.stale, jumps: this.jumps, breaks: this.breaks, maxFrame: this.maxFrame, first: this.first });
         };
       }
       process(inputs) {
@@ -316,16 +317,25 @@ export async function attachSeamRecorder(ringSeconds: number) {
         this.end = frame + 128;
         this.cf[k] = currentFrame; this.pv[k] = pilot ? pilot[0] : -1; this.af[k] = frame;
         this.count++;
-        if (!pilot) { this.prev = NaN; return true; }
+        if (!pilot) { this.last = NaN; return true; }
         for (let i = 0; i < pilot.length; i++) {
           const v = pilot[i];
-          if (!(v > 0)) { this.prev = NaN; continue; }
-          if (this.prev === this.prev) {
-            const step = v - this.prev;
-            if (step < -this.pilot / 2) this.wraps++;
-            else if (Math.abs(step - 1) > 1e-3) { this.breaks++; this.prev = v; continue; }
+          if (!(v > 0)) { this.last = NaN; continue; }
+          // Pilotin ensimmäinen näyte: ajallaan käynnistyneen pilotin arvo on kalibroitu (interpoloiva moottori 1,5);
+          // myöhässä ajastettu lähde alkaa heti arvosta 1 (kelpoisuustarkistus analyysissa).
+          if (this.first === null) this.first = { cf: currentFrame, i, v };
+          if (this.base !== this.base) continue;
+          // Odotettu arvo viimeisestä hyvästä näytteestä: jatkuva, silmukan kierto (−pituus) tai katko. Silmukan
+          // rajalla interpoloitu näyte ei vastaa kumpaakaan (katko, 1 näyte); kahden peräkkäisen katkon jälkeen
+          // tahdistetaan uudelleen (pudotettu tai toistettu jakso).
+          if (this.last === this.last) {
+            const expected = this.last + this.gap + 1;
+            if (Math.abs(v - expected) <= 1e-3) { /* jatkuva */ }
+            else if (Math.abs(v - (expected - this.pilot)) <= 1e-3) this.wraps++;
+            else if (this.gap < 1) { this.breaks++; this.gap++; continue; }
+            else { this.breaks++; if (v < this.last - this.pilot / 2) this.wraps++; }
           }
-          this.prev = v;
+          this.last = v; this.gap = 0;
           const f = Math.round(v + this.base + this.wraps * this.pilot), index = f % this.size;
           for (let t = 0; t < 3; t++) { const ch = inputs[t + 1] && inputs[t + 1][0]; this.rings[t][index] = ch ? ch[i] : 0; }
           this.stamps[index] = f;
@@ -336,8 +346,7 @@ export async function attachSeamRecorder(ringSeconds: number) {
     }
     registerProcessor('sim-riippumaton', SimRiippumaton);`;
     await context.audioWorklet.addModule(URL.createObjectURL(new Blob([watchCode], { type: 'application/javascript' })));
-    const K = Math.ceil(context.currentTime * rate) + 2048;
-    independent = { base: K + c, K, PILOT, pilotBuffer,
+    independent = { c, PILOT, pilotBuffer,
       calibration: { ensimmainen: calFirst - 300, arvo: calOut[calFirst], askel: calOut[calFirst + 1] - calOut[calFirst], c } };
   }
 
@@ -360,13 +369,13 @@ export async function attachSeamRecorder(ringSeconds: number) {
   };
 
   if (independent) {
-    const { base, K, PILOT, pilotBuffer, calibration } = independent;
+    const { c, PILOT, pilotBuffer, calibration } = independent;
     const pilot = context.createBufferSource();
     pilot.buffer = pilotBuffer;
     pilot.loop = true;
     const ringSize = Math.ceil(ringSeconds * rate);
     const watch = new AudioWorkletNode(context, 'sim-riippumaton', { numberOfInputs: 4, numberOfOutputs: 1, outputChannelCount: [1],
-      processorOptions: { quanta: Math.ceil(ringSeconds * rate / 128) + 64, base, pilot: PILOT, size: ringSize } });
+      processorOptions: { quanta: Math.ceil(ringSeconds * rate / 128) + 64, pilot: PILOT, size: ringSize } });
     const watchSink = context.createGain();
     watchSink.gain.value = 0;
     watch.connect(watchSink).connect(context.destination);
@@ -389,10 +398,15 @@ export async function attachSeamRecorder(ringSeconds: number) {
     let watchNext = 0;
     const watchPending = new Map<number, (value: unknown) => void>();
     watch.port.onmessage = event => { watchPending.get(event.data.id)?.(event.data); watchPending.delete(event.data.id); };
+    // Pilotin alku vasta kaikkien solmujen jälkeen ja 250 ms:n ennakolla (solmujen luonti voi pysäyttää äänisäikeen;
+    // CI:ssä pilotti alkoi kerran 1279 kehystä myöhässä 46 ms:n ennakolla).
+    const K = Math.ceil(context.currentTime * rate) + Math.round(0.25 * rate);
+    const base = K + c;
+    watch.port.postMessage({ base });
     const state = {
       context, rate, base, K, calibration, size: ringSize, pilotLength: PILOT,
       rings: [0, 1, 2].map(() => new Float32Array(ringSize)), stamps: new Float64Array(ringSize).fill(-1),
-      maxFrame: -1, callbacks: 0, wraps: 0, prev: NaN, breaks: [] as { at: number; from: number; to: number }[], breakCount: 0,
+      maxFrame: -1, callbacks: 0, wraps: 0, last: NaN, gap: 0, breaks: [] as { at: number; from: number; to: number }[], breakCount: 0,
       watch: (ranges: [number, number][] = []) => new Promise(resolve => {
         const id = ++watchNext;
         watchPending.set(id, resolve);
@@ -404,19 +418,20 @@ export async function attachSeamRecorder(ringSeconds: number) {
       state.callbacks++;
       for (let i = 0; i < p.length; i++) {
         const v = p[i];
-        if (!(v > 0)) { state.prev = NaN; continue; }
-        if (Number.isFinite(state.prev)) {
-          const step = v - state.prev;
-          if (step < -PILOT / 2) state.wraps++;
-          // Silmukan kohta (interpoloitu yli silmukan rajan) ja kaappauksen katkot: näytettä ei kohdisteta.
-          else if (Math.abs(step - 1) > 1e-3) {
+        if (!(v > 0)) { state.last = NaN; continue; }
+        // Kuten numerointivahdissa: odotettu arvo viimeisestä hyvästä näytteestä; silmukan rajan interpoloitu
+        // näyte ja kaappauksen katkot (pudotetut tai toistetut puskurit) eivät kohdistu.
+        if (Number.isFinite(state.last)) {
+          const expected = state.last + state.gap + 1;
+          if (Math.abs(v - expected) <= 1e-3) { /* jatkuva */ } else if (Math.abs(v - (expected - PILOT)) <= 1e-3) state.wraps++;
+          else {
             state.breakCount++;
-            if (state.breaks.length < 50) state.breaks.push({ at: state.callbacks, from: state.prev, to: v });
-            state.prev = v;
-            continue;
+            if (state.breaks.length < 50) state.breaks.push({ at: state.callbacks, from: state.last, to: v });
+            if (state.gap < 1) { state.gap++; continue; }
+            if (v < state.last - PILOT / 2) state.wraps++;
           }
         }
-        state.prev = v;
+        state.last = v; state.gap = 0;
         const f = Math.round(v + base + state.wraps * PILOT);
         const index = f % ringSize;
         for (let k = 0; k < 3; k++) state.rings[k][index] = channels[k][i];
@@ -509,9 +524,10 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     __saumat: { sources: Rec[]; decodeDelayMs: number; decodeHold: unknown; heldDecodes: number; jankTicks: number; fetch: typeof fetch;
       recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null;
       independent: null | { context: BaseAudioContext; rate: number; base: number; size: number; pilotLength: number; rings: Float32Array[];
-        stamps: Float64Array; maxFrame: number; callbacks: number; breakCount: number; breaks: unknown[]; calibration: unknown;
+        stamps: Float64Array; maxFrame: number; callbacks: number; breakCount: number; breaks: unknown[];
+        K: number; calibration: { arvo: number };
         watch(ranges?: [number, number][]): Promise<{ out: ({ data: Float32Array[]; missing: number; present: Uint8Array } | null)[]; count: number; cf: Float64Array;
-          pv: Float64Array; af: Float64Array; stale: number; jumps: number; breaks: number; maxFrame: number }> } };
+          pv: Float64Array; af: Float64Array; stale: number; jumps: number; breaks: number; maxFrame: number; first: { cf: number; i: number; v: number } | null }> } };
     __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode>; events: { kind: string; [key: string]: unknown }[];
       duration: number; bufferBytes: number } };
   };
@@ -757,6 +773,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     // kaappaus (kehys pilotista, pääsäie). B2 odottaa, kunnes ikkunat on toimitettu (enintään 3 s).
     const ind = probe.independent && probe.independent.context === context ? probe.independent : null;
     const quantaTruth: { truth: number; cf: number; af: number }[] = [];
+    let pilotValid = false;
     let watched: Awaited<ReturnType<NonNullable<typeof ind>['watch']>> | null = null;
     if (ind) {
       const need = Math.max(-1, ...due.map(win => Math.round(win.to)));
@@ -773,8 +790,12 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         quantaTruth.push({ truth, cf, af: watched.af[k] });
       }
       const odd = quantaTruth.filter(q => q.cf !== q.truth || q.af !== q.truth);
+      // Pilotin kelpoisuus: ensimmäinen arvo on kalibroitu (ajallaan) ja alkaa odotetusta kehyksestä (K + 1;
+      // currentFrame vain ristiintarkistuksena). Muuten B1/B2 ovat todentamattomia.
+      const first = watched.first;
+      pilotValid = !!first && Math.abs(first.v - ind.calibration.arvo) < 1e-6 && first.cf + first.i === ind.K + 1;
       const dumpedState = dumped as unknown as { stale: number; jumps: number } | null;
-      independentSummary = { kalibrointi: ind.calibration, kaappausKutsut: ind.callbacks, kaappausKatkot: ind.breakCount, katkot: ind.breaks.slice(0, 10),
+      independentSummary = { pilottiKelpaa: pilotValid, pilotinAlku: first && { arvo: first.v, kehys: first.cf + first.i, odotettu: ind.K + 1 }, kalibrointi: ind.calibration, kaappausKutsut: ind.callbacks, kaappausKatkot: ind.breakCount, katkot: ind.breaks.slice(0, 10),
         vahtiKatkot: watched.breaks, jaksot: quantaTruth.length, currentFramePoikkeaa: quantaTruth.filter(q => q.cf !== q.truth).length,
         nauhuriPoikkeaa: quantaTruth.filter(q => q.af !== q.truth).length,
         // Vahdin tilakone = nauhurin tilakone: samat laskurit osoittavat, että vahdin numerointi on nauhurin numerointi.
@@ -822,7 +843,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       // Nauhurin numerointi ikkunan jaksoissa: nauhurin kehys vs. pilotin kehys (sama renderöintijakso).
       const quanta = quantaTruth.filter(q => q.af + 128 > from && q.af < to);
       const shifts = [...new Set(quanta.map(q => q.af - q.truth))];
-      return { ...(worklet ?? { worst: NaN, worstAt: -1, compared: 0, puuttuvat: NaN, ok: false }), B1puuttuvat: b1?.missing ?? null,
+      return { ...(worklet ?? { worst: NaN, worstAt: -1, compared: 0, puuttuvat: NaN, ok: false }), pilottiKelpaa: pilotValid, B1puuttuvat: b1?.missing ?? null,
         B2: sp, numerointi: { jaksot: quanta.length, poikkeavat: quanta.filter(q => q.af !== q.truth).length, siirrot: shifts } };
     };
     for (const [i, win] of due.entries()) {
@@ -930,7 +951,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       const indep = independentCheck(i, win, engine);
       rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo, riippumaton: indep });
       // SIM-225: riippumattoman varmennuksen tulos hylkäysviestiin (ei muuta hyväksyntää).
-      const tag = indep ? ` [riippumaton B1: ${indep.ok ? 'vastaa mallia' : indep.compared ? `poikkeaa ${indep.worst}` : 'ei katettu'} (puuttuvat ${indep.B1puuttuvat}), B2: ${indep.B2.ok ? 'vastaa mallia' : indep.B2.compared ? `poikkeaa ${indep.B2.worst}` : 'ei katettu'} (puuttuvat ${indep.B2.puuttuvat}), nauhurin siirrot ${JSON.stringify(indep.numerointi.siirrot)}]` : '';
+      const tag = indep ? ` [riippumaton${indep.pilottiKelpaa ? '' : ' (PILOTTI EI KELPAA: todentamaton)'} B1: ${indep.ok ? 'vastaa mallia' : indep.compared ? `poikkeaa ${indep.worst}` : 'ei katettu'} (puuttuvat ${indep.B1puuttuvat}), B2: ${indep.B2.ok ? 'vastaa mallia' : indep.B2.compared ? `poikkeaa ${indep.B2.worst}` : 'ei katettu'} (puuttuvat ${indep.B2.puuttuvat}), nauhurin siirrot ${JSON.stringify(indep.numerointi.siirrot)}]` : '';
       if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata${tag}`);
       else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst}${tag} ${JSON.stringify(worstInfo)}`);
     }
