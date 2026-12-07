@@ -203,6 +203,7 @@ def kokoa(args, vertailu, staging):
     manifest = json.loads((dist / MANIFEST).read_bytes())
     if manifest['commit'] != args.commit or not manifest['functions']:
         raise Keskeytys('artefaktin commit tai Functions puuttuvat')
+    tarkista_functions_puu(args.commit, manifest['functions'])
     for name, digest in functions(manifest).items():
         # Kokoaja on jo varmistanut Function-polut ja Git-tiedostotyypit.
         data = git('show', f'{args.commit}:{name}', binary=True)
@@ -221,16 +222,32 @@ def kokoa(args, vertailu, staging):
     }
 
 
+def tarkista_functions_puu(rev, manifest_functions):
+    """L1.6/P2: manifestin Functions-joukon on oltava täsmälleen Git-puun functions/-joukko (esim. export-ignore)."""
+    puussa = set(filter(None, git('ls-tree', '-r', '-z', '--name-only', rev, '--', 'functions/',
+                                  binary=True).decode('utf-8').split('\0')))
+    if puussa != set(manifest_functions):
+        raise Keskeytys('manifestin Functions ei vastaa Git-puuta: '
+                        + ', '.join(sorted(puussa ^ set(manifest_functions)))[:300])
+
+
 def ajoymparisto():
     return {'alusta': ajo.alusta(), 'python': platform.python_version(), 'git': git('--version')}
 
 
-def julkaise(args, dist, tyo, digest, wrangler):
-    """R1: yksityinen työhakemisto, asetustiedostojen tarkistus juuri ennen kutsua ja minimiympäristö."""
+def julkaise(args, dist, tyo, digest, wrangler, vertailu):
+    """R1: yksityinen työhakemisto, asetustiedostojen tarkistus juuri ennen kutsua ja minimiympäristö.
+
+    L1.6/P2: viimeinen Pages-tarkistus tehdään tässä, Wranglerin uudelleenvarmennuksen ja mainin toisen tarkistuksen
+    jälkeen. Wrangler käynnistetään viimeisen varmennuksen palauttamasta kanonisesta polusta. GitHubin ja Pagesin
+    välinen kilpailuikkuna ei poistu kokonaan: Wranglerin oma kesto jää, joten main ja Pages jäädytetään ajokirjan
+    mukaisesti yhden julkaisuvuoron ajaksi.
+    """
     staging = tyo / 'julkaisu'
+    varmista_cloudflare(args, vertailu)
     ajo.tarkista_wrangler_asetukset(staging)
     env = ajo.wrangler_ymparisto(os.environ['CLOUDFLARE_API_TOKEN'], args.tili, tyo / 'koti', tyo / 'tmp', tyo)
-    launcher = Path(os.path.realpath(args.wrangler_asennus)) / 'node_modules/wrangler/bin/wrangler.js'
+    launcher = Path(wrangler['polku']) / 'node_modules/wrangler/bin/wrangler.js'
     cmd = [wrangler['node']['polku'], str(launcher), 'pages', 'deploy', str(dist), '--project-name', args.projekti,
            '--branch', 'main', '--commit-hash', args.commit, '--commit-dirty=false',
            '--commit-message', f'Hallittu julkaisu {args.kertalupa}, raportti {digest}']
@@ -260,12 +277,13 @@ def aja(args, tyo):
     args.raportti.write_bytes(raw)
     if args.toiminto == 'julkaise':
         varmista_git(args)
-        if varmista_wrangler(args) != wrangler:
-            raise Keskeytys('Wrangler-asennus muuttui ajon aikana')
+        viimeinen = varmista_wrangler(args)
+        if viimeinen != wrangler:
+            raise Keskeytys('Wrangler-asennus tai sen polku muuttui ajon aikana')
     varmista_haara(args)
     print(f'Julkaisuraportin SHA-256 {digest}', flush=True)
     if args.toiminto == 'julkaise':
-        julkaise(args, dist, tyo, digest, wrangler)
+        julkaise(args, dist, tyo, digest, viimeinen, vertailu)
 
 
 def main():

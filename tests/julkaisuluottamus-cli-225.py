@@ -130,6 +130,23 @@ def git_viite(repo, ref, token=None):
     return mains.pop(0) if len(mains) > 1 else mains[0]
 luotettu_ajo.elava_viite_git = git_viite
 vastaukset = {url: list(items) for url, items in spec['vastaukset'].items()}
+# L1.6-koukut: tapahtuma Wranglerin n:nnen varmennuksen jälkeen (aktiivinen deployment tai asennuspolku vaihtuu).
+koukut = spec.get('koukut', {})
+alkuperainen = luotettu_ajo.varmista_wrangler
+varmennuksia = [0]
+def varmista_wrangler(*a, **k):
+    tulos = alkuperainen(*a, **k)
+    varmennuksia[0] += 1
+    kutsut.append(['varmista_wrangler', varmennuksia[0], tulos['polku']])
+    if koukut.get('api_muuttuu') == varmennuksia[0]:
+        vastaukset[koukut['api_url']] = [koukut['api_vastaus']]
+    linkki = koukut.get('linkki')
+    if linkki and linkki['kutsu'] == varmennuksia[0]:
+        import os
+        os.unlink(linkki['polku'])
+        os.symlink(linkki['kohde'], linkki['polku'])
+    return tulos
+luotettu_ajo.varmista_wrangler = varmista_wrangler
 class Katkaistu(io.BytesIO):
     def read(self, *a):
         raise http.client.IncompleteRead(b'{"succ', 100)
@@ -260,7 +277,7 @@ class Ymparisto:
         return [toiminto, *[str(x) for pair in values.items() if pair[1] is not None for x in pair]]
 
     def aja(self, toiminto='julkaise', nimi=None, vastaukset=None, git_main=None, env=None, argv=None,
-            ilman_tunnistetta=False, **muutokset):
+            ilman_tunnistetta=False, koukut=None, **muutokset):
         nimi = nimi or toiminto
         responses = {API: [vastaus(200, 'application/json', self.api())],
                      M_HASH: [vastaus(200, 'application/json', self.manifest)],
@@ -270,7 +287,7 @@ class Ymparisto:
         spec = {'tools': str(self.repo.root / 'tools/julkaisu'),
                 'tool': str(self.repo.root / 'tools/julkaisu/julkaise-hallitusti.py'),
                 'argv': argv or self.argv(toiminto, nimi, **muutokset), 'vastaukset': responses,
-                'git_main': git_main or [self.b], 'token': TOKEN, 'gh_token': GH_TOKEN}
+                'git_main': git_main or [self.b], 'token': TOKEN, 'gh_token': GH_TOKEN, 'koukut': koukut or {}}
         specpath = self.root / 'spec.json'
         specpath.write_text(json.dumps(spec), encoding='utf-8')
         environment = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HOME': str(Path.home()), 'LANG': 'C.UTF-8',
@@ -351,10 +368,15 @@ class Positiivinen(CliPohja):
         self.assertIn('./functions/hello.ts', files)
         self.assertFalse(any(Path(f).name.startswith(('.env', 'wrangler.')) for f in files))
         urls = [k[0] for k in p0.kutsut]
-        self.assertEqual(urls.count(API), 1)
+        self.assertEqual(urls.count(API), 2, 'Pages ennen raporttia ja viimeisenä ennen Wrangleria (L1.6)')
         self.assertEqual(urls.count(REST), 2, 'R4: REST alussa ja juuri ennen Wrangleria')
+        self.assertEqual(urls.count('varmista_wrangler'), 2)
+        def last(item):
+            return len(urls) - 1 - urls[::-1].index(item)
+        self.assertGreater(last(API), last(REST), 'viimeinen Pages-tarkistus on mainin toisen tarkistuksen jälkeen')
+        self.assertGreater(last(API), last('varmista_wrangler'), 'ja Wranglerin uudelleenvarmennuksen jälkeen')
         self.assertEqual([k for k in p0.kutsut if k[0] == 'git'], [['git', 'omistaja/repo', 'refs/heads/main', True]] * 2)
-        for url, auth, ua, encoding in [k for k in p0.kutsut if k[0] != 'git']:
+        for url, auth, ua, encoding in [k for k in p0.kutsut if k[0] not in ('git', 'varmista_wrangler')]:
             if url == API:
                 self.assertEqual(auth, 'Bearer <CF>')
             elif url == REST:
@@ -835,6 +857,176 @@ class YksikkoTarkistukset(unittest.TestCase):
                 with self.assertRaisesRegex(ajo.Keskeytys, expected) as error:
                     ajo.hae_json('https://x.invalid/a', {}, raja=10)
                 self.assertNotIn('1010', str(error.exception), 'vastauksen runkoa ei tulosteta')
+
+
+class L16Korjaukset(CliPohja):
+    """L1.6: riippumattoman L1.5-katselmoinnin P2- ja P3-löydökset."""
+
+    def kopiot(self):
+        root = Path(tempfile.mkdtemp(dir=YMP.root))
+        for name in ('k1', 'k2'):
+            shutil.copytree(YMP.asennus, root / name / 'asennus', symlinks=True)
+            (root / name).chmod(0o755)
+        os.symlink(root / 'k1', root / 'linkki')
+        return root
+
+    def test_p2_asennuspolun_symbolinen_linkki_ja_oikeudet(self):
+        link = YMP.root / f'asennuslinkki-{YMP.laskuri}'
+        YMP.laskuri += 1
+        os.symlink(YMP.asennus, link)
+        self.estetty(YMP.aja(nimi='P2', wrangler_asennus=link), 'symbolinen linkki')
+        root = Path(tempfile.mkdtemp(dir=YMP.root))
+        shutil.copytree(YMP.asennus, root / 'asennus', symlinks=True)
+        (root / 'asennus').chmod(0o775)
+        self.estetty(YMP.aja(nimi='P2', wrangler_asennus=root / 'asennus'), 'juuri ei ole vain omistajan')
+        jaettu = Path(tempfile.mkdtemp(dir=YMP.root))
+        jaettu.chmod(0o777)
+        shutil.copytree(YMP.asennus, jaettu / 'asennus', symlinks=True)
+        self.estetty(YMP.aja(nimi='P2', wrangler_asennus=jaettu / 'asennus'), 'Wrangler-asennuksen ylähakemisto')
+
+    def oma_lupa(self, asennus):
+        """Raportti sitoo asennuksen kanonisen polun, joten polkukokeet tarvitsevat oman tarkista-raporttinsa."""
+        result = YMP.aja('tarkista', 'P2-lupa', wrangler_asennus=asennus)
+        self.assertEqual(result.code, 0, result.stderr)
+        return suite['sha'](YMP.raportti('P2-lupa').read_bytes())
+
+    def test_p2_asennuspolun_vaihtuminen_varmennusten_valissa(self):
+        root = self.kopiot()
+        lupa = self.oma_lupa(root / 'linkki/asennus')
+        koukut = {'linkki': {'polku': str(root / 'linkki'), 'kohde': str(root / 'k2'), 'kutsu': 1}}
+        result = YMP.aja(nimi='P2', wrangler_asennus=root / 'linkki/asennus', koukut=koukut, lupa=lupa)
+        self.estetty(result, 'polku muuttui ajon aikana')
+
+    def test_p2_wrangler_kaynnistetaan_varmennetusta_kanonisesta_polusta(self):
+        root = self.kopiot()
+        # Linkki vaihtuu vasta viimeisen varmennuksen jälkeen: käyttäjän polkua ei ratkaista uudelleen.
+        lupa = self.oma_lupa(root / 'linkki/asennus')
+        koukut = {'linkki': {'polku': str(root / 'linkki'), 'kohde': str(root / 'k2'), 'kutsu': 2}}
+        result = YMP.aja(nimi='P2', wrangler_asennus=root / 'linkki/asennus', koukut=koukut, lupa=lupa)
+        self.assertEqual(result.code, 0, result.stderr)
+        self.assertEqual(len(result.wrangler), 1)
+        argv = [line for line in result.wrangler[0].splitlines() if line.startswith('argv=')][0]
+        k1 = str((root / 'k1/asennus').resolve())
+        self.assertTrue(argv.startswith(f'argv={k1}/node_modules/wrangler/bin/wrangler.js '), argv)
+        polut = [k[2] for k in result.kutsut if k[0] == 'varmista_wrangler']
+        self.assertEqual(polut, [k1, k1])
+
+    def test_p2_aktiivinen_deployment_muuttuu_uudelleenvarmennuksen_aikana(self):
+        changed = vastaus(200, 'application/json', YMP.api({'id': 'cccccccc-1234-4234-8234-123456789abc',
+                                                            'url': 'https://cccccccc.qa.pages.dev'}))
+        result = YMP.aja(nimi='P2', koukut={'api_muuttuu': 2, 'api_url': API, 'api_vastaus': changed})
+        self.estetty(result, 'aktiivinen Pages-tuotanto ei vastaa')
+        urls = [k[0] for k in result.kutsut]
+        self.assertEqual(urls.count(API), 2)
+        self.assertEqual(urls.count(REST), 2, 'mainin kaksinkertainen varmennus säilyy')
+
+    def test_p2_functions_export_ignore(self):
+        tmp = Path(tempfile.mkdtemp(dir=YMP.root))
+        r = suite['PorttiRepo'](tmp / 'repo')
+        files = {'functions/a.ts': 'export const onRequest = () => new Response("a");',
+                 'functions/b.ts': 'export const onRequest = () => new Response("b");'}
+        ok = r.commit(r.base, files)
+        ignored = r.commit(ok, {'.gitattributes': 'functions/b.ts export-ignore\n'})
+
+        def kokoa(rev, name):
+            out = tmp / name
+            proc = subprocess.run([*suite['PYTHON'], str(r.root / 'tools/julkaisu/kokoa-julkaisu.py'), '--revision', rev,
+                                   '--profiili', 'esikatselu', '--tulos', str(out)], cwd=r.root, capture_output=True,
+                                  text=True)
+            return proc, out
+        proc, out = kokoa(ok, 'ok')
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(sorted(json.loads((out / 'julkaisu-manifesti.json').read_text())['functions']),
+                         ['functions/a.ts', 'functions/b.ts'])
+        proc, _ = kokoa(ignored, 'ignored')
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn('export-ignore', proc.stderr)
+        self.assertIn('functions/b.ts', proc.stderr)
+        deploy = suite['load'](TOOLS / 'julkaise-hallitusti.py', 'julkaise_l16')
+        portti = sys.modules['julkaisuportti']  # julkaise-hallitusti.py:n käyttämä instanssi
+        with patch.object(portti, 'REPO', r.root):
+            deploy.tarkista_functions_puu(ignored, {'functions/a.ts': 'x', 'functions/b.ts': 'y'})
+            with self.assertRaisesRegex(portti.Keskeytys, 'functions/b.ts'):
+                deploy.tarkista_functions_puu(ignored, {'functions/a.ts': 'x'})
+
+    def test_p3_tunnisteet_eivat_periydy_kokoajalle_eika_l6_l11(self):
+        from argparse import Namespace
+        tmp = Path(tempfile.mkdtemp(dir=YMP.root))
+        r = suite['PorttiRepo'](tmp / 'repo')
+        head = r.commit(r.base, {'assets/b.js': b'export const b = 1;'})
+        seen = []
+        real = subprocess.run
+
+        def record(cmd, *args, **kwargs):
+            seen.append((' '.join(map(str, cmd)), kwargs.get('env')))
+            return real(cmd, *args, **kwargs)
+
+        args = Namespace(kohde='beta', perusta=r.base, muutos=head, push=False, odotettu_puu=None, elava_url=None,
+                         kayttoonotto=False, tyohakemisto=str(tmp / 'w'))
+        with patch.object(gate, 'REPO', r.root), patch.object(gate, 'TOOLS', r.root / 'tools/julkaisu'), \
+                patch.dict(os.environ, {'CLOUDFLARE_API_TOKEN': TOKEN, 'JULKAISU_GITHUB_TOKEN': GH_TOKEN}), \
+                patch.object(gate.subprocess, 'run', record):
+            portti = gate.Portti(args)
+            portti.aja()
+        self.assertEqual({k: v['tulos'] for k, v in portti.vaiheet.items()}['L11'], 'HYVÄKSYTTY')
+        for tool in ('kokoa-julkaisu.py', 'kokoa-vertailuartefakti.py', 'tarkista-js-versiot.py', 'vertaa-mediamanifestit.py'):
+            self.assertTrue(any(tool in cmd for cmd, _ in seen), tool)
+        for cmd, env in seen:
+            with self.subTest(cmd=cmd[:80]):
+                self.assertIsNotNone(env, 'aliprosessi perisi koko ympäristön')
+                self.assertFalse({'CLOUDFLARE_API_TOKEN', 'JULKAISU_GITHUB_TOKEN'} & set(env))
+                self.assertNotIn(TOKEN, json.dumps(env))
+
+
+class BKoeKontrollit(CliPohja):
+    """L1.6/P2: B-koeajokirjan negatiiviset kontrollit pysähtyvät juuri testattavaan virheeseen.
+
+    Muut ennakkoehdot pidetään voimassa: kontrolli, joka muuttaa raporttia, saa oman tarkista-raporttinsa ja käyttää
+    sen tiivistettä lupana. Näin väärä deployment-ID pysähtyy aktiivisen Pages-tuotannon tarkistukseen eikä
+    raporttitiivisteeseen.
+    """
+
+    def oma_lupa(self, nimi, **muutokset):
+        result = YMP.aja('tarkista', nimi, **muutokset)
+        self.assertEqual(result.code, 0, result.stderr)
+        return suite['sha'](YMP.raportti(nimi).read_bytes())
+
+    def kontrolli(self, odotettu, eivat, result):
+        self.estetty(result, odotettu)
+        for text in eivat:
+            self.assertNotIn(text, result.stderr)
+
+    def test_vaara_aktiivinen_id_vertailussa(self):
+        data = json.loads(YMP.vertailu.read_text())
+        data.update(deployment='bbbbbbbb-1234-4234-8234-123456789abc', deployment_url='https://bbbbbbbb.qa.pages.dev')
+        vertailu = kirjoita(YMP.root / 'evidence/vaara-id.json', json.dumps(data))
+        lupa = self.oma_lupa('B-vaara-id', vertailu=vertailu)
+        self.kontrolli('aktiivinen Pages-tuotanto ei vastaa', ['raportin SHA-256'],
+                       YMP.aja(nimi='B-vaara-id-j', vertailu=vertailu, lupa=lupa))
+
+    def test_puuttuva_a_osoitin_kun_head_on_t0(self):
+        git(YMP.repo.root, 'checkout', '-q', '--detach', YMP.b)
+        try:
+            self.kontrolli('A-osoittimen', ['työkalujen HEAD', 'raportin SHA-256'],
+                           YMP.aja(nimi='B-t0', luotettu=YMP.b))
+        finally:
+            git(YMP.repo.root, 'checkout', '-q', '--detach', YMP.luotettu)
+
+    def test_muut_kontrollit(self):
+        c = YMP.repo.commit(YMP.luotettu, {'index.html': suite['index'](suite['JS1']) + '<p>C</p>'}, message='C')
+        git(YMP.repo.root, 'checkout', '-q', '--detach', YMP.luotettu)
+        c_puu = git(YMP.repo.root, 'rev-parse', c + '^{tree}')
+        muutettu = kirjoita(YMP.root / 'evidence/muutettu-naytto.json', '{"muutettu": true}\n')
+        toinen = self.oma_lupa('B-toinen', kertalupa='QA-B-toinen-raportti')
+        for name, expected, result in [
+            ('väärä --puu', 'julkaisucommitin Git-puu', YMP.aja(nimi='B-puu', puu=YMP.puu.replace(YMP.puu[0], 'f' if YMP.puu[0] != 'f' else 'e', 1))),
+            ('toisen raportin lupa', 'raportin SHA-256', YMP.aja(nimi='B-lupa', lupa=toinen)),
+            ('muutettu näyttö', 'varmennusaineiston', YMP.aja(nimi='B-naytto', naytto=muutettu)),
+            ('HEAD ≠ --luotettu', 'työkalujen HEAD', YMP.aja(nimi='B-head', luotettu=YMP.b)),
+            ('--commit ≠ main', 'main-HEAD ei vastaa ehdokasta', YMP.aja(nimi='B-commit', commit=c, puu=c_puu)),
+        ]:
+            with self.subTest(name):
+                self.kontrolli(expected, [], result)
 
 
 @unittest.skipUnless(os.environ.get('JULKAISU_TODELLINEN_WRANGLER') and os.environ.get('JULKAISU_TODELLINEN_NODE'),

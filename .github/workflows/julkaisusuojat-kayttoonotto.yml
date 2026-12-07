@@ -15,6 +15,8 @@ on:
       - 'tests/julkaisuluottamus-225.py'
       - 'tests/julkaisualue-225.py'
       - 'tests/julkaisutarkistus-225.py'
+      - 'tests/julkaisuluottamus-cli-225.py'
+      - 'tests/julkaisuluottamus-mutaatiot-225.py'
       - '.github/workflows/julkaisusuojat*.yml'
       - '.github/CODEOWNERS'
 

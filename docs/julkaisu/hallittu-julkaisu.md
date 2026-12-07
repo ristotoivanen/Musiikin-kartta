@@ -191,6 +191,16 @@ python3 -I -B tools/julkaisu/julkaise-hallitusti.py julkaise "${args[@]}" \
 
 Julkaisukomento kokoaa saman artefaktin uudelleen ja tarkistaa luvan tiivisteen, GitHubin todellisen
 main-HEADin sekä Cloudflaren projektin ja kanonisen vertailudeploymentin ennen Wrangler-kutsua.
+Järjestys juuri ennen Wrangleria on seuraava:
+1. työpuu
+2. Wranglerin uudelleenvarmennus
+3. elävä main Gitistä ja REST-rajapinnasta
+4. Pages-projekti ja aktiivinen deployment
+5. Wranglerin asetustiedostot.
+
+Kokoaja, L6/L11 ja Git eivät saa Cloudflare- tai GitHub-tunnisteita ympäristöönsä. Manifestin Functions-joukon
+on vastattava Git-puun `functions/`-joukkoa, joten esimerkiksi `export-ignore` ei voi pudottaa Functionia
+huomaamatta.
 A- ja B-lupa sitoutuvat raportin vaiheeseen, projektiin, työkaluihin, committiin, Git-puuhun, manifestiin,
 Functions-tiivisteisiin, vertailutodisteeseen, Wrangler-asennukseen, Node.js:ään, ajoympäristöön ja
 kertalupaan. Omistaja syöttää tiivisteen omasta hyväksyntäkirjauksestaan.
@@ -257,13 +267,16 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    - mikään tiedosto ei ole ryhmän tai muiden kirjoitettavissa, eikä mikään linkki osoita asennuksen ulkopuolelle
    - Node.js on absoluuttinen polku ja vähintään `22.12.0`.
 
-   Wrangler käynnistetään komennolla `<node> <asennus>/node_modules/wrangler/bin/wrangler.js`. Raportin
-   `wrangler`-kohtaan kirjataan versio, npm-eheys, lukon SHA-256, asennustiiviste ja tiedostomäärä,
+   Asennusjuuri on omistajan oma eikä ryhmän tai muiden kirjoitettavissa. Sama koskee kaikkia sen
+   ylähakemistoja, joten Linuxin `/tmp` ei kelpaa (L1.6). Wrangler käynnistetään viimeisen varmennuksen
+   palauttamasta kanonisesta polusta `<node> <kanoninen asennus>/node_modules/wrangler/bin/wrangler.js`.
+   Käyttäjän antamaa polkua ei ratkaista enää varmennuksen jälkeen. Jos polku osoittaa varmennusten välissä
+   toiseen asennukseen, ajo keskeytyy. Raportin `wrangler`-kohtaan kirjataan kanoninen polku, versio,
+   npm-eheys, lukon SHA-256, asennustiiviste ja tiedostomäärä,
    tiedostotiivisteet, esbuildin ja workerdin alustapaketit binääritiivisteineen sekä Node.js:n
-   todellinen polku, versio ja SHA-256. Kiinnitetty alusta on `darwin-arm64`. Sen asennustiiviste
-   `0ddaaabc…` (11 135 tiedostoa) toistui kahdessa erillisessä `npm ci` -asennuksessa. Muulle alustalle
-   tarvitaan suojattu huoltomuutos, jossa tiiviste on mitattu kahdesti kyseisellä alustalla. Siihen asti
-   työkalu keskeyttää ajon. Node.js:n dynaamisia kirjastoja asennustiiviste ei kata. Käytä mieluiten
+   todellinen polku, versio ja SHA-256. Julkaisualusta on rajattu Apple Silicon -Maciin (`darwin-arm64`). Sen asennustiiviste
+   `0ddaaabc…` (11 135 tiedostoa) toistui kahdessa erillisessä `npm ci` -asennuksessa. Linuxissa ja muilla
+   alustoilla ajetaan vain testit. Julkaisukomento keskeytyy niillä, koska kiinnitystä ei ole. Node.js:n dynaamisia kirjastoja asennustiiviste ei kata. Käytä mieluiten
    virallista Node.js-binääriä omassa hakemistossaan.
 7. **Kertalupa (R6).** `--kertalupa` on omistajan uusi tunniste jokaiselle luvalle, ja se kuuluu
    raporttiin. Kirjaa lupa muodossa *kertalupa, raportin SHA-256, aikaikkuna*. Merkitse lupa käytetyksi

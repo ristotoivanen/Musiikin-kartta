@@ -95,7 +95,10 @@ GIT_PAKOTETUT = (('core.attributesFile', os.devnull), ('core.hooksPath', os.devn
 def git_ymparisto(environ=None, lisa=()):
     """R4: Git ilman järjestelmän, käyttäjän ja ympäristön asetuksia."""
     environ = os.environ if environ is None else environ
-    env = {key: value for key, value in environ.items() if not key.upper().startswith('GIT_')}
+    # L1.6/P3: Git, kokoaja ja L6/L11 eivät tarvitse Cloudflare- tai GitHub-tunnisteita. Tunniste annetaan
+    # tarvittaessa vain asetuksena (http.extraheader) tai Wranglerin omaan ympäristöön.
+    env = {key: value for key, value in environ.items()
+           if not key.upper().startswith('GIT_') and key.upper() not in SALLITUT_TUNNISTEET}
     asetukset = (*GIT_PAKOTETUT, *lisa)
     env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0',
                GIT_CONFIG_COUNT=str(len(asetukset)))
@@ -278,11 +281,17 @@ def yksityinen_hakemisto(path):
     uid = os.getuid()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != uid or stat.S_IMODE(info.st_mode) & 0o077:
         raise Keskeytys('työhakemiston on oltava omistajan oma 0700-hakemisto')
+    tarkista_ylahakemistot(real, 'työhakemiston')
+    return real
+
+
+def tarkista_ylahakemistot(real, kuvaus):
+    """Kanonisen polun ylähakemistot: vain root tai omistaja, eivätkä ryhmä tai muut voi kirjoittaa."""
+    uid = os.getuid()
     for parent in real.parents:
         info = os.stat(parent)
         if info.st_uid not in (0, uid) or stat.S_IMODE(info.st_mode) & 0o022:
-            raise Keskeytys(f'työhakemiston ylähakemisto {parent} on muiden kirjoitettavissa tai vieraan omistama')
-    return real
+            raise Keskeytys(f'{kuvaus} ylähakemisto {parent} on muiden kirjoitettavissa tai vieraan omistama')
 
 
 def tarkista_wrangler_asetukset(cwd):
@@ -411,6 +420,12 @@ def varmista_wrangler(asennus, node, kiinnitys, paketti, lukko):
         if stat.S_ISLNK(os.lstat(asennus).st_mode):
             raise Keskeytys('Wrangler-asennus ei saa olla symbolinen linkki')
         root = Path(os.path.realpath(asennus))
+        # L1.6/P2: asennusjuuri ja sen ylähakemistot ovat vain omistajan muutettavissa. Wrangler käynnistetään
+        # tästä kanonisesta polusta, eikä käyttäjän antamaa polkua ratkaista enää varmennuksen jälkeen.
+        info = os.stat(root)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o022:
+            raise Keskeytys('Wrangler-asennuksen juuri ei ole vain omistajan kirjoitettavissa')
+        tarkista_ylahakemistot(root, 'Wrangler-asennuksen')
         if set(os.listdir(root)) != ASENNUKSEN_JUURI:
             raise Keskeytys('Wrangler-asennuksen juuressa saa olla vain package.json, package-lock.json ja node_modules')
         if (root / 'package.json').read_bytes() != paketti or (root / 'package-lock.json').read_bytes() != lukko:
@@ -474,7 +489,7 @@ def varmista_wrangler(asennus, node, kiinnitys, paketti, lukko):
             if tail.startswith(('@esbuild/', '@cloudflare/workerd-')) and (root / key / binary).is_file():
                 natiivit[tail] = {'versio': packages[key]['version'], 'binaari_sha256': sha256_tiedosto(root / key / binary)}
     return {
-        'versio': kiinnitys['wrangler'], 'npm_integrity': kiinnitys['npm_integrity'], 'alusta': nimi,
+        'polku': str(root), 'versio': kiinnitys['wrangler'], 'npm_integrity': kiinnitys['npm_integrity'], 'alusta': nimi,
         'lukko_sha256': hashlib.sha256(lukko).hexdigest(), 'asennus_sha256': digest, 'tiedostoja': count,
         'tiedostot': tiedostot, 'natiivit': natiivit,
         'node': varmista_node(node, kiinnitys.get('node_vahintaan', '0.0.0')),

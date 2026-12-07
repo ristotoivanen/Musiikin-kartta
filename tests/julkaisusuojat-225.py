@@ -17,6 +17,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# L1.6/P1: tämän prosessin moduulilataukset ja testien Python-aliprosessit eivät kirjoita tavukoodia. Ulkoiseen
+# PYTHONDONTWRITEBYTECODE-muuttujaan ei luoteta: GitHub Actions ei aseta sitä, ja ilman tätä L1.5:n sisarmoduulin
+# .pyc päätyi fixture-repoihin ja git add -A otti sen seuraavaan committiin.
+sys.dont_write_bytecode = True
+PYTHON = (sys.executable, '-B')
+VALIMUISTI = ('__pycache__/', '.pyc', '.pyo')
+
 REPO = Path(__file__).resolve().parents[1]
 TOOLS = REPO / 'tools' / 'julkaisu'
 L6 = TOOLS / 'tarkista-js-versiot.py'
@@ -61,7 +68,7 @@ def write_artifact(root, files, manifest=True):
 
 
 def run(tool, *args, cwd=None, env=None):
-    result = subprocess.run([sys.executable, str(tool), *map(str, args)], cwd=cwd or REPO, capture_output=True,
+    result = subprocess.run([*PYTHON, str(tool), *map(str, args)], cwd=cwd or REPO, capture_output=True,
                             text=True, env=env)
     try:
         report = json.loads(result.stdout)
@@ -470,6 +477,15 @@ class L11Tarkistin(Temp):
 
 # --- L9 ----------------------------------------------------------------------------------------------
 
+def lisaa_kaikki(cwd):
+    """git add -A fixture-repoon. Välimuistitiedosto lavalla on testiapurin virhe, ei hyväksyttävä fixture."""
+    git(cwd, 'add', '-A')
+    staged = git(cwd, 'diff', '--cached', '--name-only', '--no-renames').splitlines()
+    leaked = [path for path in staged if any(mark in path or path.endswith(mark) for mark in VALIMUISTI)]
+    if leaked:
+        raise AssertionError(f'tavukoodia päätyi fixture-committiin: {leaked}')
+
+
 def git(cwd, *args):
     return subprocess.run(['git', *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
@@ -513,7 +529,7 @@ class Historia:
             target.write_text(text)
 
     def commit(self, message):
-        git(self.root, 'add', '-A')
+        lisaa_kaikki(self.root)
         git(self.root, 'commit', '-q', '-m', message)
         return git(self.root, 'rev-parse', 'HEAD')
 
@@ -667,7 +683,7 @@ class Vertailuartefakti(Temp):
         (repo / 'index.html').write_text('<script src="assets/a.js"></script>')
         (repo / 'assets').mkdir()
         (repo / 'assets' / 'a.js').write_text('1')
-        git(repo, 'add', '-A')
+        lisaa_kaikki(repo)
         git(repo, 'commit', '-q', '-m', 'historia')
         config = self.path('asetus.json')
         config.write_text(json.dumps({'versio': 1, 'juuritiedostot': ['index.html'], 'lisenssit': [], 'vain_esikatselu': []}))
@@ -675,7 +691,7 @@ class Vertailuartefakti(Temp):
         code, _, err = run(tool, 'HEAD', '--profiili', 'tuotanto', '--tulos', self.path('ilman'))
         self.assertEqual(code, 1)
         self.assertIn('--asetus', err)
-        result = subprocess.run([sys.executable, str(tool), 'HEAD', '--profiili', 'tuotanto', '--tulos', str(self.path('h')),
+        result = subprocess.run([*PYTHON, str(tool), 'HEAD', '--profiili', 'tuotanto', '--tulos', str(self.path('h')),
                                  '--asetus', str(config)], cwd=repo, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         manifest = json.loads((self.path('h') / 'julkaisu-manifesti.json').read_text())
@@ -819,7 +835,7 @@ class PorttiRepo:
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data if isinstance(data, bytes) else data.encode())
-        git(self.root, 'add', '-A')
+        lisaa_kaikki(self.root)
         git(self.root, 'commit', '-q', '--allow-empty', '-m', message)
         return git(self.root, 'rev-parse', 'HEAD')
 
@@ -833,7 +849,7 @@ class PorttiRepo:
 
     def pointer(self, source, base, manifest_sha=None, asetus=None):
         out = self.root.parent / f'tuotanto-{source[:8]}'
-        cmd = [sys.executable, str(self.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), source, '--profiili',
+        cmd = [*PYTHON, str(self.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), source, '--profiili',
                'tuotanto', '--tulos', str(out)]
         subprocess.run(cmd, cwd=self.root, check=True, capture_output=True)
         digest = manifest_sha or sha((out / 'julkaisu-manifesti.json').read_bytes())
@@ -968,7 +984,7 @@ class Julkaisuportti(Temp):
         m0, m1, perusta, digest = self.main_repo()
         head = self.r.commit(perusta, {'assets/audio/x.mp3': MP3_1})
         site = self.path('tuotanto-palvelin')
-        subprocess.run([sys.executable, str(self.r.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), m0, '--profiili',
+        subprocess.run([*PYTHON, str(self.r.root / 'tools/julkaisu/kokoa-vertailuartefakti.py'), m0, '--profiili',
                         'tuotanto', '--tulos', str(site)], cwd=self.r.root, check=True, capture_output=True)
         handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(site), **k)
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -1013,6 +1029,32 @@ class Julkaisuportti(Temp):
         self.assertEqual(self.r.gate('beta', head, side, '--push')[0], 2, 'ei eteenpäin kelaus')
         self.assertEqual(self.r.gate('dev', self.r.base, head)[0], 2)
         self.assertEqual(self.r.gate('beta', '0' * 40, head)[0], 2)
+
+
+class TestiapurinValimuisti(Temp):
+    """L1.6/P1: portin ajo ei jätä tavukoodia fixture-repoon, ja git add -A -vartija hylkää välimuistitiedostot."""
+
+    def test_portti_ei_kirjoita_tavukoodia_fixtureen(self):
+        from unittest.mock import patch
+        repo = PorttiRepo(self.path('repo'))
+        head = repo.commit(repo.base, {'assets/b.js': b'1'})
+        # Kuten GitHub Actionsissa: ympäristö ei estä tavukoodin kirjoitusta.
+        env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
+        with patch.dict(os.environ, env, clear=True):
+            code, report = repo.gate('beta', repo.base, head)
+            self.assertEqual(code, 0, report)
+            self.assertEqual(sorted(str(p) for p in repo.root.rglob('*.pyc')), [])
+            following = repo.commit(head, {'assets/c.js': b'2'})
+            self.assertEqual(git(repo.root, 'diff', '--name-only', head, following).split(), ['assets/c.js'])
+            self.assertEqual(repo.gate('beta', head, following)[0], 0)
+
+    def test_vartija_hylkaa_valimuistitiedoston(self):
+        repo = PorttiRepo(self.path('repo'))
+        cache = repo.root / 'tools/julkaisu/__pycache__'
+        cache.mkdir()
+        (cache / 'luotettu_ajo.cpython-312.pyc').write_bytes(b'x')
+        with self.assertRaisesRegex(AssertionError, 'tavukoodia'):
+            repo.commit(repo.base, {'assets/b.js': b'1'})
 
 
 class Julkaisualue234Kontrollit(unittest.TestCase):
@@ -1068,7 +1110,7 @@ class NykyinenPuu(unittest.TestCase):
         profile = 'esikatselu' if (REPO / 'otelautaopas-beta.html').exists() else 'tuotanto'
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'julkaisu'
-            result = subprocess.run([sys.executable, str(TOOLS / 'kokoa-julkaisu.py'), '--revision', 'HEAD', '--profiili',
+            result = subprocess.run([*PYTHON, str(TOOLS / 'kokoa-julkaisu.py'), '--revision', 'HEAD', '--profiili',
                                      profile, '--tulos', str(out)], cwd=REPO, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             code, report, err = run(L6, out, '--poikkeukset', TOOLS / 'julkaisusuojat-poikkeukset.json')
