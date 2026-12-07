@@ -66,6 +66,10 @@ const FRESH_VALID_MS = 5;
 const CLOCK_PROBE_MS = 40;
 /** Suoran kellon purske päättyy, kun kello on pysynyt paikallaan näin kauan (purskeen jaksot ovat mikrosekuntien välein). */
 const BURST_GAP_MS = 1;
+/** Kokeessa mitattavien purskeiden määrä (suurin otetaan; macOS-WebKitin purske vaihteli mitatusti 128–512). */
+const PROBE_BURSTS = 3;
+/** Ajastuksen aikana havaittu kellon eteneminen nostaa purskearviota enintään tähän (esim. roskienkeruun tauko). */
+const MAX_BURST = 4096;
 /** Oletettu päivitysväli, jos kello ei päivittynyt tuoreen kellon odotuksen aikana (pysähdyksissä tai keskeytetty). */
 const DEFAULT_STEP_SECONDS = 0.025;
 /**
@@ -862,9 +866,12 @@ export class ChunkSongPlayer {
       // Purske: ensin käynnissä olevan purskeen loppu (kello paikallaan BURST_GAP_MS), sitten seuraava purske kokonaan.
       // Kahdesta havaitusta suurempi; yksittäinen jakso (128) on alaraja.
       let burst = Math.round((this.settle(wall) - clock) * rate);
-      const before = this.context.currentTime;
-      if (this.spinUntilChange(before, wall, 2 * CLOCK_PROBE_MS) !== null) burst = Math.max(burst, Math.round((this.settle(wall) - before) * rate));
-      this.setClockKind('suora', this.now() - wall, Math.max(RENDER_QUANTUM, burst));
+      for (let i = 1; i < PROBE_BURSTS; i++) {
+        const before = this.context.currentTime;
+        if (this.spinUntilChange(before, wall, 3 * CLOCK_PROBE_MS) === null) break;
+        burst = Math.max(burst, Math.round((this.settle(wall) - before) * rate));
+      }
+      this.setClockKind('suora', this.now() - wall, Math.min(MAX_BURST, Math.max(RENDER_QUANTUM, burst)));
       return;
     }
     // Kello eteni juuri tehtävien välissä (kutsuja varmisti), mutta ei saman tehtävän aikana: tilannekuva.
@@ -883,10 +890,11 @@ export class ChunkSongPlayer {
   /** Lukee kelloa, kunnes se on pysynyt paikallaan BURST_GAP_MS (purske päättyi); palauttaa arvon. */
   private settle(wall: number): number {
     let value = this.context.currentTime, since = this.now();
-    for (let i = 0; i < 1e7 && this.now() - wall < 3 * CLOCK_PROBE_MS; i++) {
+    for (let i = 0; i < 1e7; i++) {
       const next = this.context.currentTime, now = this.now();
       if (next !== value) { value = next; since = now; }
       else if (now - since >= BURST_GAP_MS) break;
+      if (now - wall >= 4 * CLOCK_PROBE_MS) break;
     }
     return value;
   }
@@ -949,7 +957,7 @@ export class ChunkSongPlayer {
     // Lähteet luodaan ennen kellon lukua: myöhästymistarkistuksen ja start()-kutsujen väli on mahdollisimman lyhyt.
     let sources = this.createSources(slot);
     const clock = this.context.currentTime;
-    const limit = this.lateLimit();
+    const limit = this.lateLimit(), burstUsed = this.clockKind === 'suora' ? { purske: this.clockBurst } : {};
     // Tuore aloitus: vähintään START_LEAD_SECONDS + päivitysväli (L5.2) ja vähintään myöhästymisraja (L5.3).
     const earliest = (at: number) => Math.ceil((at + lag + Math.max(START_LEAD_SECONDS + step, limit / rate)) * rate);
     let frame = session.nextFrame ?? earliest(clock);
@@ -959,7 +967,7 @@ export class ChunkSongPlayer {
     if (session.nextFrame !== null && session.nextFrame < Math.ceil(clock * rate) + limit) {
       // Purku tai lataus ei ehtinyt ajoissa: jatketaan tuoreena aloituksena. Aikajana pysyy oikeana (kohta pysähtyy
       // aukon ajaksi). #225 / L5.3: raja on kellon lajin mukainen (lateLimit).
-      this.underrun(session.nextFrame, clock, limit, lag + step, { verkko: network });
+      this.underrun(session.nextFrame, clock, limit, lag + step, { verkko: network, ...burstUsed });
       frame = earliest(clock);
       fresh = true;
     }
@@ -969,6 +977,7 @@ export class ChunkSongPlayer {
     // raidat pysyvät samassa kehyksessä.
     let skip = 0;
     const stopped = this.startSources(sources, frame, span, offsetInSlot, fresh ? 0 : limit);
+    this.learnBurst(clock);
     if (stopped !== null) {
       const guardLead = frame - Math.ceil(this.context.currentTime * rate);
       this.discardSources(sources);
@@ -978,7 +987,7 @@ export class ChunkSongPlayer {
       const after = this.context.currentTime;
       const sounded = stopped > 0 ? Math.max(0, Math.ceil(after * rate) + RENDER_QUANTUM - frame) : 0;
       skip = Math.min(length - this.grid, Math.ceil(sounded * this.rate / rate / this.grid) * this.grid);
-      this.underrun(frame, after, limit, lag + step, { verkko: network, kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
+      this.underrun(frame, after, limit, lag + step, { verkko: network, ...burstUsed, kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
       frame = earliest(this.context.currentTime);
       sources = this.createSources(slot);
       this.startSources(sources, frame, Math.round((length - skip) * rate / this.rate), offsetInSlot + skip, 0);
@@ -993,6 +1002,19 @@ export class ChunkSongPlayer {
     } else this.record('pala-ajastettu', { when, offset: start / this.rate, pituus: length / this.rate });
     session.nextFrame = frame + Math.round((length - skip) * rate / this.rate);
     session.nextTimeline = start + length;
+  }
+
+  /**
+   * #225 / L5.3: suora kello eteni ajastuksen aikana (kellon luvusta start()-kutsujen jälkeen) enemmän kuin mitattu
+   * purske: arvio nostetaan havaittuun (renderöintijaksoon pyöristettynä, enintään MAX_BURST). Raja pysyy mitattuna,
+   * vaikka kokeen purskeet olisivat olleet tavallista pienempiä.
+   */
+  private learnBurst(clock: number) {
+    if (this.clockKind !== 'suora' || this.clockBurst === null) return;
+    const advance = Math.ceil(Math.round((this.context.currentTime - clock) * this.context.sampleRate) / RENDER_QUANTUM) * RENDER_QUANTUM;
+    if (advance <= this.clockBurst) return;
+    this.clockBurst = Math.min(MAX_BURST, advance);
+    this.record('purske', { purske: this.clockBurst });
   }
 
   /** Kirjaa alivuodon diagnostiikkaan (kaikki alivuodot) ja ilmoittaa käyttöliittymälle (onUnderrun). */

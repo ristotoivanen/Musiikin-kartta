@@ -1155,7 +1155,10 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     expect(f.attempt.slice(1).every(s => s.started === null)).toBe(true);
     // Käynnistetty raita pysäytetään, kun palan alku on vielä yli renderöintijakson päässä: se ei ole soinut.
     expect(f.attempt.every(s => s.stopped && !s.connected && s.onended === null)).toBe(true);
-    expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 384, kello: 'suora' });
+    expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 384, kello: 'suora', purske: 128 });
+    // Kello eteni ajastuksen aikana 200 kehystä > purske 128: arvio nousee (jakson tarkkuudella) seuraavia päätöksiä varten.
+    expect(f.player.clockBurst).toBe(256);
+    expect(f.player.events.find(e => e.kind === 'purske')).toMatchObject({ purske: 256 });
     // Uusi aloitus kaikille raidoille samaan kehykseen ja samasta kohdasta (palan alku), aikajana oikein.
     const frames0 = frames(f.next);
     expect(new Set(frames0).size).toBe(1);
