@@ -30,6 +30,13 @@ export type SeamProbeOptions = {
   songSeconds?: number;
   /** Hallittu kuormitus (L5.2): pääsäie varataan busyMs ajaksi everyMs välein kaikissa selaimissa. */
   jank?: { busyMs: number; everyMs: number };
+  /**
+   * SIM-225 (SIM-0, tutkimus): nauhurista riippumaton varmennus. Nauhurin kytkennässä samaan kontekstiin ajastetaan
+   * pilottisignaali (arvo = kehysnumero), jota (1) erillinen AudioWorklet vertaa currentFrameen joka jaksossa ja
+   * (2) ScriptProcessorNode kaappaa raitojen kanssa samasta näytteestä. Analyysi tarkistaa jokaisen ikkunan myös
+   * pilotin kehysnumeroinnilla (ei vaikuta hyväksyntään).
+   */
+  riippumaton?: boolean;
 };
 
 /** Init-skripti. Kaikki apufunktiot ovat sisällä, koska Playwright sarjallistaa funktion sivulle. */
@@ -58,6 +65,8 @@ export function installSeamProbe(options: SeamProbeOptions) {
     stallLead: NaN, stallReached: false,
     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
     recorder: null as unknown,
+    /** SIM-225: riippumattoman varmennuksen valinta ja tila (attachSeamRecorder). */
+    riippumaton: options.riippumaton === true, independent: null as unknown,
   };
   w.__saumat = probe;
 
@@ -203,7 +212,7 @@ export function installSeamProbe(options: SeamProbeOptions) {
  * (128 kehystä) kanavan 0, ja dump() palauttaa pyydetyt kehysvälit, jos ne ovat vielä renkaassa.
  */
 export async function attachSeamRecorder(ringSeconds: number) {
-  const w = window as unknown as { __saumat: { recorder: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
   const { context, player } = w.__kappaleD1;
   const existing = w.__saumat.recorder as { context?: AudioContext } | null;
   if (existing?.context === context) return { rate: context.sampleRate, reused: true };
@@ -248,6 +257,90 @@ export async function attachSeamRecorder(ringSeconds: number) {
   registerProcessor('l5-saumanauhuri', L5SeamRecorder);`;
   const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
   await context.audioWorklet.addModule(url);
+
+  // SIM-225 (SIM-0, tutkimus): nauhurista riippumaton varmennus (SeamProbeOptions.riippumaton). Valmistelu ennen
+  // nauhurin solmua, jotta nauhuri ja numerointivahti luodaan samassa tehtävässä (sama ensimmäinen jakso).
+  const rate = context.sampleRate;
+  let independent: null | { base: number; K: number; calibration: unknown; PILOT: number; pilotBuffer: AudioBuffer } = null;
+  if (w.__saumat.riippumaton) {
+    // Pilotin alkuhetken käsittely (pyöristys tai interpolointi) kalibroidaan saman moottorin offline-kontekstissa:
+    // alku kehyksessä K + 0,5 → kehys f = v + K + c, missä v on pilotin arvo.
+    const offline = new OfflineAudioContext(1, 2048, rate);
+    const probeBuffer = offline.createBuffer(1, 1024, rate), pd = probeBuffer.getChannelData(0);
+    for (let i = 0; i < pd.length; i++) pd[i] = i + 1;
+    const probeSource = offline.createBufferSource();
+    probeSource.buffer = probeBuffer;
+    probeSource.connect(offline.destination);
+    probeSource.start((300 + 0.5) / rate);
+    const calOut = (await offline.startRendering()).getChannelData(0);
+    const calFirst = calOut.findIndex(v => v > 0);
+    const c = calFirst - calOut[calFirst] - 300;
+    // Pilotti: arvo = kehys pilotin alusta + 1 (Float32 on tarkka 2^24:ään asti; 90 s silmukka).
+    const PILOT = Math.round(90 * rate);
+    const pilotBuffer = context.createBuffer(1, PILOT, rate), pv = pilotBuffer.getChannelData(0);
+    for (let i = 0; i < PILOT; i++) pv[i] = i + 1;
+    // Numerointivahti ja riippumaton rengas: (a) joka jakso currentFrame, pilotin ensimmäinen arvo ja nauhurin
+    // numerointi samalla tilakoneella kuin l5-saumanauhuri; (b) raitojen vasen kanava renkaaseen pilotin kehysnumerolla.
+    const watchCode = `class SimRiippumaton extends AudioWorkletProcessor {
+      constructor(options) {
+        super();
+        const o = options.processorOptions;
+        this.n = o.quanta; this.base = o.base; this.pilot = o.pilot; this.size = o.size;
+        this.cf = new Float64Array(this.n); this.pv = new Float64Array(this.n); this.af = new Float64Array(this.n); this.count = 0;
+        this.end = -1; this.stale = 0; this.jumps = 0;
+        this.rings = [0, 1, 2].map(() => new Float32Array(this.size)); this.stamps = new Float64Array(this.size).fill(-1);
+        this.prev = NaN; this.wraps = 0; this.breaks = 0; this.maxFrame = -1;
+        this.port.onmessage = event => {
+          const { id, ranges } = event.data;
+          const out = (ranges || []).map(([from, to]) => {
+            if (to <= from) return null;
+            let missing = 0;
+            const data = this.rings.map(ring => new Float32Array(to - from)), present = new Uint8Array(to - from);
+            for (let f = from; f < to; f++) {
+              const index = f % this.size;
+              if (this.stamps[index] !== f) { missing++; continue; }
+              present[f - from] = 1;
+              for (let k = 0; k < 3; k++) data[k][f - from] = this.rings[k][index];
+            }
+            return { data, missing, present };
+          });
+          this.port.postMessage({ id, out, count: this.count, cf: this.cf.slice(), pv: this.pv.slice(), af: this.af.slice(),
+            stale: this.stale, jumps: this.jumps, breaks: this.breaks, maxFrame: this.maxFrame });
+        };
+      }
+      process(inputs) {
+        const pilot = inputs[0] && inputs[0][0];
+        const k = this.count % this.n;
+        let frame = currentFrame;
+        if (this.end >= 0 && frame !== this.end) { if (frame < this.end) { this.stale++; frame = this.end; } else this.jumps++; }
+        this.end = frame + 128;
+        this.cf[k] = currentFrame; this.pv[k] = pilot ? pilot[0] : -1; this.af[k] = frame;
+        this.count++;
+        if (!pilot) { this.prev = NaN; return true; }
+        for (let i = 0; i < pilot.length; i++) {
+          const v = pilot[i];
+          if (!(v > 0)) { this.prev = NaN; continue; }
+          if (this.prev === this.prev) {
+            const step = v - this.prev;
+            if (step < -this.pilot / 2) this.wraps++;
+            else if (Math.abs(step - 1) > 1e-3) { this.breaks++; this.prev = v; continue; }
+          }
+          this.prev = v;
+          const f = Math.round(v + this.base + this.wraps * this.pilot), index = f % this.size;
+          for (let t = 0; t < 3; t++) { const ch = inputs[t + 1] && inputs[t + 1][0]; this.rings[t][index] = ch ? ch[i] : 0; }
+          this.stamps[index] = f;
+          if (f > this.maxFrame) this.maxFrame = f;
+        }
+        return true;
+      }
+    }
+    registerProcessor('sim-riippumaton', SimRiippumaton);`;
+    await context.audioWorklet.addModule(URL.createObjectURL(new Blob([watchCode], { type: 'application/javascript' })));
+    const K = Math.ceil(context.currentTime * rate) + 2048;
+    independent = { base: K + c, K, PILOT, pilotBuffer,
+      calibration: { ensimmainen: calFirst - 300, arvo: calOut[calFirst], askel: calOut[calFirst + 1] - calOut[calFirst], c } };
+  }
+
   const node = new AudioWorkletNode(context, 'l5-saumanauhuri', {
     numberOfInputs: 3, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { size },
   });
@@ -265,6 +358,76 @@ export async function attachSeamRecorder(ringSeconds: number) {
       return new Promise(resolve => { pending.set(id, resolve); node.port.postMessage({ id, ranges }); });
     },
   };
+
+  if (independent) {
+    const { base, K, PILOT, pilotBuffer, calibration } = independent;
+    const pilot = context.createBufferSource();
+    pilot.buffer = pilotBuffer;
+    pilot.loop = true;
+    const ringSize = Math.ceil(ringSeconds * rate);
+    const watch = new AudioWorkletNode(context, 'sim-riippumaton', { numberOfInputs: 4, numberOfOutputs: 1, outputChannelCount: [1],
+      processorOptions: { quanta: Math.ceil(ringSeconds * rate / 128) + 64, base, pilot: PILOT, size: ringSize } });
+    const watchSink = context.createGain();
+    watchSink.gain.value = 0;
+    watch.connect(watchSink).connect(context.destination);
+    pilot.connect(watch, 0, 0);
+    (['backing', 'guitar', 'vocals'] as const).forEach((track, index) => player.inputs[track].connect(watch, 0, index + 1));
+    // Toinen, täysin erillinen kaappaus: ScriptProcessorNode (pääsäie), kanavat [pilotti, säestys, kitara, laulu] (vasen kanava).
+    const merger = context.createChannelMerger(4);
+    pilot.connect(merger, 0, 0);
+    (['backing', 'guitar', 'vocals'] as const).forEach((track, index) => {
+      const splitter = context.createChannelSplitter(2);
+      player.inputs[track].connect(splitter);
+      splitter.connect(merger, 0, index + 1);
+    });
+    const capture = context.createScriptProcessor(2048, 4, 1);
+    capture.channelInterpretation = 'discrete';
+    const captureSink = context.createGain();
+    captureSink.gain.value = 0;
+    merger.connect(capture);
+    capture.connect(captureSink).connect(context.destination);
+    let watchNext = 0;
+    const watchPending = new Map<number, (value: unknown) => void>();
+    watch.port.onmessage = event => { watchPending.get(event.data.id)?.(event.data); watchPending.delete(event.data.id); };
+    const state = {
+      context, rate, base, K, calibration, size: ringSize, pilotLength: PILOT,
+      rings: [0, 1, 2].map(() => new Float32Array(ringSize)), stamps: new Float64Array(ringSize).fill(-1),
+      maxFrame: -1, callbacks: 0, wraps: 0, prev: NaN, breaks: [] as { at: number; from: number; to: number }[], breakCount: 0,
+      watch: (ranges: [number, number][] = []) => new Promise(resolve => {
+        const id = ++watchNext;
+        watchPending.set(id, resolve);
+        watch.port.postMessage({ id, ranges });
+      }),
+    };
+    capture.onaudioprocess = event => {
+      const input = event.inputBuffer, p = input.getChannelData(0), channels = [1, 2, 3].map(k => input.getChannelData(k));
+      state.callbacks++;
+      for (let i = 0; i < p.length; i++) {
+        const v = p[i];
+        if (!(v > 0)) { state.prev = NaN; continue; }
+        if (Number.isFinite(state.prev)) {
+          const step = v - state.prev;
+          if (step < -PILOT / 2) state.wraps++;
+          // Silmukan kohta (interpoloitu yli silmukan rajan) ja kaappauksen katkot: näytettä ei kohdisteta.
+          else if (Math.abs(step - 1) > 1e-3) {
+            state.breakCount++;
+            if (state.breaks.length < 50) state.breaks.push({ at: state.callbacks, from: state.prev, to: v });
+            state.prev = v;
+            continue;
+          }
+        }
+        state.prev = v;
+        const f = Math.round(v + base + state.wraps * PILOT);
+        const index = f % ringSize;
+        for (let k = 0; k < 3; k++) state.rings[k][index] = channels[k][i];
+        state.stamps[index] = f;
+        if (f > state.maxFrame) state.maxFrame = f;
+      }
+    };
+    pilot.start((K + 0.5) / rate);
+    w.__saumat.independent = state;
+  }
+
   // Nauhuri on valmis vasta, kun se on renderöinyt ensimmäisen jakson.
   const started = performance.now();
   while (performance.now() - started < 5000) {
@@ -344,7 +507,11 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
   type Piece = { recs: Record<string, Rec>; when: number; F: number; E: number; o: number; L: number; T: number; cancelled: boolean; early: boolean; stoppedAt?: number };
   const w = window as unknown as {
     __saumat: { sources: Rec[]; decodeDelayMs: number; decodeHold: unknown; heldDecodes: number; jankTicks: number; fetch: typeof fetch;
-      recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null };
+      recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null;
+      independent: null | { context: BaseAudioContext; rate: number; base: number; size: number; pilotLength: number; rings: Float32Array[];
+        stamps: Float64Array; maxFrame: number; callbacks: number; breakCount: number; breaks: unknown[]; calibration: unknown;
+        watch(ranges?: [number, number][]): Promise<{ out: ({ data: Float32Array[]; missing: number; present: Uint8Array } | null)[]; count: number; cf: Float64Array;
+          pv: Float64Array; af: Float64Array; stale: number; jumps: number; breaks: number; maxFrame: number }> } };
     __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode>; events: { kind: string; [key: string]: unknown }[];
       duration: number; bufferBytes: number } };
   };
@@ -441,6 +608,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
   const nowFrame = context.currentTime * rate;
   const report: unknown[] = [];
   let recorderState: unknown = null;
+  let independentSummary: unknown = null;
   const kinds = player.events.map(event => event.kind);
 
   for (const spec of sessions) {
@@ -585,6 +753,78 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     const due = windows.filter(win => win.to <= nowFrame - 256 && win.from >= (spec.renderFromFrame ?? -Infinity));
     const dumped = recorder ? await recorder.dump(due.map(win => [Math.round(win.from), Math.round(win.to)])) : null;
     if (dumped) recorderState = { vanhentuneetKehysnumerot: dumped.stale, hypyt: dumped.jumps };
+    // SIM-225: riippumaton varmennus. B1 = numerointivahdin rengas (kehys pilotista, AudioWorklet), B2 = ScriptProcessor-
+    // kaappaus (kehys pilotista, pääsäie). B2 odottaa, kunnes ikkunat on toimitettu (enintään 3 s).
+    const ind = probe.independent && probe.independent.context === context ? probe.independent : null;
+    const quantaTruth: { truth: number; cf: number; af: number }[] = [];
+    let watched: Awaited<ReturnType<NonNullable<typeof ind>['watch']>> | null = null;
+    if (ind) {
+      const need = Math.max(-1, ...due.map(win => Math.round(win.to)));
+      const waitStart = performance.now();
+      while (ind.maxFrame < need && performance.now() - waitStart < 3000) await new Promise(resolve => setTimeout(resolve, 20));
+      watched = await ind.watch(due.map(win => [Math.round(win.from), Math.round(win.to)]));
+      const n = watched.cf.length;
+      for (let q = Math.max(0, watched.count - n); q < watched.count; q++) {
+        const k = q % n, v = watched.pv[k], cf = watched.cf[k];
+        if (!(v > 0)) continue;
+        // Silmukan purku: lähin currentFramea vastaava kierros (virheet ovat muutamia jaksoja).
+        let truth = Math.round(v + ind.base);
+        truth += Math.round((cf - truth) / ind.pilotLength) * ind.pilotLength;
+        quantaTruth.push({ truth, cf, af: watched.af[k] });
+      }
+      const odd = quantaTruth.filter(q => q.cf !== q.truth || q.af !== q.truth);
+      const dumpedState = dumped as unknown as { stale: number; jumps: number } | null;
+      independentSummary = { kalibrointi: ind.calibration, kaappausKutsut: ind.callbacks, kaappausKatkot: ind.breakCount, katkot: ind.breaks.slice(0, 10),
+        vahtiKatkot: watched.breaks, jaksot: quantaTruth.length, currentFramePoikkeaa: quantaTruth.filter(q => q.cf !== q.truth).length,
+        nauhuriPoikkeaa: quantaTruth.filter(q => q.af !== q.truth).length,
+        // Vahdin tilakone = nauhurin tilakone: samat laskurit osoittavat, että vahdin numerointi on nauhurin numerointi.
+        tilakone: { nauhuri: dumpedState && { vanhentuneet: dumpedState.stale, hypyt: dumpedState.jumps }, vahti: { vanhentuneet: watched.stale, hypyt: watched.jumps } },
+        poikkeamat: odd.slice(0, 40).map(q => ({ kehys: q.truth, currentFrame: q.cf - q.truth, nauhuri: q.af - q.truth })) };
+    }
+    /** Renderöity ääni riippumattomista kaappauksista (kehys pilotista); sama malli kuin nauhurin vertailussa. */
+    const independentCheck = (i: number, win: { from: number; to: number }, engine: { base: number; data: Float32Array[] } | null) => {
+      if (!ind || !watched) return null;
+      const from = Math.round(win.from), to = Math.round(win.to);
+      const b1 = watched.out[i];
+      const result = (get: (k: number, f: number) => number | null) => {
+        let worst = 0, worstAt = -1, compared = 0, missing = 0;
+        for (const [k, track] of tracks.entries()) {
+          for (let f = from; f < to; f++) {
+            let model = 0, unknown = false;
+            if (engine) model = engine.data[k][f - engine.base];
+            else for (const piece of played) {
+              if (!(piece.F <= f && (f < piece.E || piece.early))) continue;
+              if (piece.early && f >= piece.stoppedAt! * rate - 2048) { unknown = true; continue; }
+              const rec = piece.recs[track];
+              const pos = piece.o + (f - piece.F) * MP3 / rate;
+              const i0 = Math.floor(pos + 1e-9), frac = pos - i0;
+              const pick = (index: number) => {
+                if (index >= rec.buffer.length) return 0;
+                if (rec.head && index >= rec.headFrom && index < rec.headFrom + rec.head[0].length) return rec.head[0][index - rec.headFrom];
+                if (rec.tail && index >= rec.tailFrom! && index < rec.tailFrom! + rec.tail[0].length) return rec.tail[0][index - rec.tailFrom!];
+                unknown = true;
+                return 0;
+              };
+              model += frac < 1e-9 ? pick(i0) : pick(i0) + (pick(i0 + 1) - pick(i0)) * frac;
+            }
+            if (unknown || f < played[0].F) continue;
+            const actual = get(k, f);
+            if (actual === null) { missing++; continue; }
+            const d = Math.abs(actual - model);
+            compared++;
+            if (!(d <= worst)) { worst = d; worstAt = f; }
+          }
+        }
+        return { worst, worstAt, compared, puuttuvat: missing, ok: compared > 0 && missing === 0 && worst <= renderTolerance };
+      };
+      const worklet = b1 ? result((k, f) => (b1.present[f - from] ? b1.data[k][f - from] : null)) : null;
+      const sp = result((k, f) => { const index = f % ind.size; return ind.stamps[index] === f ? ind.rings[k][index] : null; });
+      // Nauhurin numerointi ikkunan jaksoissa: nauhurin kehys vs. pilotin kehys (sama renderöintijakso).
+      const quanta = quantaTruth.filter(q => q.af + 128 > from && q.af < to);
+      const shifts = [...new Set(quanta.map(q => q.af - q.truth))];
+      return { ...(worklet ?? { worst: NaN, worstAt: -1, compared: 0, puuttuvat: NaN, ok: false }), B1puuttuvat: b1?.missing ?? null,
+        B2: sp, numerointi: { jaksot: quanta.length, poikkeavat: quanta.filter(q => q.af !== q.truth).length, siirrot: shifts } };
+    };
     for (const [i, win] of due.entries()) {
       const data = dumped?.out[i];
       if (!data) { fail(`${spec.label}: ${win.label} ${Math.round(win.from)}–${Math.round(win.to)} puuttuu nauhurista (ylikirjoitettu tai jakso puuttuu)`); continue; }
@@ -687,9 +927,12 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
         for (let f = from - 4096; f < to; f++) span.push(modelAt(f));
         (worstInfo as Record<string, unknown>).ikkuna = { from, actual: Array.from(data[k]), malliAlkaen: from - 4096, malli: span };
       }
-      rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo });
-      if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata`);
-      else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst} ${JSON.stringify(worstInfo)}`);
+      const indep = independentCheck(i, win, engine);
+      rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo, riippumaton: indep });
+      // SIM-225: riippumattoman varmennuksen tulos hylkäysviestiin (ei muuta hyväksyntää).
+      const tag = indep ? ` [riippumaton B1: ${indep.ok ? 'vastaa mallia' : indep.compared ? `poikkeaa ${indep.worst}` : 'ei katettu'} (puuttuvat ${indep.B1puuttuvat}), B2: ${indep.B2.ok ? 'vastaa mallia' : indep.B2.compared ? `poikkeaa ${indep.B2.worst}` : 'ei katettu'} (puuttuvat ${indep.B2.puuttuvat}), nauhurin siirrot ${JSON.stringify(indep.numerointi.siirrot)}]` : '';
+      if (compared === 0) fail(`${spec.label}: ${win.label}: renderöityä ääntä ei voitu verrata${tag}`);
+      else if (!(worst <= renderTolerance)) fail(`${spec.label}: ${win.label} kehyksessä ${worstAt}: renderöity ääni poikkeaa ajastetusta ${worst}${tag} ${JSON.stringify(worstInfo)}`);
     }
     for (const seam of spec.seams) {
       const at = Math.round(seam * MP3);
@@ -750,7 +993,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     });
   }
   const timed = (kind: string) => player.events.filter(event => event.kind === kind).map(event => event.kesto as number);
-  return { failures, sessions: report, events: kinds, nauhuri: recorderState,
+  return { failures, sessions: report, events: kinds, nauhuri: recorderState, riippumaton: independentSummary,
     resamplaus: { lineaarinen: engineLinear, poikkeamaLineaarisesta: engineError },
     purkuMs: timed('pala'), esivalmisteluMs: timed('esivalmistelu'), allasTavut: player.bufferBytes,
     pidatetytPurut: probe.heldDecodes, kuormitusjaksot: probe.jankTicks } as SeamAnalysis;

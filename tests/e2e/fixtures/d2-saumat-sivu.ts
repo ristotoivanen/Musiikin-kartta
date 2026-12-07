@@ -63,6 +63,8 @@ export async function withLoad(page: Page, options: SeamProbeOptions): Promise<S
   const load = (process.env.L5_KUORMA ?? '').split(',').filter(Boolean);
   const result = { ...options };
   if (load.includes('jank')) result.jank = { busyMs: 40, everyMs: 100 };
+  // SIM-225 (SIM-0): nauhurista riippumaton varmennus (tutkimus, ei muuta hyväksyntää).
+  if (process.env.SIM_RIIPPUMATON === '1') result.riippumaton = true;
   if (load.includes('cpu4') && page.context().browser()?.browserType().name() === 'chromium') {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
