@@ -81,6 +81,12 @@ export function weight(s?: Stat): number {
   if (!s || s.attempts < 3) return 3;
   return .25 + (1 - proficiency(s)!) * 3;
 }
+/**
+ * Nollauksen lopputulos käyttäjälle (#225 UUSI-01.6, Y1). poistettu = vahvistettu ja julkaistu,
+ * peili-odottaa = vahvistettu IndexedDB:hen, mutta yhteensopivuuskopio on yhä nollausta edeltävä,
+ * ei-poistettu = mitään ei kirjoitettu, epavarma = epäonnistumisen jälkeen tilaa ei voitu lukea.
+ */
+export type ClearOutcome = 'poistettu' | 'peili-odottaa' | 'ei-poistettu' | 'epavarma';
 export class ProgressStore {
   data = freshData();
   warning = '';
@@ -138,11 +144,18 @@ export class ProgressStore {
     this.warning = mirror === 'ajantasainen' || mirror === 'tuntematon' ? ''
       : 'Tiedot ovat selaintietokannassa. Yhteensopivuuskopio odottaa päivitystä.';
   }
-  private async recover() {
+  /** Lukee vahvistetun sisällön. false = lukua ei saatu vahvistettua. */
+  private async recovered() {
+    if (!this.storage) return false;
     try {
-      if (this.storage) this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS }));
-    } catch { this.warn(); }
+      this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS }));
+      return true;
+    } catch {
+      this.warn();
+      return false;
+    }
   }
+  private async recover() { await this.recovered(); }
   private evidenceAction(action: (storage: Pick<Storage, 'getItem' | 'setItem'>) => Promise<StoreResult>) {
     const storage = this.storage;
     if (!storage || !this.ordered) return Promise.resolve();
@@ -182,11 +195,13 @@ export class ProgressStore {
     return this.queue;
   }
 
-  private edit(change: (data: Data) => Data | undefined, resultId?: string, replaceDamaged = false, options: StoreOptions = {}) {
+  private edit(change: (data: Data) => Data | undefined, resultId?: string, replaceDamaged = false, options: StoreOptions = {},
+    failed?: () => void) {
     const keepPending = () => {
       const row = resultId && this.pending.get(resultId);
       if (row) row.failed = true;
       this.warn();
+      failed?.();
     };
     const prepare = (raw: string | null, revision?: number, id?: string) => {
       let previous: Data;
@@ -267,9 +282,27 @@ export class ProgressStore {
     const replacedAt = Date.now();
     return this.edit(() => ({ ...data, replacedAt }), undefined, true);
   }
-  /** Poistaa tulokset ja tilastot. Asetukset säilyvät. */
-  clearProgress() {
+  /**
+   * Poistaa tulokset ja tilastot. Asetukset säilyvät. Epäonnistumisen jälkeen vahvistettu sisältö luetaan uudelleen,
+   * jotta käyttäjälle ei kerrota tietojen säilyneen, jos nollaus ehti vahvistua (UUSI-01.6, Y1).
+   */
+  async clearProgress(): Promise<ClearOutcome> {
     const replacedAt = Date.now();
-    return this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { forget: true });
+    let failed = false;
+    await this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { forget: true },
+      () => { failed = true; });
+    const mirrorPending = () => this.evidence.mirror === 'odottaa' || this.evidence.mirror === 'lukuvirhe';
+    if (!failed) return this.ordered && mirrorPending() ? 'peili-odottaa' : 'poistettu';
+    // Ilman järjestettyä tallennusta mitään ei kirjoitettu: luku, valmistelu tai setItem epäonnistui.
+    if (!this.ordered || !this.storage) return 'ei-poistettu';
+    let read = false;
+    this.queue = this.queue.then(async () => {
+      read = await this.recovered();
+      this.notify();
+    });
+    await this.queue;
+    if (!read) return 'epavarma';
+    if (this.data.replacedAt !== replacedAt) return 'ei-poistettu';
+    return mirrorPending() ? 'peili-odottaa' : 'poistettu';
   }
 }
