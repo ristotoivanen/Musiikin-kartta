@@ -3,6 +3,10 @@
 **Tila:** toteutettu ja varmennettu toteuttajan ympäristössä. Odottaa riippumatonta uusintakatselmointia ja omistajan
 päätöksiä. Ei yhdistetty eikä julkaistu.
 
+> **UUSI-01.6 (7.12.2026):** uusintakatselmoinnin havainnot Y1–Y5 on korjattu sovellustasolla ja dokumenteissa
+> ([225-uusi016-korjaus.md](225-uusi016-korjaus.md)). Tämän dokumentin kohdan 6 riski 2 ja kohdan 7 E1-HV-teksti
+> korvautuvat sillä. Tallentajablob `d110bc7b` ja tämän dokumentin muu näyttö ovat ennallaan.
+
 **Lähde:** UUSI-01.4:n riippumaton mallivarmennus `fb390d7a`
 ([225-uusi014-mallivarmennus.md](https://github.com/ristotoivanen/Musiikin-kartta/blob/fb390d7ab284268bbcb0a0746917358d17741e3c/docs/qa/225-uusi014-mallivarmennus.md)),
 päätös GO KORJAUKSIN. Tämä toimitus korjaa kohdan 5 virheet ja kohtien 2 ja 6 dokumentaation.

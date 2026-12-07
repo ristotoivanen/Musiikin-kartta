@@ -16,6 +16,9 @@ import './style.css';
 
 function storage(): Storage | undefined { try { return localStorage; } catch { return undefined; } }
 
+/** Riffikaiussa ei ole nollausta, joten tuntemattoman version kopiolle ei ole omaa poistoa (UUSI-01.6, Y3). */
+const UNKNOWN_REMOVAL = 'Riffikaiussa kopiota ei voi poistaa erikseen. Se poistuu vasta, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta. Sivuston tietojen poisto poistaa myös kaikki muut tämän sivuston tallennetut tiedot.';
+
 function Game({ store }: { store: RiffStore }) {
   const [game] = useState(() => new RiffGame(new BrowserAudio(), store));
   useEffect(() => () => { game.dispose(); }, [game]);
@@ -72,9 +75,9 @@ function App({ mode }: { mode: Mode | null }) {
     {warning && <p role="status" className="riff-help">{warning}</p>}
     {unconfirmed > 0 &&
       <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
-    <StorageEvidence notice={gameEvidence} label="Riffikaiku-peli" file="riffikaiku-eriavat-kopiot.json"
+    <StorageEvidence notice={gameEvidence} label="Riffikaiku-peli" file="riffikaiku-eriavat-kopiot.json" unknownRemoval={UNKNOWN_REMOVAL}
       actions={{ exportEvidence: () => store.evidenceExport('game'), forget: shown => store.forgetEvidence('game', shown), replace: () => store.replaceUnknown('game') }} />
-    <StorageEvidence notice={practiceEvidence} label="Riffiharjoitus" file="riffiharjoitus-eriavat-kopiot.json"
+    <StorageEvidence notice={practiceEvidence} label="Riffiharjoitus" file="riffiharjoitus-eriavat-kopiot.json" unknownRemoval={UNKNOWN_REMOVAL}
       actions={{ exportEvidence: () => store.evidenceExport('practice'), forget: shown => store.forgetEvidence('practice', shown), replace: () => store.replaceUnknown('practice') }} />
     {mode === 'harjoitus' ? <Practice store={store} /> : mode === 'peli' ? <Game store={store} /> : <StartPage store={store} />}
   </>;
