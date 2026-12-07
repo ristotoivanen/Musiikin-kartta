@@ -1,5 +1,5 @@
-import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type StoreNotice, type StoreOptions,
-  type StoreResult } from '../shared/storage-writes';
+import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type ShownEvidence, type StoreNotice,
+  type StoreOptions, type StoreResult } from '../shared/storage-writes';
 import { defaults, sanitize, type Hints, type Settings } from './settings';
 export const STORAGE_KEY = 'musiikin-kartta:harjoittelu';
 export const STORAGE_VERSION = 3;
@@ -160,9 +160,9 @@ export class ProgressStore {
       ambiguous: ambiguous ?? null,
       current: this.evidence.unknown?.where === 'tallenne' ? this.stored : null };
   }
-  /** Käyttäjä on ladannut tai kuitannut kopiot. */
-  forgetEvidence() {
-    return this.evidenceAction(storage => forgetKept(STORAGE_KEY, storage, this.locks, { versions: VERSIONS }));
+  /** Käyttäjä poistaa ilmoituksessa näytetyt kopiot ja epäselvän aikeen. Myöhemmin talletetut säilyvät. */
+  forgetEvidence(shown: ShownEvidence) {
+    return this.evidenceAction(storage => forgetKept(STORAGE_KEY, storage, shown, this.locks, { versions: VERSIONS }));
   }
   /** Erikseen vahvistettu korvaus: tuntematon yhteensopivuuskopio korvataan vahvistetulla sisällöllä. */
   replaceUnknownMirror() {

@@ -73,9 +73,9 @@ function App({ mode }: { mode: Mode | null }) {
     {unconfirmed > 0 &&
       <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
     <StorageEvidence notice={gameEvidence} label="Riffikaiku-peli" file="riffikaiku-eriavat-kopiot.json"
-      actions={{ exportEvidence: () => store.evidenceExport('game'), forget: () => store.forgetEvidence('game'), replace: () => store.replaceUnknown('game') }} />
+      actions={{ exportEvidence: () => store.evidenceExport('game'), forget: shown => store.forgetEvidence('game', shown), replace: () => store.replaceUnknown('game') }} />
     <StorageEvidence notice={practiceEvidence} label="Riffiharjoitus" file="riffiharjoitus-eriavat-kopiot.json"
-      actions={{ exportEvidence: () => store.evidenceExport('practice'), forget: () => store.forgetEvidence('practice'), replace: () => store.replaceUnknown('practice') }} />
+      actions={{ exportEvidence: () => store.evidenceExport('practice'), forget: shown => store.forgetEvidence('practice', shown), replace: () => store.replaceUnknown('practice') }} />
     {mode === 'harjoitus' ? <Practice store={store} /> : mode === 'peli' ? <Game store={store} /> : <StartPage store={store} />}
   </>;
 }

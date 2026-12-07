@@ -27,7 +27,7 @@
  * siirtyvät Kotitreeni 1:een vain, jos täsmälleen sama riffi kuuluu siihen. Vanhat tulokset merkitään
  * legacy-tunnisteella, koska niiden level-numero viittaa vanhaan rakenteeseen.
  */
-import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type StoreNotice,
+import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type ShownEvidence, type StoreNotice,
   type StoreResult } from '../shared/storage-writes';
 import type { AnswerInput } from './sequence';
 import { LEVELS, RIFFS, TUTORIAL, levelOf, type Riff } from './riffs';
@@ -301,8 +301,9 @@ export class RiffStore {
     }));
   }
 
-  forgetEvidence(kind: Kind) {
-    return this.evidenceAction(kind, (storage, key) => forgetKept(key, storage, this.locks, { versions: VERSIONS }));
+  /** Poistaa vain ilmoituksessa näytetyt kopiot ja epäselvän aikeen (UUSI-01.5). */
+  forgetEvidence(kind: Kind, shown: ShownEvidence) {
+    return this.evidenceAction(kind, (storage, key) => forgetKept(key, storage, shown, this.locks, { versions: VERSIONS }));
   }
 
   /** Erikseen vahvistettu korvaus. Tuntematon alkuperäinen jää talteen eriävien kopioiden joukkoon. */
