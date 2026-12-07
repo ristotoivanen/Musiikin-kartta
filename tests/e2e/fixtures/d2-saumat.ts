@@ -58,8 +58,33 @@ export function installSeamProbe(options: SeamProbeOptions) {
     stallLead: NaN, stallReached: false,
     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
     recorder: null as unknown,
+    /** L5.4: kontekstikohtainen AudioWorklet-esilataus. lahteitaEnnen = lähteet, jotka aloitettiin ennen valmistumista. */
+    esilataus: new WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }>(),
   };
   w.__saumat = probe;
+
+  // #225 / L5.4 (A3): jokaiseen AudioContextiin ladataan heti luonnissa prosessorin rekisteröivä AudioWorklet-moduuli.
+  // Chromium käynnistää renderöintikohteen uudelleen, kun soivaan kontekstiin rekisteröidään ensimmäinen
+  // AudioWorklet-prosessori (BaseAudioContext::NotifyWorkletIsReady → RestartRendering). Kun nauhurin addModule()
+  // tehtiin soiton aikana, soivat lähteet jäivät N × 128 kehystä kellosta jälkeen ja stop() leikkasi palan lopun
+  // (mittausvaljaan aiheuttama poikkeama, docs/qa/225-l54-a3/). Esiehto tarkistetaan attachSeamRecorder()-funktiossa.
+  if (typeof window.AudioContext === 'function') {
+    const Original = window.AudioContext;
+    const preloadURL = URL.createObjectURL(new Blob(["registerProcessor('l54-esilataus', class extends AudioWorkletProcessor { process() { return false; } });"],
+      { type: 'application/javascript' }));
+    class L54AudioContext extends Original {
+      constructor(...args: ConstructorParameters<typeof AudioContext>) {
+        super(...args);
+        if (!this.audioWorklet) return;
+        const state = { valmis: Promise.resolve(), lahteitaEnnen: 0, virhe: null as string | null };
+        state.valmis = this.audioWorklet.addModule(preloadURL).then(() => {
+          state.lahteitaEnnen = probe.sources.filter(rec => rec.context === this).length;
+        }, (error: unknown) => { state.virhe = String(error); });
+        probe.esilataus.set(this, state);
+      }
+    }
+    window.AudioContext = L54AudioContext;
+  }
 
   /** Kopio puskurin kanavista väliltä [from, from + count) rajattuna puskuriin; palauttaa todellisen alun. */
   const snapshot = (buffer: AudioBuffer, from: number, count: number): [number, Float32Array[]] => {
@@ -203,10 +228,19 @@ export function installSeamProbe(options: SeamProbeOptions) {
  * (128 kehystä) kanavan 0, ja dump() palauttaa pyydetyt kehysvälit, jos ne ovat vielä renkaassa.
  */
 export async function attachSeamRecorder(ringSeconds: number) {
-  const w = window as unknown as { __saumat: { recorder: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+  const w = window as unknown as { __saumat: { recorder: unknown;
+    esilataus?: WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }> };
+    __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
   const { context, player } = w.__kappaleD1;
   const existing = w.__saumat.recorder as { context?: AudioContext } | null;
   if (existing?.context === context) return { rate: context.sampleRate, reused: true };
+  // L5.4 (A3), esiehto: kontekstin ensimmäinen prosessorin rekisteröinti (uudelleenkäynnistys) tehtiin ennen
+  // ensimmäistä lähdettä. Muuten nauhurin addModule() voi siirtää soivia lähteitä (installSeamProbe).
+  const preload = w.__saumat.esilataus?.get(context);
+  if (!preload) throw new Error('L5.4-esiehto: äänikontekstilla ei ole AudioWorklet-esilatausta');
+  await preload.valmis;
+  if (preload.virhe) throw new Error(`L5.4-esiehto: AudioWorkletin esilataus epäonnistui: ${preload.virhe}`);
+  if (preload.lahteitaEnnen > 0) throw new Error(`L5.4-esiehto: ${preload.lahteitaEnnen} lähdettä aloitettiin ennen AudioWorkletin esilatausta`);
   const size = Math.ceil(ringSeconds * context.sampleRate / 128) * 128;
   // Kehys lasketaan itse (yksi process() = yksi 128 kehyksen jakso): Chromiumin currentFrame jäi mitatusti
   // kerran edellisen jakson arvoon, jolloin jakso tallentui väärään kohtaan (docs/qa/225-l5-saumat/README.md).
