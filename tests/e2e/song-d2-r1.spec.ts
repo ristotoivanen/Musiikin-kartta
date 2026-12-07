@@ -86,7 +86,8 @@ async function checkR1(page: Page, testInfo: TestInfo, spec: SessionSpec, positi
   // Alivuoto vain rajan alla, ja suoralla kellolla raja on 256 kehystä (ei tarpeettomia katkoksia).
   for (const event of underruns) {
     expect(event.ennakko!, `alivuodon ennakko alle rajan ${JSON.stringify(event)}`).toBeLessThan(event.raja!);
-    if (event.kello === 'suora') expect(event.raja, `suoran kellon raja (purske ${burst}) ${JSON.stringify(event)}`).toBe(liveLimit(burst));
+    // Raja lasketaan purskeesta, jolla soitin päätti (purske voi kasvaa myöhemmin havaitun mukaan).
+    if (event.kello === 'suora') expect(event.raja, `suoran kellon raja ${JSON.stringify(event)}`).toBe(liveLimit(event.purske as number));
     // Raitakohtainen tarkistus ei saa ohittaa sisältöä (ohitus vain, jos kello etenisi yli jakson yhden start()-kutsun aikana).
     if (event.kilpailu) expect(event.ohitettu, `raitakohtainen tarkistus ohitti sisältöä ${JSON.stringify(event)}`).toBe(0);
   }

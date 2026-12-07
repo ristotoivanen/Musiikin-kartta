@@ -190,10 +190,15 @@ for (const rate of RATES) {
       await slider(page).fill('9.5');
       await setLabel(page, 'd-alku');
       await playButton(page).click();
-      await reach(page, 9.7);
-      const paused = await page.evaluate(target => {
+      await reach(page, 9.5);
+      // Odotus ja tauko samassa sivukutsussa: kuormitetulla macOS-runnerilla erillinen Playwright-kutsu vei kohdan
+      // 9,7 s:sta yli 9,98 s:n (CI 47714901145).
+      const paused = await page.evaluate(async target => {
         const w = window as unknown as TestWindow;
         const { context, player } = w.__kappaleD1;
+        const yieldTask = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
+        const started = performance.now();
+        while (player.position(context.currentTime) < 9.7 && performance.now() - started < 3000) await yieldTask();
         (document.querySelector('.song-play') as HTMLButtonElement).click();
         const stoppedAt = player.position();
         player.seek(target);
