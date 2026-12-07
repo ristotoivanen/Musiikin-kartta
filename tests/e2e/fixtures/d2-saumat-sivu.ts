@@ -65,6 +65,12 @@ export async function withLoad(page: Page, options: SeamProbeOptions): Promise<S
   if (load.includes('jank')) result.jank = { busyMs: 40, everyMs: 100 };
   // SIM-225 (SIM-0): nauhurista riippumaton varmennus (tutkimus, ei muuta hyväksyntää).
   if (process.env.SIM_RIIPPUMATON === '1') result.riippumaton = true;
+  // L5.4 (#225, A3), tutkimuskytkimet. L54_A3_ESILATAUS=0 palauttaa aiemman käytöksen, jossa nauhurin addModule()
+  // tehdään soiton aikana. L54_RENDERKUORMA=n lisää renderöintikuormaa. L54_A3_MUTANTTI=kehykset tuottaa
+  // deterministisen jättämän (negatiivinen kontrolli).
+  if (process.env.L54_A3_ESILATAUS === '0') result.worklettiHeti = false;
+  if (process.env.L54_RENDERKUORMA) result.renderKuorma = Number(process.env.L54_RENDERKUORMA);
+  if (process.env.L54_A3_MUTANTTI) result.jattamaMutantti = Number(process.env.L54_A3_MUTANTTI);
   if (load.includes('cpu4') && page.context().browser()?.browserType().name() === 'chromium') {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

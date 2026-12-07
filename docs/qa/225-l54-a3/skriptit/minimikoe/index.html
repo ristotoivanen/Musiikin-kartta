@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>A3 minimikoe</title></head>
+<body>
+<p>A3: AudioWorklet addModule() soivassa kontekstissa (Chromium). Ks. koe.mjs.</p>
+<script>
+// Lähde A soittaa rampin (arvo = puskurin lukuindeksi + 1). Lähde B (pilotti, kontekstin taajuus) aloitetaan vasta
+// addModule()-kutsun jälkeen: sen arvo kertoo renderöidyn kehyksen. A:n jättämä (slip) = odotettu − toteutunut lukukohta
+// kontekstin kehyksinä. Tila 'laukaisu': addModule() A:n soidessa. Tila 'kontrolli': addModule() ennen A:n aloitusta.
+// Tila 'korjattu' (L5.4-korjauksen malli): prosessorin rekisteröivä esilatausmoduuli heti kontekstin luonnissa, ja
+// nauhurin addModule() A:n soidessa kuten 'laukaisu'-tilassa (sama globaali näkyvyysalue, ei uutta uudelleenkäynnistystä).
+const recorderCode = `class R extends AudioWorkletProcessor {
+  constructor(o) { super(); this.n = o.processorOptions.n; this.a = new Float32Array(this.n); this.b = new Float32Array(this.n);
+    this.cf = new Float64Array(this.n / 128); this.q = 0; this.full = false;
+    this.port.onmessage = () => this.port.postMessage({ a: this.a, b: this.b, cf: this.cf, q: this.q }); }
+  process(inputs) {
+    if (this.q * 128 >= this.n) return true;
+    const a = inputs[0][0], b = inputs[1][0], o = this.q * 128;
+    for (let i = 0; i < 128; i++) { this.a[o + i] = a ? a[i] : 0; this.b[o + i] = b ? b[i] : 0; }
+    this.cf[this.q++] = currentFrame;
+    return true;
+  }
+}
+registerProcessor('a3-rec', R);`;
+const recorderURL = URL.createObjectURL(new Blob([recorderCode], { type: 'application/javascript' }));
+const preloadURL = URL.createObjectURL(new Blob(["registerProcessor('l54-esilataus', class extends AudioWorkletProcessor { process() { return false; } });"],
+  { type: 'application/javascript' }));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let jankTimer = null;
+window.setJank = on => {
+  if (jankTimer) { clearInterval(jankTimer); jankTimer = null; }
+  if (on) jankTimer = setInterval(() => { const end = performance.now() + 40; while (performance.now() < end) {} }, 100);
+};
+window.trial = async ({ rate, mode, leadMs = 100, playMs = 400, recordMs = 600, heavy = 0 }) => {
+  const ctx = new AudioContext({ sampleRate: rate });
+  let preloadDone = mode !== 'korjattu', aStarted = false, preloadBeforeA = null;
+  if (mode === 'korjattu') ctx.audioWorklet.addModule(preloadURL).then(() => { preloadDone = true; preloadBeforeA = !aStarted; });
+  try {
+    await ctx.resume();
+    const t0 = ctx.currentTime, w0 = performance.now();
+    while (ctx.currentTime === t0 && performance.now() - w0 < 2000) await sleep(5);
+    const BR = 48000, len = 8 * BR;
+    const buf = ctx.createBuffer(1, len, BR), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = i + 1;
+    if (mode === 'kontrolli') await ctx.audioWorklet.addModule(recorderURL);
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+    // Renderöintikuorma (valinnainen): heavy kpl HRTF-panoroijia, joita vedetään joka jaksossa. Pidentää äänisäikeen
+    // RequestRender-silmukkaa ja siten ikkunaa, jossa pääsäikeen DisablePullingAudioGraph() osuu kesken silmukan.
+    if (heavy > 0) {
+      const osc = ctx.createOscillator();
+      for (let k = 0; k < heavy; k++) {
+        const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.positionX.value = Math.sin(k); p.positionZ.value = Math.cos(k);
+        osc.connect(p); p.connect(sink);
+      }
+      osc.start();
+      await sleep(200);
+    }
+    const A = ctx.createBufferSource(); A.buffer = buf; A.connect(sink);
+    const FA = Math.ceil(ctx.currentTime * rate) + Math.round(leadMs / 1000 * rate);
+    A.start(FA / rate);
+    aStarted = true;
+    await sleep(leadMs + playMs);
+    const beforeAdd = ctx.currentTime;
+    const addStart = performance.now();
+    if (mode === 'laukaisu' || mode === 'korjattu') await ctx.audioWorklet.addModule(recorderURL);
+    const addMs = performance.now() - addStart;
+    const n = Math.ceil(recordMs / 1000 * rate / 128) * 128 + 128 * 64;
+    const rec = new AudioWorkletNode(ctx, 'a3-rec', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { n } });
+    rec.connect(sink);
+    A.connect(rec, 0, 0);
+    const pilot = ctx.createBuffer(1, Math.ceil(3 * rate), rate), pd = pilot.getChannelData(0);
+    for (let i = 0; i < pd.length; i++) pd[i] = i + 1;
+    const B = ctx.createBufferSource(); B.buffer = pilot; B.connect(rec, 0, 1);
+    const FB = Math.ceil(ctx.currentTime * rate) + Math.round(0.05 * rate);
+    B.start(FB / rate);
+    await sleep(recordMs);
+    const dump = await new Promise(resolve => { rec.port.onmessage = e => resolve(e.data); rec.port.postMessage(0); });
+    // Arvioi A:n jättämä jokaisessa kehyksessä, jossa pilotti soi (B > 1 ja ei interpoloitu ensimmäinen näyte).
+    const ratio = BR / rate, slips = new Map();
+    let cfOff = 0, cfChecked = 0;
+    for (let i = 0; i < dump.q * 128; i++) {
+      const b = dump.b[i], a = dump.a[i];
+      if (!(b >= 2) || !(a > 0)) continue;
+      const frame = FB + (b - 1);                      // pilotin kehys (B alkaa kehyksessä FB arvolla 1)
+      const expectedPos = (frame - FA) * ratio;        // A:n odotettu lukukohta (MP3-näytteinä)
+      const actualPos = a - 1;
+      const slip = Math.round((expectedPos - actualPos) / ratio);
+      slips.set(slip, (slips.get(slip) || 0) + 1);
+      if (i % 128 === 0) { cfChecked++; if (dump.cf[i / 128] !== frame) cfOff++; }
+    }
+    // Nauhurin kehyshypyt: peräkkäisten jaksojen currentFrame-ero ≠ 128 (jakso, jossa nauhuria ei kutsuttu).
+    // Hypyn kohta (jakso nauhurin ensimmäisestä kutsusta) ja koko kehyksinä sekä pilotin alku samassa asteikossa.
+    let cfJumps = 0;
+    const jumps = [];
+    for (let q = 1; q < dump.q; q++) if (dump.cf[q] - dump.cf[q - 1] !== 128) { cfJumps++; if (jumps.length < 4) jumps.push([q, dump.cf[q] - dump.cf[q - 1] - 128]); }
+    const pilotAt = (FB - dump.cf[0]) / 128;
+    // Hyppy todellinen vai currentFrame-alustuksen artefakti: A:n rampin askel nauhurin 1. ja 2. jakson välillä
+    // kontekstin kehyksinä (128 = jaksot ovat peräkkäiset, eli 1. jakson currentFrame oli vanhentunut).
+    const firstStep = dump.q > 1 && dump.a[0] > 0 && dump.a[128] > 0 ? (dump.a[128] - dump.a[0]) / ratio : null;
+    return { rate: ctx.sampleRate, mode, addMs: Math.round(addMs * 10) / 10, slips: [...slips.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4),
+      cfChecked, cfOff, cfJumps, jumps, pilotAt, firstStep, preloadBeforeA, baseLatency: ctx.baseLatency, beforeAdd };
+  } finally {
+    await ctx.close();
+  }
+};
+</script>
+</body></html>

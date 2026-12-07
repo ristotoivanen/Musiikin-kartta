@@ -37,6 +37,23 @@ export type SeamProbeOptions = {
    * pilotin kehysnumeroinnilla (ei vaikuta hyväksyntään).
    */
   riippumaton?: boolean;
+  /**
+   * #225 / L5.4 (A3): AudioWorklet esiladataan heti, kun sivu luo AudioContextin, ennen soittimen ensimmäistä lähdettä.
+   * Chromium käynnistää renderöintikohteen uudelleen, kun soivaan kontekstiin rekisteröidään ensimmäinen
+   * AudioWorklet-prosessori (BaseAudioContext::NotifyWorkletIsReady → RestartRendering). Kesken renderöintisilmukan
+   * pysäytys nollaa jäljellä olevat jaksot ja siirtää kelloa, mutta ei vedä graafia. Soivat lähteet jäävät
+   * N × 128 kehystä jälkeen, ja stop() leikkaa palan lopun (docs/qa/225-l54-a3/). Oletus true. false = aiempi käytös,
+   * jossa nauhurin addModule() tehdään soiton aikana (tutkimuksen kontrolli).
+   */
+  worklettiHeti?: boolean;
+  /** L5.4 (tutkimus, ei hyväksyntäajoihin): näin monta HRTF-panoroijaa jokaiseen AudioContextiin pidentää renderöintiä. */
+  renderKuorma?: number;
+  /**
+   * L5.4 (tutkimus, negatiivinen kontrolli): kontekstin lähteet alkavat näin monta kehystä myöhässä, kunnes nauhuri
+   * kytketään siihen. Koskee vain sivun toista ja myöhempiä konteksteja. stop() säilyy, ja luotain kirjaa alkuperäisen
+   * ajastuksen. Mallintaa A3:n jättämän deterministisesti.
+   */
+  jattamaMutantti?: number;
 };
 
 /** Init-skripti. Kaikki apufunktiot ovat sisällä, koska Playwright sarjallistaa funktion sivulle. */
@@ -44,7 +61,7 @@ export function installSeamProbe(options: SeamProbeOptions) {
   type Rec = {
     context: BaseAudioContext; input: unknown; buffer: AudioBuffer | null; label: string; argCount: number;
     when: number; offset: number; duration?: number; call: number; perf: number; stop?: number; stoppedAt?: number;
-    head?: Float32Array[]; headFrom?: number; tail?: Float32Array[]; tailFrom?: number;
+    head?: Float32Array[]; headFrom?: number; tail?: Float32Array[]; tailFrom?: number; mutantti?: boolean;
   };
   // L5.2: 0,5 s, jotta hiljainen kohta (kappaleen alku, loopin sauma) erottaa ±1 näytteen siirroksen pidemmällä ikkunalla.
   const SNAP = 24000 + 4;
@@ -67,8 +84,52 @@ export function installSeamProbe(options: SeamProbeOptions) {
     recorder: null as unknown,
     /** SIM-225: riippumattoman varmennuksen valinta ja tila (attachSeamRecorder). */
     riippumaton: options.riippumaton === true, independent: null as unknown,
+    /** L5.4: kontekstikohtainen AudioWorklet-esilataus. lahteitaEnnen = lähteet, jotka aloitettiin ennen valmistumista. */
+    esilataus: new WeakMap<BaseAudioContext, { valmis: Promise<void>; valmisMs: number; lahteitaEnnen: number; virhe: string | null }>(),
+    l54: { kontekstit: 0, ensimmainen: null as BaseAudioContext | null, mutantti: 0 },
   };
   w.__saumat = probe;
+
+  // L5.4 (A3): AudioContext-kääre. Esilatausmoduulin on rekisteröitävä prosessori. Vasta rekisteröinti käynnistää
+  // Chromiumissa renderöintikohteen uudelleen (AudioWorkletObjectProxy::SynchronizeProcessorInfoList). Lisäksi
+  // uudelleenkäynnistys ajetaan pääsäikeen samassa jonossa ennen addModule()-lupauksen ratkaisua.
+  const preload = options.worklettiHeti !== false;
+  if ((preload || options.renderKuorma || options.jattamaMutantti) && typeof window.AudioContext === 'function') {
+    const Original = window.AudioContext;
+    const preloadURL = URL.createObjectURL(new Blob(["registerProcessor('l54-esilataus', class extends AudioWorkletProcessor { process() { return false; } });"],
+      { type: 'application/javascript' }));
+    class L54AudioContext extends Original {
+      constructor(...args: ConstructorParameters<typeof AudioContext>) {
+        super(...args);
+        probe.l54.kontekstit++;
+        probe.l54.ensimmainen ??= this;
+        const load = options.renderKuorma ?? 0;
+        if (load > 0) {
+          const oscillator = this.createOscillator(), sink = this.createGain();
+          sink.gain.value = 0;
+          sink.connect(this.destination);
+          for (let k = 0; k < load; k++) {
+            const panner = this.createPanner();
+            panner.panningModel = 'HRTF';
+            panner.positionX.value = Math.sin(k);
+            panner.positionZ.value = Math.cos(k);
+            oscillator.connect(panner).connect(sink);
+          }
+          oscillator.start();
+        }
+        if (preload && this.audioWorklet) {
+          const started = performance.now();
+          const state = { valmis: Promise.resolve(), valmisMs: NaN, lahteitaEnnen: 0, virhe: null as string | null };
+          state.valmis = this.audioWorklet.addModule(preloadURL).then(() => {
+            state.valmisMs = performance.now() - started;
+            state.lahteitaEnnen = probe.sources.filter(rec => rec.context === this).length;
+          }, (error: unknown) => { state.virhe = String(error); });
+          probe.esilataus.set(this, state);
+        }
+      }
+    }
+    window.AudioContext = L54AudioContext;
+  }
 
   /** Kopio puskurin kanavista väliltä [from, from + count) rajattuna puskuriin; palauttaa todellisen alun. */
   const snapshot = (buffer: AudioBuffer, from: number, count: number): [number, Float32Array[]] => {
@@ -91,10 +152,20 @@ export function installSeamProbe(options: SeamProbeOptions) {
     } as typeof source.connect;
     source.start = function (this: AudioBufferSourceNode, ...args: [number?, number?, number?]) {
       const call = this.context.currentTime, perf = performance.now();
-      Reflect.apply(start, this, args);
+      // L5.4 (negatiivinen kontrolli): myöhästetty alku vain sivun toisen ja myöhemmän reaaliaikaisen kontekstin
+      // lähteille ennen nauhuria. Offline-kontekstit (vertailumalli, kalibrointi) eivät saa siirtyä mukana.
+      const shift = options.jattamaMutantti ?? 0;
+      const recorderHere = (probe.recorder as { context?: BaseAudioContext } | null)?.context === this.context;
+      const mutate = shift > 0 && !!this.buffer && args.length > 0 && !(this.context instanceof OfflineAudioContext) &&
+        this.context !== probe.l54.ensimmainen && !recorderHere;
+      if (mutate) {
+        probe.l54.mutantti++;
+        Reflect.apply(start, this, [(args[0] ?? 0) + shift / this.context.sampleRate, ...args.slice(1)]);
+      } else Reflect.apply(start, this, args);
       const buffer = this.buffer;
       if (!buffer) return;
-      Object.assign(rec, { buffer, label: probe.label, argCount: args.length, when: args[0] ?? 0, offset: args[1] ?? 0, duration: args[2], call, perf });
+      Object.assign(rec, { buffer, label: probe.label, argCount: args.length, when: args[0] ?? 0, offset: args[1] ?? 0, duration: args[2], call, perf,
+        mutantti: mutate });
       // L5.3: kopio mikrotehtävässä (soittimen start()-kutsujen jälkeen, ennen seuraavaa tehtävää; altaan paikka ei muutu
       // välissä). Synkroninen kopio vei Linux-CI:ssä kolmen raidan start()-kutsuihin ~8 ms, jolloin suora kello ehti
       // palan alun ohi kesken ajastuksen (mittausvaljaan aiheuttama viive, ei soittimen).
@@ -212,10 +283,20 @@ export function installSeamProbe(options: SeamProbeOptions) {
  * (128 kehystä) kanavan 0, ja dump() palauttaa pyydetyt kehysvälit, jos ne ovat vielä renkaassa.
  */
 export async function attachSeamRecorder(ringSeconds: number) {
-  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown;
+    esilataus?: WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }> };
+    __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
   const { context, player } = w.__kappaleD1;
   const existing = w.__saumat.recorder as { context?: AudioContext } | null;
   if (existing?.context === context) return { rate: context.sampleRate, reused: true };
+  // L5.4 (A3), esiehto: kontekstin ensimmäinen prosessorin rekisteröinti (uudelleenkäynnistys) tehtiin ennen
+  // ensimmäistä lähdettä. Muuten nauhurin addModule() voi siirtää soivia lähteitä (worklettiHeti, installSeamProbe).
+  const preload = w.__saumat.esilataus?.get(context);
+  if (preload) {
+    await preload.valmis;
+    if (preload.virhe) throw new Error(`L5.4-esiehto: AudioWorkletin esilataus epäonnistui: ${preload.virhe}`);
+    if (preload.lahteitaEnnen > 0) throw new Error(`L5.4-esiehto: ${preload.lahteitaEnnen} lähdettä aloitettiin ennen AudioWorkletin esilatausta`);
+  }
   const size = Math.ceil(ringSeconds * context.sampleRate / 128) * 128;
   // Kehys lasketaan itse (yksi process() = yksi 128 kehyksen jakso): Chromiumin currentFrame jäi mitatusti
   // kerran edellisen jakson arvoon, jolloin jakso tallentui väärään kohtaan (docs/qa/225-l5-saumat/README.md).
@@ -928,11 +1009,11 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
       if (!(worst <= renderTolerance) && worstInfo) {
         const k = tracks.indexOf((worstInfo as { track: string }).track), track = tracks[k], from = Math.round(win.from), to = Math.round(win.to);
         // Lineaarinen malli mielivaltaiselle kehykselle (kuten yllä); null, jos puskurin kopio ei kata kohtaa.
-        const linear = (f: number): number | null => {
+        const linear = (f: number, tr = track): number | null => {
           let model = 0;
           for (const piece of played) {
             if (!(piece.F <= f && f < piece.E)) continue;
-            const rec = piece.recs[track], pos = piece.o + (f - piece.F) * MP3 / rate, i0 = Math.floor(pos + 1e-9), frac = pos - i0;
+            const rec = piece.recs[tr], pos = piece.o + (f - piece.F) * MP3 / rate, i0 = Math.floor(pos + 1e-9), frac = pos - i0;
             const pick = (index: number) => {
               if (index >= rec.buffer.length) return 0;
               if (rec.head && index >= rec.headFrom && index < rec.headFrom + rec.head[0].length) return rec.head[0][index - rec.headFrom];
@@ -943,10 +1024,57 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
           }
           return Number.isFinite(model) ? model : null;
         };
-        const modelAt = (f: number) => engine ? (f >= engine.base && f - engine.base < engine.data[k].length ? engine.data[k][f - engine.base] : null) : linear(f);
+        const modelAt = (f: number, kk = k, tr = track) => engine ? (f >= engine.base && f - engine.base < engine.data[kk].length ? engine.data[kk][f - engine.base] : null) : linear(f, tr);
         const span: (number | null)[] = [];
         for (let f = from - 4096; f < to; f++) span.push(modelAt(f));
         (worstInfo as Record<string, unknown>).ikkuna = { from, actual: Array.from(data[k]), malliAlkaen: from - 4096, malli: span };
+        // L5.4 (diagnostiikka, ei vaikuta hyväksyntään): jokaisen raidan paras kokonaislukusiirros s kontekstin kehyksinä
+        // ja jäännös. Malli: palan sisältö myöhässä s kehystä ja leikattu ajastettuun pysäytykseen E (renderöity(f) =
+        // malli(f − s), kun f < E, muuten malli(f)); s = −256…4096. A3:n tunnus: sama s = N × 128 kaikilla raidoilla.
+        const jattama: Record<string, unknown> = {};
+        const cut = played.find(p => p.E > from && p.E <= to)?.E ?? Infinity;
+        for (const [kk, tr] of tracks.entries()) {
+          const base = from - 4096, m: (number | null)[] = [];
+          for (let f = base; f < to; f++) m.push(modelAt(f, kk, tr));
+          const errorAt = (s: number) => {
+            let e = 0, n = 0;
+            for (let f = from; f < to; f++) {
+              const mv = m[(f < cut ? f - s : f) - base];
+              if (mv === null || mv === undefined) continue;
+              e = Math.max(e, Math.abs(data[kk][f - from] - mv));
+              n++;
+            }
+            return n >= (to - from) / 2 ? e : Infinity;
+          };
+          let best = 0, bestError = Infinity;
+          for (let s = -256; s <= 4096; s++) { const e = errorAt(s); if (e < bestError) { bestError = e; best = s; } }
+          let energy = 0;
+          for (let i = 0; i < data[kk].length; i++) energy = Math.max(energy, Math.abs(data[kk][i]));
+          jattama[tr] = { siirros: best, jaksoina: best / 128, jaannos: bestError, ilmanSiirrosta: errorAt(0), energia: energy };
+        }
+        (worstInfo as Record<string, unknown>).jattama = { leikkaus: Number.isFinite(cut) ? cut : null, ...jattama };
+        // L5.4: ikkunan palojen puskurit analyysihetkellä vs. ajastushetken kopio (alku ja loppu). 0 = sisältö ei muuttunut
+        // ajastuksen jälkeen (myohemmat = saman puskurin myöhemmät lähteet, eli altaan paikka on käytetty uudelleen).
+        (worstInfo as Record<string, unknown>).sisaltoAnalyysissa = played.filter(p => p.F < to + 8192 && p.E > from - 8192).map(p => {
+          const out: Record<string, unknown> = { F: p.F, E: p.E };
+          for (const tr of tracks) {
+            const rec = p.recs[tr];
+            if (!rec) continue;
+            const compare = (snap?: Float32Array[], at?: number) => {
+              if (!snap || at === undefined) return null;
+              let most = 0;
+              snap.forEach((channel, c) => {
+                const now = new Float32Array(channel.length);
+                rec.buffer.copyFromChannel(now, c, at);
+                for (let i = 0; i < now.length; i++) most = Math.max(most, Math.abs(now[i] - channel[i]));
+              });
+              return most;
+            };
+            out[tr] = { alku: compare(rec.head, rec.headFrom), loppu: compare(rec.tail, rec.tailFrom),
+              myohemmat: probe.sources.filter(o => o !== rec && o.buffer === rec.buffer && o.perf > rec.perf).length };
+          }
+          return out;
+        });
       }
       const indep = independentCheck(i, win, engine);
       rendered.push({ ...win, malli: engine ? 'offline' : 'lineaarinen', worst, worstAt, compared, energy, worstInfo, riippumaton: indep });
@@ -1014,7 +1142,16 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     });
   }
   const timed = (kind: string) => player.events.filter(event => event.kind === kind).map(event => event.kesto as number);
-  return { failures, sessions: report, events: kinds, nauhuri: recorderState, riippumaton: independentSummary,
+  // L5.4: esilatauksen tila nykyisessä kontekstissa (esiehto) ja tutkimuskytkinten vaikutus.
+  const l54probe = probe as unknown as { esilataus?: WeakMap<BaseAudioContext, { valmisMs: number; lahteitaEnnen: number; virhe: string | null }>;
+    l54?: { kontekstit: number; mutantti: number } };
+  const preload = l54probe.esilataus?.get(context);
+  const l54 = { esilataus: preload ? { valmisMs: preload.valmisMs, lahteitaEnnen: preload.lahteitaEnnen, virhe: preload.virhe } : null,
+    kontekstit: l54probe.l54?.kontekstit ?? null, mutanttiLahteet: l54probe.l54?.mutantti ?? null,
+    lahteet: probe.sources.filter(rec => rec.context === context).map(rec => ({ label: rec.label, raita: trackOf(rec) ?? null,
+      F: rec.when * rate, stop: rec.stop !== undefined ? rec.stop * rate : null, stoppedAt: rec.stoppedAt !== undefined ? rec.stoppedAt * rate : null,
+      o: rec.offset * MP3, kutsu: rec.call * rate, mutantti: (rec as unknown as { mutantti?: boolean }).mutantti === true })) };
+  return { failures, sessions: report, events: kinds, nauhuri: recorderState, riippumaton: independentSummary, l54,
     resamplaus: { lineaarinen: engineLinear, poikkeamaLineaarisesta: engineError },
     purkuMs: timed('pala'), esivalmisteluMs: timed('esivalmistelu'), allasTavut: player.bufferBytes,
     pidatetytPurut: probe.heldDecodes, kuormitusjaksot: probe.jankTicks } as SeamAnalysis;
