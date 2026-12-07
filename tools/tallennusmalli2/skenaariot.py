@@ -3,8 +3,9 @@
 Alkuperäisen mallin (``9fbe547b``) skenaarioiden nimet ja tavoitteet on otettu sen vastaesimerkkien tunnisteista ja
 UUSI-01.4:n mallipaketin taulukosta. Alkutilat on kirjoitettu uudelleen UUSI-01.4:n tietueen kentillä.
 
-Välilehden protokolla ``'P'`` korvataan testattavalla protokollalla (``U14``, ``U13`` tai ``U14!<mutaatio>``).
-Kiinteä protokolla (``U14``, ``U13``, ``H``) pysyy samana kaikissa ajoissa.
+Välilehden protokolla ``'P'`` korvataan testattavalla protokollalla (``U15``, ``U14``, ``U13`` tai ``U15!<mutaatio>``).
+Kiinteä protokolla (``U15``, ``U14``, ``U13``, ``H``) pysyy samana kaikissa ajoissa. UUSI-01.5 (``U15``) on testattava
+protokolla, UUSI-01.4 (``U14``) negatiivinen kontrolli sen löydöksille ja UUSI-01.3 (``U13``) C3:n kontrolli.
 
 Tulostunnisteet: alkutilan tulokset ovat alle 100 (H:n tai vanhan protokollan kirjoittamia), varmuuskopion tulos on
 -90, ja ajossa syntyvät tunnisteet alkavat sadasta. Korvausaika ``replacedAt`` on samaa asteikkoa.
@@ -43,7 +44,7 @@ class Skenaario:
         self.late_value = late_value
         self.late = late
         self.jarjestys = jarjestys or {}
-        self.protokollat = protokollat or ('U14', 'U13')
+        self.protokollat = protokollat or ('U15', 'U14', 'U13')
         self.mutaatiot = tuple(mutaatiot)
         self.tarkoitus = tarkoitus
         self.tabs = self.tabs_malli
@@ -54,7 +55,7 @@ class Skenaario:
         sc = object.__new__(Skenaario)
         sc.__dict__.update(self.__dict__)
         sc.tabs = tuple((proto if p == 'P' else p, ops) for p, ops in self.tabs_malli)
-        sc.koetin = proto if any(p == 'P' for p, _ in self.tabs_malli) else 'U14'
+        sc.koetin = proto if any(p == 'P' for p, _ in self.tabs_malli) else 'U15'
         sc.protokolla = proto
         return sc
 
@@ -200,7 +201,14 @@ SKENAARIOT = [
     Skenaario('U-poisto', 'U', 'Kopioiden lataus ja poisto, H kirjoittaa välissä',
               ls=C1, idb=REC_C1._replace(kept=((D({50, 63}), 'eriava'),)),
               tabs=[('P', ['export', 'forget']), ('P', ['rec']), ('H', ['hrec'])], htulokset={63}, vahvistetut={50},
-              tarkoitus='Käyttäjä lataa näytetyn kopion ja poistaa kopiot. Poiston pitäisi koskea vain näytettyjä kopioita.'),
+              mutaatiot=('poistokaikki',),
+              tarkoitus='Käyttäjä lataa näytetyn kopion ja poistaa kopiot. Poisto koskee vain näytettyjä kopioita.'),
+    Skenaario('U-poisto-aie', 'U', 'Poisto vanhentuneesta ilmoituksesta, kun orpo aie merkitään epäselväksi välissä',
+              ls=V11, idb=AIE._replace(kept=((D({50, 64}), 'eriava'),)),
+              tabs=[('P', ['forget']), ('P', ['rec'])], htulokset={64}, vahvistetut={50},
+              mutaatiot=('aie', 'poistokaikki'),
+              tarkoitus='Ilmoitus näytettiin ennen kuin aie merkittiin epäselväksi. Poisto ei saa koskea aietta, jota ei '
+                        'näytetty (epäselvän aikeen vaihtuminen).'),
     Skenaario('U-palautus', 'U', 'Varmuuskopion palautus, H kirjoittaa',
               ls=C1, idb=REC_C1._replace(kept=((D({50, 62}), 'eriava'),)), tabs=[('P', ['restore', 'rec']), ('H', ['hrec'])],
               htulokset={62}, vahvistetut={50},
@@ -211,21 +219,33 @@ SKENAARIOT = [
               tarkoitus='H:n kirjoitukset nollauksen jälkeen eivät palauta nollattuja tuloksia vahvistettuun tilaan.'),
     Skenaario('U-nollaus-keskeytys', 'U', 'H kirjoittaa ennen nollausta, nollauksen julkaisu jää kesken',
               ls=C1, idb=REC_C1, tabs=[('H', ['hrec']), ('P', ['reset']), ('P', ['rec'])], bud=B(close=1),
-              jarjestys={2: (1, 99)}, mutaatiot=('nollaus',),
+              jarjestys={2: (1, 99)}, mutaatiot=('nollaus', 'nollaushistoria'),
               tarkoitus='Nollauksen piti poistaa eriävä peili. Jos sen julkaisu ei valmistu, seuraava julkaisu ei saa '
                         'tallettaa nollausta edeltävää arvoa kopioksi.'),
+    Skenaario('U-nollaus-lukuvirhe', 'U', 'Nollauksen vahvistuksessa LocalStorage-lukuvirhe ja välilehti suljetaan',
+              ls=C1, idb=REC_C1, tabs=[('H', ['hrec']), ('P', ['reset']), ('P', ['rec'])], bud=B(close=1, lsread=1),
+              jarjestys={2: (1, 99)}, mutaatiot=('nollausluku',),
+              tarkoitus='UUSI-01.4-mallin jäännös: vahvistus ei nähnyt poistettavaa peiliä, ja julkaisu jäi kesken. '
+                        'UUSI-01.5 hylkää nollauksen, jos peiliä ei voida lukea.'),
     Skenaario('U-rinnakkain', 'U', 'Kaksi protokollavälilehteä ja myöhäinen vanha kirjoitus',
               ls=C1, idb=REC_C1, tabs=[('P', ['rec', 'reset']), ('P', ['rec', 'restore'])], vahvistetut={50},
               late_value=V12, bud=B(late=1), late='rajaton', mutaatiot=('peili',),
               tarkoitus='Rinnakkaiset kirjoitukset ja myöhäinen peilipäivitys säilyttävät sarjallisuuden.'),
-    Skenaario('U-paluu-U13', 'U', 'Palautus UUSI-01.3-versioon UUSI-01.4-tilan päälle',
-              ls=C1, idb=REC_C1, tabs=[('U14', ['rec']), ('H', ['hrec']), ('U13', ['rec']), ('U14', ['export'])],
-              vahvistetut={50}, jarjestys={2: (1, 99), 3: (2, 99)}, protokollat=('U14',),
+    Skenaario('U-paluu-U13', 'U', 'Palautus UUSI-01.3-versioon UUSI-01.5-tilan päälle',
+              ls=C1, idb=REC_C1, tabs=[('U15', ['rec']), ('H', ['hrec']), ('U13', ['rec']), ('U15', ['export'])],
+              vahvistetut={50}, jarjestys={2: (1, 99), 3: (2, 99)}, protokollat=('U15',),
               tarkoitus='UUSI-01.3 kirjoittaa pelkän confirmed-kentän: kopiot ja epäselvät merkinnät katoavat.'),
+    Skenaario('U-paluu-U14', 'U', 'Palautus korjaamattomaan UUSI-01.4:ään UUSI-01.5-tilan päälle, nollaus keskeytyy',
+              ls=C1, idb=REC_C1, tabs=[('U15', ['rec']), ('H', ['hrec']), ('P', ['reset']), ('U15', ['rec'])],
+              bud=B(close=1), vahvistetut={50}, jarjestys={2: (0, 99), 3: (2, 99)}, protokollat=('U15', 'U14'),
+              tarkoitus='Tietueen muoto on yhteensopiva, mutta korjaamaton UUSI-01.4 palauttaa E3-K!:n. P = U15 on '
+                        'vertailu (ei rikettä).'),
 ]
 
 MUTAATIOT = ('yksivaihe', 'ika', 'tuntematon', 'eirajaa', 'peili', 'nollaus', 'vahvistamaton', 'omaksu', 'lukuvirhe',
-             'esto', 'tunniste')
+             'esto', 'tunniste', 'poistokaikki', 'aie', 'nollaushistoria', 'nollausluku')
+# Mutaatiot kohdistetaan testattavaan protokollaan UUSI-01.5. Neljä viimeistä ovat UUSI-01.5:n omia.
+UUSI015_MUTAATIOT = ('poistokaikki', 'aie', 'nollaushistoria', 'nollausluku')
 
 # Mutaation odotettu havainto (negatiivinen kontrolli onnistuu, jos jokin näistä löytyy).
 MUTAATION_ODOTUS = {
@@ -240,6 +260,10 @@ MUTAATION_ODOTUS = {
     'lukuvirhe': {'S'},
     'esto': {'L1', 'L1-H'},
     'tunniste': {'E5'},
+    'poistokaikki': {'V-poisto'},
+    'aie': {'V-poisto'},
+    'nollaushistoria': {'E3-K!', 'E3-K!(nollauksen-julkaisu-kesken)'},
+    'nollausluku': {'E3-K!', 'E3-K!(nollauksen-julkaisu-kesken)'},
 }
 
 

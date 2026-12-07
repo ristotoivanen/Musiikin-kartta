@@ -49,7 +49,7 @@ def perintolattia(sc):
 
 
 def alkutila(sc, cfg):
-    tabs = tuple(Tab(p, 'uusi', tuple(ops), 0, None, (None if p == 'H' else (None, None)), ()) for p, ops in sc.tabs)
+    tabs = tuple(Tab(p, 'uusi', tuple(ops), 0, None, (None if p == 'H' else (None, None, None)), ()) for p, ops in sc.tabs)
     aie = ('auki',) + tuple(sc.idb.intent) if (sc.idb is not None and sc.idb.intent is not None) else ('ei',)
     g = TYHJA_G._replace(aie=aie, made=alkutulokset(sc) | frozenset(sc.nollatut), ackp=frozenset(sc.vahvistetut),
                          erased=frozenset(sc.nollatut), nol=frozenset(sc.nollatut), hmade=frozenset(sc.htulokset), lattia=perintolattia(sc))
@@ -59,7 +59,7 @@ def alkutila(sc, cfg):
 # ---------------------------------------------------------------- L1/L2-koetin
 def aja_yksin(ls, idb, proto, ops, cfg, rajat=400):
     """Uusi välilehti avautuu ilman muita välilehtiä ja vikoja, aikaa kuluu tarpeen mukaan. Palauttaa lopputilan."""
-    tab = Tab(proto, 'uusi', tuple(ops), 0, None, (None, None), ())
+    tab = Tab(proto, 'uusi', tuple(ops), 0, None, (None, None, None), ())
     w = W(ls, ls, idb, None, None, (tab,), NOLLABUD, 10_000, TYHJA_G)
     koe = _Koe()
     for _ in range(rajat):

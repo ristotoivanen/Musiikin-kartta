@@ -133,12 +133,12 @@ def nimi_rec(rec):
 
 
 # --- Välilehti, operaatio ja maailma ---
-# proto: 'U14', 'U14!<mutaatio>', 'U13' tai 'H'.
+# proto: 'U15', 'U15!<mutaatio>', 'U14', 'U14!<mutaatio>', 'U13' tai 'H'.
 # pc: 'uusi' (ei vielä avattu), 'vapaa' (seuraava operaatio odottaa käyttäjää), operaation vaihe, 'valmis', 'kuollut'.
 # ops: operaatioiden nimet; opi: seuraavan operaation indeksi.
 # op: käynnissä olevan operaation tila (Op) tai None.
 # muisti: H: muistissa olevat tulokset (frozenset) tai None, jos H ei ole kirjoitettavissa.
-#         protokolla: (ladatut kopiot, tuntematon (raw, missä) tai None) eli viimeisin ilmoitus/vienti.
+#         protokolla: (näytetyt kopiot, tuntematon (raw, missä) tai None, näytetty aie) eli viimeisin ilmoitus.
 # tulos: valmistuneiden operaatioiden tulokset ('ok'/'virhe', operaatio).
 Tab = namedtuple('Tab', 'proto pc ops opi op muisti tulos')
 # kind: operaatio; r: tulostunniste (rec) tai korvausaika (reset/restore/reps); wid: kirjoitustunniste;

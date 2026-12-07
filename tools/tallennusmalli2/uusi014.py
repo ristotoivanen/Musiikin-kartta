@@ -1,7 +1,19 @@
-"""UUSI-01.4: ``shared/storage-writes.ts`` blob ``866ce73891c873d99dd9e6cdc08b3e57f3b5fd99`` (A, #244, B).
+"""UUSI-01.4 ja UUSI-01.5: ``shared/storage-writes.ts``.
 
-Funktiot vastaavat lähteen funktioita rivi riviltä (rivinumerot blobista). Mutaatiot (``U14!…``) ovat
-negatiivisia kontrolleja: kukin poistaa yhden UUSI-01.4:n suojauksen, ja jonkin vaatimuksen on rikkouduttava.
+* ``U14`` = UUSI-01.4, blob ``866ce73891c873d99dd9e6cdc08b3e57f3b5fd99`` (A ``c1bc30cb``, #244 ``81e67096``, B ``4660d8aa``).
+  Rivinumerot viittaavat tähän blobiin. UUSI-01.5:ssä U14 on negatiivinen kontrolli: sen on toistettava V-poisto ja E3-K!.
+* ``U15`` = UUSI-01.5 eli toteutettu korjaus (#243, sama blob #244:ssä ja B:ssä). Erot UUSI-01.4:ään (``korjaukset``):
+
+  - ``poisto``: ``forgetKept(key, storage, shown, …)`` poistaa vain ilmoituksessa näytetyt kopiot (tiivisteet; UI
+    jättää tuntemattoman version kopiot pois, ``shownEvidence``) ja epäselvän aikeen vain, jos ``kind``, ``revision``
+    ja ``id`` ovat samat kuin näytetyssä.
+  - ``nollaus``: nollauksen vahvistus kirjaa ``known``-listaan tietueen ja vahvistuksen ``kept``-listojen eriävät ja
+    rikkinäiset arvot (myös juuri talletetun peilin), ei tuntemattomia.
+  - ``nollausluku``: nollaus hylätään, jos vahvistuksen LocalStorage-luku epäonnistuu.
+
+Mutaatiot (``U15!…`` tai ``U14!…``) ovat negatiivisia kontrolleja: kukin poistaa yhden suojauksen, ja jonkin
+vaatimuksen on rikkouduttava. Uudet UUSI-01.5:n mutaatiot: ``poistokaikki``, ``aie``, ``nollaushistoria`` ja
+``nollausluku`` (kukin poistaa yhden yllä olevista korjauksista).
 
 * ``yksivaihe`` – eriävä peili talletetaan ja korvataan samassa transaktiossa (kaksivaiheisuus pois).
 * ``ika``       – orpo aie poistetaan näkyvyysrajan jälkeen ilman ``ambiguous``-merkintää.
@@ -31,17 +43,21 @@ def mutaatio(proto):
     return proto.split('!', 1)[1] if '!' in proto else ''
 
 
-def korjaukset(proto):
-    """Korjausehdotukset (``U14+poisto``, ``U14+nollaus``, ``U14+korjattu`` = molemmat). Vain mallissa.
+U15_KORJAUKSET = frozenset({'poisto', 'nollaus', 'nollausluku'})
+# UUSI-01.5:n omat mutaatiot: kukin poistaa yhden korjauksen.
+U15_MUTAATIO_POISTAA = {'poistokaikki': 'poisto', 'nollaushistoria': 'nollaus', 'nollausluku': 'nollausluku'}
 
-    * ``poisto``  – forgetKept poistaa vain käyttäjälle näytetyt ja ladatut kopiot (tiivisteet annetaan kutsussa).
-    * ``nollaus`` – nollaus kirjaa poistamiensa eriävien ja rikkinäisten arvojen tiivisteet known-listaan, jolloin
-      myöhempi julkaisu korvaa ne ilman kopiota, vaikka nollauksen oma julkaisu ei olisi valmistunut.
-    """
-    if '+' not in proto:
+
+def versio(proto):
+    """Protokollaperhe: 'U15' (UUSI-01.5 ja sen mutaatiot) tai 'U14' (UUSI-01.4 ja sen mutaatiot)."""
+    return 'U15' if proto.startswith('U15') else 'U14'
+
+
+def korjaukset(proto):
+    """UUSI-01.5:n korjaukset, jotka ovat käytössä protokollassa ``proto``. UUSI-01.4:llä ei ole niitä."""
+    if versio(proto) != 'U15':
         return frozenset()
-    k = proto.split('+', 1)[1]
-    return frozenset({'poisto', 'nollaus'}) if k == 'korjattu' else frozenset({k})
+    return U15_KORJAUKSET - {U15_MUTAATIO_POISTAA.get(mutaatio(proto))}
 
 
 # --- Sovelluksen prepare (harjoittelija/storage.ts, ProgressStore.edit) ---
@@ -145,6 +161,9 @@ def confirm_visit(rec, local, op, cfg, mut, korj=frozenset()):
     value = rec.conf
     kept, known, amb = rec.kept, rec.known, rec.amb
     info = {'pohja_paikallinen': False, 'auth': False, 'tosi_paikallinen': local}
+    if op.kind == 'reset' and local == LUKUVIRHE and 'nollausluku' in korj:
+        # UUSI-01.5: nollaus korvaa eriävän peilin tallettamatta sitä, joten peili on voitava lukea.
+        raise Heitto('nollaus: peiliä ei voitu lukea (UUSI-01.5)')
     if mut == 'lukuvirhe' and local == LUKUVIRHE and value is None:
         local = None
     if value is not None:
@@ -197,9 +216,8 @@ def confirm_visit(rec, local, op, cfg, mut, korj=frozenset()):
         kept = keep(kept, base, kind, cfg, mut)
     if op.kind == 'reset' and mut != 'nollaus':
         if 'nollaus' in korj:
-            poistettavat = [r for r, syy in kept if syy != 'tuntematon']
-            if local not in (None, LUKUVIRHE) and laji(local) in ('tunnettu', 'rikkinainen') and local != base:
-                poistettavat.append(local)
+            # UUSI-01.5: [...state.kept, ...kept].filter(reason !== 'tuntematon') → known (revision 0).
+            poistettavat = [r for r, syy in rec.kept + kept if syy != 'tuntematon']
             known = remember(known, cfg, *poistettavat)
         kept, amb = (), None
     new = Rec(Conf(rev, op.wid, nxt, pred, False), known, kept, amb, None, None)

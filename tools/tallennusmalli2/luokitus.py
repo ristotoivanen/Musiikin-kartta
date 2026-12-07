@@ -1,4 +1,4 @@
-"""Vaatimukset ja UUSI-01.4:n havaintojen luokitus (#225, tallennusmalli 2).
+"""Vaatimukset sekä UUSI-01.5:n ja UUSI-01.4:n havaintojen luokitus (#225, tallennusmalli 2).
 
 Vaatimusten tunnisteet ja määritelmät. Alkuperäisen mallin (``9fbe547b``) tunnisteet L1, L2, L3, E1, E3, S ja H/HV
 on säilytetty. E5, E6 ja E9 on määritelty tässä uudelleen alkuperäisten vastaesimerkkien nimien ja mallipaketin
@@ -29,7 +29,9 @@ VAATIMUKSET = {
     'S': 'Ilman vahvistettua sisältöä vahvistus tehdään todellisen lähtötilan päälle.',
     'T': 'Tuntematon tallennusversio korvataan vain käyttäjän vahvistamalla tiivisteellä.',
     'V': 'Eriävä peili talletetaan ja talletus vahvistetaan ennen peilin korvaamista (kaksivaiheisuus).',
-    'V-poisto': 'Kopioiden poisto koskee vain kopioita, jotka käyttäjä on nähnyt ja ladannut.',
+    'V-poisto': 'Kopioiden poisto koskee vain kopioita ja epäselvää aietta, jotka näytettiin käyttäjälle ilmoituksessa '
+                'poiston vahvistushetkellä (UUSI-01.5: aiempi muotoilu "nähnyt ja ladannut"; mallin skenaarioissa käyttäjä '
+                'lataa kopiot ennen poistoa, ja ilmoituksen jälkeen ladattu kopio on nyt rike).',
     'B': 'kept-listassa on enintään 3 ja known-listassa enintään 16 merkintää.',
     'R': 'H:n tuloksia ei omaksuta vahvistettuun tilaan (paitsi siirtopohjana ennen ensimmäistä vahvistusta).',
 }
@@ -63,6 +65,23 @@ LUOKKA_U14 = {
 }
 
 
+# UUSI-01.5: samat hyväksytyt ja tarkennettavat rajoitukset kuin UUSI-01.4:llä. Korjatut löydökset (V-poisto,
+# E1-H(kopioiden-poisto), E3-K!) eivät ole luokiteltuja: jos ne toistuvat, tarkistus ei kelpaa (paluuarvo 1).
+KORJATUT_U15 = ('V-poisto', 'E1-H(kopioiden-poisto)', 'E3-K!(nollauksen-julkaisu-kesken)')
+LUOKKA_U15 = {k: v for k, v in LUOKKA_U14.items() if k not in KORJATUT_U15}
+LUOKKA_U15['E1-H(nollaus)'] = (TARKENNETTAVA, 'Nollauksen aikana (napautuksesta vahvistukseen) kirjoitettu H-arvo kirjataan '
+                                              'poistettavaksi ja korvataan ilman kopiota; myös keskeytyneen nollauksen '
+                                              'jälkeen (UUSI-01.5).')
+# UUSI-01.4 negatiivisena kontrollina UUSI-01.5:n löydöksille: näiden on toistuttava (skenaario → vaatimus).
+U14_KONTROLLI = {
+    'U-poisto': 'V-poisto',
+    'U-poisto-aie': 'V-poisto',
+    'U-nollaus-keskeytys': 'E3-K!(nollauksen-julkaisu-kesken)',
+    'U-nollaus-lukuvirhe': 'E3-K!(nollauksen-julkaisu-kesken)',
+    'U-paluu-U14': 'E3-K!(nollauksen-julkaisu-kesken)',
+}
+
+
 ILMAN_LUKKOJA = {
     'E1-P(nollausjärjestys)': (TARKENNETTAVA, 'Ilman Web Locksia myöhemmin napautettu tulos voi vahvistua ennen aiemmin '
                                               'napautettua nollausta, joka korvaa tulokset (freshData ei suodata '
@@ -73,8 +92,9 @@ ILMAN_LUKKOJA = {
 
 
 def luokittele(proto, vaatimus, kokoonpano='lukot'):
-    if proto == 'U14' and kokoonpano == 'ei-lukkoja' and vaatimus in ILMAN_LUKKOJA:
+    if proto in ('U15', 'U14') and kokoonpano == 'ei-lukkoja' and vaatimus in ILMAN_LUKKOJA:
         return ILMAN_LUKKOJA[vaatimus]
-    if proto == 'U14':
-        return LUOKKA_U14.get(vaatimus, ('odottamaton', f'ei luokiteltu ({kokoonpano}) – analysoitava'))
+    if proto in ('U15', 'U14'):
+        taulu = LUOKKA_U15 if proto == 'U15' else LUOKKA_U14
+        return taulu.get(vaatimus, ('odottamaton', f'ei luokiteltu ({kokoonpano}) – analysoitava'))
     return ('kontrolli', '')

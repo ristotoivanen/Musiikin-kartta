@@ -72,15 +72,25 @@ def vuorossa(w, i):
     return not any(j != i and t.pc == 'lukko' and t.op is not None and t.op.jono < oma for j, t in enumerate(w.tabs))
 
 
+def ilmoitus(rec):
+    """Ilmoituksen poistettavat kohteet kuten ``shownEvidence``: eriävät ja rikkinäiset kopiot sekä aikeen tunnisteet."""
+    return (tuple(raw for raw, syy in rec.kept if syy != 'tuntematon'), rec.amb[:3] if rec.amb is not None else None)
+
+
 def lopeta_op(w, i, ok, julkaisu=None):
-    """Operaatio päättyy. julkaisu = (näytetty raw, tuntematon (raw, missä) tai None, unread)."""
+    """Operaatio päättyy. julkaisu = (näytetty raw, tuntematon (raw, missä) tai None, unread).
+
+    Onnistunut julkaisu (ei unread) päivittää välilehden ilmoituksen: muisti = (näytetyt kopiot, tuntematon, näytetty aie).
+    Ilmoitus muodostetaan julkaisun tietueesta, kuten ``summary``. Epäonnistunut julkaisu jättää aiemman ilmoituksen.
+    """
     t = w.tabs[i]
     op = t.op
     lock = None if w.lock == i else w.lock
     tx = None if w.tx == i else w.tx
     muisti = t.muisti
     if ok and julkaisu is not None and not julkaisu[2]:
-        muisti = (muisti[0], julkaisu[1])
+        kopiot, aie = ilmoitus(rec_of(w))
+        muisti = (kopiot, julkaisu[1], aie)
     g = w.g
     if ok and op.kind == 'rec' and op.val is not None and op.r in tulokset(op.val):
         g = g._replace(ackp=g.ackp | {op.r})
@@ -199,29 +209,34 @@ def u14_steps(w, cfg, i, sc):
         if w.bud.txabort > 0:
             out.append(julkaisu_epaonnistui(w._replace(tx=None), i, 'julkaisutransaktio keskeytyy (abort)', 'txabort'))
     elif pc == 'poista':
+        # op.lisa = (näytetyt kopiot, näytetty aie) käyttäjän napautushetkellä (aloita_steps).
         rec = rec_of(w)
-        nahdyt = set(t.muisti[0] or ())
+        nahdyt, nahty_aie = op.lisa
+        nahdyt = set(nahdyt)
         sidottu = 'poisto' in korjaukset(t.proto)
         poistetut = tuple(raw for raw, _ in rec.kept if not sidottu or raw in nahdyt)
-        rikkeet = [('V-poisto', 'poisto poisti kopion, jota käyttäjä ei ollut ladannut')] \
-            if any(raw not in nahdyt for raw in poistetut) else []
+        aie_sidottu = sidottu and mutaatio(t.proto) != 'aie'
+        poista_aie = rec.amb is not None and (not aie_sidottu or rec.amb[:3] == nahty_aie)
+        rikkeet = []
+        if any(raw not in nahdyt for raw in poistetut):
+            rikkeet.append(('V-poisto', 'poisto poisti kopion, jota ei näytetty käyttäjälle poiston vahvistushetkellä'))
+        if poista_aie and rec.amb[:3] != nahty_aie:
+            rikkeet.append(('V-poisto', 'poisto poisti epäselvän aikeen, jota ei näytetty käyttäjälle'))
         exh = frozenset(x for raw in poistetut if raw in nahdyt for x in tulokset(raw)) & w.g.hmade
         jaavat = tuple((raw, syy) for raw, syy in rec.kept if raw not in poistetut)
-        uusi = rec._replace(kept=jaavat, amb=None) if (rec.kept or rec.amb) else rec
+        uusi = rec._replace(kept=jaavat, amb=None if poista_aie else rec.amb)
         g = w.g._replace(exh=w.g.exh | exh)
-        if w.g.aie[0] == 'epaselva' and rec.amb is not None:
+        if w.g.aie[0] == 'epaselva' and poista_aie:
             g = g._replace(aie=('kuitattu',) + w.g.aie[1:])
-        w1 = w._replace(idb=uusi if w.idb is not None or uusi != TYHJA else None, g=g)
-        out.append(Step('forgetKept: kopiot ja epäselvä aie poistetaan', set_tab(w1, i, t._replace(pc='julkaise')),
-                        tuple(rikkeet), 'tab', i))
+        w1 = w._replace(idb=uusi if uusi != rec else w.idb, g=g)
+        out.append(Step('forgetKept: näytetyt kopiot ja aie poistetaan' if sidottu else 'forgetKept: kopiot ja epäselvä aie poistetaan',
+                        set_tab(w1, i, t._replace(pc='julkaise')), tuple(rikkeet), 'tab', i))
         if w.bud.txabort > 0:
             out.append(fail(w, i, 'forgetKept-transaktio keskeytyy', 'txabort'))
     elif pc == 'vienti':
+        # Vienti ei muuta ilmoitusta (evidenceExport lukee kopiot, applyResult ei kutsu).
         rec = rec_of(w)
-        nahdyt = tuple(raw for raw, _ in rec.kept)
-        t1 = t._replace(muisti=(nahdyt, t.muisti[1]))
-        out.append(Step(f'readKept: käyttäjä lataa {len(nahdyt)} kopiota', lopeta_op(set_tab(w, i, t1), i, True),
-                        (), 'tab', i))
+        out.append(Step(f'readKept: käyttäjä lataa {len(rec.kept)} kopiota', lopeta_op(w, i, True), (), 'tab', i))
     return out
 
 
@@ -535,7 +550,9 @@ def aloita_steps(w, cfg, i):
             return [Step(f'{kind}: ei korvattavaa tuntematonta arvoa', set_tab(w, i, t1), (), 'user', i)]
         korvaa = u[0]
     q, w1 = uusi_id(w1)
-    op = Op(kind, r, wid, False, 0, 0, None, None, None, korvaa, q)
+    # Poisto kohdistuu käyttäjän näkemään ilmoitukseen (StorageEvidence: shownEvidence(notice) napautushetkellä).
+    lisa = (t.muisti[0] or (), t.muisti[2]) if kind == 'forget' else None
+    op = Op(kind, r, wid, False, 0, 0, None, None, lisa, korvaa, q)
     pc = 'lukko' if cfg.locks else 'yhteys'
     nimi_op = {'rec': f'kirjaa tuloksen {r}', 'reset': 'nollaa tulokset', 'restore': 'palauttaa varmuuskopion',
                'forget': 'poistaa eriävät kopiot', 'export': 'lataa eriävät kopiot', 'repm': 'korvaa tuntemattoman peilin',

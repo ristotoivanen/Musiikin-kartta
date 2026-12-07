@@ -1,4 +1,8 @@
-# Tallennusmalli 2 (#225): UUSI-01.4:n mallintarkistin
+# Tallennusmalli 2 (#225): UUSI-01.5:n ja UUSI-01.4:n mallintarkistin
+
+**UUSI-01.5 (7.12.2026):** testattava protokolla on `U15` eli toteutettu korjaus (blob `d110bc7b`). UUSI-01.4 (`U14`)
+on negatiivinen kontrolli, jonka on toistettava V-poisto ja E3-K!, ja UUSI-01.3 (`U13`) toistaa C3:n. Raportti:
+`docs/qa/225-uusi015-mallivarmennus.md`. UUSI-01.4:n alkuperäinen raportti ja tulokset ovat ennallaan.
 
 Tämä on eksplisiittisen tilan mallintarkistin (leveyshaku) selaintallennuksen kirjoitusprotokollalle. Työkalu on
 rakennettu uudelleen lähdekoodista, koska alkuperäisen mallin commit `9fbe547b` ei ollut tässä ympäristössä
@@ -25,25 +29,26 @@ Yksittäisen skenaarion voi ajaa valitsimella `--skenaario U-poisto`.
 
 Paluuarvot:
 
-- **1:** UUSI-01.4:llä on luokittelematon rike, haku katkesi, yksikkötesti epäonnistui, UUSI-01.3 ei toista C3:a
-  tai jokin mutaatio ei rikkonut odotettua vaatimusta. Malli on silloin rikki tai löysi jotain uutta.
-- **2:** Tarkistus kelpaa, mutta UUSI-01.4:ssä on luokiteltuja uusia virheitä.
+- **1:** UUSI-01.5:llä on luokittelematon rike tai rike, jota UUSI-01.4:llä ei samassa haussa ole, haku katkesi,
+  yksikkötesti epäonnistui, UUSI-01.3 ei toista C3:a, UUSI-01.4 ei toista V-poistoa tai E3-K!:ta tai jokin mutaatio
+  ei rikkonut odotettua vaatimusta. Malli on silloin rikki tai löysi jotain uutta.
+- **2:** Tarkistus kelpaa, mutta UUSI-01.5:ssä on luokiteltuja uusia virheitä.
 - **0:** Tarkistus kelpaa, eikä uusia virheitä ole.
 
-Ajoajat neljällä ytimellä: nopea tila noin 30 s (341 098 tilaa), perusteellinen noin 85 s (3 230 650 tilaa).
+Ajoajat (UUSI-01.5, 8 prosessia): nopea tila noin 12 s (636 261 tilaa), perusteellinen noin 34 s (5 086 213 tilaa).
 
 ## Rakenne
 
 | Tiedosto | Sisältö |
 | --- | --- |
-| `uusi014.py` | UUSI-01.4 (`shared/storage-writes.ts`, blob `866ce738`): `classify`, `keep`, `remember`, `legacyBase`, `confirmVisit`, `publishVisit`. Lisäksi mutaatiot (`U14!…`) ja mallissa kokeillut korjausehdotukset (`U14+poisto`, `U14+nollaus`, `U14+korjattu`). |
+| `uusi014.py` | UUSI-01.4 (`shared/storage-writes.ts`, blob `866ce738`): `classify`, `keep`, `remember`, `legacyBase`, `confirmVisit`, `publishVisit`. UUSI-01.5 (`U15`, blob `d110bc7b`) samoilla funktioilla ja `korjaukset('U15')`. Mutaatiot (`U15!…`, `U14!…`). |
 | `uusi013.py` | UUSI-01.3 (blob `cc74b183`) negatiivisena kontrollina ja palautuskohteena. |
 | `malli.py` | Välilehtien askeleet (Web Locks FIFO, IDB-yhteys, vahvistus, julkaisu kolmella kierroksella, vienti, poisto, H) sekä jokaisen askeleen vaatimustarkistukset. |
 | `tutkija.py` | Leveyshaku, lyhimmät vastaesimerkit ja niiden JSON-muoto. |
 | `arvot.py` | Arvot, tietueet ja tiivis merkintätapa. |
-| `skenaariot.py` | Skenaariot C3-V1–V3, K0–K4b, N1–N8, P2/P3 sekä UUSI-01.4:n omat U-skenaariot, mutaatiot ja niiden odotetut havainnot. |
-| `luokitus.py` | Vaatimusten määritelmät ja UUSI-01.4:n havaintojen luokitus. |
-| `testit.py` | Kahdeksan deterministista yksikkötestiä: kopioraja, 16 tiivisteen historia, kaksivaiheisuus, nollauksen poistohaara, tuntematon pohja, orpo aie ja UUSI-01.3:n kenttien pudotus. |
+| `skenaariot.py` | Skenaariot C3-V1–V3, K0–K4b, N1–N8, P2/P3 sekä U-skenaariot (myös `U-poisto-aie`, `U-nollaus-lukuvirhe`, `U-paluu-U14`), 15 mutaatiota ja niiden odotetut havainnot. |
+| `luokitus.py` | Vaatimusten määritelmät, UUSI-01.5:n ja UUSI-01.4:n havaintojen luokitus sekä `U14_KONTROLLI`. |
+| `testit.py` | 11 deterministista yksikkötestiä: kopioraja, 16 tiivisteen historia, kaksivaiheisuus, nollauksen poistohaara, tuntematon pohja, orpo aie, UUSI-01.3:n kenttien pudotus ja UUSI-01.5:n nollaus (historia, lukuvirhe, raja). |
 
 ## Kokoonpanot
 
