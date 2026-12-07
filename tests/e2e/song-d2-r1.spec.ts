@@ -143,8 +143,8 @@ for (const rate of RATES) {
         expect((await snapshot(page))!.waiting, 'esiehto: soitin odottaa palan 10–20 s tavuja').toBe(true);
         await expect(waitStatus(page), 'verkko-odotuksesta kerrotaan käyttäjälle').toBeVisible();
         await setProbe(page, { decodeHold: { seamOffsetMs: -lead, withinMs: 1000 } });
-        await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
-        const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
+        // Portti avataan ensimmäisen näytteen jälkeen samassa kutsussa (kuormassa erillinen kutsu viivästyi sauman yli).
+        const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000, releaseGate: true });
         expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);
         await expect(playButton(page)).toHaveText(/Tauko/);
         await checkDisplay(page);
@@ -173,14 +173,13 @@ for (const rate of RATES) {
       // Purku valmis 100 ms ennen saumaa: jatkopala päätetään rajan yläpuolella myös kuormassa (40 ms jäi CI:n kuormassa
       // rajan alle, jolloin pala oli tavallinen alivuoto eikä tarkistusta tarvittu).
       await setProbe(page, { decodeHold: { seamOffsetMs: -100, withinMs: 1000 }, stallAfterFirstStart: { lead: liveLimit(burst), maxMs: 500 } });
-      await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
-      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
+      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000, releaseGate: true });
       expect(sampled.reached, 'soitto jatkui sauman yli').toBe(true);
       await checkDisplay(page);
       await playButton(page).click();
       await holdPrecondition(page);
       const stall = await page.evaluate(() => { const p = (window as unknown as TestWindow).__saumat; return { stalls: p.stalls, lead: p.stallLead, reached: p.stallReached }; });
-      expect(stall.stalls, 'esiehto: valjas odotti ensimmäisen raidan jälkeen').toBe(1);
+      expect(stall.stalls, 'esiehto: jatkopala ajastettiin ja valjas odotti sen ensimmäisen raidan jälkeen (ei tuoretta aloitusta)').toBe(1);
       // Kuormitetulla macOS-runnerilla kello ei aina edennyt 200 ms:n odotuksessa: silloin tarkistusta ei voitu laukaista
       // (pala soi saumattomasti). Esiehto erotetaan soittimen väitteistä.
       expect(stall.reached, `esiehto: kello eteni valjaan odotuksessa rajan alle (ennakko ${Math.round(stall.lead)})`).toBe(true);
@@ -297,8 +296,7 @@ for (const rate of RATES) {
       expect((await snapshot(page))!.waiting, 'esiehto: soitin odottaa palan 10–20 s tavuja').toBe(true);
       await expect(waitStatus(page)).toBeVisible();
       await setProbe(page, { decodeHold: { seamOffsetMs: -12, withinMs: 1000 } });
-      await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
-      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
+      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000, releaseGate: true });
       expect(sampled.reached).toBe(true);
       await checkDisplay(page);
       await playButton(page).click();
@@ -349,8 +347,7 @@ for (const rate of RATES) {
       expect((await snapshot(page))!.waiting, 'esiehto: uusi soitin odottaa palan 10–20 s tavuja').toBe(true);
       await expect(waitStatus(page)).toBeVisible();
       await setProbe(page, { decodeHold: { seamOffsetMs: -12, withinMs: 1000 } });
-      await page.evaluate(() => (window as unknown as TestWindow).__saumat.gate!.release());
-      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000 });
+      const sampled = await page.evaluate(samplePositions, { until: 10.8, intervalMs: 50, timeoutMs: 8000, releaseGate: true });
       expect(sampled.reached).toBe(true);
       await checkDisplay(page);
       await playButton(page).click();
