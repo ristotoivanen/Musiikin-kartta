@@ -2,8 +2,6 @@
 
 **Tila 7.12.2026:** tutkimushaara `qa/225-l54-a3`, jonka pohja on `e262c60` (#249:n kärki, SIM-225). Haaraa ei yhdistetä eikä julkaista. **Tuotantokoodia ei ole muutettu.** Muutokset ovat D2-testivaljaassa (`tests/e2e/fixtures/d2-saumat.ts`, `d2-saumat-sivu.ts`) ja tässä hakemistossa.
 
-**Väliversio:** korjatun valjaan vahvistamaton ajo, regressiot ja mutanttikontrolli ovat kesken. Merkinnällä ⟨…⟩ merkityt luvut täydennetään, kun ajot valmistuvat.
-
 Raportti ei ole fyysinen eikä musiikillinen hyväksyntä: ääntä ei ole kuunneltu, eikä oikeaa laitetta testattu. Kaikki äänitulokset ovat renderöidystä äänestä Linux-Chromiumissa (`--disable-audio-output`).
 
 ## 0. Tiivistelmä
@@ -15,9 +13,9 @@ Raportti ei ole fyysinen eikä musiikillinen hyväksyntä: ääntä ei ole kuunn
 | **Toisto** | Linux-Chromium, 44,1 kHz, `r1-sovellusvaihto`, `L5_KUORMA=jank`, `SIM_RIIPPUMATON=1`, vanha valjas (`e262c60`): **3/150** (N = 1, 3, 7). Jokaisessa tapauksessa A, B1 ja B2 antavat saman tuloksen, ja pilotin numerointi on ehjä. Ikkuna on malli täsmälleen N × 128 kehystä myöhästettynä ja `stop()`-kohdassa leikattuna (jäännös ≤ 2,3e-8, Float32-tarkkuus). |
 | **Alkuperäiset tapaukset** | SIM-225 (CI, Chromium 141): N = 3. L5.3: N = 4. Jäännös 2,3e-8 kummassakin. Laskettu tallennetusta raakadatasta samalla skriptillä (kohta 3.5). |
 | **Korjausprototyyppi** | Vain valjas (`3ce03c4`). Jokaiseen AudioContextiin ladataan heti luonnissa prosessorin rekisteröivä AudioWorklet-moduuli. Esiehto: esilataus valmistuu ennen kontekstin ensimmäistä lähdettä, muuten testi hylätään. |
-| **Ennen/jälkeen** | Vahvistamaton: ennen 3/150, jälkeen ⟨J⟩/150. Vahvistettu (renderöintikuorma) ja vuorotellen samassa valjaassa: korjaamaton 6/53, korjattu 0/53 (Fisherin tarkka testi, yksisuuntainen p = 0,013). Minimikoe raskaalla kuormalla: laukaisu 12/60, korjattu 0/60 (p = 0,0001). Kohta 5. |
-| **Negatiiviset kontrollit** | (1) Korjaamaton käytös samassa valjaassa (`L54_A3_ESILATAUS=0`) toistaa A3:n. (2) Deterministinen 384 kehyksen jättämämutantti havaitaan: ⟨M⟩. (3) A3:n ikkuna tarkistettiin jokaisessa testissä kaikissa haaroissa (3 840 näytettä). (4) Minimikoe ilman soitinta toistaa jättämän ja sen poiston. |
-| **Regressiot** | D2-saumatestit (69 testiä: saumat, raitojen tahdistus, loopit, kelaukset), korjattu valjas: ⟨R⟩. Yksikkötestit 872/872, lint ja tyyppitarkistus läpi. |
+| **Ennen/jälkeen** | Vahvistamaton: ennen 3/150, jälkeen 0/150 (p = 0,12, ei yksin riittävä). Vahvistettu (renderöintikuorma) ja vuorotellen samassa valjaassa: korjaamaton 6/53, korjattu 0/53 (Fisherin tarkka testi, yksisuuntainen p = 0,013). Minimikoe raskaalla kuormalla: laukaisu 12/60, korjattu 0/60 (p = 0,0001). Kohta 5. |
+| **Negatiiviset kontrollit** | (1) Korjaamaton käytös samassa valjaassa (`L54_A3_ESILATAUS=0`) toistaa A3:n. (2) Deterministinen 384 kehyksen jättämämutantti havaitaan 5/5: sama tunnusmerkki kuin luonnollisessa N = 3 -tapauksessa (A = B1 = B2 = 0,2356, 332 kehystä ennen loppua). (3) Palan loppu, jossa A3 näkyy, tarkistettiin jokaisessa testissä kaikissa haaroissa. (4) Minimikoe ilman soitinta toistaa jättämän ja sen poiston. |
+| **Regressiot** | D2-saumatestit (69 testiä: saumat, raitojen tahdistus, loopit, kelaukset) läpi sekä korjatulla että vanhalla valjaalla, normaalikuormalla ja jankilla (4 × 69/69). Aloitusviive painalluksesta ensimmäiseen ajastettuun ääneen ei kasvanut: testipareittain ero mediaanissa −1,5 ms ja +0,8 ms. Uuden kontekstin luonnista ensimmäiseen palaan kului mediaanissa 5–17 ms enemmän (kohta 5.4). Allas ennallaan. Yksikkötestit 872/872, lint ja tyyppitarkistus läpi. |
 | **Sivuhavainto** | L5.3:n "nauhurin kehyshyppy kaikissa" on `currentFrame`-alustuksen artefakti eikä todellinen hyppy (kohta 3.7). |
 | **M-L5.2-e / M-L5.2-f2** | **Yksikkötestit havaitsevat molemmat** #248:n tarkassa puussa: e kaataa 1 testin, f2 kaataa 8 ja kontrolli 0. SIM-225:n "ei havaittu" koskee vain Firefoxin E2E-testejä, koska sen mutaatioajossa ei ollut `--vitest`-valitsinta. Regressiosuojassa kokonaisuutena ei ole aukkoa (kohta 6). |
 | **Suositus A3:lle** | **GO KORJAUKSIN** (kohta 8) |
@@ -51,7 +49,7 @@ Kaikissa ajoissa:
 | Haara | Valjas ja kytkimet | Testejä | A3 | Muut hylkäykset | Jättämät (kehystä) |
 | --- | --- | --- | --- | --- | --- |
 | Perustaso (ennen) | `e262c60` | 150 | **3** | 0 | 128, 384, 896 |
-| Korjattu (jälkeen) | `3ce03c4` | 150 | **⟨J⟩** | ⟨JM⟩ | ⟨JJ⟩ |
+| Korjattu (jälkeen) | `3ce03c4` | 150 | **0** | 0 | – |
 | Vahvistettu, korjaamaton | `3ce03c4` + `L54_A3_ESILATAUS=0` + `L54_RENDERKUORMA=160` | 53 | **6** | 0 | 128 × 3, 256 × 1, 384 × 2 |
 | Vahvistettu, korjattu | `3ce03c4` + `L54_RENDERKUORMA=160` | 53 | **0** | 0 | – |
 
@@ -223,7 +221,7 @@ Rajaus: esilataus muuttaa testiolosuhdetta niin, että renderöinti on worklet-s
 
 | Vertailu | Ennen | Jälkeen | Yksisuuntainen Fisher |
 | --- | --- | --- | --- |
-| Vahvistamaton (`e262c60` vs. `3ce03c4`) | 3/150 | ⟨J⟩/150 | ⟨pJ⟩ |
+| Vahvistamaton (`e262c60` vs. `3ce03c4`) | 3/150 | 0/150 | 0,12 |
 | Vahvistettu, vuorotellen samassa valjaassa (10 kierrosta) | 5/50 | 0/50 | 0,028 |
 | Vahvistettu + savukoe | 6/53 | 0/53 | 0,013 |
 | Minimikoe, raskas kuorma (laukaisu vs. korjattu) | 12/60 | 0/60 | 0,0001 |
@@ -233,13 +231,17 @@ Rajaus: esilataus muuttaa testiolosuhdetta niin, että renderöinti on worklet-s
   - lähdekoodista johdettu mekanismi: vain ensimmäinen rekisteröinti käynnistää uudelleen, ja esilatauksessa se tapahtuu ennen yhtään lähdettä;
   - minimikoe;
   - vahvistettu vuorottelu samassa valjaassa;
-  - esiehdon toteutuminen jokaisessa korjatussa testissä (lähteitä ennen esilatausta 0, esilataus valmis 31–124 ms luonnista).
+  - esiehdon toteutuminen jokaisessa korjatussa testissä (`r1-sovellusvaihto` 203/203 ja regressio 136/136: lähteitä ennen esilatausta 0, esilataus valmis 14–136 ms luonnista).
 
 ### 5.2 Negatiiviset kontrollit
 
 1. **Korjaamaton käytös samassa valjaassa** (`L54_A3_ESILATAUS=0`): 6/53. Korjattu valjas havaitsee A3:n, kun esilataus on pois. Nolla ei siis johdu rikkinäisestä havaitsimesta.
-2. **Deterministinen mutantti** (`L54_A3_MUTANTTI=384`, 5 ajoa): ⟨MUTANTTI⟩
-3. **Havaitsimen kattavuus:** A3:n ikkuna `ennen aukkoa` tarkistettiin jokaisessa testissä kaikissa haaroissa: 3 840 näytettä eli 1 280 kehystä × 3 raitaa (`ennenAukkoaVerrattu`).
+2. **Deterministinen mutantti** (`L54_A3_MUTANTTI=384`, korjattu valjas, jank, `SIM_RIIPPUMATON=1`, 5 ajoa): **5/5 hylätty**, ja luokittelija tunnisti kaikki A3-tunnusmerkiksi.
+   - jättämä 384 säestyksellä ja kitaralla (laulu hiljaa), jäännös 6e-10 / 2e-8;
+   - A = B1 = B2 = 0,2356, hylätty kehys 332 ennen palan loppua, pilotin numerointi ehjä (11 jaksoa, 0 poikkeavaa);
+   - sama kuin luonnollinen N = 3 perustasossa ja vahvistetussa ajossa sekä SIM-225:n CI-tapaus (0,2356, 332 kehystä).
+   - Mutantti siis toistaa A3:n tunnusmerkin, ja valjas, riippumattomat menetelmät ja luokittelija havaitsevat sen.
+3. **Havaitsimen kattavuus:** A3:n ikkuna `ennen aukkoa` tarkistettiin jokaisessa testissä kaikissa haaroissa: 3 840 näytettä eli 1 280 kehystä × 3 raitaa (`ennenAukkoaVerrattu`). Poikkeus on yksi korjatun haaran testi, jossa purku ehti ja sauma oli saumaton. Siinä palan loppu tarkistettiin sauman ikkunassa (6 144 näytettä, poikkeama 2,3e-8).
 4. **Minimikoe:** laukaisu tuottaa jättämän, ja kontrolli ja korjattu eivät (kohta 3.6).
 
 ### 5.3 Raitojen tahdistus, saumat, loopit ja kelaukset
@@ -250,19 +252,32 @@ D2-saumatestit `song-d2-r1.spec.ts`, `song-d2-saumakorjaus.spec.ts` ja `song-d2-
 - loopin raja (`g4`, R1:n loopin alun muunnelmat) ja kappaleen loppu (`g5`);
 - renderöity ääni tarkistetaan kaikilta raidoilta, joten raitojen välinen siirtymä hylätään.
 
-| Ajo | Valjas | Kuorma | Testejä | Läpi | Hylätty | Epävakaa |
+| Ajo | Valjas | Kuorma | Testejä | Läpi | Hylätty | Kesto |
 | --- | --- | --- | --- | --- | --- | --- |
-⟨REGRESSIO⟩
+| `reg-ennen-normaali` | `e262c60` | – | 69 | 69 | 0 | 7,5 min |
+| `reg-jalkeen-normaali` | `3ce03c4` | – | 69 | 69 | 0 | 7,7 min |
+| `reg-ennen-jank` | `e262c60` | jank + `SIM_RIIPPUMATON=1` | 69 | 69 | 0 | 9,2 min |
+| `reg-jalkeen-jank` | `3ce03c4` | jank + `SIM_RIIPPUMATON=1` | 69 | 69 | 0 | 9,4 min |
+
+- Uusintoja ei ole (`retries` 0), joten läpi tarkoittaa ensimmäisellä yrityksellä läpi.
+- Korjatulla valjaalla esilataus valmistui ennen ensimmäistä lähdettä jokaisessa testissä, jossa sen tila kirjataan: 136/136. Vanhan varasoittimen testi (2 ajoa) ei tee sauma-analyysiä, joten siitä tilaa ei kirjata.
+- Testikohtaiset tilat: `tulokset/testit.json`.
 
 ### 5.4 Muisti ja aloitusviive
 
 - **Tuotanto:** ei muutosta, koska tuotantokoodia ei muutettu.
 - **Valjas:**
-  - Allas `allasTavut` = 23 040 000 tavua jokaisessa testissä kaikissa haaroissa.
-  - Esilataus valmistui 31–124 ms kontekstin luonnista, rinnakkain purun kanssa.
-  - Uuden kontekstin ensimmäisen palan aloituskehys (luonnista aloitukseen): ⟨F⟩.
-  - Regressioajojen aloitusviive (Soita → ensimmäinen ääni): ⟨AV⟩.
-  - Testin kesto (mediaani): ⟨KESTO⟩.
+  - Allas `allasTavut`: `r1-sovellusvaihto`-ajoissa 23 040 000 tavua jokaisessa testissä kaikissa haaroissa. Regressioajoissa 23 040 000–46 080 000 tavua, samoin molemmilla valjailla.
+  - Esilataus valmistui 14–136 ms kontekstin luonnista, rinnakkain purun kanssa.
+  - Uuden kontekstin luonnista ensimmäisen palan aloitukseen (kontekstin kehyksinä, 44,1 kHz), kvartiilit:
+    - vahvistamaton: ennen 729 / 782 / 800 ms, jälkeen 773 / 799 / 819 ms. Haaroja ei ajettu vuorotellen, ja rinnakkaiskuorma oli eri;
+    - vuorotellen samoissa oloissa: ennen 760 / 793 / 830 ms, jälkeen 776 / 798 / 853 ms.
+    - Mediaani kasvoi 5–17 ms. Todennäköinen syy on esilatauksen worklet-säikeen käynnistys ja renderöinnin uudelleenkäynnistys luonnissa samaan aikaan kuin ensimmäinen purku. Syytä ei eroteltu erikseen. Vaikutus koskee vain testivaljasta.
+  - Aloitusviive regressioajoissa (painalluksesta tai kelauksesta ensimmäisen lähteen ajastettuun alkuun, 24 testiparia):
+    - normaalikuorma: mediaani 76,4 → 74,2 ms, parikohtainen ero mediaanissa −1,5 ms (kvartiilit −8,2 / +3,8 ms);
+    - jank: mediaani 77,6 → 85,8 ms, parikohtainen ero mediaanissa +0,8 ms (kvartiilit −8,3 / +11,9 ms).
+    - Systemaattista kasvua ei ole. Suurimmat yksittäiset erot (−102…+92 ms) ovat molempiin suuntiin tahallisesti viivästetyissä testeissä (hidas purku, sovellusvaihto, verkkovirhe).
+  - Testin kesto (mediaani): vahvistamaton 8,32 → 8,43 s, vuoroteltu 8,83 → 8,80 s.
   - AudioWorkletin globaali näkyvyysalue oli kummassakin kontekstissa jo ennen korjausta, koska nauhuri ladataan molempiin: ensimmäiseen `warmUp`-vaiheessa tauolla (ei soivia lähteitä) ja uuteen soiton aikana. Korjaus siirtää alueen luonnin kontekstin luontiin ja lisää siihen yhden tyhjän prosessorirekisteröinnin.
 
 ### 5.5 L5-, L5.2- ja L5.3-korjausten säilyminen
@@ -274,11 +289,14 @@ D2-saumatestit `song-d2-r1.spec.ts`, `song-d2-saumakorjaus.spec.ts` ja `song-d2-
 
 ### 5.6 R1-olot haaroittain (`r1-tulos.json`)
 
-| Haara | Kello | Purske (kehystä) | Ilmoitetut alivuodot | Ensimmäinen ennakko (min / mediaani / max) | Aukko odotuksessa (mediaani) |
+| Haara | Kello | Purske (kehystä) | Ilmoitetut alivuodot | Ensimmäinen ennakko, kehystä (min / mediaani / max) | Aukko odotuksessa, kehystä (mediaani) |
 | --- | --- | --- | --- | --- | --- |
-⟨R1⟩
+| Perustaso (ennen) | suora 150/150 | 512 × 150 | 1 jokaisessa testissä | 2 589 / 2 663 / 4 382 | 4 068 |
+| Korjattu (jälkeen) | suora 150/150 | 512 × 149, 896 × 1 | 1 × 149, 0 × 1 (saumaton) | 2 589 / 2 590 / 3 998 | 3 793 |
+| Vahvistettu, korjaamaton | suora 53/53 | 128 × 1, 256 × 27, 384 × 11, 512 × 14 | 1 jokaisessa testissä | 2 333 / 2 462 / 2 974 | 3 847 |
+| Vahvistettu, korjattu | suora 53/53 | 256 × 31, 384 × 10, 512 × 12 | 1 jokaisessa testissä | 2 205 / 2 487 / 3 102 | 3 492 |
 
-Kello oli kaikissa testeissä suora. Ilman lisäkuormaa purske oli aina 512 kehystä. Renderöintikuormalla purske vaihteli 256–512 kehyksen välillä samoin molemmissa vuorotelluissa haaroissa.
+Kello oli kaikissa testeissä suora. Ilman lisäkuormaa purske oli 512 kehystä kaikissa testeissä yhtä lukuun ottamatta (korjattu haara, 896). Renderöintikuormalla purske vaihteli 128–512 kehyksen välillä samalla tavalla molemmissa vuorotelluissa haaroissa. Yhdessä korjatun haaran testissä purku ehti ennen saumaa, joten sauma oli saumaton. R1-testi sallii tämän, ja renderöity ääni vastasi mallia (2,3e-8).
 
 ## 6. Täydentävä: M-L5.2-e ja M-L5.2-f2
 
@@ -312,13 +330,12 @@ Kello oli kaikissa testeissä suora. Ilman lisäkuormaa purske oli aina 512 kehy
 
 **Ei estävät**
 - Korjaus on todennettu paikallisesti Chromium 158:lla. Chromium 141:n (CI) mekanismi on lähdekoodissa sama, mutta korjattua valjasta ei ole ajettu CI:ssä.
-- WebKit ja Firefox: esilataus muuttaa myös niiden testiolosuhdetta (worklet heti luonnissa), eikä sitä testattu niillä.
-  - WebKitin lähdekoodia ei tarkistettu. Siinä voi olla vastaava uudelleenkäynnistys, mutta yhteyttä A1/A2-havaintoihin ei ole osoitettu.
+- WebKit ja Firefox: esilataus muuttaa myös niiden testiolosuhdetta (worklet heti luonnissa), eikä sitä testattu niillä. Niiden lähdekoodia ei tarkistettu vastaavan uudelleenkäynnistyksen varalta.
 - `g6` on samassa asemassa kuin `r1-sovellusvaihto` (kohta 3.2) ja korjautuu samalla muutoksella. Sitä ei toistettu erikseen satoja kertoja, vaan ainoastaan regressioajoissa.
 
 **Jäännösriski tuotannossa (ei tutkittu laitteella)**
 - Chromium pysäyttää kohteen samalla `StopRendering`-polulla myös kontekstin keskeytyksessä ja `setSinkId`:ssä (main-haara: `audio_context.cc:2378` `StartContextInterruption`, `:1020` piilotetun kehyksen keskeytys asetuksen takana, `:2077` `NotifySetSinkIdBegins`).
-- Jos keskeytys alkaa kesken soiton, soiva pala voi samalla tavalla jäädä N × 128 kehystä jälkeen ja leikkautua lopustaan (havaittu enintään 20 ms).
+- Jos keskeytys alkaa kesken soiton, soiva pala voi samalla tavalla jäädä N × 128 kehystä jälkeen ja leikkautua lopustaan (valjaassa havaittu enintään 20 ms).
 - Sovellus ei käytä `setSinkId`:tä. Kellon palautus (`recoverContext`: `suspend()` + `resume()`) ajetaan Soita-painalluksesta ennen soiton aloitusta (`SongJourney.tsx`).
 - Vaikutus olisi lyhyt hyppy palan lopussa keskeytyksen jälkeen. Tätä ei ole havaittu eikä testattu.
 
@@ -350,10 +367,15 @@ PLAYWRIGHT_CHROME_EXECUTABLE=/opt/pw-browsers/chromium L5_KUORMA=jank SIM_RIIPPU
 
 # Yhteenveto ja hylättyjen testien tiiviit tietueet
 python3 -I docs/qa/225-l54-a3/skriptit/yhteenveto.py ennen='ajot/ennen-*.json' jalkeen='ajot/jalkeen-*.json' \
-  --json yhteenveto.json --poimi tapaukset
+  --json yhteenveto.json --testit testit.json --poimi tapaukset
 python3 -I docs/qa/225-l54-a3/skriptit/yhteenveto.py --alkuperaiset \
   docs/qa/225-sim/tulokset/a3-tapaus-chromium-r1-sovellusvaihto.json \
   docs/qa/225-l53-r1-ajastus/avoin-chromium-jank-sovellusvaihto-ikkuna.json
+
+# Regressio (69 testiä); vanha valjas e262c60, korjattu 3ce03c4; jank-ajossa L5_KUORMA=jank SIM_RIIPPUMATON=1
+PLAYWRIGHT_CHROME_EXECUTABLE=/opt/pw-browsers/chromium npx playwright test -c playwright.config.ts \
+  tests/e2e/song-d2-r1.spec.ts tests/e2e/song-d2-saumakorjaus.spec.ts tests/e2e/song-d2-saumat.spec.ts \
+  --project=desktop --workers=1 --reporter=dot,json
 
 # Minimikoe: palvelin hakemistossa skriptit/minimikoe (python3 -m http.server 8791 --bind 127.0.0.1)
 PLAYWRIGHT_CHROME_EXECUTABLE=/opt/pw-browsers/chromium node docs/qa/225-l54-a3/skriptit/minimikoe/koe.mjs \
@@ -364,9 +386,9 @@ VAIN_YKSIKKO=1 node docs/qa/225-sim/skriptit/mutaatiot.mjs <työpuu> <tulos> --v
 ```
 
 **Tulokset** (`tulokset/`)
-- `yhteenveto.json`: kaikkien haarojen yhteenveto (testimäärät, A3-tapaukset, R1-olot, allas, aloitus);
-- `tapaukset/`: hylättyjen testien tiiviit tietueet (näytetaulukot 9 merkitsevällä numerolla);
+- `yhteenveto.json`: kaikkien ajojen yhteenveto (testimäärät, A3-tapaukset, R1-olot, allas, aloitus, esilataus, havaitsimen kattavuus). Luokittelija merkitsee myös mutantin tapaukset A3:ksi, koska niillä on sama tunnusmerkki;
+- `tapaukset/`: luonnollisten A3-tapausten (3 + 6) ja yhden mutanttitapauksen tiiviit tietueet (näytetaulukot 9 merkitsevällä numerolla, Float32-arvot säilyvät tarkasti);
 - `alkuperaiset-tapaukset.json`;
 - `minimikoe-kuorma*.txt`;
 - `mutaatiot-yksikko.json`;
-- `regressio.json`.
+- `testit.json`: jokaisen testin nimi, tila ja kesto ajoittain.

@@ -2,7 +2,8 @@
 """#225 / L5.4 (A3): Playwrightin JSON-raporttien yhteenveto r1-sovellusvaihto-ajoista.
 
 Käyttö: python3 -I yhteenveto.py <tunniste>=<glob> [<tunniste>=<glob> ...] [--json tulos.json]
-       (lisäksi --poimi <hakemisto>: hylättyjen testien tiiviit tietueet hakemistoon)
+       (lisäksi --poimi <hakemisto>: hylättyjen testien tiiviit tietueet hakemistoon;
+        --testit <tiedosto>: jokaisen testin nimi, tila ja kesto haaroittain)
        python3 -I yhteenveto.py --alkuperaiset <SIM-225-tapaus.json> <L5.3-ikkuna.json> [tulos.json]
 
 Jokaisesta testistä luetaan l5-mittaus.json-liite (valjaan analyysi). Hylkäykset luokitellaan:
@@ -166,6 +167,10 @@ def main(argv):
         return
     target = None
     cases_dir = None
+    tests_target = None
+    if '--testit' in argv:
+        tests_target = argv[argv.index('--testit') + 1]
+        argv = argv[:argv.index('--testit')] + argv[argv.index('--testit') + 2:]
     if '--poimi' in argv:
         cases_dir = argv[argv.index('--poimi') + 1]
         argv = argv[:argv.index('--poimi')] + argv[argv.index('--poimi') + 2:]
@@ -173,6 +178,7 @@ def main(argv):
         target = argv[argv.index('--json') + 1]
         argv = argv[:argv.index('--json')] + argv[argv.index('--json') + 2:]
     summary = {}
+    per_test = {}
     for arg in argv:
         tag, pattern = arg.split('=', 1)
         files = sorted(glob.glob(pattern))
@@ -184,6 +190,8 @@ def main(argv):
                  'kestoS': [], 'tapaukset': [], 'muut': []}
         for path in files:
             for title, status, duration, attachment, message, r1 in results(path):
+                per_test.setdefault(tag, []).append({'tiedosto': path.split('/')[-1], 'testi': title, 'tila': status,
+                                                     'kestoS': round(duration / 1000, 2)})
                 entry['testit'] += 1
                 entry['kestoS'].append(duration / 1000)
                 if r1:
@@ -244,6 +252,8 @@ def main(argv):
         entry['kestoS'] = {'mediaani': round(durations[len(durations) // 2], 2), 'max': round(durations[-1], 2)} if durations else None
         summary[tag] = entry
     text = json.dumps(summary, indent=1, ensure_ascii=False)
+    if tests_target:
+        open(tests_target, 'w').write(json.dumps(per_test, indent=1, ensure_ascii=False) + '\n')
     if target:
         open(target, 'w').write(text + '\n')
     for tag, entry in summary.items():
