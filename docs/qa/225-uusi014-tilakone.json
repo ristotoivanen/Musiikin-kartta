@@ -1,6 +1,7 @@
 {
   "versio": 1,
   "protokolla": "UUSI-01.4",
+  "korvattu": "225-uusi015-tilakone.json (UUSI-01.5). Tämä tiedosto kuvaa UUSI-01.4:ää sellaisena kuin se mallivarmennettiin; siinä on seitsemän korjattua epätarkkuutta (225-uusi014-mallivarmennus.md, kohta 2).",
   "lahde": "shared/storage-writes.ts",
   "tietokanta": { "nimi": "musiikin-kartta:tallennusjarjestys", "versio": 2, "store": "writes", "durability": "strict" },
   "rajat": { "kept": 3, "known": 16, "nakyvyysraja_ms": 2000, "lukko_ms": 5000, "tietokanta_ms": 2000, "julkaisukierrokset": 3 },

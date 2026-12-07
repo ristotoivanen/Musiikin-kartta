@@ -1,5 +1,7 @@
 # #225 / UUSI-01.4 · Paketti tallennusmallin tekijälle
 
+> **UUSI-01.5 (7.12.2026):** Tämä paketti kuvaa UUSI-01.4:ää, jonka malli varmensi (`docs/qa/225-uusi014-mallivarmennus.md`). UUSI-01.5 muuttaa kolme kohtaa: `forgetKept(key, storage, shown)` poistaa vain näytetyt tiivisteet ja täsmäävän aikeen, nollauksen vahvistus kirjaa tietueen ja vahvistuksen `kept`-listojen eriävät ja rikkinäiset arvot `known`-listaan, ja nollaus hylätään peilin lukuvirheessä. Mallin päivitetty protokolla on `U15` (`tools/tallennusmalli2/uusi014.py`, haara `qa/225-uusi015-malli`). Lisäksi taulukon K4-rivi ”H:n peilikirjoitus talletetaan” ei päde H:n kirjoitukseen, jonka UUSI-01.4:n tai UUSI-01.5:n oma peilikorjaus peittää (225-tallennuseheys.md, Rajoitukset).
+
 Paketti kuvaa UUSI-01.4-protokollan mallin uutta ajoa varten. Alkuperäinen malli (`malli/225-tallennusmalli`, HEAD `9fbe547b050587076c57103679a54a67599530aa`) on muuttamaton. Mallia ei ole sovitettu toteutukseen, eikä mallin tulosta esitetä tässä todennettuna. Selainhavainnot on tehty oikeilla bundleilla, ja ne on kirjattu erikseen.
 
 Tilakone ja sanallinen protokolla ovat tiedostossa [225-tallennuseheys.md](225-tallennuseheys.md). Koneluettava tilakone on tiedostossa [225-uusi014-tilakone.json](225-uusi014-tilakone.json). Lähde on `shared/storage-writes.ts`. Sama blob on A:ssa, #244:ssä ja B:ssä.
@@ -38,6 +40,7 @@ confirmVisit(S):
   require stamp(next) == (rev, id)
   if content(base) ∈ {tuntematon, rikkinainen}: S.kept = keep(S.kept, base)
   if options.forget: S.kept = ∅; S.ambiguous = ∅
+                                      # UUSI-01.5: ensin L = ⊥ -> fail; known += (vanha S.kept ∪ uusi kept) \ tuntemattomat
   put({ confirmed: { rev, id, raw: next, predecessor: pred, mirrored: false, digest: digest(next) },
         known, kept, ambiguous })     # last ja intent poistuvat
 
@@ -77,6 +80,7 @@ legacyBase(last, intent, L, since):
 
 recoverStored(key)  = ordered(key): publish(versions)
 forgetKept(key)     = ordered(key): tx(S.kept = ∅, S.ambiguous = ∅); publish
+                      # UUSI-01.5: forgetKept(key, shown): S.kept -= shown.digests; S.ambiguous = ∅ vain, jos sama kuin shown.ambiguous
 replaceMirror(key, d) = ordered(key): publish(replace = d)
 ```
 
