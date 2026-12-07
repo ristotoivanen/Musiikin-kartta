@@ -97,7 +97,7 @@ ei ratkaise `rinnepelto.com`:n havaittua neljän tunnin välimuistia. [H:n verta
 2. Pyydä omistajan päätös mainiin yhdistämisestä. Varmista ensin, että automaattinen main-julkaisu
    on poissa käytöstä ja betaesikatselu säilyy. Vertaa yhdistämisen jälkeistä main-committia ja -puuta
    hyväksyttyyn ehdokkaaseen. Main-pushin jälkeen aktiivinen Pages-deployment pysyy aiemmassa ID:ssä.
-3. Aja luotetussa, puhtaassa checkoutissa `julkaise-hallitusti.py tarkista`. Katselmoi raportin
+3. Aja tuoreessa luotetussa kloonissa eristettynä (`python3 -I -B`, ks. [luotettu ajoympäristö](hallittu-julkaisu.md#luotettu-ajoympäristö-l15)) `julkaise-hallitusti.py tarkista`. Katselmoi raportin
    työkalukommitti, main-commit, Git-puu, vertailudeployment, manifestitiiviste ja tarkistukset. Omistaja
    antaa erillisen tuotantojulkaisuluvan saman raportin täydelle SHA-256:lle. Aja vasta sen jälkeen
    `julkaise-hallitusti.py julkaise`, joka tarkistaa samat sidokset uudelleen ja käynnistää Wranglerin.

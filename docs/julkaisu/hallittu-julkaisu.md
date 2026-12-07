@@ -17,13 +17,16 @@ ja [vaaditut tarkistukset](https://docs.github.com/en/pull-requests/how-tos/merg
 
 ## PR:n varmennus ja suojattujen tiedostojen huolto
 
-Omistaja avaa erillisen puhtaan työpuun katselmoituun täyteen `TYOKALUT_SHA`:han, hakee tarvittavat
-Git-objektit ja ajaa:
+Omistaja tekee [luotetun ajoympäristön](#luotettu-ajoympäristö-l15) mukaisen tuoreen kloonin
+katselmoituun täyteen `TYOKALUT_SHA`:han ja ajaa:
 
 ```sh
-python3 -B tools/julkaisu/valvo-pr.py --repo ristotoivanen/Musiikin-kartta --pr "$PR" \
+python3 -I -B tools/julkaisu/valvo-pr.py --repo ristotoivanen/Musiikin-kartta --pr "$PR" \
   --luotettu "$TYOKALUT_SHA" --tulos-json "$TARKISTUSHAKEMISTO/pr.json"
 ```
+
+`TYOKALUT_SHA` kirjoitetaan katselmoinnista kirjaimellisena 40 merkin arvona. Älä käytä muotoa
+`--luotettu "$(git rev-parse HEAD)"`, koska se hyväksyisi minkä tahansa checkoutin.
 
 GitHub Actions käyttää lisäksi tapahtumatiedostoa tarkistuksen PR-numeron, kohdehaaran ja HEADin
 sitomiseen. Tarkistus vertailee REST-PR:n tietoja GitHubin elävään kohdeviitteeseen, PR-HEADiin ja
@@ -76,13 +79,13 @@ tuotantojulkaisu on poissa ja beta-esikatselu jää päälle, varmistetaan koeju
 [Pages Git -integraatio](https://developers.cloudflare.com/pages/configuration/git-integration/) ja
 [haara-asetukset](https://developers.cloudflare.com/pages/configuration/branch-build-controls/).
 
-Kokeessa varmennettu Wrangler-versio on **4.171.0**. Kiinnitä luotetun asennuksen absoluuttinen
-Wrangler-polku ja varmista ennen julkaisuvuoroa, että sen `--version` tulostaa täsmälleen `4.171.0`.
-Kirjaa versio ja katselmoidun työkalukommitin täydet SHA:t hyväksyntäaineiston yhteyteen. Työkalu kokoaa
-julkaistavan Git-commitin artefaktin
-väliaikaiseen kansioon ja kopioi vain manifestissa listatut, uudelleen SHA-256-varmennetut Functions-lähteet
-saman työhakemiston `functions/`-kansioon. Tiedostot luetaan Gitistä. Wrangler saa staattisen hakemiston,
-täsmällisen commitin ja `--branch main` -arvon. Näin Wrangler paketoi Functions-lähteet projektin juuresta.
+Julkaisuportin Wrangler on **4.171.0**, ja se on kiinnitetty hakemistoon `tools/julkaisu/wrangler/`
+([luotettu ajoympäristö](#luotettu-ajoympäristö-l15)). Työkalu varmentaa asennuksen ja kirjaa sen tiedot
+raporttiin, joten lupa sitoo myös julkaisuohjelman. Työkalu kokoaa julkaistavan Git-commitin artefaktin
+omistajan yksityiseen työhakemistoon ja kopioi vain manifestissa listatut, uudelleen SHA-256-varmennetut
+Functions-lähteet saman hakemiston `functions/`-kansioon. Tiedostot luetaan Gitistä. Wrangler saa staattisen
+hakemiston, täsmällisen commitin, `--branch main` -arvon ja commit-viestin, jossa on kertalupa ja raportin
+SHA-256. Näin Wrangler paketoi Functions-lähteet projektin juuresta.
 Koekäytössä vahvista projektin runtime-asetukset, reititys ja `206`, `416`, `HEAD`, `If-Range`, välimuisti,
 vanhat osoitteet sekä `/pdf/musiikin-kartta.pdf`. [Wrangler-komento](https://developers.cloudflare.com/workers/wrangler/commands/pages/)
 ja [Pages Functions Wrangler-uploadissa](https://developers.cloudflare.com/pages/get-started/direct-upload/#functions).
@@ -167,28 +170,104 @@ A:ta varten ja varmennetusta A:sta B:tä varten. Tallenna raa'an varmennusaineis
 }
 ```
 
-Omistajan erillisessä työpuussa, tuotantoon yhdistämisen jälkeen ja automaattisen
+Omistajan tuoreessa luotetussa kloonissa, tuotantoon yhdistämisen jälkeen ja automaattisen
 tuotantodeploymentin ollessa pois käytöstä:
 
 ```sh
 # Esimerkki testiprojektille. B:ssä VAIHE=B ja vertailutodiste kuvaa A:ta.
+# KERTALUPA on omistajan uusi tunniste jokaiselle luvalle, esimerkiksi B-20261208-1.
 args=(--vaihe "$VAIHE" --ymparisto koe --repo "$KOEREPO" --tili "$PAGES_TILI"
       --projekti "$PAGES_KOEPROJEKTI" --luotettu "$TYOKALUT_SHA" --commit "$MAIN_SHA"
       --puu "$HYVAKSYTTY_GIT_PUU" --vertailu "$VERTAILUTODISTE" --naytto "$VERTAILUNAYTTO"
-      --raportti "$RAPORTTI")
-python3 -B tools/julkaisu/julkaise-hallitusti.py tarkista "${args[@]}"
+      --raportti "$RAPORTTI" --kertalupa "$KERTALUPA" --tyohakemisto "$YKSITYINEN_TYOHAKEMISTO"
+      --wrangler-asennus "$WRANGLER_ASENNUS" --node "$NODE")
+python3 -I -B tools/julkaisu/julkaise-hallitusti.py tarkista "${args[@]}"
 
 # Omistaja tarkastaa raportin, kirjaa erillisen A- tai B-luvan ja syöttää raportin SHA-256:n.
 # Cloudflare-tunniste annetaan vain erilliselle julkaisukomennolle.
-python3 -B tools/julkaisu/julkaise-hallitusti.py julkaise "${args[@]}" \
-  --lupa "$OMISTAJAN_HYVAKSYMA_RAPORTTI_SHA256" --wrangler "$LUOTETTU_WRANGLER"
+python3 -I -B tools/julkaisu/julkaise-hallitusti.py julkaise "${args[@]}" \
+  --lupa "$OMISTAJAN_HYVAKSYMA_RAPORTTI_SHA256"
 ```
 
 Julkaisukomento kokoaa saman artefaktin uudelleen ja tarkistaa luvan tiivisteen, GitHubin todellisen
 main-HEADin sekä Cloudflaren projektin ja kanonisen vertailudeploymentin ennen Wrangler-kutsua.
 A- ja B-lupa sitoutuvat raportin vaiheeseen, projektiin, työkaluihin, committiin, Git-puuhun, manifestiin,
-Functions-tiivisteisiin ja vertailutodisteeseen. Omistaja syöttää tiivisteen omasta hyväksyntäkirjauksestaan.
+Functions-tiivisteisiin, vertailutodisteeseen, Wrangler-asennukseen, Node.js:ään, ajoympäristöön ja
+kertalupaan. Omistaja syöttää tiivisteen omasta hyväksyntäkirjauksestaan.
 Hallittu julkaisuvuoro pidetään yksittäisenä ja main jäädytetään preflight-tarkistuksesta Pages-kutsuun.
 GitHubin ja Pagesin välillä ei ole atomista viitelukkoa. Jos uploadin tila jää epäselväksi, tarkista
 aktiivinen deployment ja artefakti ennen yrityksen uusimista. Tuotannossa käytetään vasta hyväksytyn
 käyttöönoton jälkeen projektia `musiikin-kartta` ja `--ymparisto tuotanto`.
+
+## Luotettu ajoympäristö (L1.5)
+
+Katselmoinnin R1–R4-löydösten korjaukset koskevat `julkaise-hallitusti.py`:tä ja `valvo-pr.py`:tä.
+Kumpikin keskeytyy exit-koodilla 2 ennen Wrangler-kutsua, jos jokin alla olevista ehdoista ei täyty.
+Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
+
+1. **Tuore klooni (R3, R4).** Kloonaa repo omaan hakemistoon ja vaihda katselmoituun SHA:han:
+   `git clone https://github.com/ristotoivanen/Musiikin-kartta.git "$KLOONI"`,
+   `git -C "$KLOONI" switch --detach "$TYOKALUT_SHA"`. Älä aja testejä, npm-komentoja tai muuta
+   kloonissa. Työkalu vaatii, että `git status --porcelain --ignored --untracked-files=all` on tyhjä.
+   Myös ignoroitu `__pycache__` tai `node_modules` keskeyttää ajon. Kloonin paikallisissa Git-asetuksissa
+   saa olla vain `core`-perusavaimet, `remote.*.url/fetch`, `branch.*.remote/merge`, `user.name/email`
+   ja `extensions.objectformat/worktreeconfig`. Esimerkiksi `url.*.insteadOf`, `core.fsmonitor`,
+   `core.hooksPath`, `filter.*`, `merge.*`, `http.*` ja `include.*` keskeyttävät ajon.
+2. **Eristetty Python (R3).** Käynnistä aina `python3 -I -B`. Ilman `-I`:tä työkalu ei käynnisty.
+   Ennen omien moduuliensa lataamista se ohjaa tavukoodin välimuistin uuteen väliaikaishakemistoon.
+   Työpuuhun istutettua `.pyc`:tä ei siksi lueta. Aliprosessit ajetaan `-I -B -X pycache_prefix=…`-
+   lipuilla, ja niiden ympäristöstä poistetaan `PYTHON*`- ja `GIT_*`-muuttujat sekä tunnisteet.
+3. **Ympäristö (R1, R3, R4).** Seuraavat muuttujat keskeyttävät ajon, eikä niiden arvoja tulosteta:
+   `GIT_*`, `PYTHON*`, `NODE_*`, `NPM_CONFIG_*`, `COREPACK_*`, `WRANGLER_*`, `MINIFLARE_*`, `CF_*`,
+   `CLOUDFLARE_*`, `DYLD_*`, `LD_*`, `SSL_CERT_*`, `OPENSSL_*`, välityspalvelinmuuttujat,
+   `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `BASH_ENV` ja `ENV`. Sallittuja ovat vain tunnisteet
+   `CLOUDFLARE_API_TOKEN`, jota tarvitaan vain julkaisussa, ja `JULKAISU_GITHUB_TOKEN`.
+4. **Git ja elävä main (R4).** Kaikki Git-kutsut ajetaan asetuksilla `GIT_CONFIG_NOSYSTEM=1` ja
+   `GIT_CONFIG_GLOBAL=/dev/null`. Lisäksi käytetään pakotettuja arvoja `core.hooksPath`,
+   `core.fsmonitor`, `core.attributesFile` ja `protocol.allow=never` (https sallittu). Elävä main
+   luetaan kahdesti: Git-protokollalla tyhjästä Git-hakemistosta ilman uudelleenohjauksia ja GitHubin
+   REST-rajapinnasta (`/git/ref/heads/main`). Molempien on oltava ehdokas sekä ajon alussa että juuri
+   ennen Wrangleria. Yksityinen repo, kuten testirepo, vaatii lukuoikeuden `JULKAISU_GITHUB_TOKEN`-
+   tunnisteen, jolla on vain tämän repon Contents: Read -oikeus.
+5. **Yksityinen työhakemisto (R1).** `--tyohakemisto` on omistajan oma `0700`-hakemisto, esimerkiksi
+   `install -d -m 700 ~/julkaisu-tyo`. Ylähakemistot eivät saa olla muiden kirjoitettavissa, joten
+   Linuxin `/tmp` ei kelpaa. Ennen Wrangleria työkalu tarkistaa, ettei Wranglerin työhakemistossa tai
+   missään sen ylähakemistossa juureen asti ole tiedostoa `wrangler.toml`, `wrangler.json` tai
+   `wrangler.jsonc` eikä kansiota `.wrangler` (`.wrangler/deploy/config.json` -ohjaus). Työhakemistossa
+   ei myöskään saa olla `.env*`- tai `.dev.vars*`-tiedostoja. Wrangler 4.171.0 etsii asetuksia
+   juureen asti ja lataa `.env`- ja `.env.local`-tiedostot työhakemistostaan. Wrangler saa vain
+   muuttujat `PATH=/usr/bin:/bin`, yksityisen `HOME`:n ja `TMPDIR`:n, `XDG_*`, `CI`, metriikoiden ja
+   virheraporttien eston, Git-rajaukset, `CLOUDFLARE_API_TOKEN` ja `CLOUDFLARE_ACCOUNT_ID`.
+6. **Wranglerin kiinnitys (R2).** Asenna kiinnitys omistajan yksityiseen hakemistoon:
+
+   ```sh
+   install -d -m 700 "$WRANGLER_ASENNUS"
+   git -C "$KLOONI" show "$TYOKALUT_SHA:tools/julkaisu/wrangler/package.json" > "$WRANGLER_ASENNUS/package.json"
+   git -C "$KLOONI" show "$TYOKALUT_SHA:tools/julkaisu/wrangler/package-lock.json" > "$WRANGLER_ASENNUS/package-lock.json"
+   (cd "$WRANGLER_ASENNUS" && "$NPM" ci --ignore-scripts --no-audit --no-fund)
+   ```
+
+   Työkalu lukee `kiinnitys.json`:n, `package.json`:n ja `package-lock.json`:n luotetusta Git-commitista ja
+   vaatii seuraavat ehdot:
+   - asennuksen juuressa on vain kolme kohdetta ja kumpikin npm-tiedosto vastaa luotettua tavu tavulta
+   - jokainen asennettu paketti vastaa lukon nimeä ja versiota, eikä lukon ulkopuolisia paketteja ole
+   - Wrangler on `4.171.0` ja sen npm-eheys `sha512-pXilcA3…`
+   - `bin/wrangler.js` = `d35986bc…` ja `wrangler-dist/cli.js` = `1396203e…`
+   - koko asennuksen tiiviste vastaa alustakohtaista kiinnitystä
+   - mikään tiedosto ei ole ryhmän tai muiden kirjoitettavissa, eikä mikään linkki osoita asennuksen ulkopuolelle
+   - Node.js on absoluuttinen polku ja vähintään `22.12.0`.
+
+   Wrangler käynnistetään komennolla `<node> <asennus>/node_modules/wrangler/bin/wrangler.js`. Raportin
+   `wrangler`-kohtaan kirjataan versio, npm-eheys, lukon SHA-256, asennustiiviste ja tiedostomäärä,
+   tiedostotiivisteet, esbuildin ja workerdin alustapaketit binääritiivisteineen sekä Node.js:n
+   todellinen polku, versio ja SHA-256. Kiinnitetty alusta on `darwin-arm64`. Sen asennustiiviste
+   `0ddaaabc…` (11 135 tiedostoa) toistui kahdessa erillisessä `npm ci` -asennuksessa. Muulle alustalle
+   tarvitaan suojattu huoltomuutos, jossa tiiviste on mitattu kahdesti kyseisellä alustalla. Siihen asti
+   työkalu keskeyttää ajon. Node.js:n dynaamisia kirjastoja asennustiiviste ei kata. Käytä mieluiten
+   virallista Node.js-binääriä omassa hakemistossaan.
+7. **Kertalupa (R6).** `--kertalupa` on omistajan uusi tunniste jokaiselle luvalle, ja se kuuluu
+   raporttiin. Kirjaa lupa muodossa *kertalupa, raportin SHA-256, aikaikkuna*. Merkitse lupa käytetyksi
+   heti julkaisukomennon jälkeen, myös epäonnistuneen ajon jälkeen. Palautuksen jälkeen sama raportti
+   läpäisisi tarkistukset uudelleen, joten vanhaa lupaa tai kertalupaa ei käytetä enää. Uusi julkaisu
+   vaatii uuden kertaluvan, uuden raportin ja uuden luvan. Wranglerin commit-viesti sisältää kertaluvan
+   ja raportin SHA-256:n, joten deploymentin metatiedoista näkee, mikä lupa sen tuotti.

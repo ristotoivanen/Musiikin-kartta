@@ -1,18 +1,40 @@
 #!/usr/bin/env python3
-"""Tarkista elävä GitHub-PR luotetusta Git-versiosta. PR:n tiedostot luetaan Git-datana."""
-import argparse
-import base64
-import json
-import os
-import re
-import subprocess
+"""Tarkista elävä GitHub-PR luotetusta Git-versiosta. PR:n tiedostot luetaan Git-datana.
+
+Käynnistä tuoreesta luotetusta kloonista eristettynä:  python3 -I -B tools/julkaisu/valvo-pr.py ...
+"""
 import sys
-import tempfile
-import urllib.request
-from dataclasses import dataclass
 from pathlib import Path
 
-from julkaisuportti import HEX40, KOHTEET, REPO, TOOLS, Keskeytys, git
+if __name__ == '__main__':
+    # R3: sama käynnistystarkistus kuin julkaise-hallitusti.py:ssä ennen julkaisuportin omia moduuleja.
+    import atexit
+    import shutil
+    import tempfile
+    if not sys.flags.isolated:
+        print('PR-TARKISTUS KESKEYTYI: käynnistä eristettynä: python3 -I -B tools/julkaisu/valvo-pr.py ...',
+              file=sys.stderr)
+        raise SystemExit(2)
+    sys.dont_write_bytecode = True
+    sys.pycache_prefix = tempfile.mkdtemp(prefix='julkaisu-pycache-')
+    atexit.register(shutil.rmtree, sys.pycache_prefix, True)
+    sys.path.append(str(Path(__file__).resolve().parent))
+
+import argparse  # noqa: E402
+import base64  # noqa: E402
+import http.client  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import re  # noqa: E402
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+from dataclasses import dataclass  # noqa: E402
+
+import julkaisuportti as portti  # noqa: E402
+import luotettu_ajo as ajo  # noqa: E402
+from julkaisuportti import HEX40, KOHTEET, TOOLS, Keskeytys, git  # noqa: E402
+
+TUNNISTEET = ('JULKAISU_GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN')
 
 
 @dataclass(frozen=True)
@@ -36,23 +58,25 @@ class GitHub:
         self.remote = f'https://github.com/{repo}.git'
 
     def git_https(self, *args):
-        env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+        # R4: ei järjestelmän, käyttäjän eikä ympäristön Git-asetuksia. Paikalliset asetukset on rajattu
+        # varmista_tyopuu()-tarkistuksessa, joten url.*.insteadOf ei voi ohjata hakua muualle.
+        lisa = [('http.followRedirects', 'false'), ('credential.helper', '')]
         if self.token:
             secret = base64.b64encode(f'x-access-token:{self.token}'.encode()).decode()
-            env.update(GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',
-                       GIT_CONFIG_VALUE_0=f'AUTHORIZATION: basic {secret}')
-        result = subprocess.run(['git', *args], cwd=REPO, env=env, capture_output=True, timeout=90)
+            lisa.append(('http.https://github.com/.extraheader', f'AUTHORIZATION: basic {secret}'))
+        result = subprocess.run(['git', *args], cwd=portti.REPO, env=ajo.git_ymparisto(lisa=lisa),
+                                capture_output=True, timeout=90)
         if result.returncode:
             raise Keskeytys(f'GitHubin Git-operaatio {args[0]} epäonnistui (exit {result.returncode})')
         return result.stdout.decode()
 
     def api(self):
-        headers = {'Accept': 'application/vnd.github+json', 'Cache-Control': 'no-cache'}
+        # R10: tunnisteellinen pyyntö ei seuraa uudelleenohjauksia eikä välityspalvelinasetuksia.
+        headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': ajo.UA}
         if self.token:
             headers['Authorization'] = f'Bearer {self.token}'
         url = f'https://api.github.com/repos/{self.repo}/pulls/{self.numero}'
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as reply:
-            return json.load(reply)
+        return ajo.lue_json(ajo.hae_json(url, headers), 'GitHubin PR-vastaus')
 
     def viitteet(self, kohde):
         base, head, merge = self.refnames(kohde)
@@ -107,11 +131,18 @@ def varmista_tapahtuma(path, github, tila):
         raise Keskeytys('tulos kuuluisi vanhalle HEADille, väärälle kohteelle tai eri PR:lle')
 
 
-def aja(github, args, work, raportti):
-    if not HEX40.fullmatch(args.luotettu) or git('rev-parse', 'HEAD') != args.luotettu:
+def varmista_tyopuu(args):
+    """R3/R4: tuore luotettu klooni ilman ignoroituja tiedostoja ja sallimattomia Git-asetuksia."""
+    if not HEX40.fullmatch(args.luotettu):
         raise Keskeytys('työkalujen HEAD ei vastaa annettua luotettua committia')
-    if git('status', '--porcelain', '--untracked-files=all'):
-        raise Keskeytys('luotetun työkaluversion työpuun on oltava puhdas')
+    ajo.tarkista_git_asetukset(portti.REPO)
+    if git('rev-parse', 'HEAD') != args.luotettu:
+        raise Keskeytys('työkalujen HEAD ei vastaa annettua luotettua committia')
+    ajo.tarkista_puhdas(portti.REPO)
+
+
+def aja(github, args, work, raportti):
+    varmista_tyopuu(args)
     tila = github.tila()
     if args.tapahtuma:
         varmista_tapahtuma(args.tapahtuma, github, tila)
@@ -132,9 +163,8 @@ def aja(github, args, work, raportti):
     }
     for nimi, cmd in commands.items():
         path = work / (cmd[0] + '.json')
-        env = {k: v for k, v in os.environ.items() if k != 'JULKAISU_GITHUB_TOKEN'}
-        proc = subprocess.run([sys.executable, '-B', str(TOOLS / cmd[0]), *cmd[1:], '--tulos-json', str(path)],
-                              cwd=REPO, env=env, stdout=subprocess.DEVNULL, check=False)
+        proc = subprocess.run(ajo.python_komento(TOOLS / cmd[0], *cmd[1:], '--tulos-json', path), cwd=portti.REPO,
+                              env=ajo.python_ymparisto(poista=TUNNISTEET), stdout=subprocess.DEVNULL, check=False)
         if not path.is_file():
             raise Keskeytys(f'{nimi}: tarkistusraportti puuttuu')
         raportti['tarkistukset'][nimi] = result = json.loads(path.read_text(encoding='utf-8'))
@@ -157,10 +187,12 @@ def main():
     raportti = {'repo': args.repo, 'pr': args.pr, 'luotettu': args.luotettu,
                 'tulos': 'KESKEYTYI', 'tarkistukset': {}}
     try:
+        ajo.tarkista_ymparisto()
         github = GitHub(args.repo, args.pr, os.environ.get('JULKAISU_GITHUB_TOKEN'))
         with tempfile.TemporaryDirectory(prefix='valvo-pr-') as tmp:
             aja(github, args, Path(tmp), raportti)
-    except (Keskeytys, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError) as error:
+    except (Keskeytys, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError,
+            http.client.HTTPException) as error:
         raportti['syy'] = str(error)
     args.tulos_json.write_text(json.dumps(raportti, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'PR #{args.pr}: {raportti["tulos"]} {raportti.get("syy", raportti.get("puu", ""))}')

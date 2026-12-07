@@ -779,7 +779,7 @@ class Poikkeussuunnat(Temp):
 # --- JS-AUD-01 ja JS-AUD-03: julkaisuportti ------------------------------------------------------------
 
 PORTIN_TYOKALUT = ('kokoa-julkaisu.py', 'kokoa-vertailuartefakti.py', 'suojat_yhteiset.py', 'tarkista-js-versiot.py',
-                   'vertaa-mediamanifestit.py', 'julkaisuportti.py')
+                   'vertaa-mediamanifestit.py', 'julkaisuportti.py', 'luotettu_ajo.py')
 JS1, JS2 = b'export const versio = 1;\n', b'export const versio = 2;\n'
 MP3_1, MP3_2 = b'ID3 ensimmainen', b'ID3 toinen ver'
 

@@ -17,3 +17,5 @@
 /tests/julkaisutarkistus-225.py           @ristotoivanen
 /docs/julkaisu/                           @ristotoivanen
 /tests/julkaisuluottamus-225.py           @ristotoivanen
+/tests/julkaisuluottamus-cli-225.py       @ristotoivanen
+/tests/julkaisuluottamus-mutaatiot-225.py @ristotoivanen

@@ -12,7 +12,7 @@ VAADITUT = (
     '\n  pull_request_target:\n', 'branches: [beta, main]', 'shell: bash',
     '\npermissions:\n  contents: read\n  pull-requests: read\n', 'ref: ${{ github.workflow_sha }}',
     'fetch-depth: 0', 'persist-credentials: false', 'JULKAISU_GITHUB_TOKEN: ${{ github.token }}',
-    'python3 -B tools/julkaisu/valvo-pr.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --luotettu "$LUOTETTU"',
+    'python3 -I -B tools/julkaisu/valvo-pr.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --luotettu "$LUOTETTU"',
     '--tapahtuma "$GITHUB_EVENT_PATH" --tulos-json "$RUNNER_TEMP/portti.json"',
     'jq -e \'.tulos == "HYVÄKSYTTY"\' "$RUNNER_TEMP/portti.json"',
 )

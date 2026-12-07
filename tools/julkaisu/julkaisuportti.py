@@ -20,7 +20,8 @@ muutoksen koodia. Vaiheet:
              lähdecommitin, valinnaisen rajauscommitin ja manifestin SHA-256:n. Artefakti kootaan uudelleen,
              ja manifestin tiivisteen on täsmättävä. --elava-url vertaa lisäksi tuotannossa julkaistuun
              julkaisu-manifesti.json:iin.
-  5. L6 ja L11 ajetaan molempiin suuntiin (julkaisu ja palautus) ehdokkaan poikkeustiedostolla.
+  5. L6 (myös CSS-viitteet, R9) ja L11 ajetaan molempiin suuntiin (julkaisu ja palautus) ehdokkaan
+     poikkeustiedostolla.
 
 Fail closed: jokainen vaadittu vaihe (ehdokas, julkaisualue, kokoaja, vertailu, L6, L11) on ajettava ja
 hyväksyttävä. Ajamatta jäänyt vaihe on KESKEYTYI (puuttuva syöte) tai HYLÄTTY (ehdokas jo hylätty), ei koskaan
@@ -33,15 +34,18 @@ vertailu ei keskeytä, ja tulos on aina "KÄYTTÖÖNOTTOKOE – EI JULKAISUHYVÄ
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from datetime import date
 from pathlib import Path
+
+# Sisarmoduuli lisätään polun loppuun, jottei työkaluhakemisto peitä standardikirjastoa (myös python -I).
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import UA, Keskeytys, git_ymparisto, hae_json, python_komento, python_ymparisto  # noqa: E402,F401
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
@@ -54,7 +58,8 @@ OLETUS_SUOJATUT = ('otelautaopas-beta.html',)
 SUOJATUT_POLUT = {
     '.gitattributes', 'CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS',
     'tests/julkaisusuojat-225.py', 'tests/julkaisusuojat-ci-225.py', 'tests/julkaisualue-225.py',
-    'tests/julkaisutarkistus-225.py', 'tests/julkaisuluottamus-225.py',
+    'tests/julkaisutarkistus-225.py', 'tests/julkaisuluottamus-225.py', 'tests/julkaisuluottamus-cli-225.py',
+    'tests/julkaisuluottamus-mutaatiot-225.py',
 }
 SUOJATUT_HAKEMISTOT = ('.github/workflows', '.github/actions', 'tools/julkaisu', 'functions', 'docs/julkaisu')
 VAIHEET = ('ehdokas', 'julkaisualue', 'kokoaja', 'vertailu', 'L6', 'L11')
@@ -67,12 +72,9 @@ KIINTEA = {'GIT_AUTHOR_NAME': 'julkaisuportti', 'GIT_AUTHOR_EMAIL': 'julkaisupor
 TULOS = {0: 'HYVÄKSYTTY', 1: 'HYLÄTTY', 2: 'KESKEYTYI'}
 
 
-class Keskeytys(Exception):
-    pass
-
-
 def git(*args, check=True, binary=False):
-    result = subprocess.run(['git', *args], cwd=REPO, capture_output=True, env={**os.environ, **KIINTEA})
+    # R4: ei järjestelmän, käyttäjän eikä ympäristön Git-asetuksia (GIT_DIR, GIT_CONFIG_* ym.).
+    result = subprocess.run(['git', *args], cwd=REPO, capture_output=True, env={**git_ymparisto(), **KIINTEA})
     if check and result.returncode != 0:
         raise Keskeytys(f'git {" ".join(args)}: {result.stderr.decode(errors="replace").strip()[:300]}')
     return result if not check else (result.stdout if binary else result.stdout.decode().strip())
@@ -173,8 +175,9 @@ class Portti:
     # --- 3. kokoaja ----------------------------------------------------------------------------------
     def kokoa(self, ehdokas, profiili):
         out = self.work / 'ehdokas'
-        result = subprocess.run([sys.executable, '-B', str(TOOLS / 'kokoa-julkaisu.py'), '--revision', ehdokas,
-                                 '--profiili', profiili, '--tulos', str(out)], cwd=REPO, capture_output=True, text=True)
+        result = subprocess.run(python_komento(TOOLS / 'kokoa-julkaisu.py', '--revision', ehdokas, '--profiili', profiili,
+                                               '--tulos', out), cwd=REPO, capture_output=True, text=True,
+                                env=python_ymparisto())
         if result.returncode != 0:
             return None, self.vaihe('kokoaja', 1, 'ehdokkaan julkaisualue hylättiin: '
                                     + (result.stderr.strip().splitlines() or ['?'])[-1][:300])
@@ -199,11 +202,10 @@ class Portti:
         return out
 
     def kokoa_vertailu(self, rev, profiili, out, asetus_commit=None):
-        cmd = [sys.executable, '-B', str(TOOLS / 'kokoa-vertailuartefakti.py'), rev, '--profiili', profiili,
-               '--tulos', str(out)]
+        cmd = python_komento(TOOLS / 'kokoa-vertailuartefakti.py', rev, '--profiili', profiili, '--tulos', out)
         if asetus_commit:
             cmd += ['--asetus-commit', asetus_commit]
-        return subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
+        return subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, env=python_ymparisto())
 
     def tuotanto(self, perusta, out):
         osoitin = show_json(perusta, TUOTANTO)
@@ -226,11 +228,10 @@ class Portti:
         if self.args.elava_url:
             url = self.args.elava_url.rstrip('/') + '/' + MANIFEST
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={'Cache-Control': 'no-cache'}),
-                                            timeout=30) as response:
-                    live = hashlib.sha256(response.read()).hexdigest()
-            except OSError as error:
-                raise Keskeytys(f'tuotannon manifestia ei voitu hakea ({url}): {error}')
+                # R11: sama tunnistettava pyyntö kuin hallitussa julkaisussa (Cloudflare 1010), ei uudelleenohjauksia.
+                live = hashlib.sha256(hae_json(url, {'User-Agent': UA, 'Accept-Encoding': 'identity'})).hexdigest()
+            except Keskeytys as error:
+                raise Keskeytys(f'tuotannon manifestia ei voitu hakea ({url}): {error}') from None
             if live != digest:
                 raise Keskeytys(f'tuotannossa julkaistu manifesti {live} ≠ varmennettu {digest}')
             elava = f'täsmää: {url}'
@@ -248,7 +249,8 @@ class Portti:
             exceptions.write_bytes(result.stdout)
         base = ['--poikkeukset', str(exceptions)] if exceptions else []
         runs = {
-            'L6': [str(TOOLS / 'tarkista-js-versiot.py'), str(uusi)]
+            # R9: myös <link rel=stylesheet> -viitteet, koska tuotantoaliaksen selainvälimuisti on 4 h.
+            'L6': [str(TOOLS / 'tarkista-js-versiot.py'), str(uusi), '--css']
                   + (['--vertailu', str(vanha), '--molemmat-suunnat'] if vanha else []),
             'L11': [str(TOOLS / 'vertaa-mediamanifestit.py'), '--vanha', str(vanha), '--uusi', str(uusi),
                     '--molemmat-suunnat'] if vanha else None,
@@ -258,8 +260,8 @@ class Portti:
                 self.vaihe(nimi, 2, 'ei ajettu: vertailuartefakti puuttuu')
                 continue
             report_path = self.work / f'{nimi.lower()}.json'
-            proc = subprocess.run([sys.executable, '-B', *cmd, *base, '--tulos-json', str(report_path)], cwd=REPO,
-                                  capture_output=True, text=True)
+            proc = subprocess.run(python_komento(*cmd, *base, '--tulos-json', report_path), cwd=REPO,
+                                  capture_output=True, text=True, env=python_ymparisto())
             try:
                 report = json.loads(report_path.read_text(encoding='utf-8'))
             except (OSError, ValueError):

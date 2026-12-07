@@ -40,6 +40,7 @@ jobs:
           python3 tests/julkaisusuojat-225.py
           python3 tests/julkaisusuojat-ci-225.py
           python3 tests/julkaisuluottamus-225.py
+          python3 tests/julkaisuluottamus-cli-225.py
           python3 tests/julkaisualue-225.py
           python3 tests/julkaisutarkistus-225.py
       - name: Käyttöönottokoe PR:n omilla työkaluilla (ei julkaisuhyväksyntä)

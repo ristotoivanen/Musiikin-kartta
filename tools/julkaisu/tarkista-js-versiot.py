@@ -399,7 +399,7 @@ class Tarkistus:
         pages = sorted(p for p in self.a.tiedostot if p.endswith('.html'))
         scripts = sorted(p for p in self.a.tiedostot if p.endswith(('.js', '.mjs')))
         if self.v is not None and self.v.hakemisto is not None:
-            self.vertailun_versioimattomat = versioimattomat_urlit(self.v)
+            self.vertailun_versioimattomat = versioimattomat_urlit(self.v, self.css)
         for page in pages:
             self.html(page)
         # JS-tiedostojen dokumenttikanta riippuu lataavista sivuista: levitä lataajat import-ketjuja pitkin.
@@ -568,9 +568,12 @@ class Tarkistus:
         self.lisaa(self.virheet, laji, where, raw, path, selitys)
 
 
-def versioimattomat_urlit(artefakti):
-    """Vertailuartefaktin versioimattomat paikalliset JS-viitteet (polut)."""
-    probe = Tarkistus(artefakti, None, Poikkeukset(None, 'L6'))
+def versioimattomat_urlit(artefakti, css=False):
+    """Vertailuartefaktin versioimattomat paikalliset JS-viitteet (polut), --css:llä myös tyylitiedostot.
+
+    L1.5/R9: ilman css-lippua muuttunut versioimaton CSS jäi varoitukseksi, koska vertailun CSS-viitteitä ei luettu.
+    """
+    probe = Tarkistus(artefakti, None, Poikkeukset(None, 'L6'), css)
     probe.aja()
     return {v['kohde'] for v in probe.virheet if v['laji'] == 'versioimaton-ei-vertailua'}
 

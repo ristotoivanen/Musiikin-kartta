@@ -109,7 +109,8 @@ class ElavaPR(Temp):
             return Namespace(returncode=0)
 
         output = {'tulos': 'KESKEYTYI', 'tarkistukset': {}}
-        with patch.object(pr, 'git', side_effect=[SHA, '']), patch.object(pr.subprocess, 'run', side_effect=check):
+        # Työpuun R3/R4-tarkistukset testataan erikseen; tässä korvataan vain niiden tulos.
+        with patch.object(pr, 'varmista_tyopuu'), patch.object(pr.subprocess, 'run', side_effect=check):
             with tempfile.TemporaryDirectory(dir=self.path('.')) as tmp:
                 pr.aja(self.gh, self.args, Path(tmp), output)
         return output
@@ -170,11 +171,14 @@ class HallittuJulkaisu(Temp):
         self.ticket.write_text(json.dumps(self.vertailu))
         self.args = Namespace(toiminto='tarkista', vaihe='A', ymparisto='koe', repo='omistaja/repo', tili='a' * 32,
                               projekti='qa', luotettu=a, commit=a, puu=git(repo.root, 'rev-parse', a + '^{tree}'),
-                              vertailu=self.ticket, naytto=self.naytto, raportti=self.path('raportti.json'), lupa=None)
+                              vertailu=self.ticket, naytto=self.naytto, raportti=self.path('raportti.json'), lupa=None,
+                              kertalupa='QA-kertalupa-1', wrangler_asennus=Path('/stub'), node=Path('/stub/node'))
         self.varmista_cloudflare = deploy.varmista_cloudflare
+        # Wranglerin kiinnitys (R2) testataan tiedostossa julkaisuluottamus-cli-225.py. Tässä stub-tulos.
         for obj, attr, val in [(gate, 'REPO', repo.root), (gate, 'TOOLS', repo.root / 'tools/julkaisu'),
                                (deploy, 'varmista_haara', Mock()), (deploy, 'varmista_cloudflare', Mock()),
-                               (deploy, 'julkaise', Mock())]:
+                               (deploy, 'julkaise', Mock()),
+                               (deploy, 'varmista_wrangler', Mock(return_value={'versio': 'stub-wrangler'}))]:
             context = patch.object(obj, attr, val)
             context.start()
             self.addCleanup(context.stop)
@@ -182,6 +186,26 @@ class HallittuJulkaisu(Temp):
     def aja(self):
         with tempfile.TemporaryDirectory(dir=self.path('.')) as tmp:
             return deploy.aja(self.args, Path(tmp))
+
+    def test_wranglerin_muutos_ajon_aikana_pysayttaa(self):
+        self.aja()
+        self.args.lupa = deploy.sha256(self.args.raportti.read_bytes())
+        self.args.toiminto = 'julkaise'
+        deploy.varmista_wrangler.side_effect = [{'versio': 'stub-wrangler'}, {'versio': 'muuttunut'}]
+        with self.assertRaisesRegex(gate.Keskeytys, 'muuttui ajon aikana'):
+            self.aja()
+        deploy.julkaise.assert_not_called()
+
+    def test_raportti_sitoo_wranglerin_kertaluvan_ja_ajoympariston(self):
+        self.aja()
+        report = json.loads(self.args.raportti.read_bytes())
+        self.assertEqual(report['wrangler'], {'versio': 'stub-wrangler'})
+        self.assertEqual(report['kertalupa'], 'QA-kertalupa-1')
+        self.assertEqual(set(report['ajoymparisto']), {'alusta', 'python', 'git'})
+        first = deploy.sha256(self.args.raportti.read_bytes())
+        self.args.kertalupa = 'QA-kertalupa-2'
+        self.aja()
+        self.assertNotEqual(deploy.sha256(self.args.raportti.read_bytes()), first, 'uusi kertalupa = uusi raportti')
 
     def test_hyvaksynta_sidotaan_tarkkaan_puuhun_ja_uusi_ajo_kootaan(self):
         self.aja()
@@ -257,10 +281,10 @@ class HallittuJulkaisu(Temp):
                   'environment': 'production', 'latest_stage': {'status': 'success'}, 'deployment_trigger': {
                       'metadata': {'branch': 'main', 'commit_dirty': False, 'commit_hash': self.h}}}
 
-        def api(deployment):
+        def api(deployment, content=None):
             return json.dumps({'success': True, 'result': {
                 'name': 'qa', 'production_branch': 'main', 'source': {'type': 'github', 'config': settings},
-                'canonical_deployment': deployment}}).encode()
+                'subdomain': 'qa.pages.dev', 'domains': ['qa.pages.dev'], 'canonical_deployment': deployment}}).encode()
 
         cases = [
             ('oikea manifesti', None, None, None),
@@ -276,6 +300,16 @@ class HallittuJulkaisu(Temp):
              (301, 'text/html', b'', 'https://other.invalid/manifest.json'), 'ohjautui uudelleen'),
             ('API ohjaa toiseen originiin', api_url,
              (307, 'text/html', b'', 'https://other.invalid/project'), 'ohjautui uudelleen'),
+            # R8: API:n sisältötyyppi tarkistetaan samoin kuin manifestin.
+            ('API väärä sisältötyyppi oikeilla tavuilla', api_url, (200, 'text/plain', api(actual)), 'Content-Type'),
+            ('API puuttuva sisältötyyppi', api_url, (200, None, api(actual)), 'Content-Type'),
+            # R7: virheellinen kenttä on hallittu keskeytys, ei traceback.
+            ('API url null', api_url, (200, 'application/json', api({**actual, 'url': None})), 'väärää tyyppiä'),
+            ('API metadata puuttuu', api_url,
+             (200, 'application/json', api({**actual, 'deployment_trigger': {}})), 'puuttuu'),
+            ('API ei JSONia', api_url, (200, 'application/json', b'<html>'), 'ei ole kelvollista JSONia'),
+            ('ylisuuri manifesti', alias, (200, 'application/json', self.manifest + b' ' * (8 * 1024 * 1024)),
+             'kokorajan'),
         ]
 
         for name, failing_url, failing_reply, error in cases:
@@ -326,7 +360,7 @@ class PagesPreflight(unittest.TestCase):
     def test_vain_oikea_projekti_ja_varmennettu_a_kelpaa(self):
         args = Namespace(tili='a' * 32, projekti='qa', repo='omistaja/repo', vaihe='B')
         manifest = b'QA A manifest'
-        evidence = {'deployment': 'QA A UUID', 'deployment_url': 'https://a.qa.pages.dev',
+        evidence = {'deployment': 'abcdef12-1234-4234-8234-123456789abc', 'deployment_url': 'https://abcdef12.qa.pages.dev',
                     'alias': 'https://qa.pages.dev', 'lahdecommit': SHA, 'manifesti_sha256': deploy.sha256(manifest)}
         settings = {'owner': 'omistaja', 'repo_name': 'repo', 'production_deployments_enabled': False,
                     'preview_deployment_setting': 'custom', 'preview_branch_includes': ['beta']}
@@ -334,6 +368,7 @@ class PagesPreflight(unittest.TestCase):
                   'latest_stage': {'status': 'success'}, 'deployment_trigger': {
                       'metadata': {'branch': 'main', 'commit_dirty': False, 'commit_hash': SHA}}}
         project = {'name': 'qa', 'production_branch': 'main', 'source': {'type': 'github', 'config': settings},
+                   'subdomain': 'qa.pages.dev', 'domains': ['qa.pages.dev', 'qa.example.com'],
                    'canonical_deployment': actual}
         calls = []
 
@@ -345,8 +380,18 @@ class PagesPreflight(unittest.TestCase):
 
         with patch.object(deploy, 'hae', side_effect=hae), patch.dict(os.environ, {'CLOUDFLARE_API_TOKEN': 'qa-fixture'}):
             deploy.varmista_cloudflare(args, evidence)
-            self.assertEqual(calls[-2:], ['https://a.qa.pages.dev/' + gate.MANIFEST,
+            self.assertEqual(calls[-2:], ['https://abcdef12.qa.pages.dev/' + gate.MANIFEST,
                                           'https://qa.pages.dev/' + gate.MANIFEST])
+            deploy.varmista_cloudflare(args, {**evidence, 'alias': 'https://qa.example.com'})
+            # R5: alias ja hash-osoite sidotaan saman API-vastauksen projektiin.
+            for alias in ('https://toinen.pages.dev', 'https://abcdef12.qa.pages.dev', 'https://beta.qa.pages.dev'):
+                with self.assertRaisesRegex(gate.Keskeytys, 'tuotantoalias'):
+                    deploy.varmista_cloudflare(args, {**evidence, 'alias': alias})
+            # API ja todiste osoittavat samaan, mutta toisen projektin hash-osoitteeseen.
+            actual['url'] = 'https://abcdef12.toinen.pages.dev'
+            with self.assertRaisesRegex(gate.Keskeytys, 'hash-osoite'):
+                deploy.varmista_cloudflare(args, {**evidence, 'deployment_url': actual['url']})
+            actual['url'] = evidence['deployment_url']
             with self.assertRaisesRegex(gate.Keskeytys, 'manifesti'):
                 deploy.varmista_cloudflare(args, {**evidence, 'manifesti_sha256': '0' * 64})
             for key, wrong in [('production_deployments_enabled', True), ('preview_branch_includes', []),
