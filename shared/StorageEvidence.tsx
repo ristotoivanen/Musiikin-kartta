@@ -1,9 +1,10 @@
-import type { StoreNotice } from './storage-writes';
+import { shownEvidence, type ShownEvidence, type StoreNotice } from './storage-writes';
 
 export type EvidenceActions = {
   /** Kopiot vientitiedostoksi. */
   exportEvidence: () => Promise<unknown>;
-  forget: () => Promise<void>;
+  /** Poistaa vain käyttäjälle näytetyt kopiot ja näytetyn epäselvän aikeen (UUSI-01.5). */
+  forget: (shown: ShownEvidence) => Promise<void>;
   /** Tuntemattoman arvon erikseen vahvistettu korvaus. Puuttuu, jos sovellus ei tarjoa sitä. */
   replace?: () => Promise<void>;
 };
@@ -27,9 +28,13 @@ export function StorageEvidence({ notice, label, file, actions, disabled = false
   const foreign = kept.filter(entry => entry.reason !== 'tuntematon').length;
   if (!kept.length && !ambiguous && !unknown) return null;
   const download = async () => downloadJson(file, await actions.exportEvidence());
+  // Poisto kohdistuu tähän ilmoitukseen. Sen jälkeen talletetut kopiot säilyvät ja näkyvät seuraavassa ilmoituksessa.
+  const shown = shownEvidence(notice);
   const forget = async () => {
-    if (!window.confirm(`Poistetaanko tallessa olevat eriävät kopiot (${label})? Lataa ne ensin, jos haluat säilyttää ne. Tätä ei voi perua.`)) return;
-    await actions.forget();
+    const copies = foreign === 1 ? 'tallessa oleva eriävä kopio' : foreign > 1 ? `${foreign} tallessa olevaa eriävää kopiota` : '';
+    const what = [copies, ambiguous ? `epäselvän tallennuksen merkintä (revisio ${ambiguous.revision})` : ''].filter(Boolean).join(' ja ');
+    if (!window.confirm(`${label}: poistetaanko ${what}? Poisto koskee vain tässä ilmoituksessa näkyviä kopioita. Lataa ne ensin, jos haluat säilyttää ne. Tätä ei voi perua.`)) return;
+    await actions.forget(shown);
     changed?.();
   };
   const replace = async () => {
