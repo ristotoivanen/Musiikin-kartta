@@ -414,11 +414,21 @@ class KatselmoinninNegatiiviset(CliPohja):
             'N14 alias toisen projektin manifestilla': ({M_ALIAS: [vastaus(200, 'application/json', b'{"toinen": 1}\n')]},
                                                         'elävä manifesti'),
         }
+        def ensimmainen(result, nimi):
+            # Ensimmäinen Pages-tarkistus pysäyttää ajon ennen raporttia ja Wranglerin uudelleenvarmennusta.
+            # Viimeinen tarkistus juuri ennen Wrangleria (L1.6) on erillinen suoja, ks. L16Korjaukset.
+            self.assertFalse(YMP.raportti(nimi).exists(), 'raportti kirjoitettiin ennen Pages-tarkistusta')
+            self.assertEqual([k[0] for k in result.kutsut].count('varmista_wrangler'), 1)
+
         for name, (responses, expected) in cases.items():
             with self.subTest(name):
-                self.estetty(YMP.aja(vastaukset=responses, nimi=name.split()[0]), expected)
+                result = YMP.aja(vastaukset=responses, nimi=name.split()[0])
+                self.estetty(result, expected)
+                ensimmainen(result, name.split()[0])
         with self.subTest('N8 tunniste puuttuu'):
-            self.estetty(YMP.aja(ilman_tunnistetta=True, nimi='N8'), 'tunniste puuttuu')
+            result = YMP.aja(ilman_tunnistetta=True, nimi='N8')
+            self.estetty(result, 'tunniste puuttuu')
+            ensimmainen(result, 'N8')
         with self.subTest('N11 main etenee tarkistusten välissä (Git)'):
             self.estetty(YMP.aja(git_main=[YMP.b, YMP.a], nimi='N11'), 'main-HEAD ei vastaa ehdokasta: Git')
         with self.subTest('N11b main etenee tarkistusten välissä (REST)'):

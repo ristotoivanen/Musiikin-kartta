@@ -94,7 +94,7 @@ MUTAATIOT = [
     ('1010c tunniste manifestipyyntöön', J, "headers = {'User-Agent': ajo.UA, 'Accept-Encoding': 'identity'}",
      "headers = {'User-Agent': ajo.UA, 'Accept-Encoding': 'identity', 'Authorization': 'Bearer ' + os.environ['CLOUDFLARE_API_TOKEN']}",
      [(YKS, ['HallittuJulkaisu']), (CLI, ['Positiivinen'])]),
-    ('1010d Cloudflare-tarkistus pois', J, '        varmista_cloudflare(args, vertailu)\n', '',
+    ('1010d ensimmäinen Cloudflare-tarkistus pois', J, '        varmista_cloudflare(args, vertailu)\n', '',
      [(CLI, ['KatselmoinninNegatiiviset'])]),
     # L1.6
     ('L16-P1a testiapuri ilman -B:tä', 'tests/julkaisusuojat-225.py', "PYTHON = (sys.executable, '-B')",
