@@ -40,7 +40,7 @@ function App() {
     {warning && <p role="status" className="riff-help">{warning}</p>}
     {unconfirmed > 0 && <button type="button" onClick={downloadUnconfirmed}>Lataa vahvistamattomat riffitulokset</button>}
     <StorageEvidence notice={evidence} label="Riffikaiku" file="riffikaiku-eriavat-kopiot.json"
-      actions={{ exportEvidence: () => store.evidenceExport(), forget: () => store.forgetEvidence(), replace: () => store.replaceUnknown() }} />
+      actions={{ exportEvidence: () => store.evidenceExport(), forget: shown => store.forgetEvidence(shown), replace: () => store.replaceUnknown() }} />
     <Game store={store} />
   </>;
 }

@@ -102,7 +102,7 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
     <StorageEvidence notice={store.evidence} label="Kitaraharjoittelija" file="musiikin-kartta-eriavat-kopiot.json" disabled={locked}
       changed={changed} actions={{
         exportEvidence: () => store.evidenceExport(),
-        forget: () => store.forgetEvidence(),
+        forget: shown => store.forgetEvidence(shown),
         replace: store.evidence.unknown?.where === 'peili' ? () => store.replaceUnknownMirror() : async () => { await store.replaceUnknownStored(); },
       }} />
     {store.warning && <p role="status" className="error">{store.warning}</p>}

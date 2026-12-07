@@ -1,9 +1,11 @@
 /**
- * IndexedDB vahvistaa sisällön. LocalStorage on yhteensopivuuskopio (#225 UUSI-01.4).
+ * IndexedDB vahvistaa sisällön. LocalStorage on yhteensopivuuskopio (#225 UUSI-01.4, korjaukset UUSI-01.5).
  *
  * Uusi revisio vahvistetaan aina IndexedDB:n vahvistetun sisällön päälle. Peilin tila ei estä
  * vahvistusta: oma vanhempi tai puuttuva kopio korjataan, eriävä tai rikkinäinen kopio talletetaan
  * ensin IndexedDB:hen ja korjataan vasta sitten, ja tuntematon tallennusversio jätetään ennalleen.
+ * Kopioiden poisto koskee vain käyttäjälle näytettyjä kopioita, ja nollauksen poistamat arvot jäävät
+ * omaan historiaan, jotta keskeytynyt nollaus ei talleta niitä uudelleen.
  */
 type Mark = { revision: number; id?: string };
 type Intent = Mark & { id: string };
@@ -26,6 +28,11 @@ export type StoreNotice = {
   /** Tuntematon tallennusversio peilissä tai vahvistamattomassa lähtötilassa. Korvaus vaatii tämän tiivisteen. */
   unknown?: { digest: string; where: 'peili' | 'tallenne' };
 };
+/**
+ * Poiston kohde: käyttäjälle ilmoituksessa näytettyjen kopioiden tiivisteet ja näytetty epäselvä aie.
+ * Ilmoituksen jälkeen talletettu kopio tai vaihtunut aie ei kuulu poistoon (UUSI-01.5).
+ */
+export type ShownEvidence = { digests: readonly string[]; ambiguous?: Pick<Ambiguous, 'kind' | 'revision' | 'id'> };
 export type StoreResult = StoreNotice & {
   raw: string | null; mirrored: boolean;
   /** Sisältö vahvistettiin, mutta julkaisu ja talletettujen kopioiden luku epäonnistuivat. Aiempi ilmoitus on voimassa. */
@@ -36,7 +43,10 @@ export type StoreOptions = {
   versions?: readonly unknown[];
   /** Käyttäjän erikseen vahvistama korvaus: tuntemattoman arvon SHA-256-tiiviste. */
   replace?: string;
-  /** Nollaus: talletetut kopiot ja epäselvä aie poistetaan samassa vahvistuksessa. */
+  /**
+   * Nollaus: talletetut kopiot ja epäselvä aie poistetaan samassa vahvistuksessa. Poistettujen kopioiden ja
+   * eriävän peilin tiivisteet kirjataan omaan historiaan. Nollaus edellyttää, että peili voidaan lukea.
+   */
   forget?: boolean;
 };
 type StorageAccess = Pick<Storage, 'getItem' | 'setItem'>;
@@ -308,6 +318,8 @@ function readLocal(storage: StorageAccess, key: string): string | null | undefin
 function confirmVisit(state: State, store: IDBObjectStore, key: string, storage: StorageAccess, prepare: Prepare,
   id: string, since: number, options: StoreOptions): { raw: string | null } | typeof waiting {
   const local = readLocal(storage, key);
+  // Nollaus korvaa eriävän peilin tallettamatta sitä. Arvo on nähtävä, jotta se voidaan kirjata omaan historiaan.
+  if (options.forget && local === undefined) throw unconfirmed();
   const value = state.confirmed;
   let { kept, known, ambiguous } = state;
   let base: string | null;
@@ -351,7 +363,13 @@ function confirmVisit(state: State, store: IDBObjectStore, key: string, storage:
   }
   if (!matches({ revision, id }, metadata(next))) throw unconfirmed();
   if (base !== null && (kind === 'tuntematon' || kind === 'rikkinainen')) kept = keep(kept, base, predecessor!, kind, floor);
-  if (options.forget) { kept = undefined; ambiguous = undefined; }
+  if (options.forget) {
+    // Poistetut kopiot ja eriävä peili jäävät omaan historiaan. Jos nollauksen julkaisu ei valmistu, seuraava
+    // julkaisu korvaa ne ilman uutta kopiota. Tuntematonta versiota ei kirjata, joten sitä ei korvata (UUSI-01.5).
+    const erased = [...(state.kept ?? []), ...(kept ?? [])].filter(entry => entry.reason !== 'tuntematon');
+    known = remember(known, ...erased.map(entry => ({ revision: 0, digest: entry.digest })));
+    kept = undefined; ambiguous = undefined;
+  }
   store.put(clean({
     confirmed: { revision, id, raw: next, predecessor, mirrored: false, digest: sha256(next) },
     known, kept, ambiguous,
@@ -444,13 +462,34 @@ export function readKept(key: string, locks?: LockManager) {
   }, locks);
 }
 
-/** Käyttäjä kuittaa talletetut kopiot ja epäselvän aikeen. Tuntematon peili talletetaan uudelleen, jos se on yhä paikallaan. */
-export function forgetKept(key: string, storage: StorageAccess, locks?: LockManager, options: StoreOptions = {}) {
+/** Ilmoituksen poistettavat kohteet: eriävät ja rikkinäiset kopiot sekä epäselvä aie. Tuntematon versio ei kuulu niihin. */
+export function shownEvidence(notice: StoreNotice): ShownEvidence {
+  const shown: ShownEvidence = { digests: notice.kept.filter(entry => entry.reason !== 'tuntematon').map(entry => entry.digest) };
+  if (notice.ambiguous) {
+    const { kind, revision, id } = notice.ambiguous;
+    shown.ambiguous = { kind, revision, id };
+  }
+  return shown;
+}
+
+const sameAmbiguous = (left: Ambiguous, right: NonNullable<ShownEvidence['ambiguous']>) =>
+  left.kind === right.kind && left.revision === right.revision && left.id === right.id;
+
+/**
+ * Käyttäjä poistaa ilmoituksessa näytetyt kopiot ja epäselvän aikeen. Poisto on sidottu näytettyihin tiivisteisiin ja
+ * aikeen tunnisteisiin: näyttämisen jälkeen talletetut kopiot ja vaihtunut aie säilyvät (UUSI-01.5, V-poisto).
+ * Tuntematon peili talletetaan uudelleen, jos se on yhä paikallaan.
+ */
+export function forgetKept(key: string, storage: StorageAccess, shown: ShownEvidence, locks?: LockManager, options: StoreOptions = {}) {
   return ordered(key, async () => {
     const db = await connect();
     const deadline = Date.now() + databaseWaitMs;
+    const digests = new Set(shown.digests);
     await inTransaction(db, key, deadline, (state, store) => {
-      if (state.kept || state.ambiguous) store.put(clean({ ...state, kept: undefined, ambiguous: undefined }), key);
+      const kept = state.kept?.filter(entry => !digests.has(entry.digest));
+      const ambiguous = state.ambiguous && shown.ambiguous && sameAmbiguous(state.ambiguous, shown.ambiguous)
+        ? undefined : state.ambiguous;
+      if (kept?.length !== state.kept?.length || ambiguous !== state.ambiguous) store.put(clean({ ...state, kept, ambiguous }), key);
     });
     return publish(db, key, storage, deadline, { versions: options.versions });
   }, locks);
