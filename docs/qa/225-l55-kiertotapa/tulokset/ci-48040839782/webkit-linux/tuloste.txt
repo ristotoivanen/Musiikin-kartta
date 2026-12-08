@@ -1,0 +1,13 @@
+webkit 26.0 näytetaajuus 44100 tila running 
+N: src 60/60 viive {"min":0,"mediaani":2,"max":2}  – normaali päättyminen ajastettuun stop()-hetkeen
+S: src 60/60 viive {"min":0,"mediaani":3,"max":3}  – stop(), kytkentä säilyy
+B: src 0/60 viive null  – stop() + disconnect() (tuotanto 042f78f5)
+BL: src 60/60 viive {"min":0,"mediaani":3,"max":3}  – stop(), disconnect() 100 ms myöhemmin
+D: src 0/60 viive null  – disconnect(), ajastettu stop() säilyy
+GD: src 0/60 viive null  – lähde → portti; portti irti
+GS: src 60/60 viive {"min":2,"mediaani":2,"max":2}  – lähde → portti; portti hiljaiseen nieluun
+G0: src 60/60 viive {"min":0,"mediaani":2,"max":2}  – lähde → portti; portin vahvistus 0
+CN:  cs 60/60 viive {"min":0,"mediaani":2,"max":2} – ConstantSourceNode → väylä, normaali päättyminen
+CU:  cs 0/60 viive null – ConstantSourceNode kytkemättä
+CS:  cs 60/60 viive {"min":0,"mediaani":3,"max":3} – ConstantSourceNode → väylä, stop()
+CG: src 0/60 viive null cs 0/60 viive null – lähde ja ConstantSourceNode → portti; portti irti

@@ -16,8 +16,17 @@ const page = await browser.newPage();
 page.on('pageerror', error => console.log('[sivuvirhe]', error.message));
 await page.goto(url);
 await page.click('#aja');
-const handle = await page.waitForFunction(() => window.__tulos, null, { timeout: 5 * 60 * 1000, polling: 500 });
-const report = await handle.jsonValue();
+let report;
+try {
+  const handle = await page.waitForFunction(() => window.__tulos, null, { timeout: 3 * 60 * 1000, polling: 500 });
+  report = await handle.jsonValue();
+} catch (error) {
+  // Diagnostiikka: mihin vaiheeseen sivu jäi (resume, kello, kierros n).
+  // Rajattu odotus: jos sivun pääsäie on jumissa, evaluate ei palaisi koskaan.
+  const vaihe = await Promise.race([page.evaluate(() => window.__vaihe ?? null).catch(() => null),
+    new Promise(resolve => setTimeout(() => resolve('evaluate ei vastannut 10 s:ssa'), 10000))]);
+  report = { virhe: 'aikakatkaisu: ' + error.message.split('\n')[0], vaihe };
+}
 report.selain = { nimi: name, versio: browser.version() };
 writeFileSync(outFile, JSON.stringify(report) + '\n');
 console.log(name, browser.version(), 'näytetaajuus', report.sampleRate, 'tila', report.tila, report.virhe ?? '');
@@ -25,4 +34,5 @@ for (const [kuvio, e] of Object.entries(report.kuviot ?? {})) {
   const part = kind => e[kind] ? `${kind} ${e[kind].ended}/${e[kind].yksikoita} viive ${JSON.stringify(e[kind].viiveMs)}` : '';
   console.log(`${kuvio}: ${part('src')} ${part('cs')} – ${e.kuvaus}`);
 }
-await browser.close();
+await Promise.race([browser.close(), new Promise(resolve => setTimeout(resolve, 15000))]);
+process.exit(0);

@@ -1,8 +1,11 @@
 name: QA 225 L5.5 P2b – lähteiden vapautuminen pysäytystavoittain (tutkimus, ei yhdistetä)
 # Ajaa docs/qa/225-l55-kiertotapa/vapautuminen/index.html:n kerran jokaisessa selaimessa.
 # Tulkinta ja päätössäännöt (kirjattu ennen ajoa): docs/qa/225-l55-kiertotapa/README.md, kohta 2.
-# Ajo 2 (Firefox-uusinta): ajossa 48040839782 Firefoxilta puuttui näennäinen äänilaite, joten kello ei edennyt.
-# Matriisissa on nyt vain Firefox; WebKitin ja Chromiumin tulokset ovat ajosta 48040839782.
+# Ajo 2 (Firefox-uusinta, 48042069665): ajossa 48040839782 Firefoxilta puuttui näennäinen äänilaite, joten kello ei
+# edennyt. Uusinta onnistui.
+# Ajo 3 (WebKit macOS -uusinta): ajossa 48040839782 WebKit macOS jäi odottamaan 300 s ilman tulosta (syy tuntematon).
+# Sivu käyttää nyt 48 kHz:n kontekstia kuten E2, jolla macOS-CI toimi; resume() ja kello on rajattu ajassa, vaihe kirjataan
+# ja aikakatkaisu raportoidaan tuloksena. Matriisissa on vain WebKit macOS; muut tulokset ovat ajoista 1–2.
 # Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
 on:
   push:
@@ -27,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { selain: firefox, alusta: linux }
+          - { selain: webkit, alusta: macos }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

@@ -48,13 +48,23 @@ function stats(values) {
   return { min: s[0], mediaani: s[Math.floor(s.length / 2)], max: s[s.length - 1] };
 }
 
+const phase = text => { window.__vaihe = text; };
+const within = (promise, ms) => Promise.race([promise, sleep(ms).then(() => 'aikakatkaisu')]);
+
 async function run() {
-  const ctx = new AudioContext();   // luodaan napsautuksen käsittelijässä ennen ensimmäistä odotusta
-  if (ctx.state !== 'running') await ctx.resume();
+  // 48 kHz kuten L5.5:n E2:ssa, joka toimi macOS-CI:ssä (oletustaajuudella ajo 48040839782 jäi odottamaan).
+  const ctx = new AudioContext({ sampleRate: Number(params.get('rate') ?? 48000) });   // napsautuksen käsittelijässä
+  phase('resume');
+  if (ctx.state !== 'running' && await within(ctx.resume(), 5000) === 'aikakatkaisu') {
+    const tila = ctx.state;
+    ctx.close().catch(() => {});
+    return { virhe: 'resume() ei valmistunut 5 s:ssa', tila };
+  }
+  phase('kello');
   const t = ctx.currentTime;
   for (let i = 0; i < 250 && ctx.currentTime === t; i++) await sleep(20);
   // Ilman äänilaitetta (esim. Firefox Linux-CI:ssä ilman PulseAudiota) kello ei etene: raportoidaan virhe, ei jumiuduta.
-  if (ctx.currentTime === t) { const tila = ctx.state; await ctx.close(); return { virhe: 'kontekstin kello ei etene 5 s:ssa', tila }; }
+  if (ctx.currentTime === t) { const tila = ctx.state; ctx.close().catch(() => {}); return { virhe: 'kontekstin kello ei etene 5 s:ssa', tila }; }
   const rate = ctx.sampleRate;
   const bus = ctx.createGain();
   bus.connect(ctx.destination);
@@ -70,6 +80,7 @@ async function run() {
     src: { yksikoita: 0, ended: 0, viiveMs: [] }, cs: { yksikoita: 0, ended: 0, viiveMs: [] } }]));
   const runningStates = [];
   for (let r = 0; r < ROUNDS; r++) {
+    phase(`kierros ${r + 1}`);
     const t0 = ctx.currentTime + 0.3, tStop = t0 + 1.5, tEarly = t0 + 0.5;
     const units = [];
     for (const [name, p] of Object.entries(PATTERNS)) {
@@ -121,7 +132,9 @@ async function run() {
     result.kuviot[name] = entry;
   }
   result.tilatKierroksilla = runningStates;
-  await ctx.close();
+  phase('valmis');
+  // Tulos julkaistaan ennen sulkemista; sulkemista ei odoteta.
+  setTimeout(() => ctx.close().catch(() => {}), 0);
   return result;
 }
 
@@ -129,7 +142,8 @@ document.getElementById('aja').addEventListener('click', async () => {
   try {
     const result = await run();
     window.__tulos = result;
-    for (const [name, e] of Object.entries(result.kuviot)) {
+    if (result.virhe) print('Virhe: ' + result.virhe + ' (tila ' + result.tila + ')');
+    for (const [name, e] of Object.entries(result.kuviot ?? {})) {
       const part = kind => e[kind] ? `${kind} ended ${e[kind].ended}/${e[kind].yksikoita} viive ${JSON.stringify(e[kind].viiveMs)}` : '';
       print(`${name.padEnd(3)} ${part('src')} ${part('cs')}  – ${e.kuvaus}`);
     }

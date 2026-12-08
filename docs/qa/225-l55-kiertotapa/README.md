@@ -80,3 +80,83 @@ lähde ei päädy finish()-kutsuun ennen kontekstin sulkemista.
    - Vakavuus arvioidaan erikseen. Kontekstin sulkeminen vapauttaa lähteet, mutta ehdokas säilyttää altaan ja
      kontekstin versionvaihdossa.
    - Jos BL täyttää ehdon, se kirjataan mahdolliseksi korjaukseksi. Toteutusta ei tehdä tässä tehtävässä.
+
+### 2.1 Tulokset: ajot 1 ja 2
+
+Raakatulokset (`raportti.json`, `tuloste.txt`, `ymparisto.txt`) ovat hakemistossa `tulokset/<ajo>/<selain>-<alusta>/`.
+
+| Ajo | Commit | Selain ja alusta | Tila |
+| --- | --- | --- | --- |
+| [48040839782](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/48040839782) | `f269ef04` | Chromium 141.0.7390.37, Linux | tulos, 44,1 kHz |
+| 48040839782 | `f269ef04` | WebKit 26.0 (Playwright 1.56.1), Linux | tulos, 44,1 kHz |
+| 48040839782 | `f269ef04` | Firefox 142.0.1, Linux | ei tulosta: aikakatkaisu 300 s. Todennäköinen syy: näennäinen äänilaite puuttui, joten kello ei edennyt. Uusinta (ajo 2) onnistui sen kanssa. |
+| 48040839782 | `f269ef04` | WebKit 26.0, macOS 15.7.9 (x86_64) | ei tulosta: aikakatkaisu 300 s, syy tuntematon. Ei tulkita tulokseksi. |
+| [48042069665](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/48042069665) | `13206d78` | Firefox 142.0.1, Linux, PulseAudio null-sink | tulos, 44,1 kHz |
+
+Ended-tapahtumat 60 yksiköstä (src = `AudioBufferSourceNode`, cs = `ConstantSourceNode`):
+
+| Kuvio | Chromium Linux | WebKit 26.0 Linux | Firefox Linux | Ennuste WebKitille |
+| --- | --- | --- | --- | --- |
+| N | 60/60 | 60/60 | 60/60 | 60/60 |
+| S | 60/60 | 60/60 | 60/60 | 60/60 |
+| B (ehdokas 042f78f5) | 60/60 | **0/60** | 60/60 | 0/60 |
+| BL | 60/60 | 60/60 | 60/60 | 60/60 |
+| D | 60/60 | **0/60** | 60/60 | 0/60 |
+| GD | 60/60 | **0/60** | 60/60 | 0/60 |
+| GS | 60/60 | 60/60 | 60/60 | 60/60 |
+| G0 | 60/60 | 60/60 | 60/60 | 60/60 |
+| CN | cs 60/60 | cs 60/60 | cs 60/60 | 60/60 |
+| CU | cs 60/60 | cs **0/60** | cs 60/60 | 0/60 |
+| CS | cs 60/60 | cs 60/60 | cs 60/60 | 60/60 |
+| CG | src 60/60, cs 60/60 | src **0/60**, cs **0/60** | src 60/60, cs 60/60 | 0/60 |
+
+Ended tuli viimeistään 20 ms (Chromium), 3 ms (WebKit) tai 38 ms (Firefox) odotetun päättymisen jälkeen. Kunkin
+kuvion viiveet ovat raakatuloksissa.
+
+**Tulkinta (todennettu WebKit 26.0 Linuxissa, ei vielä macOS:ssä):**
+
+- WebKit 26.0 Linux toimi täsmälleen lähdekoodista tehdyn ennusteen mukaan. Lähde tai `ConstantSourceNode`, joka ei
+  ole kytkettynä vedettyyn graafiin, ei päädy `finish()`-kutsuun eikä lähetä ended-tapahtumaa. Chromium ja Firefox
+  päättävät myös irrotetut ja kytkemättömät lähteet.
+- **Päätössääntö 3 laukeaa WebKit Linuxissa.** Ehdokkaan 042f78f5 pysäytys (B) jätti kaikki 60 lähdettä ilman
+  ended-tapahtumaa. Lähdekoodin perusteella ne jäävät kontekstin viitteiksi (`m_referencedSourceNodes`), kunnes konteksti
+  suljetaan. Kirjataan ehdokkaan todennäköiseksi, olemassa olevaksi lähdevuodoksi tauon, kelauksen ja loopin
+  poistamisen yhteydessä. Vahvistus WebKit macOS:ssä odottaa ajoa 3.
+- BL täytti ehdon kaikissa kolmessa tuloksen antaneessa moottorissa. Se kirjataan mahdolliseksi korjaukseksi
+  vuotoon; toteutusta ei tehdä tässä tehtävässä.
+- **Päätössääntö 1:** GD ei täytä ehtoa (WebKit Linux 0/60). G0 ja GS täyttävät sen kaikissa tuloksen antaneissa
+  moottoreissa. Prototyyppiin valitaan **GS**. Se poistaa äänipolun raidan tuloon samalla hetkellä kuin ehdokkaan
+  `disconnect()`, joten graafin tila vastaa ehdokasta. Lisäksi GS ei riipu `AudioParam`-arvon asettamisen ajoituksesta.
+  Valinta G0:n ja GS:n välillä on suunnitteluratkaisu, ei datan pakottama.
+- **Päätössääntö 2:** CN ja CS täyttävät ehdon. Prototyypin merkkisolmu (`ConstantSourceNode`, offset 0) kytketään
+  samaan hiljaiseen nieluun (vahvistus 0 → kohde) kuin GS-kuvion portti. Kuvion GS tulos osoittaa, että nielun kautta
+  kulkeva solmu vedetään ja päättyy. Merkkisolmun kytkentä on siis CS:n ja GS:n yhdistelmä, ei suoraan mitattu kuvio.
+- Lopullinen valinta edellyttää sääntöjen mukaan WebKit macOS -tulosta (ajo 3).
+
+### 2.2 Ajo 3: WebKit macOS -uusinta (kirjattu ennen ajoa)
+
+**Syy:** ajossa 1 WebKit macOS ei tuottanut tulosta. Ilman sitä päätössääntöjä 1–3 ei voi soveltaa ennakkokirjauksen
+mukaisesti.
+
+**Muutokset sivuun ja ajuriin** (eivät muuta kuvioita, yksikkömäärää eikä ajoitusta):
+
+- Kontekstin näytetaajuus on nyt 48 kHz, kuten L5.5:n E2-kokeessa, joka toimi macOS-CI:ssä. Ajoissa 1–2 käytettiin
+  oletustaajuutta 44,1 kHz. Taajuuden ei odoteta vaikuttavan päättymiseen.
+- `resume()` on rajattu 5 sekuntiin, ja käynnissä oleva vaihe kirjataan (`window.__vaihe`).
+- Tulos julkaistaan ennen kontekstin sulkemista.
+- Ajuri raportoi aikakatkaisun (3 min) tuloksena ja vaiheen, jossa sivu oli.
+- Paikallinen savutesti Chromium 141:llä (k = 2, 1 kierros, 48 kHz): ended kaikille kuvioille.
+
+**Parametrit:** k = 20, 3 kierrosta, matriisissa vain WebKit macOS. Ajo tehdään kerran.
+
+**Tulkinta:**
+
+- **GS ja CS 60/60:** prototyypin rakenne (GS-pysäytys ja nieluun kytketty merkkisolmu) vahvistetaan.
+- **GS ei täytä ehtoa, G0 täyttää:** prototyyppi vaihdetaan G0:aan.
+- **Kumpikaan ei täytä ehtoa:** turvallista ennenaikaista pysäytystä ei löytynyt näistä kuvioista. Prototyypin arvio
+  päättyy siihen.
+- **CS ei täytä ehtoa:** merkkisolmu ei ole luotettava päättymisen havaitsija. Prototyypin arvio päättyy siihen.
+- **B 0/60:** vuoto vahvistetaan myös macOS:n WebKit 26.0:ssa (Playwrightin rakennus, ei Safari).
+- **B 60/60:** vuoto rajataan Linux-rakennukseen.
+- **Ajo 3 ei tuota tulosta:** kirjataan infrastruktuuriesteeksi, eikä neljättä ajoa tehdä. WebKit macOS jää
+  testaamatta. Valinnat tehdään WebKit Linuxin perusteella ja merkitään alustaviksi.
