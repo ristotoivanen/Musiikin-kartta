@@ -1,0 +1,180 @@
+{"r":0,"rate":44100,"mode":"laukaisu","addMs":80,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":0,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2365],[12,2152],[11,1958],[14,1822]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6240362811791383}
+{"r":0,"rate":44100,"mode":"korjattu","addMs":56,"slips":[[14,2096],[13,1986],[12,1830],[15,1812]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":5.2265625,"firstStep":127.5949951171875,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5659863945578232}
+{"r":0,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":1,"rate":44100,"mode":"laukaisu","addMs":76,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":1,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2365],[12,2152],[11,1958],[14,1822]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":1,"rate":44100,"mode":"korjattu","addMs":93,"slips":[[14,2164],[13,1986],[15,1946],[12,1830]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":7.2265625,"firstStep":130.83394775390624,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":1,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2109],[13,1986],[12,1830],[15,1828]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":134.27926025390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7198185941043084}
+{"r":2,"rate":44100,"mode":"laukaisu","addMs":58,"slips":[[14,2182],[13,1998],[15,1957],[12,1839]],"cfChecked":197,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":127.5949951171875,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5659863945578232}
+{"r":2,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6211337868480725}
+{"r":2,"rate":44100,"mode":"korjattu","addMs":62,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":2,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":3,"rate":44100,"mode":"laukaisu","addMs":65,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":3,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6211337868480725}
+{"r":3,"rate":44100,"mode":"korjattu","addMs":75,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":3,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2109],[13,1986],[12,1830],[15,1828]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":13.2265625,"firstStep":127.15535888671874,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7198185941043084}
+{"r":4,"rate":44100,"mode":"laukaisu","addMs":74,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":121.85639648437498,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":4,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[12,2325],[13,2271],[11,2053],[10,1858]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":125.30529785156249,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678}
+{"r":4,"rate":44100,"mode":"korjattu","addMs":77,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":4,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":5,"rate":44100,"mode":"laukaisu","addMs":63,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":5,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6211337868480725}
+{"r":5,"rate":44100,"mode":"korjattu","addMs":76,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":5,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":134.27926025390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{"r":6,"rate":44100,"mode":"laukaisu","addMs":77,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":6,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2179],[14,2113],[12,1983],[11,1819]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6791836734693878}
+{"r":6,"rate":44100,"mode":"korjattu","addMs":93,"slips":[[14,2182],[13,1998],[15,1957],[12,1839]],"cfChecked":197,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":127.5949951171875,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":6,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2161],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":124.39910888671874,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6995011337868481}
+{"r":7,"rate":44100,"mode":"laukaisu","addMs":74,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":7,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2160],[14,2104],[12,1968],[11,1812]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":7,"rate":44100,"mode":"korjattu","addMs":93,"slips":[[14,2182],[13,1998],[15,1957],[12,1839]],"cfChecked":197,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":127.5949951171875,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":7,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":134.27926025390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{"r":8,"rate":44100,"mode":"laukaisu","addMs":60,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":8,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2365],[12,2152],[11,1958],[14,1822]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6240362811791383}
+{"r":8,"rate":44100,"mode":"korjattu","addMs":76,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":8,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2179],[14,2113],[12,1983],[11,1819]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":124.00074462890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6414512471655329}
+{"r":9,"rate":44100,"mode":"laukaisu","addMs":73,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":9,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[12,2325],[13,2271],[11,2053],[10,1858]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":125.30529785156249,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678}
+{"r":9,"rate":44100,"mode":"korjattu","addMs":76,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":9,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":131.23231201171873,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":10,"rate":44100,"mode":"laukaisu","addMs":69,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":10,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6414512471655329}
+{"r":10,"rate":44100,"mode":"korjattu","addMs":90,"slips":[[14,2096],[13,1986],[12,1830],[15,1812]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":5.2265625,"firstStep":127.5949951171875,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5863038548752835}
+{"r":10,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":131.23231201171873,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":11,"rate":44100,"mode":"laukaisu","addMs":75,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":11,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678}
+{"r":11,"rate":44100,"mode":"korjattu","addMs":77,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":11,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":134.27926025390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{"r":12,"rate":44100,"mode":"laukaisu","addMs":94,"slips":[[14,2182],[13,1998],[15,1957],[12,1839]],"cfChecked":197,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":127.5949951171875,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":12,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678}
+{"r":12,"rate":44100,"mode":"korjattu","addMs":76,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":12,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2327],[12,2058],[14,1937],[11,1885]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6995011337868481}
+{"r":13,"rate":44100,"mode":"laukaisu","addMs":113,"slips":[[14,2078],[15,1995],[13,1921],[12,1776]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":135.22313232421874,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":13,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2365],[12,2152],[11,1958],[14,1822]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":13,"rate":44100,"mode":"korjattu","addMs":95,"slips":[[14,2164],[13,1986],[15,1946],[12,1830]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":132.40228271484375,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":13,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":121.77385253906249,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{"r":14,"rate":44100,"mode":"laukaisu","addMs":74,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":14,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6414512471655329}
+{"r":14,"rate":44100,"mode":"korjattu","addMs":94,"slips":[[-1109,2216],[-1110,2048],[-1111,1880],[-1108,1831]],"cfChecked":194,"cfOff":194,"cfJumps":0,"jumps":[],"pilotAt":-8.7734375,"firstStep":127.5949951171875,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5659863945578232}
+{"r":14,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":131.23231201171873,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":15,"rate":44100,"mode":"laukaisu","addMs":77,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":15,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2179],[14,2113],[12,1983],[11,1819]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":124.00074462890623,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6791836734693878}
+{"r":15,"rate":44100,"mode":"korjattu","addMs":61,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":15,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2160],[14,2128],[12,1968],[11,1812]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":128.23919677734375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6617687074829932}
+{"r":16,"rate":44100,"mode":"laukaisu","addMs":70,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":16,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6414512471655329}
+{"r":16,"rate":44100,"mode":"korjattu","addMs":76,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":16,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2328],[12,2058],[14,1963],[11,1885]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":13.2265625,"firstStep":129.6406494140625,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6995011337868481}
+{"r":17,"rate":44100,"mode":"laukaisu","addMs":65,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":17,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2379],[12,2152],[11,1958],[14,1839]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6240362811791383}
+{"r":17,"rate":44100,"mode":"korjattu","addMs":75,"slips":[[14,2269],[13,2071],[12,1900],[15,1847]],"cfChecked":197,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":17,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2114],[13,1998],[12,1839],[15,1823]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":134.27926025390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{"r":18,"rate":44100,"mode":"laukaisu","addMs":92,"slips":[[-213,2279],[-214,2048],[-212,1942],[-215,1880]],"cfChecked":200,"cfOff":200,"cfJumps":0,"jumps":[],"pilotAt":-1.7734375,"firstStep":131.890869140625,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5659863945578232}
+{"r":18,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2374],[12,2172],[11,1970],[14,1822]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6211337868480725}
+{"r":18,"rate":44100,"mode":"korjattu","addMs":75,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5485714285714286}
+{"r":18,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[14,2109],[13,1986],[12,1830],[15,1828]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":13.2265625,"firstStep":127.15535888671874,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7198185941043084}
+{"r":19,"rate":44100,"mode":"laukaisu","addMs":65,"slips":[[14,2153],[13,2071],[12,1900],[11,1755]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":133.92575683593748,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":19,"rate":44100,"mode":"kontrolli","addMs":0,"slips":[[13,2365],[12,2152],[11,1958],[14,1822]],"cfChecked":189,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.2265625,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6240362811791383}
+{"r":19,"rate":44100,"mode":"korjattu","addMs":77,"slips":[[14,2255],[13,2071],[12,1900],[15,1831]],"cfChecked":196,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":131.46558837890623,"preloadBeforeA":true,"baseLatency":0,"beforeAdd":0.5282539682539683}
+{"r":19,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[13,2179],[14,2113],[12,1983],[11,1819]],"cfChecked":190,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.2265625,"firstStep":124.39910888671874,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.7169160997732427}
+{
+ "selain": "firefox",
+ "versio": "142.0.1",
+ "jank": true,
+ "raskas": 0,
+ "summary": {
+  "44100 laukaisu": {
+   "kokeet": 20,
+   "jattamat": {
+    "14": 19,
+    "-213": 1
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 kontrolli": {
+   "kokeet": 20,
+   "jattamat": {
+    "12": 2,
+    "13": 18
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 korjattu": {
+   "kokeet": 20,
+   "jattamat": {
+    "14": 19,
+    "-1109": 1
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 20,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 keskeytys": {
+   "kokeet": 20,
+   "jattamat": {
+    "13": 12,
+    "14": 8
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "48000 laukaisu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 kontrolli": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 korjattu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 20,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 keskeytys": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  }
+ }
+}

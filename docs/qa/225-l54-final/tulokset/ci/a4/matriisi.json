@@ -1,0 +1,894 @@
+[
+ {
+  "raportti": "tulokset/ennen-1.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 105979.29199999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-10.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 78800.81199999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.2,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-2.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 82295.901
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.1,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-3.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 87793.93400000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-4.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 80669.09999999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.4,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-5.json",
+  "stats": {
+   "expected": 4,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 94994.252
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 4,
+    "unexpected": 1
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-saumat.spec.ts",
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "virhe": "Error: c-9.95: kohta saavutti 10.95 s\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "liitteet": [
+     {
+      "a4-diagnostiikka.json": {
+       "naytteet": 158,
+       "ensimmainen": {
+        "t": 2.32,
+        "p": 9.95
+       },
+       "viimeinen": {
+        "t": 10.229333333333333,
+        "p": 9.95
+       },
+       "kelloEteni": 7.909333333333333,
+       "kohtaEteni": 0,
+       "viimeiset": [
+        {
+         "t": 9.869333333333334,
+         "p": 9.95
+        },
+        {
+         "t": 9.922666666666666,
+         "p": 9.95
+        },
+        {
+         "t": 9.973333333333333,
+         "p": 9.95
+        },
+        {
+         "t": 10.024,
+         "p": 9.95
+        },
+        {
+         "t": 10.077333333333334,
+         "p": 9.95
+        },
+        {
+         "t": 10.128,
+         "p": 9.95
+        },
+        {
+         "t": 10.178666666666667,
+         "p": 9.95
+        },
+        {
+         "t": 10.229333333333333,
+         "p": 9.95
+        }
+       ],
+       "kontekstinTila": "running",
+       "kellonNopeusNyt": 0.9375000000000008,
+       "ajastimenViiveMs": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        3,
+        0,
+        2,
+        2,
+        2
+       ],
+       "soitin": {
+        "kohta": 9.95,
+        "soi": false,
+        "tila": "valmis",
+        "odottaa": false,
+        "tapahtumat": [
+         {
+          "kind": "lataus-alku",
+          "ms": 1501
+         },
+         {
+          "kind": "ensitavut",
+          "ms": 1650,
+          "track": "backing",
+          "kesto": 146
+         },
+         {
+          "kind": "ladattu",
+          "ms": 1890,
+          "track": "backing",
+          "bytes": 5093887,
+          "kesto": 386,
+          "virta": true
+         },
+         {
+          "kind": "ensitavut",
+          "ms": 1890,
+          "track": "vocals",
+          "kesto": 387
+         },
+         {
+          "kind": "ensitavut",
+          "ms": 1999,
+          "track": "guitar",
+          "kesto": 483
+         },
+         {
+          "kind": "ladattu",
+          "ms": 2106,
+          "track": "vocals",
+          "bytes": 5094689,
+          "kesto": 605,
+          "virta": true
+         },
+         {
+          "kind": "ladattu",
+          "ms": 2106,
+          "track": "guitar",
+          "bytes": 5093889,
+          "kesto": 605,
+          "virta": true
+         },
+         {
+          "kind": "kalibroitu",
+          "ms": 2217,
+          "track": "backing",
+          "kehys": 100,
+          "dekooderiviive": 0
+         },
+         {
+          "kind": "allas",
+          "ms": 2218,
+          "paikat": 1,
+          "bytes": 11520000
+         },
+         {
+          "kind": "pala",
+          "ms": 2298,
+          "start": 0,
+          "length": 10,
+          "kesto": 79
+         },
+         {
+          "kind": "alku-valmis",
+          "ms": 2298,
+          "tavut": [
+           5093887,
+           5094689,
+           5093889
+          ],
+          "kesto": 797
+         },
+         {
+          "kind": "valmis",
+          "ms": 2298,
+          "kesto": 797,
+          "bytes": 11520000,
+          "compressed": 15282465,
+          "duration": 212.1735,
+          "sampleRate": 48000
+         },
+         {
+          "kind": "kello",
+          "ms": 8,
+          "laji": "suora",
+          "purske": 128
+         },
+         {
+          "kind": "soitto",
+          "ms": 2327,
+          "when": 0.844,
+          "offset": 0,
+          "contextTime": 0.784,
+          "kellonViive": 13
+         },
+         {
+          "kind": "tauko",
+          "ms": 2880,
+          "at": 0.49200000000000005
+         },
+         {
+          "kind": "soitto",
+          "ms": 3566,
+          "when": 1.882,
+          "offset": 0.492,
+          "contextTime": 1.824,
+          "kellonViive": 8
+         },
+         {
+          "kind": "tauko",
+          "ms": 4505,
+          "at": 0.8340000000000003
+         },
+         {
+          "kind": "kelaus",
+          "ms": 4604,
+          "at": 9.95
+         }
+        ]
+       },
+       "halytys": [
+        "Ääni pysähtyi (esimerkiksi näytön lukituksen jälkeen). Paina Soita jatkaaksesi samasta kohdasta."
+       ],
+       "tila": [
+        ""
+       ],
+       "painike": "▶ Soita kappale",
+       "resurssit": [
+        {
+         "nimi": "app.js?v=9c483a59d330",
+         "alku": 73,
+         "kesto": 5,
+         "vastaus": 3
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-saestys.mp3",
+         "alku": 1506,
+         "kesto": 23,
+         "vastaus": 15
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-kitara.mp3",
+         "alku": 1508,
+         "kesto": 564,
+         "vastaus": 216
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-laulu.mp3",
+         "alku": 1509,
+         "kesto": 550,
+         "vastaus": 536
+        }
+       ],
+       "nakyvyys": "visible"
+      }
+     }
+    ]
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.2,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-6.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 80698.21699999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-7.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 77604.47600000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.3,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-8.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 86256.751
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.2,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-9.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 80252.051
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.4,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-1.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 87697.421
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.2,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-10.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 77538.491
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.0,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-2.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 83317.06199999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.0,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-3.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 75783.032
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 6.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-4.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 86704.509
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 8.0,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-5.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 98714.757
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 10.1,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-6.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 75502.44600000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 6.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-7.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 78999.849
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.1,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-8.json",
+  "stats": {
+   "expected": 5,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 80581.807
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.6,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-9.json",
+  "stats": {
+   "expected": 4,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 89816.907
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 4,
+    "unexpected": 1
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-saumat.spec.ts",
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "virhe": "Error: c-10.00: kohta saavutti 11 s\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "liitteet": [
+     {
+      "a4-diagnostiikka.json": {
+       "naytteet": 154,
+       "ensimmainen": {
+        "t": 2.536,
+        "p": 10
+       },
+       "viimeinen": {
+        "t": 9.925333333333333,
+        "p": 10
+       },
+       "kelloEteni": 7.389333333333333,
+       "kohtaEteni": 0,
+       "viimeiset": [
+        {
+         "t": 9.568,
+         "p": 10
+        },
+        {
+         "t": 9.621333333333334,
+         "p": 10
+        },
+        {
+         "t": 9.669333333333332,
+         "p": 10
+        },
+        {
+         "t": 9.722666666666667,
+         "p": 10
+        },
+        {
+         "t": 9.770666666666667,
+         "p": 10
+        },
+        {
+         "t": 9.824,
+         "p": 10
+        },
+        {
+         "t": 9.877333333333333,
+         "p": 10
+        },
+        {
+         "t": 9.925333333333333,
+         "p": 10
+        }
+       ],
+       "kontekstinTila": "running",
+       "kellonNopeusNyt": 0.9941747572815508,
+       "ajastimenViiveMs": [
+        1,
+        2,
+        2,
+        0,
+        2,
+        3,
+        2,
+        0,
+        1,
+        2
+       ],
+       "soitin": {
+        "kohta": 10,
+        "soi": false,
+        "tila": "valmis",
+        "odottaa": false,
+        "tapahtumat": [
+         {
+          "kind": "ladattu",
+          "ms": 1024,
+          "track": "backing",
+          "bytes": 5093887,
+          "kesto": 135,
+          "virta": true
+         },
+         {
+          "kind": "ensitavut",
+          "ms": 1059,
+          "track": "vocals",
+          "kesto": 170
+         },
+         {
+          "kind": "ladattu",
+          "ms": 1060,
+          "track": "vocals",
+          "bytes": 5094689,
+          "kesto": 170,
+          "virta": true
+         },
+         {
+          "kind": "kalibroitu",
+          "ms": 1140,
+          "track": "backing",
+          "kehys": 100,
+          "dekooderiviive": 0
+         },
+         {
+          "kind": "allas",
+          "ms": 1143,
+          "paikat": 1,
+          "bytes": 11520000
+         },
+         {
+          "kind": "pala",
+          "ms": 1210,
+          "start": 0,
+          "length": 10,
+          "kesto": 66
+         },
+         {
+          "kind": "alku-valmis",
+          "ms": 1210,
+          "tavut": [
+           5093887,
+           5093889,
+           5094689
+          ],
+          "kesto": 321
+         },
+         {
+          "kind": "valmis",
+          "ms": 1211,
+          "kesto": 321,
+          "bytes": 11520000,
+          "compressed": 15282465,
+          "duration": 212.1735,
+          "sampleRate": 48000
+         },
+         {
+          "kind": "kello",
+          "ms": 10,
+          "laji": "suora",
+          "purske": 128
+         },
+         {
+          "kind": "soitto",
+          "ms": 1234,
+          "when": 0.3380208333333333,
+          "offset": 0,
+          "contextTime": 0.28,
+          "kellonViive": 8
+         },
+         {
+          "kind": "tauko",
+          "ms": 1690,
+          "at": 0.4006458333333333
+         },
+         {
+          "kind": "soitto",
+          "ms": 1978,
+          "when": 1.0473541666666666,
+          "offset": 0.4006458333333333,
+          "contextTime": 0.9866666666666667,
+          "kellonViive": 11
+         },
+         {
+          "kind": "kelaus",
+          "ms": 2024,
+          "at": 9.95
+         },
+         {
+          "kind": "allas",
+          "ms": 2026,
+          "paikat": 2,
+          "bytes": 23040000
+         },
+         {
+          "kind": "pala",
+          "ms": 2089,
+          "start": 10,
+          "length": 10,
+          "kesto": 63
+         },
+         {
+          "kind": "esivalmistelu",
+          "ms": 2089,
+          "kohta": 9.95,
+          "seuraava": 10,
+          "kesto": 64
+         },
+         {
+          "kind": "soitto",
+          "ms": 2091,
+          "when": 1.1516666666666666,
+          "offset": 9.95,
+          "contextTime": 1.0986666666666667,
+          "kellonViive": 3
+         },
+         {
+          "kind": "pala-ajastettu",
+          "ms": 2091,
+          "when": 1.2016666666666667,
+          "offset": 10,
+          "pituus": 10
+         },
+         {
+          "kind": "tauko",
+          "ms": 3945,
+          "at": 11.131666666666666
+         },
+         {
+          "kind": "kelaus",
+          "ms": 4314,
+          "at": 10
+         }
+        ]
+       },
+       "halytys": [
+        "Ääni pysähtyi (esimerkiksi näytön lukituksen jälkeen). Paina Soita jatkaaksesi samasta kohdasta."
+       ],
+       "tila": [
+        ""
+       ],
+       "painike": "▶ Soita kappale",
+       "resurssit": [
+        {
+         "nimi": "app.js?v=9c483a59d330",
+         "alku": 79,
+         "kesto": 6,
+         "vastaus": 3
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-kitara.mp3",
+         "alku": 892,
+         "kesto": 67,
+         "vastaus": 59
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-saestys.mp3",
+         "alku": 892,
+         "kesto": 89,
+         "vastaus": 83
+        },
+        {
+         "nimi": "yksi-sointu-kaksi-askelta-normaali-laulu.mp3",
+         "alku": 893,
+         "kesto": 112,
+         "vastaus": 30
+        }
+       ],
+       "nakyvyys": "visible"
+      }
+     }
+    ]
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.7,
+  "virheet": []
+ }
+]

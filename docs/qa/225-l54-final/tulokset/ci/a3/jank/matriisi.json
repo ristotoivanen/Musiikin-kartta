@@ -1,0 +1,710 @@
+[
+ {
+  "raportti": "tulokset/ennen-1.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121878.772
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-10.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120224.623
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-11.json",
+  "stats": {
+   "expected": 9,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 122265.79299999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 4,
+    "unexpected": 1
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-r1.spec.ts",
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "virhe": "Error: R1: renderöity ääni, sisältö, raidat ja toistokohta\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"r1s: ennen aukkoa kehyksessä 107834: renderöity ääni poikkeaa ajastetusta 0.23559820129961295 [riippumaton B1: poikkeaa 0.23559820129961295 (puuttuvat 0), B2: poikkeaa 0.23559820129961295 (puuttuvat 0), nauhurin siirrot [0]] {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.08879079669713974,\\\"model\\\":-0.1468074046024732,\\\"near\\\":[{\\\"F\\\":34078,\\\"E\\\":108166,\\\"o\\\":399360,\\\"L\\\":80640}],\\\"others\\\":[],\\\"around\\\":[0.07326061278581619,0.08135320991277695,0.0866607278585434,0.08879079669713974,0.08786361664533615,0.08472374081611633,0.08062554150819778],\\\"jaannos\\\":{\\\"alku\\\":107142,\\\"loppu\\\":108165,\\\"muut\\\":[]},\\\"ikkuna\\\":{\\\"from\\\":107142,\\\"actual\\\":[0.05923331156373024,0.06056616082787514,0.06356901675462723,0.06703608483076096,0.06955354660749435,0.06912504881620407,0.06456658244132996,0.05621758848428726,0.04611783102154732,0.036245197057724,0.02875342033803463,0.02579083852469921,0.028182491660118103,0.03505953401327133,0.04425536468625069,0.05349312722682953,0.061197079718112946,0.06691878288984299,0.07139960676431656,0.07628755271434784,0.08272488415241241,0.09068252891302109,0.09867505729198456,0.10461018234491348,0.10651519894599915,0.10332384705543518,0.09593919664621353,0.08707013726234436,0.0796489492058754,0.07633259892463684,0.0784003883600235,0.08460976183414459,0.09186320006847382,0.09701605886220932,0.09805410355329514,0.09417285770177841,0.08603168278932571,0.0756198912858963,0.06520290672779083,0.055758774280548096,0.046591803431510925,0.03605856001377106,0.022915048524737358,0.006923392415046692,-0.011451763100922108,-0.03111421875655651,-0.050421878695487976,-0.0674249455332756,-0.080748051404953,-0.08992408961057663,-0.0956435427069664,-0.09943395107984543,-0.1023951917886734,-0.10481791198253632,-0.10625950992107391,-0.10649887472391129,-0.10540937632322311,-0.1031828373670578,-0.10061895102262497,-0.09857676178216934,-0.09728879481554031,-0.0967014878988266,-0.09709136188030243,-0.09886325150728226,-0.1025477796792984,-0.10871689766645432,-0.11736810952425003,-0.12771917879581451,-0.13863803446292877,-0.14846676588058472,-0.15496888756752014,-0.1563473641872406,-0.15236659348011017,-0.14442412555217743,-0.13452564179897308,-0.12517666816711426,-0.11864549666643143,-0.1163693368434906,-0.1187177374958992,-0.12481751292943954,-0.13276536762714386,-0.1404186338186264,-0.14556385576725006,-0.14652568101882935,-0.14256463944911957,-0.13433837890625,-0.12351875752210617,-0.11274833977222443,-0.10446478426456451,-0.09970071911811829,-0.09758421033620834,-0.09607992321252823,-0.092850461602211,-0.08583349734544754,-0.07408422976732254,-0.05888979882001877,-0.04335656017065048,-0.030378073453903198,-0.02133822627365589,-0.01587204821407795,-0.012118594720959663,-0.00765597028657794,-0.0008594347164034843,0.008287327364087105,0.018127989023923874,0.025993669405579567,0.02935444563627243,"
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 12.0,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-12.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120970.216
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-13.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121276.877
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-14.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120608.39499999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-15.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120636.912
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-2.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120833.013
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-3.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120610.591
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-4.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120817.625
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-5.json",
+  "stats": {
+   "expected": 9,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 122776.796
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 4,
+    "unexpected": 1
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-saumakorjaus.spec.ts",
+    "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "virhe": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"g6: sauma kehyksessä 460791: renderöity ääni poikkeaa ajastetusta 0.07596506946249373 [riippumaton B1: poikkeaa 0.07596506946249373 (puuttuvat 0), B2: poikkeaa 0.07596506946249373 (puuttuvat 0), nauhurin siirrot [0]] {\\\"track\\\":\\\"backing\\\",\\\"actual\\\":-0.04985202103853226,\\\"model\\\":0.026113048423961477,\\\"near\\\":[{\\\"F\\\":20699,\\\"E\\\":461699,\\\"o\\\":0,\\\"L\\\":480000},{\\\"F\\\":461699,\\\"E\\\":902699,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[-0.0490417517721653,-0.04866328835487366,-0.04960663244128227,-0.04985202103853226,-0.04828504100441933,-0.04654429107904434,-0.04764478653669357],\\\"jaannos\\\":{\\\"alku\\\":460675,\\\"loppu\\\":462722,\\\"muut\\\":[]},\\\"ikkuna\\\":{\\\"from\\\":460675,\\\"actual\\\":[0.02851010486483574,0.027213791385293007,0.027432400733232498,0.027048327028751373,0.02453252673149109,0.02399439923465252,0.026544876396656036,0.02588779665529728,0.023945404216647148,0.023206939920783043,0.022441694512963295,0.021325381472706795,0.02011294476687908,0.019595997408032417,0.019496344029903412,0.02075549028813839,0.023250116035342216,0.02283698134124279,0.021553540602326393,0.02249525487422943,0.02273462899029255,0.02152634784579277,0.020037584006786346,0.018546121194958687,0.017095765098929405,0.015966787934303284,0.013824266381561756,0.011445898562669754,0.011667411774396896,0.011290396563708782,0.01074230670928955,0.010692072100937366,0.007187221199274063,0.00395412091165781,0.0025672954507172108,0.00001165209414466517,-0.0008951830677688122,0.000412313878769055,0.001205376349389553,0.0001156406506197527,-0.000738654111046344,0.0021213435102254152,0.0038173068314790726,0.0030910889618098736,0.003272745991125703,0.0029048665892332792,0.0015446125762537122,0.0015450238715857267,0.0022753924131393433,0.0014449604786932468,0.001193128409795463,0.002887628972530365,0.00110490748193115,-0.0025437509175390005,-0.004070878028869629,-0.004614381585270166,-0.005577655043452978,-0.007925845682621002,-0.009856552816927433,-0.009752962738275528,-0.010057720355689526,-0.011183755472302437,-0.011734734289348125,-0.013068992644548416,-0.015450611710548401,-0.016044773161411285,-0.015967540442943573,-0.018658066168427467,-0.021540632471442223,-0.022336583584547043,-0.02268763817846775,-0.0231061652302742,-0.023426910862326622,-0.022809088230133057,-0.023303590714931488,-0.026280615478754044,-0.027084041386842728,-0.0266156867146492,-0.02732485719025135,-0.02791237272322178,-0.02926427684724331,-0.030990494415163994,-0.029213424772024155,-0.025472842156887054,-0.025759324431419373,-0.0276489220559597,-0.02675955556333065,-0.027705390006303787,-0.029137438163161278,-0.027967391535639763,-0.027598891407251358,-0.029297493398189545,-0.0309985913336277,-0.03135567158460617,-0.030898114666342735,-0.030738260596990585,-0.0311468206346035,-0.03236233443021774,-0.03179392218589783,-0.03005109541118145,-0.030788496136665344,-0.03284936770796776,-0.03501175343990326,-0."
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-6.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121116.537
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-7.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121477.022
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-8.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121263.719
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/ennen-9.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121230.216
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-1.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120635.395
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-10.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121449.656
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-11.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120459.99399999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-12.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120819.87299999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-13.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121452.20700000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.9,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-14.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120176.409
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-15.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121325.486
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-2.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120632.485
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-3.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121206.882
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-4.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120346.09599999999
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-5.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121559.05
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-6.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 120764.787
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.7,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-7.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121091.818
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-8.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121483.05
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ },
+ {
+  "raportti": "tulokset/jalkeen-9.json",
+  "stats": {
+   "expected": 10,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 121474.561
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 5
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 5
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.8,
+  "virheet": []
+ }
+]

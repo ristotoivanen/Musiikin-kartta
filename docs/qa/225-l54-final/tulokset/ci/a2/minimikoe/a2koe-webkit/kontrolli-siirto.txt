@@ -1,0 +1,88 @@
+{"r":0,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,37404]],"cfChecked":843,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.48471655328798186,"slipChanges":[[61114,0,128]],"measured":108002,"loadRounds":0,"spBuffers":0,"shiftAt":61114}
+{"r":0,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69958],[0,37404]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.5108390022675737,"slipChanges":[[62266,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":62266}
+{"r":0,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76736],[0,40927]],"cfChecked":919,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.48,"slipChanges":[[66368,0,128]],"measured":117663,"loadRounds":0,"spBuffers":0,"shiftAt":66368}
+{"r":0,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,76480],[0,40926]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.504,"slipChanges":[[67648,0,128]],"measured":117406,"loadRounds":0,"spBuffers":117,"shiftAt":67648}
+{"r":1,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,37532]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.47600907029478456,"slipChanges":[[60858,0,128]],"measured":108130,"loadRounds":0,"spBuffers":0,"shiftAt":60858}
+{"r":1,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,64710],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.5079365079365079,"slipChanges":[[62138,0,128]],"measured":102242,"loadRounds":0,"spBuffers":102,"shiftAt":62138}
+{"r":1,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76863],[0,40928]],"cfChecked":920,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.48,"slipChanges":[[66497,0,128]],"measured":117791,"loadRounds":0,"spBuffers":0,"shiftAt":66497}
+{"r":1,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75839],[0,38496]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.5093333333333333,"slipChanges":[[65345,0,128]],"measured":114335,"loadRounds":0,"spBuffers":114,"shiftAt":65345}
+{"r":2,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70726],[0,37532]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.47891156462585033,"slipChanges":[[60858,0,128]],"measured":108258,"loadRounds":0,"spBuffers":0,"shiftAt":60858}
+{"r":2,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.5108390022675737,"slipChanges":[[62266,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":62266}
+{"r":2,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76863],[0,40288]],"cfChecked":915,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.47733333333333333,"slipChanges":[[65729,0,128]],"measured":117151,"loadRounds":0,"spBuffers":0,"shiftAt":65729}
+{"r":2,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,76608],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.512,"slipChanges":[[67776,0,128]],"measured":117407,"loadRounds":0,"spBuffers":117,"shiftAt":67776}
+{"r":3,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,37532]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.47600907029478456,"slipChanges":[[60858,0,128]],"measured":108130,"loadRounds":0,"spBuffers":0,"shiftAt":60858}
+{"r":3,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,68934],[0,37404]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.5079365079365079,"slipChanges":[[62138,0,128]],"measured":106338,"loadRounds":0,"spBuffers":106,"shiftAt":62138}
+{"r":3,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,73792],[0,40799]],"cfChecked":895,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.472,"slipChanges":[[65984,0,128]],"measured":114591,"loadRounds":0,"spBuffers":0,"shiftAt":65984}
+{"r":3,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,74432],[0,40926]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.5066666666666667,"slipChanges":[[67648,0,128]],"measured":115358,"loadRounds":0,"spBuffers":115,"shiftAt":67648}
+{"r":4,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,34716]],"cfChecked":822,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":127.99963989257812,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.446984126984127,"slipChanges":[[56634,0,128]],"measured":105314,"loadRounds":0,"spBuffers":0,"shiftAt":56634}
+{"r":4,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.0029024943310657597,"beforeAdd":0.5079365079365079,"slipChanges":[[62266,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":62266}
+{"r":4,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76864],[0,39519]],"cfChecked":909,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.4826666666666667,"slipChanges":[[65216,0,128]],"measured":116383,"loadRounds":0,"spBuffers":0,"shiftAt":65216}
+{"r":4,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,76480],[0,40927]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.0026666666666666666,"beforeAdd":0.512,"slipChanges":[[67904,0,128]],"measured":117407,"loadRounds":0,"spBuffers":117,"shiftAt":67904}
+{
+ "selain": "webkit",
+ "versio": "26.0",
+ "jank": false,
+ "raskas": 0,
+ "summary": {
+  "44100 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 105314,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 102242,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 114591,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 114335,
+   "kuormaKierroksetMin": 0
+  }
+ }
+}

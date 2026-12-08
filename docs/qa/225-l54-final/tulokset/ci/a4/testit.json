@@ -1,0 +1,606 @@
+{
+ "ennen": [
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 16.63
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.37
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.13
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.44
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.69
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.23
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.71
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.01
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.39
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.88
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 12.29
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.66
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.67
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.14
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.63
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 10.57
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.68
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.72
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.67
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.62
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.64
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.47
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.15
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.29
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.42
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.93
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.25
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.13
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "failed",
+   "kestoS": 15.11
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.01
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.37
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.98
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.68
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.75
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.4
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.65
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.4
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.29
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.45
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.71
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.6
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.69
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.24
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.72
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.14
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.71
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.38
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.14
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.26
+  }
+ ],
+ "jalkeen": [
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.4
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.23
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 10.09
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.47
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.3
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.97
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.97
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.64
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.98
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.54
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.3
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.25
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.75
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.48
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.42
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.8
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.29
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.38
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.42
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.7
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 11.38
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 9.29
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 10.14
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 11.38
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 12.52
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.03
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.84
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.67
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.42
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.77
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.99
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.46
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.12
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.66
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.89
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.06
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.59
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.75
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 6.51
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.39
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.83
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 8.48
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.06
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "failed",
+   "kestoS": 14.26
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.72
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+   "tila": "passed",
+   "kestoS": 7.71
+  }
+ ]
+}

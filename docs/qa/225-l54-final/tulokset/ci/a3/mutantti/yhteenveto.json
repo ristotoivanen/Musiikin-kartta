@@ -1,0 +1,1663 @@
+{
+ "jalkeen": {
+  "tiedostot": 1,
+  "testit": 20,
+  "lapi": 0,
+  "hylatty": 20,
+  "muut_tilat": {},
+  "A3": 10,
+  "jattamat": {
+   "384": 10
+  },
+  "esilatausMs": {
+   "n": 20,
+   "min": 26.900000000023283,
+   "max": 79.20000000006985
+  },
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": {
+   "n": 10,
+   "min": 484.9099773243097,
+   "mediaani": 556.8666666667364,
+   "max": 594.434920634967
+  },
+  "ensimmainenAloitusF": {
+   "n": 20,
+   "min": 19997,
+   "mediaani": 31261,
+   "max": 38540
+  },
+  "allasTavut": {
+   "n": 20,
+   "min": 23040000,
+   "mediaani": 34560000,
+   "max": 34560000
+  },
+  "purkuMs": {
+   "n": 50,
+   "min": 35,
+   "mediaani": 61,
+   "max": 380
+  },
+  "ennenAukkoaVerrattu": {
+   "n": 10,
+   "min": 3840,
+   "mediaani": 3840,
+   "max": 3840
+  },
+  "r1": {
+   "kello": {
+    "suora": 10
+   },
+   "purske": {
+    "512": 10
+   },
+   "luokka": {
+    "muu": 10
+   },
+   "alivuodot": {
+    "1": 10
+   },
+   "ensimmainenEnnakko": {
+    "n": 10,
+    "min": 2589,
+    "mediaani": 2827.9999999999977,
+    "max": 2965
+   },
+   "aukot": {
+    "n": 10,
+    "min": 2800,
+    "mediaani": 3784,
+    "max": 5533
+   }
+  },
+  "kestoS": {
+   "mediaani": 16.14,
+   "max": 16.4
+  },
+  "tapaukset": [
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 118997,
+    "leikkaus": 119744,
+    "ennenLoppua": 747,
+    "raita": "guitar",
+    "amplitudi": 0.2355373576283455,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 0,
+     "guitar": 0
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.2355373576283455,
+    "B1ok": false,
+    "B2": 0.2355373576283455,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 38540,
+      "E": 119744,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 123232,
+      "E": 603232,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 114698,
+    "leikkaus": 115445,
+    "ennenLoppua": 747,
+    "raita": "guitar",
+    "amplitudi": 0.2355373576283455,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 0,
+     "guitar": 0
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.2355373576283455,
+    "B1ok": false,
+    "B2": 0.2355373576283455,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 35733,
+      "E": 115445,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 119904,
+      "E": 599904,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 113878,
+    "leikkaus": 114625,
+    "ennenLoppua": 747,
+    "raita": "guitar",
+    "amplitudi": 0.2355373576283455,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 0,
+     "guitar": 0
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.2355373576283455,
+    "B1ok": false,
+    "B2": 0.2355373576283455,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 35169,
+      "E": 114625,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 117472,
+      "E": 597472,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 117765,
+    "leikkaus": 118512,
+    "ennenLoppua": 747,
+    "raita": "guitar",
+    "amplitudi": 0.2355373576283455,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 0,
+     "guitar": 0
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.2355373576283455,
+    "B1ok": false,
+    "B2": 0.2355373576283455,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 37136,
+      "E": 118512,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 121312,
+      "E": 601312,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 117846,
+    "leikkaus": 118593,
+    "ennenLoppua": 747,
+    "raita": "guitar",
+    "amplitudi": 0.2355373576283455,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 0,
+     "guitar": 0
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.2355373576283455,
+    "B1ok": false,
+    "B2": 0.2355373576283455,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 37601,
+      "E": 118593,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 122080,
+      "E": 602080,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 106131,
+    "leikkaus": 106463,
+    "ennenLoppua": 332,
+    "raita": "guitar",
+    "amplitudi": 0.23559820129961295,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 6.652332868589683e-10,
+     "guitar": 2.28682524930357e-08
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.23559820129961295,
+    "B1ok": false,
+    "B2": 0.23559820129961295,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 32669,
+      "E": 106463,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 110237,
+      "E": 551237,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 105984,
+    "leikkaus": 106316,
+    "ennenLoppua": 332,
+    "raita": "guitar",
+    "amplitudi": 0.23559820129961295,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 6.652332868589683e-10,
+     "guitar": 2.28682524930357e-08
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.23559820129961295,
+    "B1ok": false,
+    "B2": 0.23559820129961295,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 32669,
+      "E": 106316,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 110237,
+      "E": 551237,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 105017,
+    "leikkaus": 105349,
+    "ennenLoppua": 332,
+    "raita": "guitar",
+    "amplitudi": 0.23559820129961295,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 6.652332868589683e-10,
+     "guitar": 2.310108313668957e-08
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.23559820129961295,
+    "B1ok": false,
+    "B2": 0.23559820129961295,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 31261,
+      "E": 105349,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 109981,
+      "E": 550981,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 109193,
+    "leikkaus": 109525,
+    "ennenLoppua": 332,
+    "raita": "guitar",
+    "amplitudi": 0.23559820129961295,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 6.652332868589683e-10,
+     "guitar": 2.310108313668957e-08
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.23559820129961295,
+    "B1ok": false,
+    "B2": 0.23559820129961295,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 11,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 35290,
+      "E": 109525,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 113309,
+      "E": 554309,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "luokka": "A3",
+    "ikkuna": "ennen aukkoa",
+    "kehys": 105396,
+    "leikkaus": 105728,
+    "ennenLoppua": 332,
+    "raita": "guitar",
+    "amplitudi": 0.23559820129961295,
+    "jattama": {
+     "backing": 384,
+     "guitar": 384
+    },
+    "jattamaMs": {
+     "backing": 8.71,
+     "guitar": 8.71
+    },
+    "jaannos": {
+     "backing": 6.652332868589683e-10,
+     "guitar": 2.263542184938183e-08
+    },
+    "hiljaiset": [
+     "vocals"
+    ],
+    "B1": 0.23559820129961295,
+    "B1ok": false,
+    "B2": 0.23559820129961295,
+    "B2ok": false,
+    "numerointi": {
+     "jaksot": 10,
+     "poikkeavat": 0,
+     "siirrot": [
+      0
+     ]
+    },
+    "sisaltoAnalyysissa": [
+     {
+      "F": 32669,
+      "E": 105728,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     },
+     {
+      "F": 111261,
+      "E": 552261,
+      "backing": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "guitar": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      },
+      "vocals": {
+       "alku": 0,
+       "loppu": 0,
+       "myohemmat": 0
+      }
+     }
+    ]
+   }
+  ],
+  "muut": [
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 503950,
+      "leikkaus": 504961,
+      "ennenLoppua": 1011,
+      "raita": "backing",
+      "amplitudi": 0.0869455523788929,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 0,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "hiljaiset": [],
+      "B1": 0.0869455523788929,
+      "B1ok": false,
+      "B2": 0.0869455523788929,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 24961,
+        "E": 504961,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 504961,
+        "E": 984961,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 504589,
+      "leikkaus": 505600,
+      "ennenLoppua": 1011,
+      "raita": "backing",
+      "amplitudi": 0.0869455523788929,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 0,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "hiljaiset": [],
+      "B1": 0.0869455523788929,
+      "B1ok": false,
+      "B2": 0.0869455523788929,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 16,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 25600,
+        "E": 505600,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 505600,
+        "E": 985600,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 505869,
+      "leikkaus": 506880,
+      "ennenLoppua": 1011,
+      "raita": "backing",
+      "amplitudi": 0.0869455523788929,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 0,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "hiljaiset": [],
+      "B1": 0.0869455523788929,
+      "B1ok": false,
+      "B2": 0.0869455523788929,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 16,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 26880,
+        "E": 506880,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 506880,
+        "E": 986880,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 502669,
+      "leikkaus": 503680,
+      "ennenLoppua": 1011,
+      "raita": "backing",
+      "amplitudi": 0.0869455523788929,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 0,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "hiljaiset": [],
+      "B1": 0.0869455523788929,
+      "B1ok": false,
+      "B2": 0.0869455523788929,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 16,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 23680,
+        "E": 503680,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 503680,
+        "E": 983680,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 505997,
+      "leikkaus": 507008,
+      "ennenLoppua": 1011,
+      "raita": "backing",
+      "amplitudi": 0.0869455523788929,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 0,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "hiljaiset": [],
+      "B1": 0.0869455523788929,
+      "B1ok": false,
+      "B2": 0.0869455523788929,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 16,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 27008,
+        "E": 507008,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 507008,
+        "E": 987008,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 463786,
+      "leikkaus": 463941,
+      "ennenLoppua": 155,
+      "raita": "backing",
+      "amplitudi": 0.07575588479486095,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 9.351346363928315e-09,
+       "guitar": 3.0588284726310033e-10,
+       "vocals": 4.286032861955391e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.07575588479486095,
+      "B1ok": false,
+      "B2": 0.07575588479486095,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 22941,
+        "E": 463941,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 463941,
+        "E": 904941,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 466001,
+      "leikkaus": 466909,
+      "ennenLoppua": 908,
+      "raita": "backing",
+      "amplitudi": 0.07596506946249373,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 9.351346363928315e-09,
+       "guitar": 3.0588284726310033e-10,
+       "vocals": 4.286032861955391e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.07596506946249373,
+      "B1ok": false,
+      "B2": 0.07596506946249373,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 25909,
+        "E": 466909,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 466909,
+        "E": 907909,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 461265,
+      "leikkaus": 462173,
+      "ennenLoppua": 908,
+      "raita": "backing",
+      "amplitudi": 0.07596506946249373,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 9.351346363928315e-09,
+       "guitar": 3.0588284726310033e-10,
+       "vocals": 4.286032861955391e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.07596506946249373,
+      "B1ok": false,
+      "B2": 0.07596506946249373,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 21173,
+        "E": 462173,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 462173,
+        "E": 903173,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 466399,
+      "leikkaus": 467307,
+      "ennenLoppua": 908,
+      "raita": "backing",
+      "amplitudi": 0.07596506946249373,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 9.351346363928315e-09,
+       "guitar": 3.0588284726310033e-10,
+       "vocals": 4.286032861955391e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.07596506946249373,
+      "B1ok": false,
+      "B2": 0.07596506946249373,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 26307,
+        "E": 467307,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 467307,
+        "E": 908307,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tiedosto": "jalkeen-1.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "sauma",
+      "kehys": 461521,
+      "leikkaus": 462429,
+      "ennenLoppua": 908,
+      "raita": "backing",
+      "amplitudi": 0.07596506946249373,
+      "jattama": {
+       "backing": 384,
+       "guitar": 384,
+       "vocals": 384
+      },
+      "jattamaMs": {
+       "backing": 8.71,
+       "guitar": 8.71,
+       "vocals": 8.71
+      },
+      "jaannos": {
+       "backing": 9.351346363928315e-09,
+       "guitar": 3.0588284726310033e-10,
+       "vocals": 4.286032861955391e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.07596506946249373,
+      "B1ok": false,
+      "B2": 0.07596506946249373,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 21429,
+        "E": 462429,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 462429,
+        "E": 903429,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

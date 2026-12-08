@@ -1,0 +1,88 @@
+{"r":0,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,37404]],"cfChecked":843,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63546,0,128]],"measured":108002,"loadRounds":0,"spBuffers":0,"shiftAt":63546}
+{"r":0,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63162,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":63162}
+{"r":0,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76991],[0,40928]],"cfChecked":921,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5413333333333333,"slipChanges":[[69313,0,128]],"measured":117919,"loadRounds":0,"spBuffers":0,"shiftAt":69313}
+{"r":0,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75584],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333,"slipChanges":[[68800,0,128]],"measured":116383,"loadRounds":0,"spBuffers":116,"shiftAt":68800}
+{"r":1,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70470],[0,37532]],"cfChecked":843,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5427664399092971,"slipChanges":[[64058,0,128]],"measured":108002,"loadRounds":0,"spBuffers":0,"shiftAt":64058}
+{"r":1,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63162,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":63162}
+{"r":1,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76991],[0,40928]],"cfChecked":921,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5413333333333333,"slipChanges":[[69313,0,128]],"measured":117919,"loadRounds":0,"spBuffers":0,"shiftAt":69313}
+{"r":1,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,76608],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333,"slipChanges":[[68800,0,128]],"measured":117407,"loadRounds":0,"spBuffers":117,"shiftAt":68800}
+{"r":2,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70598],[0,37404]],"cfChecked":843,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5427664399092971,"slipChanges":[[63546,0,128]],"measured":108002,"loadRounds":0,"spBuffers":0,"shiftAt":63546}
+{"r":2,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63162,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":63162}
+{"r":2,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76991],[0,40928]],"cfChecked":921,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5413333333333333,"slipChanges":[[69313,0,128]],"measured":117919,"loadRounds":0,"spBuffers":0,"shiftAt":69313}
+{"r":2,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75584],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333,"slipChanges":[[68800,0,128]],"measured":116383,"loadRounds":0,"spBuffers":116,"shiftAt":68800}
+{"r":3,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70982],[0,37404]],"cfChecked":846,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5427664399092971,"slipChanges":[[63546,0,128]],"measured":108386,"loadRounds":0,"spBuffers":0,"shiftAt":63546}
+{"r":3,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63162,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":63162}
+{"r":3,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76991],[0,40928]],"cfChecked":921,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5413333333333333,"slipChanges":[[69313,0,128]],"measured":117919,"loadRounds":0,"spBuffers":0,"shiftAt":69313}
+{"r":3,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75584],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333,"slipChanges":[[68800,0,128]],"measured":116383,"loadRounds":0,"spBuffers":116,"shiftAt":68800}
+{"r":4,"rate":44100,"mode":"siirto","addMs":0,"slips":[[128,70982],[0,37404]],"cfChecked":846,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5427664399092971,"slipChanges":[[63546,0,128]],"measured":108386,"loadRounds":0,"spBuffers":0,"shiftAt":63546}
+{"r":4,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[128,69830],[0,37532]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[[63162,0,128]],"measured":107362,"loadRounds":0,"spBuffers":107,"shiftAt":63162}
+{"r":4,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76991],[0,40928]],"cfChecked":921,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":18.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5413333333333333,"slipChanges":[[69313,0,128]],"measured":117919,"loadRounds":0,"spBuffers":0,"shiftAt":69313}
+{"r":4,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75584],[0,40799]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333,"slipChanges":[[68800,0,128]],"measured":116383,"loadRounds":0,"spBuffers":116,"shiftAt":68800}
+{
+ "selain": "chromium",
+ "versio": "141.0.7390.37",
+ "jank": false,
+ "raskas": 0,
+ "summary": {
+  "44100 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 108002,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 107362,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 117919,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 116383,
+   "kuormaKierroksetMin": 0
+  }
+ }
+}

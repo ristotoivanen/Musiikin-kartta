@@ -1,0 +1,90 @@
+[
+ {
+  "id": "kontrolli",
+  "kuvaus": "Ei muutosta (sama työpuu ja käännös kuin mutanteilla).",
+  "odotus": "",
+  "head": "bdffcc5020519cfce2367203e2df37f0fb36dcdf",
+  "build": 0,
+  "bundle": null,
+  "kesto_s": 31,
+  "testit": [],
+  "yksikkotestit": {
+   "tila": 0,
+   "kaatuneet": []
+  },
+  "buildLoki": "\n> build\n> npm run typecheck && vite build && vite build -c vite.riffikaiku.config.ts && node tools/trainer-notices.mjs && node tools/riffikaiku-versio.mjs && node tools/versioi-tyylit.mjs && npm run build:oppimiskartta && vite build -c vite.ensikeikka.config.ts\n\n\n> typecheck\n> tsc --noEmit\n\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 69 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/harjoittelija/app.css   31.89 kB │ gzip:   6.65 kB\nassets/harjoittelija/app.js   566.02 kB │ gzip: 149.83 kB │ map: 1,212.46 kB\n✓ built in 1.09s\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 56 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/riffikaiku/app.css   49.88 kB │ gzip:   9.70 kB\nassets/riffikaiku/app.js   391.14 kB │ gzip: 102.78 kB │ map: 799.74 kB\n✓ built in 807ms\nPäivitetty 0 sivua.\n\n> build:oppimiskartta\n> node tools/versioi-skriptimoduulit.mjs && python3 tools/oppimiskartta/rakenna.py && python3 tools/oppimiskartta/rakenna-osiot.py && python3 tools/oppimiskartta/script_versions.py\n\nPäivitetty 0 tiedostoa.\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\ncomputing gzip size...\n../pelit/ensikeikka/index.html                   1.37 kB │ gzip:  0.61 kB\n../pelit/ensikeikka/assets/index-BpBVOyuW.css    5.18 kB │ gzip:  1.50 kB\n../pelit/ensikeikka/assets/index-Cpt4ndEs.js   206.03 kB │ gzip: 68.30 kB\n✓ built in 664ms\n",
+  "bundleHead": "9c483a59d330c4b0"
+ },
+ {
+  "id": "M-L5.2-e",
+  "kuvaus": "Kellon viiveen kompensointi poistettu (esivalmistelu ja tuoreen kellon odotus säilyvät).",
+  "odotus": "vain Firefox (pääsäikeen kello jäljessä purun jälkeen); Chromium/WebKit: ei eroa (ekvivalentti)",
+  "head": "bdffcc5020519cfce2367203e2df37f0fb36dcdf",
+  "build": 0,
+  "bundle": null,
+  "kesto_s": 29,
+  "testit": [],
+  "yksikkotestit": {
+   "tila": 1,
+   "kaatuneet": [
+    "#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2) kontekstin kello jäi purun aikana jälkeen (Firefox): tuore aloitus siirtyy viiveen verran, muuten ei"
+   ]
+  },
+  "buildLoki": "\n> build\n> npm run typecheck && vite build && vite build -c vite.riffikaiku.config.ts && node tools/trainer-notices.mjs && node tools/riffikaiku-versio.mjs && node tools/versioi-tyylit.mjs && npm run build:oppimiskartta && vite build -c vite.ensikeikka.config.ts\n\n\n> typecheck\n> tsc --noEmit\n\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 69 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/harjoittelija/app.css   31.89 kB │ gzip:   6.65 kB\nassets/harjoittelija/app.js   566.00 kB │ gzip: 149.82 kB │ map: 1,212.41 kB\n✓ built in 1.13s\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 56 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/riffikaiku/app.css   49.88 kB │ gzip:   9.70 kB\nassets/riffikaiku/app.js   391.14 kB │ gzip: 102.78 kB │ map: 799.74 kB\n✓ built in 854ms\nPäivitetty 0 sivua.\n\n> build:oppimiskartta\n> node tools/versioi-skriptimoduulit.mjs && python3 tools/oppimiskartta/rakenna.py && python3 tools/oppimiskartta/rakenna-osiot.py && python3 tools/oppimiskartta/script_versions.py\n\nPäivitetty 1 tiedostoa.\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\ncomputing gzip size...\n../pelit/ensikeikka/index.html                   1.37 kB │ gzip:  0.61 kB\n../pelit/ensikeikka/assets/index-BpBVOyuW.css    5.18 kB │ gzip:  1.50 kB\n../pelit/ensikeikka/assets/index-Cpt4ndEs.js   206.03 kB │ gzip: 68.30 kB\n✓ built in 620ms\n",
+  "bundleHead": "9c483a59d330c4b0"
+ },
+ {
+  "id": "M-L5.2-f2",
+  "kuvaus": "Tuoreen kellon odotus poistettu, kun kellon laji on jo mitattu (lajin mittaus ensimmäisessä tuoreessa aloituksessa säilyy).",
+  "odotus": "Firefox: tuore aloitus ja saumaa lähellä oleva jatkopala vanhalla tilannekuvalla → hiljainen äänivirhe tai ennakko alle rajan",
+  "head": "bdffcc5020519cfce2367203e2df37f0fb36dcdf",
+  "build": 0,
+  "bundle": null,
+  "kesto_s": 31,
+  "testit": [],
+  "yksikkotestit": {
+   "tila": 1,
+   "kaatuneet": [
+    "#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2) tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta päivitysvälin verran pidemmälle (Firefoxin kierros)",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan tilannekuvakello: jatkopala alle rajan (3 × päivitysväli + vanheneminen) on ilmoitettu alivuoto, rajan yli saumaton",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan suora kello: jatkopala rajan (purske + 2 × 128) yli on saumaton eikä odota kelloa – ei tarpeettomia alivuotoja",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan raja seuraa havaittua päivitysväliä (mukautuva): pieni väli → pieni raja, suuri väli → suuri raja",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan vanhentunut havainto ei kelpaa: kello muuttui tai havainnosta on yli 5 ms → odotetaan tuore kello",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan havainnon vanheneminen kasvattaa rajaa: pitkä väli edellisestä luvusta (pääsäikeen kuorma) → alivuoto",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan esivalmisteltu pari samassa tehtävässä käyttää tuoretta havaintoa ilman uutta odotusta",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan alivuoto ilmoitetaan käyttöliittymälle syyn kanssa (verkko-odotus vai purku) ja kirjataan diagnostiikkaan"
+   ]
+  },
+  "buildLoki": "\n> build\n> npm run typecheck && vite build && vite build -c vite.riffikaiku.config.ts && node tools/trainer-notices.mjs && node tools/riffikaiku-versio.mjs && node tools/versioi-tyylit.mjs && npm run build:oppimiskartta && vite build -c vite.ensikeikka.config.ts\n\n\n> typecheck\n> tsc --noEmit\n\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 69 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/harjoittelija/app.css   31.89 kB │ gzip:   6.65 kB\nassets/harjoittelija/app.js   566.05 kB │ gzip: 149.83 kB │ map: 1,212.51 kB\n✓ built in 1.05s\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 56 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/riffikaiku/app.css   49.88 kB │ gzip:   9.70 kB\nassets/riffikaiku/app.js   391.14 kB │ gzip: 102.78 kB │ map: 799.74 kB\n✓ built in 1.23s\nPäivitetty 0 sivua.\n\n> build:oppimiskartta\n> node tools/versioi-skriptimoduulit.mjs && python3 tools/oppimiskartta/rakenna.py && python3 tools/oppimiskartta/rakenna-osiot.py && python3 tools/oppimiskartta/script_versions.py\n\nPäivitetty 1 tiedostoa.\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\ncomputing gzip size...\n../pelit/ensikeikka/index.html                   1.37 kB │ gzip:  0.61 kB\n../pelit/ensikeikka/assets/index-BpBVOyuW.css    5.18 kB │ gzip:  1.50 kB\n../pelit/ensikeikka/assets/index-Cpt4ndEs.js   206.03 kB │ gzip: 68.30 kB\n✓ built in 827ms\n",
+  "bundleHead": "9c483a59d330c4b0"
+ },
+ {
+  "id": "M-L5.2-f",
+  "kuvaus": "Tuoreen kellon odotus ja päivitysvälin marginaali poistettu (L5.3: myös saumaa lähellä olevan jatkopalan tuore kello).",
+  "odotus": "Firefox kuormitettuna: tuore aloitus kierroksen myöhässä; R1: tilannekuvakellon päätös vanhalla kellolla",
+  "head": "bdffcc5020519cfce2367203e2df37f0fb36dcdf",
+  "build": 0,
+  "bundle": null,
+  "kesto_s": 29,
+  "testit": [],
+  "yksikkotestit": {
+   "tila": 1,
+   "kaatuneet": [
+    "#225 / L5.2: kelaus tai jatko juuri ennen palan loppua (V1/V2) tuore aloitus odottaa kontekstin kellon päivitystä ja ajastaa päivitetystä kellosta päivitysvälin verran pidemmälle (Firefoxin kierros)",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan tilannekuvakello: jatkopala alle rajan (3 × päivitysväli + vanheneminen) on ilmoitettu alivuoto, rajan yli saumaton",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan suora kello: jatkopala rajan (purske + 2 × 128) yli on saumaton eikä odota kelloa – ei tarpeettomia alivuotoja",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan raja seuraa havaittua päivitysväliä (mukautuva): pieni väli → pieni raja, suuri väli → suuri raja",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan vanhentunut havainto ei kelpaa: kello muuttui tai havainnosta on yli 5 ms → odotetaan tuore kello",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan havainnon vanheneminen kasvattaa rajaa: pitkä väli edellisestä luvusta (pääsäikeen kuorma) → alivuoto",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan esivalmisteltu pari samassa tehtävässä käyttää tuoretta havaintoa ilman uutta odotusta",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan alivuoto ilmoitetaan käyttöliittymälle syyn kanssa (verkko-odotus vai purku) ja kirjataan diagnostiikkaan",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan kellon lajin koe ennen ensimmäistä ajastusta: muutos saman tehtävän aikana → suora, vain välissä → tilannekuva",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan kello ei etene (pysähtynyt) tai konteksti keskeytetty: lajia ei päätellä, koe toistetaan seuraavassa aloituksessa",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan suoran kellon purske mitataan kokeessa: raja on purske + kaksi renderöintijaksoa",
+    "#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun käyttäytymisen mukaan tuntematon laji (ei koetta, ei historiaa) käsitellään varovasti kuten tilannekuva"
+   ]
+  },
+  "buildLoki": "\n> build\n> npm run typecheck && vite build && vite build -c vite.riffikaiku.config.ts && node tools/trainer-notices.mjs && node tools/riffikaiku-versio.mjs && node tools/versioi-tyylit.mjs && npm run build:oppimiskartta && vite build -c vite.ensikeikka.config.ts\n\n\n> typecheck\n> tsc --noEmit\n\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 69 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/harjoittelija/app.css   31.89 kB │ gzip:   6.65 kB\nassets/harjoittelija/app.js   565.73 kB │ gzip: 149.76 kB │ map: 1,211.74 kB\n✓ built in 1.09s\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 56 modules transformed.\nrendering chunks...\ncomputing gzip size...\nassets/riffikaiku/app.css   49.88 kB │ gzip:   9.70 kB\nassets/riffikaiku/app.js   391.14 kB │ gzip: 102.78 kB │ map: 799.74 kB\n✓ built in 1.02s\nPäivitetty 0 sivua.\n\n> build:oppimiskartta\n> node tools/versioi-skriptimoduulit.mjs && python3 tools/oppimiskartta/rakenna.py && python3 tools/oppimiskartta/rakenna-osiot.py && python3 tools/oppimiskartta/script_versions.py\n\nPäivitetty 1 tiedostoa.\nvite v7.3.8 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\ncomputing gzip size...\n../pelit/ensikeikka/index.html                   1.37 kB │ gzip:  0.61 kB\n../pelit/ensikeikka/assets/index-BpBVOyuW.css    5.18 kB │ gzip:  1.50 kB\n../pelit/ensikeikka/assets/index-Cpt4ndEs.js   206.03 kB │ gzip: 68.30 kB\n✓ built in 581ms\n",
+  "bundleHead": "9c483a59d330c4b0"
+ }
+]

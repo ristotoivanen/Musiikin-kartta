@@ -1,0 +1,57 @@
+[
+ {
+  "raportti": "matriisi.json",
+  "stats": {
+   "expected": 67,
+   "unexpected": 0,
+   "skipped": 2,
+   "flaky": 0,
+   "duration": 590333.725
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 8
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   },
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   }
+  ],
+  "kestoMediaaniS": 8.4,
+  "virheet": []
+ }
+]

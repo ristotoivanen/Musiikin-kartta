@@ -1,0 +1,118 @@
+{
+ "ennen": {
+  "tiedostot": 10,
+  "testit": 50,
+  "lapi": 49,
+  "hylatty": 1,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": null,
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": null,
+  "ensimmainenAloitusF": {
+   "n": 147,
+   "min": 41569,
+   "mediaani": 108257,
+   "max": 217585
+  },
+  "allasTavut": {
+   "n": 49,
+   "min": 23040000,
+   "mediaani": 23040000,
+   "max": 23040000
+  },
+  "purkuMs": {
+   "n": 98,
+   "min": 37,
+   "mediaani": 56,
+   "max": 261
+  },
+  "ennenAukkoaVerrattu": null,
+  "r1": {
+   "kello": {},
+   "purske": {},
+   "luokka": {},
+   "alivuodot": {},
+   "ensimmainenEnnakko": null,
+   "aukot": null
+  },
+  "kestoS": {
+   "mediaani": 7.63,
+   "max": 16.63
+  },
+  "tapaukset": [],
+  "muut": [
+   {
+    "tiedosto": "ennen-5.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu",
+      "viesti": "Error: c-9.95: kohta saavutti 10.95 s"
+     }
+    ]
+   }
+  ]
+ },
+ "jalkeen": {
+  "tiedostot": 10,
+  "testit": 50,
+  "lapi": 49,
+  "hylatty": 1,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": {
+   "n": 49,
+   "min": 212,
+   "max": 786.9999999999998
+  },
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": null,
+  "ensimmainenAloitusF": {
+   "n": 147,
+   "min": 38753,
+   "mediaani": 106160,
+   "max": 237280
+  },
+  "allasTavut": {
+   "n": 49,
+   "min": 23040000,
+   "mediaani": 23040000,
+   "max": 23040000
+  },
+  "purkuMs": {
+   "n": 98,
+   "min": 37,
+   "mediaani": 55,
+   "max": 288
+  },
+  "ennenAukkoaVerrattu": null,
+  "r1": {
+   "kello": {},
+   "purske": {},
+   "luokka": {},
+   "alivuodot": {},
+   "ensimmainenEnnakko": null,
+   "aukot": null
+  },
+  "kestoS": {
+   "mediaani": 7.54,
+   "max": 14.26
+  },
+  "tapaukset": [],
+  "muut": [
+   {
+    "tiedosto": "jalkeen-9.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu",
+      "viesti": "Error: c-10.00: kohta saavutti 11 s"
+     }
+    ]
+   }
+  ]
+ }
+}

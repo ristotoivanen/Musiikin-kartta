@@ -1,0 +1,152 @@
+{
+ "ennen": {
+  "tiedostot": 15,
+  "testit": 150,
+  "lapi": 150,
+  "hylatty": 0,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": null,
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": {
+   "n": 75,
+   "min": 318.53265306121875,
+   "mediaani": 363.20997732423984,
+   "max": 420.0099773244028
+  },
+  "ensimmainenAloitusF": {
+   "n": 150,
+   "min": 14238,
+   "mediaani": 30109,
+   "max": 32690
+  },
+  "allasTavut": {
+   "n": 150,
+   "min": 23040000,
+   "mediaani": 34560000,
+   "max": 34560000
+  },
+  "purkuMs": {
+   "n": 375,
+   "min": 29,
+   "mediaani": 36,
+   "max": 384
+  },
+  "ennenAukkoaVerrattu": {
+   "n": 75,
+   "min": 3840,
+   "mediaani": 3840,
+   "max": 3840
+  },
+  "r1": {
+   "kello": {
+    "suora": 75
+   },
+   "purske": {
+    "512": 75
+   },
+   "luokka": {
+    "ilmoitettu alivuoto": 75
+   },
+   "alivuodot": {
+    "1": 75
+   },
+   "ensimmainenEnnakko": {
+    "n": 75,
+    "min": 2589,
+    "mediaani": 2717.0000000000027,
+    "max": 2719.9999999999995
+   },
+   "aukot": {
+    "n": 75,
+    "min": 2910,
+    "mediaani": 3276,
+    "max": 3736
+   }
+  },
+  "kestoS": {
+   "mediaani": 14.15,
+   "max": 14.53
+  },
+  "tapaukset": [],
+  "muut": []
+ },
+ "jalkeen": {
+  "tiedostot": 15,
+  "testit": 150,
+  "lapi": 150,
+  "hylatty": 0,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": {
+   "n": 150,
+   "min": 30.29999999998836,
+   "max": 58.0999999998603
+  },
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": {
+   "n": 75,
+   "min": 332.0099773242282,
+   "mediaani": 369.80997732421656,
+   "max": 409.80748299329025
+  },
+  "ensimmainenAloitusF": {
+   "n": 150,
+   "min": 15133,
+   "mediaani": 31261,
+   "max": 33182
+  },
+  "allasTavut": {
+   "n": 150,
+   "min": 23040000,
+   "mediaani": 34560000,
+   "max": 34560000
+  },
+  "purkuMs": {
+   "n": 375,
+   "min": 30,
+   "mediaani": 38,
+   "max": 368
+  },
+  "ennenAukkoaVerrattu": {
+   "n": 75,
+   "min": 3840,
+   "mediaani": 3840,
+   "max": 3840
+  },
+  "r1": {
+   "kello": {
+    "suora": 75
+   },
+   "purske": {
+    "512": 75
+   },
+   "luokka": {
+    "ilmoitettu alivuoto": 75
+   },
+   "alivuodot": {
+    "1": 75
+   },
+   "ensimmainenEnnakko": {
+    "n": 75,
+    "min": 2589,
+    "mediaani": 2590.0000000000005,
+    "max": 2717.999999999998
+   },
+   "aukot": {
+    "n": 75,
+    "min": 2290,
+    "mediaani": 2729,
+    "max": 3077
+   }
+  },
+  "kestoS": {
+   "mediaani": 14.21,
+   "max": 14.54
+  },
+  "tapaukset": [],
+  "muut": []
+ }
+}

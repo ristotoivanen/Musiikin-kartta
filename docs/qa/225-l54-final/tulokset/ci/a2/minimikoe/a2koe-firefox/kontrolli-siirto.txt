@@ -1,0 +1,89 @@
+{"r":0,"rate":44100,"mode":"siirto","addMs":0,"slips":[[13,2440],[14,2440],[16,2440],[165,2435]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":66747}
+{"r":0,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[13,2442],[14,2440],[16,2440],[165,2437]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":133.14876708984374,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5340589569160997,"slipChanges":[[25759,10,8],[25760,8,6],[25762,6,7],[25763,7,6],[25764,6,7],[25765,7,9]],"measured":108130,"loadRounds":0,"spBuffers":107,"shiftAt":63674}
+{"r":0,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76480],[0,41311]],"cfChecked":920,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6026666666666667,"slipChanges":[[72640,0,128]],"measured":117791,"loadRounds":0,"spBuffers":0,"shiftAt":72640}
+{"r":0,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,75967],[0,41184]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.528,"slipChanges":[[68929,0,128]],"measured":117151,"loadRounds":0,"spBuffers":115,"shiftAt":68929}
+{"r":1,"rate":44100,"mode":"siirto","addMs":0,"slips":[[13,2440],[14,2440],[16,2440],[165,2435]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":66747}
+{"r":1,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[165,2447],[13,2440],[14,2440],[16,2440]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":64186}
+{"r":1,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,79168],[0,41311]],"cfChecked":941,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6026666666666667,"slipChanges":[[72640,0,128]],"measured":120479,"loadRounds":0,"spBuffers":0,"shiftAt":72640}
+{"r":1,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,86207],[0,40288]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5466666666666666,"slipChanges":[[68929,0,128]],"measured":126495,"loadRounds":0,"spBuffers":126,"shiftAt":68929}
+{"r":2,"rate":44100,"mode":"siirto","addMs":0,"slips":[[13,2440],[14,2440],[16,2440],[165,2435]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108257,"loadRounds":0,"spBuffers":0,"shiftAt":66747}
+{"r":2,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[165,2447],[14,2440],[16,2440],[15,2434]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":0,"spBuffers":107,"shiftAt":64186}
+{"r":2,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76480],[0,41311]],"cfChecked":920,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6026666666666667,"slipChanges":[[72640,0,128]],"measured":117791,"loadRounds":0,"spBuffers":0,"shiftAt":72640}
+{"r":2,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,85312],[0,41183]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5466666666666666,"slipChanges":[[69824,0,128]],"measured":126495,"loadRounds":0,"spBuffers":125,"shiftAt":69824}
+{"r":3,"rate":44100,"mode":"siirto","addMs":0,"slips":[[13,2440],[14,2440],[16,2440],[165,2435]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":66747}
+{"r":3,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[165,2444],[13,2440],[14,2440],[16,2440]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":63419}
+{"r":3,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76480],[0,41311]],"cfChecked":920,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6026666666666667,"slipChanges":[[72640,0,128]],"measured":117791,"loadRounds":0,"spBuffers":0,"shiftAt":72640}
+{"r":3,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,83135],[0,41184]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.528,"slipChanges":[[68929,0,128]],"measured":124319,"loadRounds":0,"spBuffers":122,"shiftAt":68929}
+{"r":4,"rate":44100,"mode":"siirto","addMs":0,"slips":[[13,2440],[14,2440],[16,2440],[165,2435]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108257,"loadRounds":0,"spBuffers":0,"shiftAt":66747}
+{"r":4,"rate":44100,"mode":"siirto-sp","addMs":0,"slips":[[165,2444],[13,2440],[14,2440],[16,2440]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":63419}
+{"r":4,"rate":48000,"mode":"siirto","addMs":0,"slips":[[128,76480],[0,41311]],"cfChecked":920,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.6026666666666667,"slipChanges":[[72640,0,128]],"measured":117791,"loadRounds":0,"spBuffers":0,"shiftAt":72640}
+{"r":4,"rate":48000,"mode":"siirto-sp","addMs":0,"slips":[[128,76096],[0,41183]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":128,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5466666666666666,"slipChanges":[[69824,0,128]],"measured":117279,"loadRounds":0,"spBuffers":116,"shiftAt":69824}
+{
+ "selain": "firefox",
+ "versio": "142.0.1",
+ "jank": false,
+ "raskas": 0,
+ "summary": {
+  "44100 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "13": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 108129,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "13": 1,
+    "165": 4
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 108130,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 117791,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 siirto-sp": {
+   "kokeet": 5,
+   "jattamat": {
+    "128": 5
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 5
+   },
+   "jattamaKesken": 5,
+   "nollastaPoikkeava": 5,
+   "mitattujaNaytteitaMin": 117151,
+   "kuormaKierroksetMin": 0
+  }
+ }
+}
