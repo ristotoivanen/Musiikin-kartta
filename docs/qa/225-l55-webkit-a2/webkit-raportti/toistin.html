@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AudioBufferSourceNode drops a render quantum during GC (WebKit repro)</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 1rem; max-width: 60rem; }
+  pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
+  button { font-size: 1rem; padding: .5rem 1rem; }
+</style>
+</head>
+<body>
+<h1>AudioBufferSourceNode drops a render quantum during GC</h1>
+<p>Self-contained reproduction. No AudioWorklet, no ScriptProcessorNode, no network access. Each render is an
+OfflineAudioContext with 24 AudioBufferSourceNodes. Each source plays an exact ramp into its own ChannelMerger input.
+While rendering, the main thread allocates short-lived objects so that garbage collections happen. Every output frame
+is then classified exactly. A <em>drop event</em> is a run of exact zeros of length 128·m that starts at a render
+quantum boundary, after which the same source continues its ramp exactly 128·m frames late.</p>
+<p>Renders rotate between three arms. <b>referenced</b>: a JS array holds the source nodes. <b>unreferenced</b>: no JS
+reference and no event listener after <code>start()</code>. <b>listener</b>: no JS reference, but an
+<code>onended</code> listener keeps the wrapper alive while the source plays.</p>
+<p>URL parameters (optional): <code>renders</code> (per arm, default 30), <code>seconds</code> (10),
+<code>sources</code> (24), <code>rate</code> (48000), <code>load</code> (<code>alloc</code> or <code>none</code>),
+<code>arms</code> (comma-separated).</p>
+<button id="run">Run</button>
+<pre id="out">Detector self-test: running…</pre>
+<script>
+'use strict';
+const SCALE = 2 ** 21;   // ramp value r(i) = (i + 1) / 2^21 is exact in Float32 for i < 2^24
+const Q = 128;           // render quantum
+const params = new URLSearchParams(location.search);
+const CONFIG = {
+  rendersPerArm: Number(params.get('renders') ?? 30),
+  seconds: Number(params.get('seconds') ?? 10),
+  sources: Number(params.get('sources') ?? 24),
+  rate: Number(params.get('rate') ?? 48000),
+  load: params.get('load') ?? 'alloc',
+  arms: (params.get('arms') ?? 'referenced,unreferenced,listener').split(','),
+};
+const out = document.getElementById('out');
+const print = text => { out.textContent += text + '\n'; };
+
+function ramp(length) {
+  const a = new Float32Array(length);
+  for (let i = 0; i < length; i++) a[i] = (i + 1) / SCALE;
+  return a;
+}
+
+// Classify one output channel. The source started at frame `start`. Expected: first non-zero frame at start (± 1), then
+// one run with a constant lag. Returns drop events and any other anomalies.
+function analyse(data, start, k, result) {
+  let f0 = -1;
+  for (let f = Math.max(0, start - 2); f < data.length; f++) if (data[f] !== 0) { f0 = f; break; }
+  if (f0 < 0) { result.anomalies.push({ k, kind: 'no sound' }); return; }
+  const keyAt = f => {
+    const x = data[f];
+    if (x === 0) return 'Z';
+    const v = x * SCALE, r = Math.round(v);
+    if (Math.abs(v - r) > 1e-3) return 'X';   // not a ramp value
+    return (f - start) - (r - 1);              // lag in frames
+  };
+  const runs = [];
+  let key = null, from = f0;
+  for (let f = f0; f <= data.length; f++) {
+    const current = f < data.length ? keyAt(f) : null;
+    if (current !== key) { if (key !== null) runs.push([key, from, f - from]); key = current; from = f; }
+  }
+  let lag = runs[0][0];
+  if (typeof lag !== 'number') { result.anomalies.push({ k, kind: 'start ' + lag, frame: f0 }); return; }
+  if (lag !== 0) result.anomalies.push({ k, kind: 'initial lag', lag, frame: f0 });
+  for (let i = 1; i < runs.length; i++) {
+    const [current, at, len] = runs[i];
+    const after = runs[i + 1];
+    if (current === 'Z' && after && typeof after[0] === 'number' && after[0] - lag === len && len % Q === 0 && at % Q === 0) {
+      const index = f => (data[f] === 0 ? 0 : Math.round(data[f] * SCALE));   // ramp index (0 = exact zero)
+      const excerpt = { beforeDrop: [], dropStart: [], dropEnd: [], afterDrop: [] };
+      for (let f = at - 3; f < at; f++) excerpt.beforeDrop.push([f, index(f)]);
+      for (let f = at; f < at + 2; f++) excerpt.dropStart.push([f, index(f)]);
+      for (let f = at + len - 2; f < at + len; f++) excerpt.dropEnd.push([f, index(f)]);
+      for (let f = at + len; f < at + len + 3; f++) excerpt.afterDrop.push([f, index(f)]);
+      result.drops.push({ k, frame: at, length: len, lagBefore: lag, lagAfter: after[0], framesSinceStart: at - start, excerpt });
+      lag = after[0];
+      i++;
+    } else {
+      result.anomalies.push({ k, kind: String(current), frame: at, length: len, lag });
+      if (typeof current === 'number') lag = current;
+    }
+  }
+}
+
+// Positive control for the detector: synthetic channels with known drops.
+function selfTest() {
+  const n = 16384, start = 300, data = [];
+  const make = drops => {
+    const a = new Float32Array(n);
+    let lag = 0;
+    for (let f = start; f < n; f++) {
+      const d = drops.find(([at, len]) => f >= at && f < at + len);
+      if (d) { a[f] = 0; continue; }
+      lag = drops.filter(([at, len]) => f >= at + len).reduce((s, [, len]) => s + len, 0);
+      a[f] = (f - start - lag + 1) / SCALE;
+    }
+    return a;
+  };
+  data.push(make([]), make([[4096, 128]]), make([[4096, 128], [8192, 256]]));
+  const result = { drops: [], anomalies: [] };
+  data.forEach((a, k) => analyse(a, start, k, result));
+  const got = result.drops.map(d => `${d.k}@${d.frame}+${d.length}`).join(' ');
+  const ok = got === '1@4096+128 2@4096+128 2@8192+256' && result.anomalies.length === 0;
+  return { ok, got };
+}
+
+// Main-thread load: short-lived allocations in 2 ms slices, continued through a MessageChannel.
+function startLoad(mode) {
+  let running = mode === 'alloc', keep = null;
+  const channel = new MessageChannel();
+  const slice = () => {
+    if (!running) return;
+    const until = performance.now() + 2;
+    while (performance.now() < until) {
+      let list = null;
+      for (let i = 0; i < 1000; i++) list = { i, next: list, pair: [i, -i] };
+      keep = list;
+    }
+    channel.port2.postMessage(0);
+  };
+  channel.port1.onmessage = slice;
+  slice();
+  return () => { running = false; channel.port1.onmessage = null; channel.port1.close(); return keep !== null; };
+}
+
+const noop = () => {};
+
+// Sources are created in their own function so that the 'unreferenced' arm keeps no JS reference to them.
+function createSources(ctx, merger, buffer, arm, starts, kept, weak, gains) {
+  for (let k = 0; k < CONFIG.sources; k++) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(merger, 0, k);
+    const start = 4 * Q + 37 * k;   // start frames that are not on a quantum boundary
+    source.start(start / CONFIG.rate);
+    starts.push(start);
+    weak.push(new WeakRef(source));           // a WeakRef does not keep the wrapper alive
+    if (arm === 'referenced') kept.push(source);
+    else if (arm === 'listener') source.onended = noop;
+    gains.push(ctx.createGain());             // equal allocations in every arm; not connected
+  }
+}
+
+async function run() {
+  const { rate, sources: n } = CONFIG;
+  const length = Math.round(CONFIG.seconds * rate);
+  const content = ramp(length);
+  const perArm = Object.fromEntries(CONFIG.arms.map(a => [a, { renders: 0, sourceSeconds: 0, drops: [], anomalies: [], wrappers: 0, collected: 0 }]));
+  const stopLoad = startLoad(CONFIG.load);
+  let kept = [], gains = [];
+  for (let r = 0; r < CONFIG.rendersPerArm * CONFIG.arms.length; r++) {
+    const arm = CONFIG.arms[r % CONFIG.arms.length];
+    const ctx = new OfflineAudioContext({ numberOfChannels: n, length, sampleRate: rate });
+    const merger = ctx.createChannelMerger(n);
+    merger.connect(ctx.destination);
+    const buffer = ctx.createBuffer(1, length, rate);
+    buffer.copyToChannel(content, 0);
+    const starts = [], weak = [];
+    kept = []; gains = [];
+    createSources(ctx, merger, buffer, arm, starts, kept, weak, gains);
+    const rendered = await ctx.startRendering();
+    const cell = perArm[arm], result = { drops: [], anomalies: [] };
+    for (let k = 0; k < n; k++) {
+      analyse(rendered.getChannelData(k), starts[k], k, result);
+      cell.sourceSeconds += (length - starts[k]) / rate;
+    }
+    result.drops.forEach(d => { d.render = r; });
+    result.anomalies.forEach(a => { a.render = r; });
+    cell.renders++;
+    cell.drops.push(...result.drops);
+    cell.anomalies.push(...result.anomalies);
+    cell.wrappers += weak.length;
+    cell.collected += weak.filter(w => w.deref() === undefined).length;
+  }
+  stopLoad();
+  return { userAgent: navigator.userAgent, config: CONFIG, arms: perArm };
+}
+
+function summary(report) {
+  const lines = [report.userAgent, JSON.stringify(report.config), '',
+    'arm            renders  source-seconds  drop events  other anomalies  wrappers collected after render'];
+  for (const [arm, c] of Object.entries(report.arms)) {
+    lines.push(`${arm.padEnd(15)}${String(c.renders).padEnd(9)}${String(Math.round(c.sourceSeconds)).padEnd(16)}` +
+      `${String(c.drops.length).padEnd(13)}${String(c.anomalies.length).padEnd(17)}${c.collected}/${c.wrappers}`);
+  }
+  const first = Object.values(report.arms).flatMap(c => c.drops)[0];
+  if (first) {
+    lines.push('', 'First drop event (ramp index per frame; 0 = exact zero):', JSON.stringify(first));
+  }
+  return lines.join('\n');
+}
+
+const test = selfTest();
+out.textContent = `Detector self-test: ${test.ok ? 'OK' : 'FAILED (' + test.got + ')'}\n`;
+document.getElementById('run').addEventListener('click', async () => {
+  const button = document.getElementById('run');
+  button.disabled = true;
+  print('Running…');
+  try {
+    const report = await run();
+    report.selfTest = test;
+    window.__result = report;
+    print(summary(report));
+    print('\nFull JSON report:\n' + JSON.stringify(report));
+  } catch (error) {
+    window.__result = { error: String(error) };
+    print('Error: ' + error);
+  }
+  button.disabled = false;
+});
+</script>
+</body>
+</html>
