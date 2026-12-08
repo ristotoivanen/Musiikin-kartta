@@ -52,7 +52,9 @@ async function run() {
   const ctx = new AudioContext();   // luodaan napsautuksen käsittelijässä ennen ensimmäistä odotusta
   if (ctx.state !== 'running') await ctx.resume();
   const t = ctx.currentTime;
-  for (let i = 0; i < 100 && ctx.currentTime === t; i++) await sleep(20);
+  for (let i = 0; i < 250 && ctx.currentTime === t; i++) await sleep(20);
+  // Ilman äänilaitetta (esim. Firefox Linux-CI:ssä ilman PulseAudiota) kello ei etene: raportoidaan virhe, ei jumiuduta.
+  if (ctx.currentTime === t) { const tila = ctx.state; await ctx.close(); return { virhe: 'kontekstin kello ei etene 5 s:ssa', tila }; }
   const rate = ctx.sampleRate;
   const bus = ctx.createGain();
   bus.connect(ctx.destination);

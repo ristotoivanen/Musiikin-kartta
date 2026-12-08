@@ -1,6 +1,8 @@
 name: QA 225 L5.5 P2b – lähteiden vapautuminen pysäytystavoittain (tutkimus, ei yhdistetä)
 # Ajaa docs/qa/225-l55-kiertotapa/vapautuminen/index.html:n kerran jokaisessa selaimessa.
 # Tulkinta ja päätössäännöt (kirjattu ennen ajoa): docs/qa/225-l55-kiertotapa/README.md, kohta 2.
+# Ajo 2 (Firefox-uusinta): ajossa 48040839782 Firefoxilta puuttui näennäinen äänilaite, joten kello ei edennyt.
+# Matriisissa on nyt vain Firefox; WebKitin ja Chromiumin tulokset ovat ajosta 48040839782.
 # Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
 on:
   push:
@@ -25,9 +27,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { selain: webkit, alusta: macos }
-          - { selain: webkit, alusta: linux }
-          - { selain: chromium, alusta: linux }
           - { selain: firefox, alusta: linux }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +39,11 @@ jobs:
         run: |
           printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
           npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Näennäinen äänilaite (PulseAudio null-sink, kuten L5.5:n E2-ajoissa)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
       - name: Selain ja ympäristö (macOS)
         if: ${{ matrix.alusta == 'macos' }}
         run: |
