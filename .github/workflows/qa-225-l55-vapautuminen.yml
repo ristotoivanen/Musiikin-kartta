@@ -1,0 +1,67 @@
+name: QA 225 L5.5 P2b – lähteiden vapautuminen pysäytystavoittain (tutkimus, ei yhdistetä)
+# Ajaa docs/qa/225-l55-kiertotapa/vapautuminen/index.html:n kerran jokaisessa selaimessa.
+# Tulkinta ja päätössäännöt (kirjattu ennen ajoa): docs/qa/225-l55-kiertotapa/README.md, kohta 2.
+# Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
+on:
+  push:
+    branches: [qa/225-l55-kiertotapa]
+    paths:
+      - '.github/workflows/qa-225-l55-vapautuminen.yml'
+      - 'docs/qa/225-l55-kiertotapa/vapautuminen/**'
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l55-vapautuminen-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  PARAMETRIT: 'k=20&kierroksia=3'
+jobs:
+  vapautuminen:
+    name: vapautuminen ${{ matrix.selain }} ${{ matrix.alusta }}
+    runs-on: ${{ matrix.alusta == 'macos' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { selain: webkit, alusta: macos }
+          - { selain: webkit, alusta: linux }
+          - { selain: chromium, alusta: linux }
+          - { selain: firefox, alusta: linux }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.alusta == 'linux' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain ja ympäristö (macOS)
+        if: ${{ matrix.alusta == 'macos' }}
+        run: |
+          npx playwright install webkit
+          sw_vers || true
+      - name: Kirjaa testattu versio
+        run: |
+          mkdir -p l55vapautuminen
+          {
+            echo "HEAD: $(git rev-parse HEAD)"
+            echo "Git-puu: $(git rev-parse HEAD^{tree})"
+            echo "Playwright: $(node -p "require('@playwright/test/package.json').version")"
+            node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === '${{ matrix.selain }}'))"
+            echo "Runner: ${ImageOS:-} ${ImageVersion:-} $(uname -sm)"
+            sw_vers 2>/dev/null || true
+          } | tee -a "$GITHUB_STEP_SUMMARY" | tee l55vapautuminen/ymparisto.txt
+      - name: Vapautumiskoe
+        run: |
+          (cd docs/qa/225-l55-kiertotapa/vapautuminen && nohup python3 -m http.server 8795 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8795/index.html && break; sleep 1; done
+          KOE_SELAIN=${{ matrix.selain }} node docs/qa/225-l55-kiertotapa/vapautuminen/aja.mjs "http://127.0.0.1:8795/index.html?${PARAMETRIT}" l55vapautuminen/raportti.json | tee l55vapautuminen/tuloste.txt || true
+          bash docs/qa/225-l55-kiertotapa/skriptit/lokiin.sh l55vapautuminen-${{ matrix.selain }}-${{ matrix.alusta }} l55vapautuminen
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l55vapautuminen-${{ matrix.selain }}-${{ matrix.alusta }}', path: l55vapautuminen/, retention-days: 14 }

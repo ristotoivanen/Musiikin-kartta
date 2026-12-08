@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#225 L5.5 / P2b – lähteiden vapautuminen pysäytystavoittain</title>
+<style>body { font: 15px/1.45 system-ui, sans-serif; margin: 1rem; } pre { background: #f4f4f4; padding: .75rem; white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>Lähteiden vapautuminen pysäytystavoittain</h1>
+<p>Mittaa, saavuttaako lähde päättyneen tilan (ended-tapahtuma) eri pysäytystavoilla. WebKitissä ended lähetetään
+<code>AudioScheduledSourceNode::finish()</code>-kutsusta, joka myös vapauttaa kontekstin viitteen soivaan lähteeseen.
+Jos ended ei tule, lähde jää kontekstin viitteeksi (ei vapaudu ennen kontekstin sulkemista). Parametrit:
+<code>k</code> (yksiköitä kuviota kohti kierroksella, oletus 20), <code>kierroksia</code> (3).</p>
+<button id="aja">Aja</button>
+<pre id="out"></pre>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const K = Number(params.get('k') ?? 20);
+const ROUNDS = Number(params.get('kierroksia') ?? 3);
+const out = document.getElementById('out');
+const print = text => { out.textContent += text + '\n'; };
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Kuviot. Yksikkö: AudioBufferSourceNode (src) ja/tai ConstantSourceNode (cs, offset 0), tarvittaessa portti (gate).
+// early: toimenpide soiton aikana. stops: true, jos toimenpide pysäyttää lähteen (odotettu päättyminen on toimenpiteen
+// hetki); muuten lähde jatkaa ajastettuun stop()-hetkeen (portti- ja irrotuskuviot). Tuotannon (042f78f5)
+// stopItem/discardSources = B.
+const PATTERNS = {
+  N:  { src: true, early: null, kuvaus: 'normaali päättyminen ajastettuun stop()-hetkeen' },
+  S:  { src: true, stops: true, early: u => u.src.stop(), kuvaus: 'stop(), kytkentä säilyy' },
+  B:  { src: true, stops: true, early: u => { u.src.stop(); u.src.disconnect(); }, kuvaus: 'stop() + disconnect() (tuotanto 042f78f5)' },
+  BL: { src: true, stops: true, early: u => { u.src.stop(); setTimeout(() => u.src.disconnect(), 100); }, kuvaus: 'stop(), disconnect() 100 ms myöhemmin' },
+  D:  { src: true, early: u => u.src.disconnect(), kuvaus: 'disconnect(), ajastettu stop() säilyy' },
+  GD: { src: true, gate: true, early: u => u.gate.disconnect(), kuvaus: 'lähde → portti; portti irti' },
+  GS: { src: true, gate: true, early: u => { u.gate.disconnect(); u.gate.connect(u.sink); }, kuvaus: 'lähde → portti; portti hiljaiseen nieluun' },
+  G0: { src: true, gate: true, early: u => { u.gate.gain.value = 0; }, kuvaus: 'lähde → portti; portin vahvistus 0' },
+  CN: { cs: 'bus', early: null, kuvaus: 'ConstantSourceNode → väylä, normaali päättyminen' },
+  CU: { cs: 'none', early: null, kuvaus: 'ConstantSourceNode kytkemättä' },
+  CS: { cs: 'bus', stops: true, early: u => u.cs.stop(), kuvaus: 'ConstantSourceNode → väylä, stop()' },
+  CG: { src: true, gate: true, cs: 'gate', early: u => u.gate.disconnect(), kuvaus: 'lähde ja ConstantSourceNode → portti; portti irti' },
+};
+
+function stats(values) {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b);
+  return { min: s[0], mediaani: s[Math.floor(s.length / 2)], max: s[s.length - 1] };
+}
+
+async function run() {
+  const ctx = new AudioContext();   // luodaan napsautuksen käsittelijässä ennen ensimmäistä odotusta
+  if (ctx.state !== 'running') await ctx.resume();
+  const t = ctx.currentTime;
+  for (let i = 0; i < 100 && ctx.currentTime === t; i++) await sleep(20);
+  const rate = ctx.sampleRate;
+  const bus = ctx.createGain();
+  bus.connect(ctx.destination);
+  const sink = ctx.createGain();
+  sink.gain.value = 0;
+  sink.connect(ctx.destination);
+  const buffer = ctx.createBuffer(2, Math.round(2.5 * rate), rate);
+  for (let c = 0; c < 2; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < data.length; i++) data[i] = 1e-3 * Math.sin(2 * Math.PI * 220 * i / rate);
+  }
+  const cells = Object.fromEntries(Object.keys(PATTERNS).map(p => [p, {
+    src: { yksikoita: 0, ended: 0, viiveMs: [] }, cs: { yksikoita: 0, ended: 0, viiveMs: [] } }]));
+  const runningStates = [];
+  for (let r = 0; r < ROUNDS; r++) {
+    const t0 = ctx.currentTime + 0.3, tStop = t0 + 1.5, tEarly = t0 + 0.5;
+    const units = [];
+    for (const [name, p] of Object.entries(PATTERNS)) {
+      for (let i = 0; i < K; i++) {
+        const u = { name, p, sink, expected: tStop };
+        let target = bus;
+        if (p.gate) { u.gate = ctx.createGain(); u.gate.connect(bus); target = u.gate; }
+        const listen = (node, cell) => {
+          cell.yksikoita++;
+          node.onended = () => {
+            cell.ended++;
+            cell.viiveMs.push(Math.round((ctx.currentTime - u.expected) * 1000));
+          };
+        };
+        if (p.src) {
+          u.src = ctx.createBufferSource();
+          u.src.buffer = buffer;
+          u.src.connect(target);
+          listen(u.src, cells[name].src);
+          u.src.start(t0);
+          u.src.stop(tStop);
+        }
+        if (p.cs) {
+          u.cs = ctx.createConstantSource();
+          u.cs.offset.value = 0;
+          if (p.cs === 'bus') u.cs.connect(bus);
+          else if (p.cs === 'gate') u.cs.connect(target);
+          listen(u.cs, cells[name].cs);
+          u.cs.start(t0);
+          u.cs.stop(tStop);
+        }
+        units.push(u);
+      }
+    }
+    while (ctx.currentTime < tEarly) await sleep(10);
+    const at = ctx.currentTime;
+    for (const u of units) if (u.p.early) { if (u.p.stops) u.expected = at; u.p.early(u); }
+    runningStates.push(ctx.state);
+    while (ctx.currentTime < tStop + 2.5) await sleep(50);
+    units.length = 0;
+  }
+  const result = { userAgent: navigator.userAgent, sampleRate: rate, tila: ctx.state, kierroksia: ROUNDS, k: K, kuviot: {} };
+  for (const [name, p] of Object.entries(PATTERNS)) {
+    const c = cells[name], entry = { kuvaus: p.kuvaus };
+    for (const kind of ['src', 'cs']) {
+      if (!c[kind].yksikoita) continue;
+      entry[kind] = { yksikoita: c[kind].yksikoita, ended: c[kind].ended, viiveMs: stats(c[kind].viiveMs) };
+    }
+    result.kuviot[name] = entry;
+  }
+  result.tilatKierroksilla = runningStates;
+  await ctx.close();
+  return result;
+}
+
+document.getElementById('aja').addEventListener('click', async () => {
+  try {
+    const result = await run();
+    window.__tulos = result;
+    for (const [name, e] of Object.entries(result.kuviot)) {
+      const part = kind => e[kind] ? `${kind} ended ${e[kind].ended}/${e[kind].yksikoita} viive ${JSON.stringify(e[kind].viiveMs)}` : '';
+      print(`${name.padEnd(3)} ${part('src')} ${part('cs')}  – ${e.kuvaus}`);
+    }
+  } catch (error) {
+    window.__tulos = { virhe: String(error) };
+    print('Virhe: ' + error);
+  }
+});
+</script>
+</body>
+</html>
