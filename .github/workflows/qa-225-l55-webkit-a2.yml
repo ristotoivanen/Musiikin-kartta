@@ -1,0 +1,73 @@
+name: QA 225 L5.5 – A1/A2:n juurisyyn minimikokeet (tutkimus, ei yhdistetä)
+# A1/A2 (WebKit): yksi AudioBufferSourceNode-lähde renderöi yhden jakson tarkkaa hiljaisuutta etenemättä ja jatkaa
+# +128 kehystä myöhässä. Testattava hypoteesi H-GC: JSC:n roskienkeruun merkintä (JSAudioBufferSourceNode::
+# visitAdditionalChildren, WebKitin bindings/js) pitää lähteen prosessilukkoa, jolloin äänisäikeen process()-kutsun
+# tryLock epäonnistuu. Koesivu on sovelluksesta riippumaton, ilman AudioWorkletia ja ScriptProcessoria.
+# Sarjat ja hypoteesit: docs/qa/225-l55-webkit-a2/README.md. Tulokset lokiin (lokiin.sh) ja artefaktiin.
+# Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
+on:
+  push:
+    branches: [qa/225-l55-webkit-a2]
+    paths:
+      - '.github/workflows/qa-225-l55-webkit-a2.yml'
+      - 'docs/qa/225-l55-webkit-a2/koe/**'
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l55-webkit-a2-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+jobs:
+  koe:
+    name: koe ${{ matrix.selain }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        selain: [webkit, chromium, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain ja ympäristö (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: |
+          npx playwright install webkit
+          sw_vers || true
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize || true
+          system_profiler SPAudioDataType 2>/dev/null | head -40 || true
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Kirjaa testattu versio
+        run: |
+          mkdir -p l55koe
+          {
+            echo "HEAD: $(git rev-parse HEAD)"
+            echo "Git-puu: $(git rev-parse HEAD^{tree})"
+            echo "Playwright: $(node -p "require('@playwright/test/package.json').version")"
+            node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === '${{ matrix.selain }}'))"
+            echo "Runner: ${ImageOS:-} ${ImageVersion:-} $(uname -sm)"
+          } | tee -a "$GITHUB_STEP_SUMMARY" | tee l55koe/ymparisto.txt
+      - name: Kokeet
+        run: |
+          (cd docs/qa/225-l55-webkit-a2/koe && nohup python3 -m http.server 8792 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8792/index.html && break; sleep 1; done
+          curl -sf -o /dev/null http://127.0.0.1:8792/index.html && echo "palvelin valmis"
+          SARJAT=docs/qa/225-l55-webkit-a2/koe/sarjat-${{ matrix.selain == 'webkit' && 'webkit' || 'vertailu' }}.json
+          KOE_SELAIN=${{ matrix.selain }} node docs/qa/225-l55-webkit-a2/koe/koe.mjs http://127.0.0.1:8792/index.html "$SARJAT" l55koe/tulos.jsonl | cut -c1-700 || true
+          bash docs/qa/225-l55-webkit-a2/skriptit/lokiin.sh l55koe-${{ matrix.selain }} l55koe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'l55koe-${{ matrix.selain }}', path: l55koe/, retention-days: 14 }

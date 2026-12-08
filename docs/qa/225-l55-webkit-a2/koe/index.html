@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>#225 L5.5 – A1/A2-minimikoe (sovelluksesta riippumaton)</title>
+</head>
+<body>
+<p>#225 L5.5: AudioBufferSourceNode-lähteen yhden renderöintijakson pudotus. Ei sovelluskoodia, ei AudioWorkletia eikä ScriptProcessoria.</p>
+<button id="aloita" type="button">Aloita</button>
+<pre id="tila"></pre>
+<script>
+'use strict';
+// Kokeet (ks. ../README.md, kohta 5):
+//  E1 offline  – OfflineAudioContext, 16 lähdettä omille kanavilleen, sisältö tarkka ramppi. Renderöinti tapahtuu
+//                WebKitissä omassa säikeessään, joten pääsäikeen kuorma ja roskienkeruu ovat sen kanssa rinnakkain.
+//                Jokainen kehys luokitellaan: tarkka nolla tai jättämä = (f − aloitus) − sisällön indeksi.
+//  E2 realtime – AudioContext, kolme raitaa kuten soittimessa (input → level → destination), 10 s:n allaspaikat,
+//                palat copyToChannel + createBufferSource + buffer + connect + start + stop, vanhat irti onendedissä.
+//                Jokainen raita soi nollaparina: ramppi ja sen vastaluku samoilla ajoilla. Summa on tarkalleen 0, kunnes
+//                toinen lähde jättää; jättämä L näkyy vakiona ±L/2^21 (palan loppuun asti). Havainto AnalyserNodella
+//                (pääsäie lukee 40 ms välein), ei AudioWorkletia eikä ScriptProcessoria.
+const SCALE = 2 ** 21;   // ramppi r(i) = (i + 1) / 2^21 on tarkka Float32-arvo, kun i < 2^24
+const Q = 128;           // renderöintijakso
+const say = text => { document.getElementById('tila').textContent += text + '\n'; };
+
+function ramp(length, sign = 1) {
+  const a = new Float32Array(length);
+  for (let i = 0; i < length; i++) a[i] = sign * (i + 1) / SCALE;
+  return a;
+}
+
+// Roskienkeruun anturi: 10 ms välein uusi WeakRef tuoreeseen olioon; kierros, jolla jokin aiempi kohde on kerätty,
+// lasketaan GC-havainnoksi (alaraja: enintään yksi havainto kierrosta kohti). FinalizationRegistry ei kelvannut
+// (Chromium ei kutsunut sitä lainkaan 12 s:n kuormassa).
+function gcProbe() {
+  const pending = [];
+  let seen = 0, checks = 0;
+  const timer = setInterval(() => {
+    checks++;
+    let cleared = false;
+    for (let i = pending.length - 1; i >= 0; i--) if (pending[i].deref() === undefined) { pending.splice(i, 1); cleared = true; }
+    if (cleared) seen++;
+    if (pending.length < 64) pending.push(new WeakRef({ t: checks }));
+  }, 10);
+  return () => { clearInterval(timer); return { gcHavaittu: seen, gcTarkistuksia: checks }; };
+}
+
+// Pääsäikeen kuorma. Tilat:
+//  ei                  – ei kuormaa
+//  cpu                 – laskentaa ilman allokointia (ei roskienkeruuta)
+//  alloc               – lyhytikäisiä olioita (eden-roskienkeruu); lähdekääreisiin ei kosketa
+//  alloc-kosketus-gain – alloc + uusi olio GainNode-kääreiden ominaisuuteen (kirjoitusesto → kääre käydään uudelleen läpi)
+//  alloc-kosketus      – alloc + uusi olio AudioBufferSourceNode-kääreiden ominaisuuteen
+// workMs työtä, sitten idleMs taukoa (0: vain viestijonon kautta). Palauttaa pysäytysfunktion.
+function stress(mode, targets, workMs, idleMs) {
+  let running = mode !== 'ei', rounds = 0, keep = null;
+  const channel = new MessageChannel();
+  const touch = mode === 'alloc-kosketus' || mode === 'alloc-kosketus-gain';
+  const round = () => {
+    if (!running) return;
+    const until = performance.now() + workMs;
+    if (mode === 'cpu') {
+      let x = 0;
+      while (performance.now() < until) for (let i = 1; i < 2000; i++) x += Math.sqrt(i);
+      keep = x;
+    } else {
+      while (performance.now() < until) {
+        let list = null;
+        for (let i = 0; i < 1000; i++) list = { i, next: list, pair: [i, -i] };
+        keep = list;
+        if (touch) for (const node of targets()) node.__l55 = { kierros: rounds };
+      }
+    }
+    rounds++;
+    if (idleMs > 0) setTimeout(round, idleMs); else channel.port2.postMessage(0);
+  };
+  channel.port1.onmessage = round;
+  if (running) round();
+  return () => {
+    running = false;
+    channel.port1.onmessage = null;
+    channel.port1.close();
+    return { kierrokset: rounds, sailytetty: keep === null ? 0 : 1 };
+  };
+}
+
+// E1: kanavan luokittelu. Odotus: ensimmäinen ääninäyte kohdassa aloitus ± 1 ja sen jälkeen yksi jakso, jonka jättämä
+// on vakio. A-tapahtuma: tarkkojen nollien jakso, joka alkaa jaksorajalta ja on 128·m pitkä, ja jonka jälkeen jättämä
+// on kasvanut tasan 128·m. Alkuviive: lähde on ohittanut ensimmäisen jaksonsa (jättämä 128 − aloitus mod 128).
+function analyse(out, start, k, result) {
+  let f0 = -1;
+  for (let f = Math.max(0, start - 2); f < out.length; f++) if (out[f] !== 0) { f0 = f; break; }
+  if (f0 < 0) { result.poikkeamia++; result.poikkeamat.push({ k, laji: 'ei ääntä' }); return; }
+  if (f0 > start + 1) result.alkuviiveet.push({ k, aloitus: start, ensimmainen: f0, viive: f0 - start, aloitusJaksossa: start % Q });
+  const keyAt = f => {
+    const x = out[f];
+    if (x === 0) return 'Z';
+    const v = x * SCALE, r = Math.round(v);
+    if (Math.abs(v - r) > 1e-3) return 'X';
+    return (f - start) - (r - 1);
+  };
+  const runs = [];
+  let key = null, from = f0;
+  for (let f = f0; f <= out.length; f++) {
+    const current = f < out.length ? keyAt(f) : null;
+    if (current !== key) {
+      if (key !== null) runs.push([key, from, f - from]);
+      key = current; from = f;
+    }
+  }
+  let lag = runs[0][0];
+  if (typeof lag !== 'number') { result.poikkeamia++; result.poikkeamat.push({ k, laji: 'alku ' + lag, kehys: f0 }); return; }
+  result.alkujattamat[lag] = (result.alkujattamat[lag] || 0) + 1;
+  for (let i = 1; i < runs.length; i++) {
+    const [current, at, len] = runs[i];
+    const after = runs[i + 1];
+    if (current === 'Z' && after && typeof after[0] === 'number' && after[0] - lag === len && len % Q === 0 && at % Q === 0) {
+      result.tapahtumat.push({ k, kehys: at, pituus: len, jattamaEnnen: lag, jattamaJalkeen: after[0], soitostaKehyksia: at - start });
+      lag = after[0];
+      i++;
+    } else {
+      result.poikkeamia++;
+      if (result.poikkeamat.length < 20) result.poikkeamat.push({ k, laji: String(current), kehys: at, pituus: len, jattama: lag, seuraava: after ?? null });
+      if (typeof current === 'number') lag = current;
+    }
+  }
+}
+
+// E1. Parametrit: rate, lahteet (24), sekunnit (10), renderointeja (8), kuorma, tyoMs (2).
+// Jokainen renderöinti on oma OfflineAudioContext; kuorma ja GC-anturi ovat käynnissä koko sarjan ajan.
+async function offline(p) {
+  const rate = p.rate, n = p.lahteet ?? 24, length = Math.round((p.sekunnit ?? 10) * rate), renders = p.renderointeja ?? 8;
+  const result = { koe: 'offline', rate, lahteet: n, sekunnit: length / rate, renderointeja: renders, kuorma: p.kuorma, renderMs: [],
+    tapahtumat: [], alkuviiveet: [], alkujattamat: {}, poikkeamat: [], poikkeamia: 0, lahdesekunteja: 0 };
+  const content = ramp(length);
+  let sources = [], gains = [];
+  const targets = p.kuorma === 'alloc-kosketus-gain' ? () => gains : () => sources;
+  const stopProbe = gcProbe();
+  const stop = stress(p.kuorma, targets, p.tyoMs ?? 2, 0);
+  for (let r = 0; r < renders; r++) {
+    const ctx = new OfflineAudioContext({ numberOfChannels: n, length, sampleRate: rate });
+    const merger = ctx.createChannelMerger(n);
+    merger.connect(ctx.destination);
+    const buffer = ctx.createBuffer(1, length, rate);
+    buffer.copyToChannel(content, 0);
+    const starts = [];
+    sources = []; gains = [];
+    for (let k = 0; k < n; k++) {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(merger, 0, k);
+      const start = 4 * Q + 37 * k;   // jaksorajasta poikkeavat aloitukset
+      source.start(start / rate);
+      sources.push(source);
+      starts.push(start);
+      gains.push(ctx.createGain());   // vertailukääreet (alloc-kosketus-gain), eivät graafissa
+    }
+    const t0 = performance.now();
+    const rendered = await ctx.startRendering();
+    result.renderMs.push(Math.round(performance.now() - t0));
+    const before = result.tapahtumat.length;
+    for (let k = 0; k < n; k++) {
+      analyse(rendered.getChannelData(k), starts[k], k, result);
+      result.lahdesekunteja += (length - starts[k]) / rate;
+    }
+    for (let i = before; i < result.tapahtumat.length; i++) result.tapahtumat[i].renderointi = r;
+  }
+  Object.assign(result, stop(), stopProbe());
+  result.lahdesekunteja = Math.round(result.lahdesekunteja);
+  return result;
+}
+
+// Analyysin positiivinen kontrolli (synteettinen): kanava 0 ehjä, kanava 1 pudottaa jakson kohdassa 4096 (jättämä 128),
+// kanava 2 pudottaa kahdesti (4096 ja 8192), kanava 3 ohittaa ensimmäisen jaksonsa (alkuviive 128 − aloitus mod 128).
+function analyysitesti() {
+  const length = 16384, result = { koe: 'analyysitesti', tapahtumat: [], alkuviiveet: [], alkujattamat: {}, poikkeamat: [], poikkeamia: 0 };
+  const make = (start, drops, skipFirst) => {
+    const out = new Float32Array(length);
+    const firstQuantumEnd = Math.ceil((start + 1) / Q) * Q;
+    for (let f = start; f < length; f++) {
+      if (skipFirst && f < firstQuantumEnd) continue;
+      if (drops.includes(Math.floor(f / Q) * Q)) continue;
+      const lag = drops.filter(d => d + Q <= f).length * Q + (skipFirst ? firstQuantumEnd - start : 0);
+      out[f] = (f - start - lag + 1) / SCALE;
+    }
+    return out;
+  };
+  const start = 4 * Q + 37;
+  analyse(make(start, [], false), start, 0, result);
+  analyse(make(start, [4096], false), start, 1, result);
+  analyse(make(start, [4096, 8192], false), start, 2, result);
+  analyse(make(start, [], true), start, 3, result);
+  result.odotus = 'tapahtumat: k1@4096, k2@4096, k2@8192 (pituus 128, jättämä +128); alkuviive k3 = ' + (Math.ceil((start + 1) / Q) * Q - start);
+  return result;
+}
+
+function makeWav(rate, seconds) {
+  const frames = Math.round(rate * seconds), channels = 2, bytes = frames * channels * 2;
+  const view = new DataView(new ArrayBuffer(44 + bytes));
+  const text = (at, s) => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + bytes, true); text(8, 'WAVE'); text(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, channels, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * channels * 2, true);
+  view.setUint16(32, channels * 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, bytes, true);
+  for (let i = 0; i < frames; i++) {
+    const v = Math.round(Math.sin(i * 0.05) * 12000);
+    view.setInt16(44 + i * 4, v, true);
+    view.setInt16(46 + i * 4, v, true);
+  }
+  return view.buffer;
+}
+
+// E2. Parametrit: rate, puskuriRate (oletus rate), sekunnit, palaS, ennakko ('pitka' 1 s | 'lyhyt' 20 ms),
+// kuorma ('ei' | 'purku' = decodeAudioData + kopio jokaisen palan ajastuksen jälkeen | 'jatkuva' = alloc-kosketus 3 ms / 10 ms),
+// kontrolli (true: joka 4. palassa backing-raidan vastaluku alkaa ja päättyy 128 kehystä myöhemmin = positiivinen kontrolli).
+async function realtime(p) {
+  const ctx = new AudioContext({ sampleRate: p.rate });   // luodaan napsautuksen käsittelijässä ennen ensimmäistä odotusta
+  if (ctx.state !== 'running') await ctx.resume();
+  const rate = ctx.sampleRate, bufferRate = p.puskuriRate ?? rate, pitch = bufferRate / rate;
+  const seconds = p.sekunnit ?? 120, pieceSec = p.palaS ?? 1.5, lead = p.ennakko === 'lyhyt' ? 0.02 : 1.0;
+  const tracks = ['backing', 'guitar', 'vocals'];
+  const graph = tracks.map(() => {
+    const input = ctx.createGain(), level = ctx.createGain(), analyser = ctx.createAnalyser();
+    analyser.fftSize = 32768;
+    input.connect(level);
+    level.connect(ctx.destination);
+    input.connect(analyser);
+    return { input, analyser };
+  });
+  const slotFrames = Math.round(10 * bufferRate), pieceFrames = Math.round(pieceSec * bufferRate), span = Math.round(pieceSec * rate);
+  const plus = ramp(slotFrames), minus = ramp(slotFrames, -1);
+  const pool = tracks.map(() => [0, 1, 2].map(() => ({ a: ctx.createBuffer(1, slotFrames, bufferRate), b: ctx.createBuffer(1, slotFrames, bufferRate) })));
+  const wav = p.kuorma === 'purku' ? makeWav(bufferRate, pieceSec) : null;
+  const pieces = [], live = new Set();
+  let running = true, shifted = 0, decodes = 0, decodeKeep = null;
+  let next = Math.ceil((ctx.currentTime + 0.5) * rate / Q) * Q + 37;   // aloitus jakson keskeltä
+
+  const finished = piece => {
+    for (const source of piece.sources) { source.onended = null; source.disconnect(); live.delete(source); }
+    piece.done = true;
+  };
+  const makePiece = () => {
+    let margin = next / rate - ctx.currentTime;
+    if (margin < 0.008) {   // aloitus ei saa olla menneisyydessä: muuten pari voisi alkaa eri jaksoissa
+      next += Math.ceil((0.03 - margin) * rate);
+      shifted++;
+    }
+    const index = pieces.length, slot = index % 3, F = next, E = F + span;
+    const control = p.kontrolli === true && index % 4 === 3;
+    const sources = [];
+    tracks.forEach((track, t) => {
+      const { a, b } = pool[t][slot];
+      a.copyToChannel(plus.subarray(0, pieceFrames + 2), 0);   // täyttö palan verran kuten soittimessa
+      b.copyToChannel(minus.subarray(0, pieceFrames + 2), 0);
+      for (const buffer of [a, b]) {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(graph[t].input);
+        sources.push(source);
+        live.add(source);
+      }
+    });
+    margin = F / rate - ctx.currentTime;
+    sources.forEach((source, i) => {
+      const late = control && i === 1 ? Q : 0;   // backing-raidan vastaluku 128 kehystä myöhässä
+      source.start((F + late) / rate, 0);
+      source.stop((E + late) / rate);
+    });
+    const piece = { index, F, E, control, margin: Math.min(margin, F / rate - ctx.currentTime), sources, done: false };
+    sources[0].onended = () => finished(piece);
+    pieces.push(piece);
+    next = E;
+    if (wav) {
+      decodes++;
+      ctx.decodeAudioData(wav.slice(0)).then(decoded => { decodeKeep = decoded.getChannelData(0).slice(); }, () => {});
+    }
+  };
+  const scheduler = () => {
+    if (!running) return;
+    while (next / rate - ctx.currentTime <= lead + 0.004) makePiece();
+    const wait = Math.max(1, (next / rate - ctx.currentTime - lead) * 1000 - 2);
+    setTimeout(scheduler, Math.min(wait, 50));
+  };
+
+  const scratch = new Float32Array(32768), detections = new Map();
+  let polls = 0, hitPolls = 0;
+  const poll = () => {
+    polls++;
+    const end = Math.round(ctx.currentTime * rate);
+    graph.forEach(({ analyser }, t) => {
+      analyser.getFloatTimeDomainData(scratch);
+      let first = -1, last = -1, nonzero = 0;
+      for (let i = 0; i < scratch.length; i++) if (scratch[i] !== 0) { nonzero++; if (first < 0) first = i; last = i; }
+      if (!nonzero) return;
+      hitPolls++;
+      const lastFrame = end - (scratch.length - 1 - last);
+      let piece = pieces.find(pc => lastFrame >= pc.F && lastFrame < pc.E + 2 * Q) || pieces.reduce((best, pc) => (!best || Math.abs(pc.F - lastFrame) < Math.abs(best.F - lastFrame) ? pc : best), null);
+      const key = t + ':' + (piece ? piece.index : -1);
+      if (detections.has(key)) { detections.get(key).nakymia++; return; }
+      const counts = new Map();
+      for (let i = first; i <= last; i++) {
+        const v = scratch[i];
+        if (v !== 0) { const unit = Math.round(v * SCALE / pitch * 1000) / 1000; counts.set(unit, (counts.get(unit) || 0) + 1); }
+      }
+      const values = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4);
+      const dominant = values[0][0];
+      const kind = piece && piece.control && t === 0 ? 'kontrolli'
+        : Math.abs(Math.abs(dominant) - Q) < 0.5 ? 'A-perhe (jättämä 128)' : 'muu';
+      detections.set(key, { raita: tracks[t], pala: piece ? piece.index : null, laji: kind, nakymia: 1,
+        aikaS: Math.round(ctx.currentTime * 1000) / 1000, palanAlustaS: piece ? Math.round((lastFrame - piece.F) / rate * 1000) / 1000 : null,
+        nollastaPoikkeavia: nonzero, ikkunanEnsimmainen: first, ikkunanViimeinen: last,
+        arvot: values.map(([unit, count]) => [unit, count]), ennakkoS: piece ? Math.round(piece.margin * 10000) / 10000 : null });
+    });
+  };
+
+  const stopLoad = p.kuorma === 'jatkuva' ? stress('alloc-kosketus', () => live, 3, 7) : () => ({});
+  const stopProbe = gcProbe();
+  scheduler();
+  const pollTimer = setInterval(poll, 40);
+  await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+  running = false;
+  const load = { ...stopLoad(), ...stopProbe() };
+  await new Promise(resolve => setTimeout(resolve, (lead + pieceSec) * 1000 + 300));   // viimeiset palat loppuun
+  poll();
+  clearInterval(pollTimer);
+  const list = [...detections.values()];
+  const controls = pieces.filter(pc => pc.control);
+  const found = new Set(list.filter(d => d.laji === 'kontrolli').map(d => d.pala));
+  const result = { koe: 'realtime', rate, puskuriRate: bufferRate, sekunnit: seconds, palaS: pieceSec, ennakko: p.ennakko, kuorma: p.kuorma,
+    kontrolli: p.kontrolli === true, paloja: pieces.length, raitapaloja: pieces.length * tracks.length, siirrettyja: shifted,
+    pieninEnnakkoS: Math.round(Math.min(...pieces.map(pc => pc.margin)) * 10000) / 10000, purkuja: decodes,
+    kontrolliPaloja: controls.length, kontrolliHavaittu: controls.filter(pc => found.has(pc.index)).length,
+    aPerhe: list.filter(d => d.laji.startsWith('A-perhe')).length, muut: list.filter(d => d.laji === 'muu').length,
+    havainnot: list, kyselyja: polls, osumakyselyja: hitPolls, baseLatency: ctx.baseLatency ?? null, outputLatency: ctx.outputLatency ?? null,
+    tila: ctx.state, ...load, decodeKeep: decodeKeep ? decodeKeep.length : 0 };
+  await ctx.close();
+  return result;
+}
+
+document.getElementById('aloita').addEventListener('click', () => {
+  const p = window.__param;
+  say('aloitus ' + JSON.stringify(p));
+  const run = p.koe === 'offline' ? offline(p) : p.koe === 'analyysitesti' ? Promise.resolve(analyysitesti()) : realtime(p);
+  run.then(r => { window.__tulos = r; say('valmis'); }, e => { window.__tulos = { virhe: String((e && e.stack) || e), param: p }; say('virhe ' + e); });
+});
+</script>
+</body>
+</html>

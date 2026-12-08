@@ -1,0 +1,477 @@
+[
+ {
+  "koe": "analyysitesti"
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "ei",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "cpu",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus-gain",
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "rate": 44100,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 3,
+  "kuorma": "alloc-kosketus",
+  "toisto": 4
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 60,
+  "ennakko": "pitka",
+  "kuorma": "ei",
+  "kontrolli": true,
+  "sarja": "K"
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "pitka",
+  "kuorma": "ei",
+  "sarja": "R-a",
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "lyhyt",
+  "kuorma": "purku",
+  "sarja": "R-b",
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "lyhyt",
+  "kuorma": "jatkuva",
+  "sarja": "R-c",
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "pitka",
+  "kuorma": "jatkuva",
+  "sarja": "R-d",
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 44100,
+  "puskuriRate": 48000,
+  "sekunnit": 60,
+  "ennakko": "lyhyt",
+  "kuorma": "purku",
+  "sarja": "R-e",
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "pitka",
+  "kuorma": "ei",
+  "sarja": "R-a",
+  "lohko": 2
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "lyhyt",
+  "kuorma": "purku",
+  "sarja": "R-b",
+  "lohko": 2
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "lyhyt",
+  "kuorma": "jatkuva",
+  "sarja": "R-c",
+  "lohko": 2
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 48000,
+  "sekunnit": 75,
+  "ennakko": "pitka",
+  "kuorma": "jatkuva",
+  "sarja": "R-d",
+  "lohko": 2
+ },
+ {
+  "koe": "realtime",
+  "palaS": 1.5,
+  "rate": 44100,
+  "puskuriRate": 48000,
+  "sekunnit": 60,
+  "ennakko": "lyhyt",
+  "kuorma": "purku",
+  "sarja": "R-e",
+  "lohko": 2
+ }
+]
