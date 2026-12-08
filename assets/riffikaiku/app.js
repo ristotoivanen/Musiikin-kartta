@@ -9899,7 +9899,7 @@ function ff({ notice: a, label: r, file: s, actions: u, unknownRemoval: c, disab
     const D = [S === 1 ? "tallessa oleva eriävä kopio" : S > 1 ? `${S} tallessa olevaa eriävää kopiota` : "", v ? `epäselvän tallennuksen merkintä (revisio ${v.revision})` : ""].filter(Boolean).join(" ja ");
     window.confirm(`${r}: poistetaanko ${D}? Poisto koskee vain tässä ilmoituksessa näkyviä kopioita. Lataa ne ensin, jos haluat säilyttää ne. Tätä ei voi perua.`) && (await u.forget(M), p?.());
   }, C = async () => {
-    const P = y?.where === "peili" ? "yhteensopivuuskopion" : "tallenteen";
+    const P = y?.where === "peili" ? "yhteensopivuuskopio" : "tallenne";
     window.confirm(`Korvataanko tuntemattoman version sisältävä ${P} (${r})? Alkuperäinen talletetaan tuntemattoman tallennusversion kopioksi, jonka voi ladata painikkeella Lataa eriävät kopiot. ${c} Lataa se ensin talteen, jos haluat varmasti säilyttää sen.`) && (await u.replace?.(), p?.());
   };
   return /* @__PURE__ */ f.jsxs("div", { className: "storage-evidence", role: "status", "data-testid": "storage-evidence", children: [

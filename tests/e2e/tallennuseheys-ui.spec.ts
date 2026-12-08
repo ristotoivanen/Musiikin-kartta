@@ -4,6 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 // #225 UUSI-01.6: tallennuseheyden käyttöliittymä. Nollauksen epäonnistuminen (Y1), tuntemattoman tallennusversion
 // kopio nollauksessa (Y2, Firefoxissa havaittu tapaus K1) ja Riffikaiun selitysteksti (Y3). Tallentaja
 // (shared/storage-writes.ts) on sama kuin UUSI-01.5:ssä. Viat ovat synteettisiä: korvattu Storage-metodi.
+// UUSI-01.7 lisää SIM-225.2:n havaintojen S2-01–S2-04 regressiot (iOS-simulaattori, docs/qa/225-sim2 #251).
 const trainerKey = 'musiikin-kartta:harjoittelu';
 const riffKey = 'musiikin-kartta:riffikaiku:v1';
 const dbName = 'musiikin-kartta:tallennusjarjestys';
@@ -141,6 +142,28 @@ test.describe('UUSI-01.6 / Y1: nollauksen epäonnistuminen', () => {
     await page.getByRole('button', { name: 'Tarkista selaintallennus uudelleen' }).click();
     await expect(page.getByRole('button', { name: 'Tarkista selaintallennus uudelleen' })).toHaveCount(0);
     expect(results(await local(page))).toBe(0);
+    // UUSI-01.7 / S2-01: korjattu peili päivittää ilmoituksen. Vanha kehotus ei jää näkyviin.
+    await expect(note(page)).toHaveText('Harjoitustulokset poistettu. Myös selaimen yhteensopivuuskopio on nyt päivitetty.');
+    await expect(note(page)).not.toHaveClass(/error/);
+    await expect(note(page)).not.toContainText('ei voitu vielä päivittää');
+  });
+
+  test('S2-01 negatiivinen kontrolli: ilman korjausta peili odottaa -ilmoitus säilyy', async ({ page }) => {
+    dialogs(page);
+    await openTrainer(page);
+    await answer(page);
+    await idle(page);
+    await openSettings(page);
+    await fault(page, 'kiintio');
+    await resetButton(page).click();
+    await expect(note(page)).toContainText('ei voitu vielä päivittää');
+    // Vika jatkuu: tarkistus ei korjaa peiliä, joten ilmoitus ei saa väittää sitä päivitetyksi.
+    await page.getByRole('button', { name: 'Tarkista selaintallennus uudelleen' }).click();
+    await idle(page);
+    await expect(page.getByRole('button', { name: 'Tarkista selaintallennus uudelleen' })).toBeVisible();
+    await expect(note(page)).toContainText('ei voitu vielä päivittää');
+    await expect(note(page)).toHaveClass(/error/);
+    expect(results(await local(page))).toBe(1);
   });
 
   test('epäonnistumisen jälkeen tilaa ei voitu lukea: ei väitetä tietojen säilyneen eikä poistuneen', async ({ page }) => {
@@ -184,6 +207,8 @@ test('UUSI-01.6 / Y2: nollausikkuna kertoo tuntemattoman tallennusversion kopios
   await expect(page.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' })).toHaveCount(0);
   expect(seen.at(-1)).toContain('Alkuperäinen talletetaan tuntemattoman tallennusversion kopioksi');
   expect(seen.at(-1)).toContain('kopio poistuu, kun poistat harjoitustulokset');
+  // UUSI-01.7 / S2-04: passiivin objekti nominatiivissa.
+  expect(seen.at(-1)).toContain('Korvataanko tuntemattoman version sisältävä yhteensopivuuskopio (Kitaraharjoittelija)?');
   await idle(page);
   expect((await journal(page))?.kept?.map(entry => [entry.reason, entry.raw])).toEqual([['tuntematon', future]]);
 
@@ -206,16 +231,74 @@ test('UUSI-01.6 / Y2: nollausikkuna kertoo tuntemattoman tallennusversion kopios
   expect(seen[1]).toContain('Myös tallessa oleva tuntemattoman tallennusversion kopio poistetaan.');
   expect(seen[1]).toContain('lataa ne ensin painikkeella Lataa eriävät kopiot');
   expect(seen[1]).not.toContain('eriävät kopiot poistetaan');
+  // UUSI-01.7 / S2-03: ohje ei nimeä selaimen painiketta (iOS: Kumoa, muut: Peruuta / Cancel).
+  expect(seen[1]).not.toMatch(/Peruuta|Kumoa/);
   await idle(page);
   expect((await journal(page))?.kept).toHaveLength(1);
   await expect(page.getByText('1 vastattua kysymystä', { exact: false })).toBeVisible();
 
-  // Hyväksytty nollaus poistaa myös tuntemattoman version kopion, kuten ikkuna kertoi.
+  // Hyväksytty nollaus poistaa myös tuntemattoman version kopion, kuten ikkuna kertoi. Poisto ilmoitetaan luetusta tilasta.
   await resetButton(page).click();
-  await expect(note(page)).toHaveText('Harjoitustulokset poistettu.');
+  await expect(note(page)).toHaveText('Harjoitustulokset poistettu. Myös tuntemattoman tallennusversion kopio poistettiin.');
   await idle(page);
   expect((await journal(page))?.kept).toBeUndefined();
   await expect(evidence).toHaveCount(0);
+});
+
+test('UUSI-01.7 / S2-02: kopio säilyy, kun sama tuntematon versio on yhä peilissä; korvaus ja poisto toimivat ilman tuloksia', async ({ page }) => {
+  const { seen, next } = dialogs(page);
+  await openTrainer(page);
+  await answer(page);
+  await idle(page);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [trainerKey, future]);
+  await page.reload();
+  await expect(start(page)).toBeEnabled();
+  const evidence = page.getByTestId('storage-evidence');
+  await expect(evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' })).toBeVisible();
+  await idle(page);
+  expect((await journal(page))?.kept?.map(entry => entry.reason)).toEqual(['tuntematon']);
+  await expect(page.getByTestId('unknown-copies')).toContainText('toimii tähän myös silloin, kun tuloksia ei ole');
+
+  // Peili on yhä tuntematon: ikkuna ei lupaa kopion poistoa vaan kertoo syyn ja toimivan reitin.
+  await openSettings(page);
+  next(false);
+  await resetButton(page).click();
+  await expect.poll(() => seen.length).toBe(1);
+  expect(seen[0]).not.toContain('kopio poistetaan');
+  expect(seen[0]).toContain('Selaimen yhteensopivuuskopiossa on yhä tuntematon tallennusversio. Nollaus ei poista sitä');
+  expect(seen[0]).toContain('valitse ensin Korvaa yhteensopivuuskopio ja sitten Poista harjoitustulokset');
+  expect(seen[0]).toContain('lataa ne ensin painikkeella Lataa eriävät kopiot');
+
+  // Kopion voi ladata ennen poistoa.
+  const download = page.waitForEvent('download');
+  await evidence.getByRole('button', { name: 'Lataa eriävät kopiot' }).click();
+  const file = JSON.parse(await readFile((await (await download).path())!, 'utf8'));
+  expect(file.copies.map((copy: { reason: string; raw: string }) => [copy.reason, copy.raw])).toEqual([['tuntematon', future]]);
+
+  // Nollaus poistaa tulokset. Kopio talletetaan heti uudelleen, eikä ilmoitus väitä sitä poistetuksi.
+  await resetButton(page).click();
+  await expect(note(page)).toContainText('Harjoitustulokset poistettu. Tuntemattoman tallennusversion kopio on yhä tallessa');
+  await expect(note(page)).toContainText('valitse ensin Korvaa yhteensopivuuskopio ja sitten Poista harjoitustulokset');
+  await expect(note(page)).not.toContainText('kopio poistettiin');
+  await idle(page);
+  expect((await journal(page))?.kept?.map(entry => [entry.reason, entry.raw])).toEqual([['tuntematon', future]]);
+  expect(await local(page)).toBe(future);
+  // Tuloksia ei ole, mutta lähde on yhä peilissä: nollaus ei voisi poistaa kopiota.
+  await expect(resetButton(page)).toBeDisabled();
+
+  // Annettu reitti: korvaa ensin, sitten poista. Tulosten puuttuminen ei estä poistoa.
+  await evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' }).click();
+  await expect(evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' })).toHaveCount(0);
+  await expect(resetButton(page)).toBeEnabled();
+  await resetButton(page).click();
+  await expect.poll(() => seen.length).toBe(4);
+  expect(seen[3]).toMatch(/^Harjoitustuloksia ei ole\. Poistetaanko tallessa oleva tuntemattoman tallennusversion kopio tästä selaimesta\?/);
+  await expect(note(page)).toHaveText('Harjoitustulokset poistettu. Myös tuntemattoman tallennusversion kopio poistettiin.');
+  await idle(page);
+  expect((await journal(page))?.kept).toBeUndefined();
+  expect(results(await local(page))).toBe(0);
+  await expect(evidence).toHaveCount(0);
+  await expect(resetButton(page)).toBeDisabled();
 });
 
 test('UUSI-01.6 / Y3: Riffikaiku selittää tuntemattoman tallennusversion kopion ja sen poistotavat', async ({ page }) => {
@@ -229,6 +312,8 @@ test('UUSI-01.6 / Y3: Riffikaiku selittää tuntemattoman tallennusversion kopio
   const copies = evidence.getByTestId('unknown-copies');
   await expect(copies).toBeVisible();
   expect(seen.at(-1)).toContain('Riffikaiussa kopiota ei voi poistaa erikseen.');
+  // UUSI-01.7 / S2-04
+  expect(seen.at(-1)).toMatch(/^Korvataanko tuntemattoman version sisältävä tallenne \(Riffikaiku(-peli)?\)\?/);
   await expect(copies).toContainText(/Riffikaiku(-peli)?: tallessa on tuntemattoman tallennusversion kopio\./);
   const text = await copies.innerText();
   for (const part of ['Poista eriävät kopiot poista sitä', 'Riffikaiussa kopiota ei voi poistaa erikseen.', 'kolme uudempaa kopiota',

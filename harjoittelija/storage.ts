@@ -92,6 +92,11 @@ export class ProgressStore {
   warning = '';
   /** Talletetut eriävät kopiot, epäselvä vanha aie ja tuntematon versio (UUSI-01.4). */
   evidence: StoreNotice = { mirror: 'ajantasainen', kept: [] };
+  /**
+   * Luettiinko `evidence` viimeksi IndexedDB:stä (UUSI-01.7, S2-02). false = julkaisu tai luku epäonnistui, joten
+   * kopioiden tila voi olla vanhentunut, eikä niiden poistumista saa ilmoittaa.
+   */
+  evidenceRead = false;
   private cached: string | null = null;
   private stored: string | null = null;
   private listeners = new Set<() => void>();
@@ -113,6 +118,7 @@ export class ProgressStore {
   private get ordered() { return !!this.storage && (!!this.locks || typeof window !== 'undefined'); }
   private notify() { this.listeners.forEach(listener => listener()); }
   private warn() {
+    this.evidenceRead = false;
     this.warning = 'Selaintallennusta ei voitu vahvistaa. Auki olevan kierroksen vahvistamattomat vastaukset voi ladata erikseen.';
   }
   subscribe(listener: () => void) {
@@ -132,6 +138,7 @@ export class ProgressStore {
     const { mirror, kept, ambiguous, unknown } = result;
     // Julkaisun epäonnistuessa talletettuja kopioita ei luettu. Aiempi tieto niistä jää näkyviin.
     this.evidence = result.unread ? { ...this.evidence, mirror } : { mirror, kept, ambiguous, unknown };
+    this.evidenceRead = !result.unread;
     this.stored = result.raw;
     try { this.show(result.raw); }
     catch {
