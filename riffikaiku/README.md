@@ -152,6 +152,11 @@ Avain `musiikin-kartta:riffikaiku:v1` (ei muutoksia Kitaraharjoittelijan avaimee
 'kotitreenit'`, `run` (kierros ja läpäistyt riffit), `levels` (suoritetut kotitreenit), `device`,
 tuloksiin `passed`, `level` ja `legacy`. Mikrofonin ja virtuaalikitaran eteneminen on erillinen.
 
+Vahvistettu edistyminen säilytetään selaimen IndexedDB-tietokannassa. LocalStorage toimii
+yhteensopivuuskopiona. Tallennettuihin asetuksiin voi kuulua valitun äänitulon selaintunniste.
+Sivustotietojen poistaminen tyhjentää molemmat tallenteet.
+[Tallennusprotokolla ja tietosuoja](../docs/qa/225-tallennuseheys.md).
+
 **Siirto 0.2:sta** (nelitasoinen rakenne, ei `structure`-kenttää): vanhoja tasoja ei näytetä eikä mitään
 merkitä suoritetuksi tasonumeron perusteella (vanha taso 2 oli B-kieli, Kotitreeni 2 on G-kieli).
 Riffikohtaiset tilastot ja tulokset säilyvät tunnisteittain; vanhat tulokset saavat `legacy: true`.

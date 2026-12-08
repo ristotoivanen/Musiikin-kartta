@@ -2,7 +2,7 @@ name: A-julkaisun regressio
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/225-l42-yhteensopivuus-A]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   regressio:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'codex/225-l42-yhteensopivuus-A'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'codex/225-l42-yhteensopivuus-A' || github.head_ref == 'codex/225-storage-reliability-a'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
