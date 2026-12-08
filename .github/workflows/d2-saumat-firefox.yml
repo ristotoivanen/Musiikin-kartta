@@ -1,0 +1,72 @@
+name: D2-saumat Firefox (#225 L5.2)
+# Pysyvä Firefox-regressiosuoja D2-kappalesoittimen äänipalojen saumoille (song-d2-saumat + song-d2-saumakorjaus,
+# #225 L5.3: + song-d2-r1)
+# Linux-runnerilla PulseAudion näennäisellä äänilaitteella. Erillinen tiedosto: ei muuta yhteisiä työnkulkuja,
+# haarasuojausta eikä pakollisia tarkistuksia. Ei uusintoja eikä ohituksia: tunnettu sovellusvika hylkää testin.
+# Perustelu, kestot ja mitattu vakaus: docs/qa/225-l52-saumakorjaus/README.md
+on:
+  pull_request:
+    branches: [beta]
+    paths:
+      - '.github/workflows/d2-saumat-firefox.yml'
+      - 'playwright.regressio-d2-firefox.config.ts'
+      - 'kitaraharjoittelija.html'
+      - 'harjoittelija/**'
+      - 'assets/harjoittelija/**'
+      - 'assets/audio/**'
+      - 'tests/e2e/song-d2-saumat*.spec.ts'
+      - 'tests/e2e/song-d2-r1.spec.ts'
+      - 'tests/e2e/fixtures/d2-saumat*.ts'
+      - 'tools/playwright-server.py'
+      - 'package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: d2-saumat-firefox-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.23.5'
+
+jobs:
+  firefox:
+    name: D2-saumat Firefox + PulseAudio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lyhyt yhteysraja pakettipeileille
+        run: printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-d2-saumat
+      - run: npx playwright install --with-deps firefox
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq
+          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=d2saumat
+          pactl set-default-sink d2saumat
+          pactl info | grep -i 'default sink'
+      - name: D2-saumatestit Firefoxissa
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: d2-saumat-firefox.json
+        run: npx playwright test --config=playwright.regressio-d2-firefox.config.ts --forbid-only --reporter=line,json
+      - name: Tallenna raportti ja jäljet
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: d2-saumat-firefox
+          path: |
+            d2-saumat-firefox.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

@@ -13,6 +13,11 @@ Tämän PR:n esikatselussa voi tehdä esikokeen, mutta se ei korvaa RC:n koetta.
 2. Kylmät kokeet (merkitty ❄): poista sivuston tiedot tai käytä yksityistä ikkunaa.
 3. Yksi koe kerrallaan. Kirjaa aika soittimesta ennen ja jälkeen, näkynyt viesti ja painallusten määrä.
 4. Keskeytä ja kirjaa heti, jos välilehti latautuu itsestään, ääni särkyy, raita katoaa, raidat erkanevat tai ääni jää päälle poistuttua.
+5. **Kellovahti (#225, SIM-225:n havainto A4):** jos viesti "Ääni pysähtyi (esimerkiksi näytön lukituksen jälkeen) …" näkyy missä
+   tahansa kokeessa ilman lukitusta, sovellusvaihtoa, puhelua tai muuta keskeytystä, merkitse rivi FAIL. Kirjaa aika, edeltävä
+   toimenpide (kelaus, tauko, lataus tai laitteen vaihto), äänireitti ja selain. CI:ssä vahti laukesi macOS-WebKitissä kuormitetulla
+   virtuaalikoneella, kun äänikello pysähtyi aidosti vähintään 0,5 s. Oikealla laitteella sitä ei ole havaittu. Omistaja päättää,
+   onko kyse laitteen aidosta pysähdyksestä vai vahdin liiasta herkkyydestä.
 
 | Kirjaa | iPhone | Android |
 | --- | --- | --- |
@@ -101,7 +106,7 @@ mahdollisuuksien mukaan Windowsilla tai Linuxilla. Kirjaa käyttöjärjestelmä,
 | F1 ★ ❄ | Avaa kappalelinkki ja paina Soita. | Ääni alkaa ennen koko latausta, eikä viestiä "Ääni ei käynnistynyt" näy. | |
 | F2 ★ | Mittaa samalla välilehdellä kehittäjätyökalujen konsolissa (Cmd/Ctrl+Alt+K) liitteen koodilla. | Jokainen `resumeMs` < 2 000 ja `etenee` vähintään 150. Kirjaa luvut. | |
 | F3 ★ | Soita, tauko, kelaa, looppi, mykistykset (A3, A5, A6, A8). | Kuten A-osassa. | |
-| F4 ★ | Soita, siirry toiseen välilehteen 20 s, palaa ja paina Soita. Vaihda sitten äänilaite (esim. kuulokkeet) kesken soiton ja paina Tauko ja Soita. | Toisto ei ala itsestään. Yksi painallus jatkaa samasta kohdasta. Jos näkyy "Ääntä ei saatu palautettua", seuraava painallus soittaa samasta kohdasta. Kirjaa viesti. | |
+| F4 ★ | Soita, siirry toiseen välilehteen 20 s, palaa ja paina Soita. Vaihda sitten äänilaite (esim. kuulokkeet) kesken soiton, kuuntele painamatta mitään kaksi seuraavaa palarajaa (L5.4, ks. F6) ja paina Tauko ja Soita. | Toisto ei ala itsestään. Yksi painallus jatkaa samasta kohdasta. Jos näkyy "Ääntä ei saatu palautettua", seuraava painallus soittaa samasta kohdasta. Laitteen vaihdon jälkeisissä palarajoissa ei kuulu hyppyä, napsahdusta tai lyhyttä katkoa. Kirjaa viesti. | |
 
 Liite F2 (ei ääntä: vahvistus 0):
 
@@ -115,11 +120,36 @@ for (let i = 0; i < 5; i++) { await odota(500); await c.suspend(); const t = per
 console.table(tulos); c.close();
 ```
 
+## L5.4-lisäkokeet (#225)
+
+Lisätty L5.4:n lopullisen regressiovarmennuksen perusteella (issuecomment-7500860642). Rivit A14–A17 ja F5 ovat L5.2:n
+lisäpöytäkirjassa `docs/qa/225-l52-saumakorjaus/hyvaksyntapoytakirja-v1-v2.md`. Tunnisteet A1, A2 ja A4 viittaavat tässä osassa
+SIM-225:n havaintoihin, eivät tämän pöytäkirjan riveihin. Käytä kuulokkeita. Palarajat ovat 10 s:n välein (0:10, 0:20 …).
+Automaattinen näyttö ja tulkinta: `docs/qa/225-l54-valjas/README.md`.
+
+| Koe | Laite ja selain | Tee näin | Hyväksy kun | Tulos |
+| --- | --- | --- | --- | --- |
+| A18 ★ | iPhone Safari. Android Chrome vertailuna. | **Renderöintipoikkeama A1/A2 (WebKit).** Looppi päälle, kelaa 3:25:een ja kuuntele loopin sauma ja kappaleen ensimmäiset 30 s kolmesti: kaikki raidat, laulu pois ja kitara pois. Kuuntele sitten palarajat 0:10–0:40 kylmällä avauksella mobiilidatalla. | Mikään raita ei katkea hetkeksi (noin 3 ms:n napsahdus tai aukko) eikä erkane muista palan loppuun asti. Kirjaa jokainen havainto: aika, versio, mykistykset, raita ja toistuuko. Ilmiö on harvinainen, joten PASS ei todista sen puuttumista. FAIL kirjataan issueen #225, eikä sitä ohiteta uusinnalla. | |
+| C9 ★ | iPhone Safari ja Android Chrome. | **Äänilaitteen vaihto kesken soiton.** Soita kohdasta 0:05, kytke tai irrota kuulokkeet (langalliset tai Bluetooth) noin 0:12:ssa painamatta mitään ja kuuntele palarajat 0:20, 0:30 ja 0:40. Toista kolmesti. | Ääni jatkuu uudessa laitteessa tai pysähtyy hallitusti viestin kanssa, ja yksi painallus jatkaa samasta kohdasta. Palarajoissa ei kuulu hyppyä, napsahdusta tai lyhyttä katkoa (noin 3–8 ms). Kirjaa viesti. | |
+| F6 ★ | Chrome tai Edge työpöydällä (macOS tai Windows). | **Kuten C9:** vaihda käyttöjärjestelmän äänilähtö (esim. kaiuttimista kuulokkeisiin) kesken soiton painamatta mitään, kuuntele kolme seuraavaa palarajaa ja paina sitten Tauko ja Soita. | Kuten C9. Kirjaa selaimen versio, käyttöjärjestelmä ja laitteet. | |
+
+Miksi:
+- **A18:** WebKit pudotti CI:ssä harvoin yhden raidan yhden 128 näytteen jakson (2,9 ms) kesken soiton, ja raita jäi saman verran
+  jälkeen palan loppuun asti (A1, A2, A2-u1, A2-u2 ja A2-u3, noin 0,2 % WebKit-testeistä). Kaikki tapaukset syntyivät, kun seuraava
+  pala valmistui lähellä saumaa (R1 tai hidas purku loopin rajalla); kaksi luupin alkupalassa ja yksi juuri ennen loopin saumaa.
+  Neljä tapausta oli 44,1 kHz:n kontekstissa ja yksi (A2-u2) 48 kHz:n kontekstissa, jota tuotanto käyttää. Tuotannossa ilmiötä ei
+  ole todennettu eikä poissuljettu.
+- **C9 ja F6:** Chromiumissa renderöinnin keskeytys soiton aikana (`suspend()` ja `resume()`) jätti soivat palat N × 128 näytettä
+  jälkeen ja leikkasi palan lopun (L5.4:n minimikoe). Sovellus ei keskeytä renderöintiä soiton aikana. Äänilaitteen vaihto voi
+  aiheuttaa selaimen oman keskeytyksen; tätä ei ole todennettu laitteella.
+- **Kellovahti:** ks. Ennen kokeita, kohta 5.
+
 ## Päätös
 
 | | iPhone | Android |
 | --- | --- | --- |
 | Kaikki ★-rivit PASS | | |
+| Kellovahdin viesti ilman keskeytystä (Ennen kokeita, kohta 5): ei havaittu / havaittu (rivi, aika) | | |
 | Poikkeamat (rivi, havainto, aika) | | |
 | Omistajan päätös ja päiväys | | |
 
