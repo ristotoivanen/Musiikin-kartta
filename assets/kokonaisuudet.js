@@ -217,25 +217,23 @@
   }
 
   // Oman kokonaisuuden etenemistieto (#116, vaihe B). Lukee vain nykyiset suoritusmerkinnät
-  // (assets/edistyminen.js, avain musiikin-kartta:luvut) eikä kirjoita niitä. Korttien tila on
+  // (assets/edistyminen.js) eikä kirjoita niitä. Korttien tila on
   // data-study-intro-status-merkinnässä kuten PR #111:n johdannossa: se näkyy, mutta aiheen laskuri
   // ja etusivun kortti laskevat edelleen vain aiemmat sisällöt (data-study-status).
   // Yksi kirjoittaja kullekin tilariville: edistyminen.js ajetaan ennen tätä tiedostoa. Jos se jo
   // näytti korttien tilat (PR #111:n data-study-intro-status-tuki), tämä tiedosto ei kirjoita niitä
   // uudelleen vaan päivittää vain kokonaisuuden laskurin. Ilman sitä tuki on tässä tiedostossa.
-  const READING_KEY = 'musiikin-kartta:luvut';
+  const reading = window.musiikinKartanLukumerkinnat;
   const progressUnits = [...units].filter(unit => unit.querySelector('[data-unit-progress]:not([data-unit-attempts])'));
   const engineRows = new Set(document.querySelectorAll('[data-study-intro-status]:not([hidden])'));
-  function marks() {
-    try {
-      const list = JSON.parse(localStorage.getItem(READING_KEY) ?? '[]');
-      return new Set(Array.isArray(list) ? list.filter(value => typeof value === 'string') : []);
-    } catch {
-      return new Set();
-    }
-  }
+  const progressRows = [...progressUnits].flatMap(unit => [...unit.querySelectorAll('[data-study-intro-status]')]);
+  let shown;
   function showProgress() {
-    const done = marks();
+    const done = reading?.load() ?? new Set();
+    // Sama merkintä voi näkyä sisältöavaimen ja vanhan listan tapahtumissa.
+    const next = progressRows.map(row => done.has(row.dataset.studyIntroStatus)).join(',');
+    if (next === shown) return;
+    shown = next;
     for (const unit of progressUnits) {
       const total = unit.querySelector('[data-unit-progress]');
       const rows = [...unit.querySelectorAll('[data-study-intro-status]')];
@@ -255,10 +253,7 @@
   }
   if (progressUnits.length) {
     showProgress();
-    window.addEventListener('pageshow', event => { if (event.persisted) showProgress(); });
-    window.addEventListener('storage', event => {
-      if (event.key === READING_KEY || event.key === null) showProgress();
-    });
+    reading?.onReadingChange(showProgress);
   }
 
   let closed = [];

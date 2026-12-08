@@ -1,4 +1,5 @@
 /** Riffikaiun aloitus: kaksi selvästi erilaista käyttötapaa. Kortit ovat linkkejä omiin osoitteisiinsa. */
+import { useSyncExternalStore } from 'react';
 import { gameSummary } from './game';
 import { MODES, modeHref, type Mode } from './modes';
 import { RIFFS } from './riffs';
@@ -7,7 +8,8 @@ import { Breadcrumbs } from './ui';
 
 export function StartPage({ store }: { store: RiffStore }) {
   const game = gameSummary(store);
-  const practiced = RIFFS.filter(r => r.id in store.data.practice.marked).length;
+  const practice = useSyncExternalStore(store.subscribePractice, store.getPractice);
+  const practiced = RIFFS.filter(r => r.id in practice.marked).length;
   const progress: Record<Mode, string> = {
     harjoitus: practiced ? `Harjoiteltu ${practiced}/${RIFFS.length} riffiä (itse kuitattu)` : 'Mikrofoni on vapaaehtoinen: harjoitella voi myös ilman sitä.',
     peli: game.started ? `Läpäisty ${game.passed}/${game.total} riffiä · tähdet ${game.stars}/${game.total}` : 'Aloita lyhyellä kahden sävelen opastuksella.',
@@ -31,6 +33,6 @@ export function StartPage({ store }: { store: RiffStore }) {
       </a>)}
     </div>
     <p className="riff-help">Mikrofonin lupaa kysytään vasta, kun otat sen käyttöön harjoituksessa. Ääntä ei tallenneta eikä lähetetä mihinkään.
-      Edistyminen tallentuu vain tähän selaimeen, ja harjoituksen ja pelin tulokset pidetään erillään.</p>
+      Pelin ja harjoituksen edistyminen tallennetaan erikseen tämän selaimen tietokantaan ja LocalStorage-kopioksi. Pelin asetuksiin voi kuulua valitun äänitulon selaintunniste. Sivustotietojen tyhjentäminen poistaa molemmat tallenteet.</p>
   </section>;
 }

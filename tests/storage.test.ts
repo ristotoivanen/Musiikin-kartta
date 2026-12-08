@@ -61,11 +61,26 @@ describe('versioitu selaintallennus', () => {
     JSON.stringify([1, 2]),
   ])('säilyttää lukukelvottoman tai tulevan version %s', raw => {
     const mem = storage({ [STORAGE_KEY]: raw }); const store = new ProgressStore(mem); store.record(result); store.settings(defaults);
-    expect(mem.values[STORAGE_KEY]).toBe(raw); expect(store.warning).not.toBe(''); expect(store.data.recent).toHaveLength(1);
+    expect(mem.values[STORAGE_KEY]).toBe(raw); expect(store.warning).not.toBe(''); expect(store.unconfirmedResults.map(row => row.result)).toEqual([result]); expect(store.data.recent).toHaveLength(0);
   });
   it('kiintiövirhe ei kadota tämän käynnin vastauksia', () => {
     const store = new ProgressStore({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
-    store.record(result); expect(store.warning).toContain('vain sivun'); expect(store.data.recent).toHaveLength(1);
+    store.record(result); expect(store.warning).toContain('vahvistamattomat vastaukset'); expect(store.unconfirmedResults.map(row => row.result)).toEqual([result]); expect(store.data.recent).toHaveLength(0);
+  });
+  it('UUSI-01.6 / Y1: epäonnistunut nollaus kertoo, ettei mitään poistettu, ja onnistuu uudelleen', async () => {
+    const mem = storage();
+    let failing = false;
+    const store = new ProgressStore({ getItem: key => { if (failing) throw new Error('luku'); return mem.getItem(key); }, setItem: mem.setItem.bind(mem) });
+    store.record(result);
+    const before = mem.getItem(STORAGE_KEY);
+    failing = true;
+    expect(await store.clearProgress()).toBe('ei-poistettu');
+    expect(mem.getItem(STORAGE_KEY)).toBe(before);
+    expect(store.data.recent).toHaveLength(1);
+    failing = false;
+    expect(await store.clearProgress()).toBe('poistettu');
+    expect(store.data.recent).toHaveLength(0);
+    expect(JSON.parse(mem.getItem(STORAGE_KEY)!).recent).toEqual([]);
   });
   it('erottaa vihjeet, vastaustavat ja tarkistukset omiin tilastoihinsa', () => {
     const store = new ProgressStore(storage());

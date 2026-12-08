@@ -279,6 +279,13 @@ test('koko sanoitus avautuu sointuasetuksista ja toimii molemmilla versioilla', 
 
 test('Soinnut ja sanat on aluksi suljettu, ja sen saa auki ja kiinni pysäyttämättä soitinta', async ({page}) => {
   await page.addInitScript(() => {
+    // Raidoilla on dataa kuten song-download- ja song-volume-scales-testeissä. Ilman tätä korvattu play() ei
+    // käynnistä latausta, ja soitin odottaa valmiutta START_READY_TIMEOUT_MS (4 s) ennen Taukoa, jolloin
+    // testin 5 s odotukseen jäi vain noin 0,6 s marginaali (#244 macOS-WebKit, CI 48127770329).
+    // Kylmäkäynnistyksen valmiusodotuksen testaa song-start-readiness.
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true, get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+    });
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
     HTMLMediaElement.prototype.pause = function () { /* Selaintesti ei vaadi äänilaitetta. */ };
   });

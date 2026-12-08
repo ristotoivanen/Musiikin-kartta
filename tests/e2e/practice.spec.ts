@@ -65,6 +65,7 @@ test.describe('vihjeet ja harjoittelutavat', () => {
     await expect(dots(page)).toHaveCount(0); await expect(page.getByTestId('hint-note')).toHaveCount(0);
     await solveNote(page);
     await expect(page.getByTestId('tally')).toContainText('itsenäisesti heti oikein 1/1 · vihjeen kanssa 1');
+    await expect.poll(async () => (await stored(page))?.recent.length).toBe(2);
     const data = await stored(page);
     expect(data.recent.map((r: { hint: boolean; hintLevel: number }) => [r.hint, r.hintLevel])).toEqual([[true, 2], [false, 0]]);
     expect(Object.keys(data.stats).map(k => k.split(':')[2]).sort()).toEqual(['guided', 'solo']);
@@ -83,7 +84,7 @@ test.describe('vihjeet ja harjoittelutavat', () => {
     await expect(feedback(page)).toContainText('Oikein!');
     await expect(feedback(page)).not.toContainText('aste');
     await expect(targets(page)).toHaveCount(1); await expect(page.locator('.practice-board .wrong')).toHaveCount(0);
-    expect((await stored(page)).recent[0]).toMatchObject({ first: false, errors: 1, hint: false, input: 'board', item: `notes:5:${fret}` });
+    await expect.poll(async () => (await stored(page))?.recent[0]).toMatchObject({ first: false, errors: 1, hint: false, input: 'board', item: `notes:5:${fret}` });
   });
 
   for (const { area, min, max } of [
@@ -222,6 +223,7 @@ test.describe('harjoituskierros', () => {
     await startButton(page).click(); await page.getByRole('button', { name: 'Lopeta harjoitus' }).click(); await startButton(page).click();
     await expect(page.getByTestId('round-status')).toContainText('Kysymys 1 / 10');
     await solveNote(page);
+    await expect.poll(async () => (await stored(page))?.recent.length).toBe(2);
     const data = await stored(page);
     expect(data.recent).toHaveLength(2); expect(data.sessions).toHaveLength(2);
     expect(data.sessions.map((s: { count: number }) => s.count)).toEqual([1, 1]);
@@ -267,7 +269,7 @@ test.describe('harjoituskierros', () => {
     await page.getByRole('button', { name: 'Lopeta harjoitus' }).click();
     await mode.selectOption('notes');
     await page.getByRole('radio', { name: /Vähennä vihjeitä/ }).check();
-    expect((await stored(page)).settings).toMatchObject({ mode: 'notes', hints: 'fade', box: 2, activity: 'degree' });
+    await expect.poll(async () => (await stored(page))?.settings).toMatchObject({ mode: 'notes', hints: 'fade', box: 2, activity: 'degree' });
   });
 
   test('mahdoton rajaus estää aloituksen ja kertoo syyn', async ({ page }) => {
@@ -313,7 +315,7 @@ test.describe('harjoituskierros', () => {
     await expect(page.locator('.practice-board')).toBeVisible();
     await page.getByRole('button', { name: degree, exact: true }).click();
     await expect(feedback(page)).toHaveText(`Oikein! ${asked} on ${degree}. aste.`);
-    expect((await stored(page)).recent.at(-1)).toMatchObject({ input: 'degree', first: false, errors: 1, hint: true });
+    await expect.poll(async () => (await stored(page))?.recent.at(-1)).toMatchObject({ input: 'degree', first: false, errors: 1, hint: true });
   });
 
   test('G7 rakentuu sävel kerrallaan ja CAGED rajautuu muotoon', async ({ page }) => {
@@ -382,7 +384,7 @@ test.describe('harjoituskierros', () => {
 test.describe('ulkoasu ja saavutettavuus', () => {
   test('näppäimistö, mobiilin vaakavieritys ja vaalea teema', async ({ page }) => {
     await seed(page); await page.goto('/kitaraharjoittelija.html?loppu=24&vihjeet=always&vanha=1');
-    const button = startButton(page); await button.focus(); await page.keyboard.press('Enter');
+    const button = startButton(page); await expect(button).toBeEnabled(); await button.focus(); await page.keyboard.press('Enter');
     // 24 nauhan alueella sama sävel löytyy kieleltä myös oktaavia ylempää.
     await expect(targets(page).first()).toBeVisible();
     expect(await targets(page).count()).toBeGreaterThanOrEqual(2);
@@ -545,6 +547,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       devices: [] as string[], ended: null as null | (() => void) };
     Object.assign(window, { micTest: state });
     const labels: Record<string, string> = { '': 'MacBook Pron mikrofoni', builtin: 'MacBook Pron mikrofoni', 'usb-1': 'Scarlett Solo USB' };
+    if (sessionStorage.getItem('test:usb-removed')) delete labels['usb-1'];
     // Korvikkeet prototyyppiin: WebKit voi luoda navigator.mediaDevices-olion uudelleen, jolloin olioon
     // itseensä kiinnitetty korvike katoaa ja selaimen oikea lupakysely jää odottamaan.
     Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
@@ -558,7 +561,7 @@ async function mockedMic(page: Page, options: Partial<Pick<MicState, 'fail' | 'h
       return { getTracks: () => [track], getAudioTracks: () => [track] };
     } });
     Object.defineProperty(MediaDevices.prototype, 'enumerateDevices', { value: async () => state.opens > state.stops || state.stops > 0
-      ? [{ kind: 'audioinput', deviceId: 'builtin', label: 'MacBook Pron mikrofoni' }, { kind: 'audioinput', deviceId: 'usb-1', label: 'Scarlett Solo USB' }]
+      ? Object.entries(labels).filter(([deviceId]) => deviceId).map(([deviceId, label]) => ({ kind: 'audioinput', deviceId, label }))
       : [{ kind: 'audioinput', deviceId: '', label: '' }] });
     let analysers = 0;
     Object.defineProperty(window, 'AudioContext', { value: class {
@@ -665,14 +668,14 @@ test.describe('mikrofonitesti ilman harjoitusta', () => {
     await expect(page.getByTestId('mic-note')).toHaveText('D3'); await expect(page.getByTestId('mic-level')).toHaveText('−23 dB');
     expect(await micState(page)).toMatchObject({ opens: 2, stops: 1, devices: ['', 'usb-1'] });
     await page.getByRole('button', { name: 'Lopeta testi' }).click();
-    expect((await stored(page)).settings.device).toBe('usb-1');
+    await expect.poll(async () => (await stored(page)).settings.device).toBe('usb-1');
 
-    // Tallennettu laite on irrotettu: käytetään oletustuloa ja kerrotaan siitä.
-    await page.evaluate(k => { const data = JSON.parse(localStorage.getItem(k)!); data.settings.device = 'irrotettu-kortti'; localStorage.setItem(k, JSON.stringify(data)); }, key);
+    // Irrota oikeasti valittu laite koeympäristöstä. Sovellus lukee edelleen tallennetun usb-1-valinnan.
+    await page.evaluate(() => sessionStorage.setItem('test:usb-removed', '1'));
     await page.reload();
     await page.getByRole('button', { name: 'Testaa mikrofoni' }).click();
     await expect(page.getByTestId('mic-device')).toContainText('valittua laitetta ei löytynyt, käytössä oletustulo');
-    expect((await micState(page)).devices).toEqual(['irrotettu-kortti', '']);
+    expect((await micState(page)).devices).toEqual(['usb-1', '']);
     await page.getByRole('button', { name: 'Lopeta testi' }).click();
   });
 

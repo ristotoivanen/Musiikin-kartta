@@ -39,7 +39,7 @@ test('lukumerkintä toimii sivun muistissa kirjoituksen estyessä ja vanha talle
   await page.addInitScript(key => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (name, value) {
-      if (name === key) throw new DOMException('Testin tallennusraja', 'QuotaExceededError');
+      if (name === key || name.startsWith(key + ':v1:')) throw new DOMException('Testin tallennusraja', 'QuotaExceededError');
       return write.call(this, name, value);
     };
   }, readingKey);
@@ -50,6 +50,7 @@ test('lukumerkintä toimii sivun muistissa kirjoituksen estyessä ja vanha talle
   await mark(page).press('Space');
   await expect(mark(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await stored(page, readingKey)).toBe(previous);
+  expect(await stored(page, readingKey + ':v1:' + readingId)).toBeNull();
   await page.reload();
   await expect(mark(page)).toHaveAttribute('aria-pressed', 'false');
   expect(await stored(page, readingKey)).toBe(previous);
