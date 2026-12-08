@@ -135,9 +135,10 @@ Automaattinen näyttö ja tulkinta: `docs/qa/225-l54-valjas/README.md`.
 
 Miksi:
 - **A18:** WebKit pudotti CI:ssä harvoin yhden raidan yhden 128 näytteen jakson (2,9 ms) kesken soiton, ja raita jäi saman verran
-  jälkeen palan loppuun asti (A1, A2 ja A2-u1, noin 0,2 % vanhan valjaan WebKit-testeistä). Kaikki tapaukset olivat R1-tilanteissa
-  (seuraava pala valmistui juuri ennen saumaa) ja 44,1 kHz:n kontekstissa, kaksi luupin alkupalassa. Tuotanto pyytää 48 kHz:n
-  kontekstia, joten altistus on todennäköisesti pienempi, mutta tätä ei ole todennettu.
+  jälkeen palan loppuun asti (A1, A2, A2-u1, A2-u2 ja A2-u3, noin 0,2 % WebKit-testeistä). Kaikki tapaukset syntyivät, kun seuraava
+  pala valmistui lähellä saumaa (R1 tai hidas purku loopin rajalla); kaksi luupin alkupalassa ja yksi juuri ennen loopin saumaa.
+  Neljä tapausta oli 44,1 kHz:n kontekstissa ja yksi (A2-u2) 48 kHz:n kontekstissa, jota tuotanto käyttää. Tuotannossa ilmiötä ei
+  ole todennettu eikä poissuljettu.
 - **C9 ja F6:** Chromiumissa renderöinnin keskeytys soiton aikana (`suspend()` ja `resume()`) jätti soivat palat N × 128 näytettä
   jälkeen ja leikkasi palan lopun (L5.4:n minimikoe). Sovellus ei keskeytä renderöintiä soiton aikana. Äänilaitteen vaihto voi
   aiheuttaa selaimen oman keskeytyksen; tätä ei ole todennettu laitteella.
