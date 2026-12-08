@@ -50,15 +50,41 @@ const snapshot = (page: Page) => page.evaluate(() => {
     levels: ['backing', 'guitar', 'vocals'].map(track => Math.round(h.player.level(track) * 1000) / 1000) } : null;
 });
 const setLabel = (page: Page, label: string) => page.evaluate(value => { (window as unknown as TestWindow).__saumat.label = value; }, label);
+
+/**
+ * #225 A4: soittimen kellovahti (SongJourney.tsx, contextClock.ts; PR #92, D6) pysäyttää toiston ja näyttää hälytyksen,
+ * kun äänikontekstin kello etenee soiton aikana alle puolet seinäkellon matkasta vähintään 1 s:n ikkunassa. Kelaus
+ * tauolla ei jatka soittoa (suunniteltu). Jos vahti laukeaa testissä, soittimen toimintaa sen jälkeen ei testattu:
+ * tulos on epäonnistunut esiehto, ei läpäisy eikä soittimen etenemisvirhe. Rajat ja aikarajat ennallaan, ei uusintoja.
+ */
+const CLOCK_WATCH_ALERT = 'Ääni pysähtyi';
+const CLOCK_WATCH_PRECONDITION = 'esiehto: kellovahti keskeytti soiton (äänikello ei edennyt testiympäristössä)';
+/** Kellovahdin hälytysteksti sivulla, tai null, jos vahti ei ole pysäyttänyt toistoa. */
+async function clockWatchAlert(page: Page) {
+  const alerts = await page.getByRole('alert').allTextContents();
+  return alerts.find(text => text.includes(CLOCK_WATCH_ALERT)) ?? null;
+}
+/** Esiehto ennen soittimen väitteitä: kellovahti ei ole pysäyttänyt toistoa. Muuten tila liitetään ja testi hylätään esiehtona. */
+async function expectClockWatchQuiet(page: Page, testInfo: TestInfo, step: string) {
+  const alert = await clockWatchAlert(page);
+  if (alert !== null) {
+    const state = await snapshot(page).catch(() => null);
+    await testInfo.attach('a4-kellovahti.json', { contentType: 'application/json',
+      body: JSON.stringify({ vaihe: step, halytys: alert, tila: state && { ...state, events: state.events.slice(-12) } }, null, 1) });
+  }
+  expect(alert, `${CLOCK_WATCH_PRECONDITION} ennen vaihetta ${step} – soittimen toimintaa ei testattu`).toBeNull();
+}
+
 /** Odottaa, kunnes soittimen kohta on vähintään at (kysely sivulla, ei Playwrightin viivettä). */
 async function reach(page: Page, at: number, timeout = 10000) {
   try {
     await page.waitForFunction(value => (window as unknown as TestWindow).__kappaleD1.player.position() >= value, at, { timeout, polling: 10 });
   } catch (error) {
-    // Kerrotaan syy: esim. soittimen kellovahti pysäytti toiston ("Ääni pysähtyi"), kun äänikello ei edennyt.
+    // Kerrotaan syy. #225 A4: kellovahdin pysäytys ("Ääni pysähtyi") on epäonnistunut esiehto, ei etenemisvirhe.
     const state = await snapshot(page).catch(() => null);
     const alert = await page.getByRole('alert').allTextContents().catch(() => []);
-    throw new Error(`Kohta ei saavuttanut ${at} s:ia ${timeout} ms:ssa: ${JSON.stringify({ state: state && { ...state, events: state.events.slice(-12) }, alert })}`, { cause: error });
+    const precondition = alert.some(text => text.includes(CLOCK_WATCH_ALERT)) ? `${CLOCK_WATCH_PRECONDITION} – soittimen toimintaa ei testattu. ` : '';
+    throw new Error(`${precondition}Kohta ei saavuttanut ${at} s:ia ${timeout} ms:ssa: ${JSON.stringify({ state: state && { ...state, events: state.events.slice(-12) }, alert })}`, { cause: error });
   }
 }
 
@@ -169,10 +195,14 @@ for (const rate of RATES) {
         const label = `c-${at.toFixed(2)}`;
         // Kelaus, istunnon merkintä ja ensimmäinen näyte samassa sivukutsussa: 9,95 s:n sauma on vain 0,1 s kelauksen jälkeen.
         const sampled = await page.evaluate(samplePositions, { until: at + 1, intervalMs: 50, timeoutMs: 8000, seek: at, label });
+        // #225 A4: kellovahdin pysäytys ennen kelausta tai sen aikana on epäonnistunut esiehto, ei etenemisvirhe.
+        await expectClockWatchQuiet(page, testInfo, label);
         expect(sampled.reached, `${label}: kohta saavutti ${at + 1} s`).toBe(true);
         sessions.push({ label, start: at, seams: at < 10 ? [10] : [] });
         positions.push({ label, samples: sampled.samples });
       }
+      // Vahdin pysäyttämässä soitossa painallus käynnistäisi toiston uudelleen: analyysi jäisi silloin testaamatta.
+      await expectClockWatchQuiet(page, testInfo, 'tauko ja analyysi');
       await playButton(page).click();
       const result = await analyze(page, testInfo, sessions, positions);
       expect(result.failures).toEqual([]);
@@ -363,6 +393,46 @@ for (const rate of RATES) {
     });
   });
 }
+
+/**
+ * #225 A4: c-testin kellovahtiesiehdon kohdennetut kontrollit, 48 kHz (vahti ei riipu näytetaajuudesta).
+ * Positiivinen: sovelluksen näkemä kontekstin kello pysäytetään tilassa running, kuten A4:n CI-havainnossa. Sovelluksen
+ * oma kellovahti pysäyttää toiston, ja c-testin esiehto tunnistaa hälytyksen. Negatiivinen: toisto on pysähtynyt ilman
+ * vahtia (tauko käyttöliittymästä). Kohta ei etene, mutta esiehto ei laukea, joten c-testi raportoisi etenemisvirheen.
+ */
+test.describe('L5 D2-saumat c-esiehdon kontrollit', () => {
+  test('c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen', async ({ page }) => {
+    await open(page, 48000);
+    await warmUp(page, 48000);
+    await playButton(page).click();
+    await expect(playButton(page)).toHaveText(/Tauko/);
+    await page.evaluate(() => {
+      const context = (window as unknown as TestWindow).__kappaleD1.context;
+      const frozen = context.currentTime;
+      Object.defineProperty(context, 'currentTime', { configurable: true, get: () => frozen });
+    });
+    // Sama kelaus ja näytteistys kuin c-testissä. Vahti laukeaa noin 1 s:ssa, joten kontrollille riittää 3 s.
+    const sampled = await page.evaluate(samplePositions, { until: 10.95, intervalMs: 50, timeoutMs: 3000, seek: 9.95, label: 'c-kontrolli' });
+    const alert = await clockWatchAlert(page);
+    const state = await snapshot(page);
+    await page.evaluate(() => { Reflect.deleteProperty((window as unknown as TestWindow).__kappaleD1.context, 'currentTime'); });
+    expect(sampled.reached, 'kontrolli: kohta ei etene pysähtyneellä kellolla').toBe(false);
+    expect(alert, 'positiivinen kontrolli: sovelluksen kellovahti laukesi, ja esiehto tunnisti hälytyksen').toContain(CLOCK_WATCH_ALERT);
+    expect(state?.playing, 'kellovahti pysäytti toiston').toBe(false);
+  });
+
+  test('c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä', async ({ page }) => {
+    await open(page, 48000);
+    await warmUp(page, 48000);
+    await playButton(page).click();
+    await expect(playButton(page)).toHaveText(/Tauko/);
+    await playButton(page).click();
+    await expect(playButton(page)).toHaveText(/Soita kappale/);
+    const sampled = await page.evaluate(samplePositions, { until: 10.95, intervalMs: 50, timeoutMs: 2000, seek: 9.95, label: 'c-kontrolli' });
+    expect(sampled.reached, 'kontrolli: kohta ei etene tauolla').toBe(false);
+    expect(await clockWatchAlert(page), 'negatiivinen kontrolli: ilman kellovahtia esiehto ei laukea, joten c-testi raportoi etenemisvirheen').toBeNull();
+  });
+});
 
 /**
  * Testipalvelin (http.server) ei tue Range-pyyntöjä, joten Chromium ei voi kelata <audio>-elementtiä: raita jää kohtaan 0.
