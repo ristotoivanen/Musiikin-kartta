@@ -4,6 +4,8 @@ name: QA 225 L5.5 P2b – kiertotavan prototyyppi (tutkimus, ei yhdistetä)
 # Ajaa yksikkötestit, bundlen toistettavuuden, kaikki aiemmat D2-, L5.2-, L5.3- ja R1-A-regressiot
 # (WebKit macOS, Firefox, Chromium) ja elinkaarikokeen sekä prototyypille että ehdokkaalle 042f78f5.
 # Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
+# Commit-viestin merkintä [p2b-vain-elinkaari] ohittaa yksikkö- ja D2-työt ja ajaa vain elinkaarikokeen
+# (käytetään, kun sovelluskoodi ja bundle ovat samat kuin jo varmennetussa commitissa; ks. README 3.5).
 on:
   push:
     branches: [qa/225-l55-kiertotapa]
@@ -24,6 +26,7 @@ env:
 jobs:
   yksikko:
     name: Lint, tyypit, Vitest ja bundlen toistettavuus
+    if: ${{ !contains(github.event.head_commit.message, '[p2b-vain-elinkaari]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -42,6 +45,7 @@ jobs:
 
   d2-webkit-macos:
     name: D2-regressiot WebKit macOS (desktop ja iPhone)
+    if: ${{ !contains(github.event.head_commit.message, '[p2b-vain-elinkaari]') }}
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
@@ -67,6 +71,7 @@ jobs:
 
   d2-firefox:
     name: D2-regressiot Firefox Linux
+    if: ${{ !contains(github.event.head_commit.message, '[p2b-vain-elinkaari]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -89,6 +94,7 @@ jobs:
 
   d2-chromium:
     name: D2-regressiot Chromium Linux (${{ matrix.projekti }})
+    if: ${{ !contains(github.event.head_commit.message, '[p2b-vain-elinkaari]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -148,9 +154,21 @@ jobs:
         run: |
           echo "HEAD: $(git rev-parse HEAD), variantti ${{ matrix.variantti }}, bundle $(grep -o 'app.js?v=[0-9a-f]*' kitaraharjoittelija.html)"
           node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === '${{ matrix.selain }}'))"
+      - name: Palvelimen käynnistyksen esitarkistus (diagnostiikka, ei vaikuta tulokseen)
+        run: |
+          python3 -c "import socket,time; t=time.time(); n=socket.getfqdn('127.0.0.1'); print(f'getfqdn(127.0.0.1) = {n}, {time.time()-t:.2f} s')"
+          env | cut -d= -f1 | grep -i proxy || echo 'Ei proxy-ympäristömuuttujia'
+          python3 -u tools/playwright-server.py 2> "$RUNNER_TEMP/palvelin.err" &
+          P=$!; T0=$(date +%s)
+          for i in $(seq 1 90); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:8765/ && break; sleep 1; done
+          echo "Ensimmäinen vastaus $(( $(date +%s) - T0 )) s käynnistyksestä"
+          curl -sS -o /dev/null -w 'GET / -> %{http_code}, %{time_total} s\n' --max-time 20 http://127.0.0.1:8765/ || echo 'GET / epäonnistui'
+          kill "$P" 2>/dev/null || true; wait "$P" 2>/dev/null || true
+          head -5 "$RUNNER_TEMP/palvelin.err" || true
       - name: Elinkaarikoe
         env:
           P2B_VARIANTTI: ${{ matrix.variantti }}
+          DEBUG: pw:webserver
         run: npx playwright test -c docs/qa/225-l55-kiertotapa/e2e/playwright.config.ts --project=${{ matrix.selain }} --forbid-only --reporter=list
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

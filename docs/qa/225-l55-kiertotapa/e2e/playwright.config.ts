@@ -21,5 +21,8 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'],
       launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking_policy': 0 } } } },
   ],
-  webServer: { command: 'python3 tools/playwright-server.py', cwd: root, url: 'http://127.0.0.1:8765', reuseExistingServer: false, stderr: 'ignore' },
+  // Ajossa 48046231577 url-pohjainen valmiustarkistus aikakatkaistiin (60 s) molemmissa macOS-WebKit-töissä ennen
+  // ensimmäistäkään testiä; Linux-työt käynnistyivät. Käytetään samaa porttitarkistusta, -u-lippua ja stderr-putkea
+  // kuin samassa ajossa toiminut playwright.regressio-d2-macos.config.ts. Syy kirjataan README:n kohtaan 3.5.
+  webServer: { command: 'python3 -u tools/playwright-server.py', cwd: root, port: 8765, reuseExistingServer: false, stderr: 'pipe' },
 });
