@@ -43,7 +43,8 @@ export function StorageEvidence({ notice, label, file, actions, unknownRemoval, 
     changed?.();
   };
   const replace = async () => {
-    const what = unknown?.where === 'peili' ? 'yhteensopivuuskopion' : 'tallenteen';
+    // UUSI-01.7, S2-04: passiivin objekti on nominatiivissa (”korvataanko … yhteensopivuuskopio”).
+    const what = unknown?.where === 'peili' ? 'yhteensopivuuskopio' : 'tallenne';
     if (!window.confirm(`Korvataanko tuntemattoman version sisältävä ${what} (${label})? Alkuperäinen talletetaan tuntemattoman tallennusversion kopioksi, jonka voi ladata painikkeella Lataa eriävät kopiot. ${unknownRemoval} Lataa se ensin talteen, jos haluat varmasti säilyttää sen.`)) return;
     await actions.replace?.();
     changed?.();

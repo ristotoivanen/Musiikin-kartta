@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StorageEvidence } from '../shared/StorageEvidence';
 import { MasteryMap } from './Board';
 import { modeTitle } from './Controls';
 import { summarize } from './engine';
 import { describeItem, statRows } from './feedback';
 import { PRACTICE, answerCheck, answerInput, type Settings } from './settings';
+import type { StoreNotice } from '../shared/storage-writes';
 import { accuracy, averageMs, proficiency, type ClearOutcome, type ProgressStore, type Session } from './storage';
 
 const seconds = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
@@ -17,8 +18,18 @@ function sessionLine(session: Session): string {
   return `${new Date(session.at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })} · ${modeTitle(session.mode)}${session.hints ? ` · ${PRACTICE[session.hints].title}` : ''} · ${solo} · keskimäärin ${seconds(session.ms / Math.max(1, session.count))}${session.complete ? '' : ' · keskeytetty'}`;
 }
 
-/** Tuntemattoman tallennusversion kopion poistotapa Kitaraharjoittelijassa (UUSI-01.6, Y2 ja Y3). */
-export const UNKNOWN_REMOVAL = 'Kitaraharjoittelijassa kopio poistuu, kun poistat harjoitustulokset. Se poistuu myös, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta.';
+/**
+ * Tuntemattoman tallennusversion kopion poistotapa Kitaraharjoittelijassa (UUSI-01.6 Y2–Y3, UUSI-01.7 S2-02).
+ * Nollaus poistaa kopion vain, jos samaa tuntematonta versiota ei ole enää selaimessa. Muuten tallentaja tallettaa sen
+ * heti uudelleen. Poistopainike on siksi käytössä myös ilman tuloksia, kun poistettavana on vain tällainen kopio.
+ */
+export const UNKNOWN_REMOVAL = 'Kitaraharjoittelijassa kopio poistuu, kun poistat harjoitustulokset. Painike Poista harjoitustulokset toimii tähän myös silloin, kun tuloksia ei ole. Jos selaimessa on yhä sama tuntematon versio ja näkyvissä on painike Korvaa yhteensopivuuskopio tai Korvaa tuntematon tallenne, valitse se ensin. Muuten nollaus tallettaa saman version heti uudelleen kopioksi. Kopio poistuu myös, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta.';
+
+type UnknownWhere = NonNullable<StoreNotice['unknown']>['where'];
+const REPLACE_BUTTON: Record<UnknownWhere, string> = { peili: 'Korvaa yhteensopivuuskopio', tallenne: 'Korvaa tuntematon tallenne' };
+const UNKNOWN_SOURCE: Record<UnknownWhere, string> = { peili: 'selaimen yhteensopivuuskopiossa', tallenne: 'selaimen tallenteessa' };
+const UNKNOWN_HERE: Record<UnknownWhere, string> = { peili: 'Selaimen yhteensopivuuskopiossa', tallenne: 'Selaimen tallenteessa' };
+const copies = (n: number) => n === 1 ? 'tallessa oleva tuntemattoman tallennusversion kopio' : `${n} tallessa olevaa tuntemattoman tallennusversion kopiota`;
 
 /**
  * Nollauksen lopputulos käyttäjälle (UUSI-01.6, Y1). Tietojen säilymistä luvataan vain, kun mitään ei kirjoitettu.
@@ -30,6 +41,53 @@ export const CLEAR_NOTE: Record<ClearOutcome, string> = {
   'ei-poistettu': 'Tuloksia ei poistettu, koska selaintallennusta ei voitu lukea tai vahvistaa. Aiemmat tiedot ovat ennallaan. Voit yrittää nollausta uudelleen. Jos virhe toistuu, lataa käytettävissä olevista tiedoista varmuuskopio ja eriävät kopiot ennen kuin poistat sivuston tiedot selaimesta.',
   epavarma: 'Nollausta ei voitu vahvistaa, eikä selaimesta voitu tarkistaa, poistettiinko tulokset. Näkyvät tiedot voivat olla vanhentuneita. Valitse Tarkista selaintallennus uudelleen ja yritä sitten nollausta uudelleen. Jos virhe toistuu, lataa käytettävissä olevista tiedoista varmuuskopio ja eriävät kopiot ennen kuin poistat sivuston tiedot selaimesta.',
 };
+/** UUSI-01.7, S2-01: peili korjattiin nollauksen jälkeen (tarkistus tai myöhempi tallennus luki sen ajantasaiseksi). */
+export const CLEAR_MIRROR_FIXED = 'Harjoitustulokset poistettu. Myös selaimen yhteensopivuuskopio on nyt päivitetty.';
+
+/** Nollauksen ilmoituksen lähtötieto: lopputulos ja ennen nollausta tallessa olleet tuntemattoman version kopiot. */
+export type ClearCheck = { outcome: ClearOutcome; unknownBefore: number };
+
+/**
+ * Nollauksen ilmoitus nykyisestä, luetusta tallennustilasta (UUSI-01.7). S2-01: *peili odottaa* vaihtuu, kun peili on
+ * luettu ajantasaiseksi. S2-02: tuntemattoman version kopion poistumisesta kerrotaan vain, kun kopiot on luettu
+ * nollauksen jälkeen IndexedDB:stä. settled = ilmoitus ei enää muutu tallennustilan mukana.
+ */
+export function clearNote(check: ClearCheck, store: Pick<ProgressStore, 'evidence' | 'evidenceRead'>): { text: string; error: boolean; settled: boolean } {
+  const { outcome, unknownBefore } = check;
+  if (outcome === 'ei-poistettu' || outcome === 'epavarma') return { text: CLEAR_NOTE[outcome], error: true, settled: true };
+  const { mirror, kept, unknown } = store.evidence;
+  const mirrorPending = outcome === 'peili-odottaa' && !(store.evidenceRead && mirror === 'ajantasainen');
+  const parts = [mirrorPending ? CLEAR_NOTE['peili-odottaa'] : outcome === 'peili-odottaa' ? CLEAR_MIRROR_FIXED : CLEAR_NOTE.poistettu];
+  let copiesKnown = true;
+  if (unknownBefore) {
+    const after = kept.filter(entry => entry.reason === 'tuntematon').length;
+    if (!store.evidenceRead) {
+      copiesKnown = false;
+      parts.push('Tuntemattoman tallennusversion kopion poistoa ei voitu vielä tarkistaa. Lataa kopio tarvittaessa painikkeella Lataa eriävät kopiot.');
+    } else if (!after) parts.push(unknownBefore === 1 ? 'Myös tuntemattoman tallennusversion kopio poistettiin.' : 'Myös tuntemattoman tallennusversion kopiot poistettiin.');
+    else if (unknown) parts.push(`Tuntemattoman tallennusversion kopio on yhä tallessa, koska ${UNKNOWN_SOURCE[unknown.where]} on edelleen sama tuntematon versio. Jos haluat poistaa kopion, valitse ensin ${REPLACE_BUTTON[unknown.where]} ja sitten Poista harjoitustulokset.`);
+    else parts.push('Tallessa on yhä tuntemattoman tallennusversion kopio. Voit ladata sen painikkeella Lataa eriävät kopiot.');
+  }
+  return { text: parts.join(' '), error: mirrorPending, settled: !mirrorPending && copiesKnown };
+}
+
+/** Nollauksen vahvistusikkuna (UUSI-01.6 Y2, UUSI-01.7 S2-02 ja S2-03). Ohje ei riipu selaimen painikkeiden nimistä. */
+export function clearConfirm(total: number, evidence: StoreNotice): string {
+  const { kept, ambiguous, unknown } = evidence;
+  const unknownCopies = kept.filter(entry => entry.reason === 'tuntematon');
+  const foreign = kept.length - unknownCopies.length;
+  // Sama tuntematon versio talletetaan nollauksen jälkeen heti uudelleen. Muut tuntemattoman version kopiot poistuvat.
+  const staying = unknown ? unknownCopies.filter(entry => entry.digest === unknown.digest).length : 0;
+  const removed = unknownCopies.length - staying;
+  const head = total ? 'Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta?'
+    : `Harjoitustuloksia ei ole. Poistetaanko ${copies(removed)} tästä selaimesta?`;
+  return [head, 'Asetukset säilyvät.',
+    foreign || ambiguous ? 'Myös tallessa olevat eriävät kopiot poistetaan.' : '',
+    total && removed ? `Myös ${copies(removed)} poistetaan. Sen on voinut kirjoittaa uudempi sivuversio.` : '',
+    unknown ? `${UNKNOWN_HERE[unknown.where]} on yhä tuntematon tallennusversio. Nollaus ei poista sitä, vaan se jää talteen tuntemattoman tallennusversion kopioksi. Jos haluat poistaa sen, valitse ensin ${REPLACE_BUTTON[unknown.where]} ja sitten Poista harjoitustulokset.` : '',
+    kept.length || ambiguous || unknown ? 'Jos haluat säilyttää kopiot, älä vahvista poistoa vaan lataa ne ensin painikkeella Lataa eriävät kopiot.' : '',
+    'Tätä ei voi perua.'].filter(Boolean).join(' ');
+}
 
 function download(name: string, value: unknown) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
@@ -53,6 +111,13 @@ export function PendingResults({ store, warning = false }: { store: ProgressStor
 export function Progress({ store, s, locked, changed }: { store: ProgressStore; s: Settings; locked: boolean; changed: () => void }) {
   const [note, setNote] = useState('');
   const [noteError, setNoteError] = useState(false);
+  // Nollauksen ilmoitus seuraa tallennustilaa, kunnes peili ja kopiot on luettu (UUSI-01.7, S2-01 ja S2-02).
+  const [cleared, setCleared] = useState<ClearCheck | null>(null);
+  const clearShown = cleared && clearNote(cleared, store);
+  useEffect(() => {
+    if (!clearShown?.settled) return;
+    setNote(clearShown.text); setNoteError(clearShown.error); setCleared(null);
+  });
   const file = useRef<HTMLInputElement>(null);
   const { recent, sessions, stats } = store.data;
   const input = answerInput(s), check = answerCheck(s);
@@ -74,22 +139,19 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
       const text = await chosen.text();
       if (total && !window.confirm('Varmuuskopio korvaa tämän selaimen nykyiset harjoitustulokset ja asetukset. Jatketaanko?')) return;
       await store.restore(text);
+      setCleared(null);
       setNote(store.warning ? '' : 'Varmuuskopio palautettu.'); setNoteError(false); changed();
-    } catch { setNote('Tiedostoa ei voitu lukea. Valitse tästä harjoittelijasta ladattu varmuuskopio.'); setNoteError(true); }
+    } catch { setCleared(null); setNote('Tiedostoa ei voitu lukea. Valitse tästä harjoittelijasta ladattu varmuuskopio.'); setNoteError(true); }
     finally { if (file.current) file.current.value = ''; }
   }
+  const unknownCopies = store.evidence.kept.filter(entry => entry.reason === 'tuntematon').length;
+  // S2-02: ilman tuloksia nollaus on käytössä, jos se voi poistaa tuntemattoman version kopion (lähde ei ole enää selaimessa).
+  const canClear = total > 0 || unknownCopies > 0 && !store.evidence.unknown;
   async function clear() {
-    const { kept, ambiguous } = store.evidence;
-    const unknownCopies = kept.filter(entry => entry.reason === 'tuntematon').length;
-    // UUSI-01.6, Y2 (a): nollaus poistaa myös tuntemattoman tallennusversion kopiot, joten ikkuna kertoo niistä erikseen.
-    const evidence = [
-      kept.length > unknownCopies || ambiguous ? ' Myös tallessa olevat eriävät kopiot poistetaan.' : '',
-      unknownCopies ? ` Myös ${unknownCopies === 1 ? 'tallessa oleva tuntemattoman tallennusversion kopio poistetaan' : `${unknownCopies} tallessa olevaa tuntemattoman tallennusversion kopiota poistetaan`}. Sen on voinut kirjoittaa uudempi sivuversio.` : '',
-      kept.length || ambiguous ? ' Jos haluat säilyttää kopiot, valitse Peruuta ja lataa ne ensin painikkeella Lataa eriävät kopiot.' : '',
-    ].join('');
-    if (!window.confirm(`Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta? Asetukset säilyvät.${evidence} Tätä ei voi perua.`)) return;
+    if (!window.confirm(clearConfirm(total, store.evidence))) return;
+    const unknownBefore = store.evidence.kept.filter(entry => entry.reason === 'tuntematon').length;
     const outcome = await store.clearProgress();
-    setNote(CLEAR_NOTE[outcome]); setNoteError(outcome !== 'poistettu'); changed();
+    setCleared({ outcome, unknownBefore }); changed();
   }
 
   return <section className="progress-panel" aria-labelledby="progress-title"><h2 id="progress-title">Edistymisesi</h2>
@@ -118,9 +180,10 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
         <button type="button" disabled={store.loading} onClick={() => download('musiikin-kartta-harjoittelu.json', store.data)}>Lataa varmuuskopio</button>
         <button type="button" disabled={locked} onClick={() => file.current?.click()}>Palauta varmuuskopio</button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Varmuuskopiotiedosto" onChange={e => void restore(e.target.files?.[0])} />
-        <button type="button" disabled={locked || !total} onClick={clear}>Poista harjoitustulokset</button>
+        <button type="button" disabled={locked || !canClear} onClick={clear}>Poista harjoitustulokset</button>
       </div>
-      {note && <p role="status" className={noteError ? 'error' : undefined} data-testid="progress-note">{note}</p>}
+      {clearShown ? <p role="status" className={clearShown.error ? 'error' : undefined} data-testid="progress-note">{clearShown.text}</p>
+        : note && <p role="status" className={noteError ? 'error' : undefined} data-testid="progress-note">{note}</p>}
     </details>
     <StorageEvidence notice={store.evidence} label="Kitaraharjoittelija" file="musiikin-kartta-eriavat-kopiot.json" disabled={locked}
       unknownRemoval={UNKNOWN_REMOVAL}

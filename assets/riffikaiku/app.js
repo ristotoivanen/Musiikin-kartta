@@ -8897,7 +8897,7 @@ function Zp({ notice: a, label: i, file: l, actions: u, unknownRemoval: f, disab
     const W = [j === 1 ? "tallessa oleva eriävä kopio" : j > 1 ? `${j} tallessa olevaa eriävää kopiota` : "", g ? `epäselvän tallennuksen merkintä (revisio ${g.revision})` : ""].filter(Boolean).join(" ja ");
     window.confirm(`${i}: poistetaanko ${W}? Poisto koskee vain tässä ilmoituksessa näkyviä kopioita. Lataa ne ensin, jos haluat säilyttää ne. Tätä ei voi perua.`) && (await u.forget(M), v?.());
   }, P = async () => {
-    const N = E?.where === "peili" ? "yhteensopivuuskopion" : "tallenteen";
+    const N = E?.where === "peili" ? "yhteensopivuuskopio" : "tallenne";
     window.confirm(`Korvataanko tuntemattoman version sisältävä ${N} (${i})? Alkuperäinen talletetaan tuntemattoman tallennusversion kopioksi, jonka voi ladata painikkeella Lataa eriävät kopiot. ${f} Lataa se ensin talteen, jos haluat varmasti säilyttää sen.`) && (await u.replace?.(), v?.());
   };
   return /* @__PURE__ */ m.jsxs("div", { className: "storage-evidence", role: "status", "data-testid": "storage-evidence", children: [
