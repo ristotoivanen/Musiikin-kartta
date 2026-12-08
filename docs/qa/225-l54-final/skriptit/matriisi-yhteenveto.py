@@ -6,7 +6,8 @@ Käyttö: python3 -I matriisi-yhteenveto.py [--liitteet] [--json tulos.json] <ra
 Hakemistosta luetaan rekursiivisesti kaikki Playwrightin JSON-raportit (tiedostot, joissa on 'suites' ja 'stats').
 Tulostaa raporteittain:
 - testimäärät projekti × tiedosto × taajuus (44,1 / 48 kHz testin nimestä) ja tiloittain;
-- hylättyjen testien nimet, projektit ja virheiden alut (ANSI-koodit poistettu) sekä L5.4-esiehdon hylkäykset;
+- hylättyjen testien nimet, projektit ja virheiden alut (ANSI-koodit poistettu), L5.4-esiehdon hylkäykset ja
+  c-testin kellovahtiesiehdot (#225 A4, 'esiehto: kellovahti');
 - ohitetut testit syineen ja kestojen mediaanin.
 --liitteet lisää hylättyjen testien JSON-liitteet (esim. l5-mittaus.json, a4-diagnostiikka.json) purettuina.
 Hyväksyntärajoja tai luokittelua ei muuteta: skripti vain lukee raportit.
@@ -53,6 +54,7 @@ def summarize(path, with_attachments):
     report = json.load(open(path))
     groups, failed, skipped, durations = {}, [], [], []
     precondition = 0
+    clock_watch = 0
     for suite in report.get('suites', []):
         for titles, file, test in walk(suite):
             title = titles[-1]
@@ -71,6 +73,8 @@ def summarize(path, with_attachments):
                 text = ' || '.join(messages)
                 if 'L5.4-esiehto' in text:
                     precondition += 1
+                if 'esiehto: kellovahti' in text:
+                    clock_watch += 1
                 entry = {'tila': test['status'], 'projekti': test.get('projectName'), 'tiedosto': os.path.basename(file),
                          'testi': title, 'virhe': text}
                 if with_attachments:
@@ -86,6 +90,7 @@ def summarize(path, with_attachments):
         'ryhmat': dict(sorted(groups.items())),
         'hylatyt': failed,
         'esiehtoHylkaykset': precondition,
+        'kellovahtiEsiehto': clock_watch,
         'ohitetut': skipped,
         'kestoMediaaniS': round(statistics.median(durations), 1) if durations else None,
         'virheet': [ANSI.sub('', e.get('message', ''))[:1000] for e in report.get('errors', [])],

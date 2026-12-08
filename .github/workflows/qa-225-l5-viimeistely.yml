@@ -1,0 +1,214 @@
+name: QA 225 L5 – lopullisen ehdokkaan selainmatriisi, negatiiviset kontrollit ja A4-kontrollit (tutkimus, ei yhdistetä)
+# Puu: qa/225-l5-lopullinen-ehdokas = #248 (bdffcc50) + L5.4-valjaskorjaus (fcc47f0a) + c-testin kellovahtiesiehto ja
+# kohdennetut kontrollit (286b9e5b) + dokumentaatio (4505bedd). Työnkulku tarkistaa ehdokkaan Git-puun.
+# Matriisi: Chromium (Playwright 1.56.1:n 141), Firefox (142) ja WebKit (26, macOS) × normaali/jank ×
+# D2-saumat (L5, myös c-kontrollit), L5.2 V1/V2 (saumakorjaus) ja L5.3 R1-A (r1); taajuudet 44,1 ja 48 kHz testien sisällä.
+# Negatiiviset kontrollit: alkuperäiset mutantit (docs/qa/225-sim/skriptit/mutaatiot.mjs) samoilla jaoilla kuin L5.3 ja L5.4.
+# A4: WebKit desktop, c-testit ja c-kontrollit toistettuina (normaali ja jank) – kellovahdin esiehto paikan päällä.
+# Ei kirjoitusoikeuksia, ei julkaisua, ei salaisuuksia.
+on:
+  push:
+    branches: [qa/225-l54-final]
+    paths: ['.github/workflows/qa-225-l5-viimeistely.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l5-viimeistely-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  EHDOKAS: 4505bedd2c3d2702a8f444cee3772428363c4291
+  EHDOKAS_PUU: cce1e90c442d73bb56b1fdc7f614dcf0e105da33
+jobs:
+  matriisi:
+    name: matriisi ${{ matrix.selain }} ${{ matrix.kuorma || 'normaali' }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        selain: [chromium, firefox, webkit]
+        kuorma: ['', jank]
+    env: { L5_KUORMA: '${{ matrix.kuorma }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Skriptit talteen ja ehdokkaan tarkka puu
+        run: |
+          cp docs/qa/225-l54-final/skriptit/matriisi-yhteenveto.py docs/qa/225-l54-final/skriptit/lokiin.sh "$RUNNER_TEMP/"
+          git checkout -q --detach "$EHDOKAS"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EHDOKAS_PUU"
+          git log -2 --format='%H %T %s'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Versiot
+        run: |
+          node -p "'Playwright ' + require('@playwright/test/package.json').version"
+          node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === '${{ matrix.selain }}'))"
+      - name: D2-saumat, L5.2 V1/V2 ja L5.3 R1-A
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts; PROJ="--project=desktop --project=phone" ;;
+            firefox) CONFIG=playwright.regressio-d2-firefox.config.ts; PROJ="--project=desktop" ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts; PROJ="--project=desktop --project=phone" ;;
+          esac
+          PLAYWRIGHT_JSON_OUTPUT_FILE=matriisi.json npx playwright test -c "$CONFIG" tests/e2e/song-d2-saumat.spec.ts \
+            tests/e2e/song-d2-saumakorjaus.spec.ts tests/e2e/song-d2-r1.spec.ts $PROJ --workers=1 --retries=0 --forbid-only \
+            --reporter=dot,json --output="$RUNNER_TEMP/out" || true
+          test -s matriisi.json
+      - name: Yhteenveto lokiin
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -I "$RUNNER_TEMP/matriisi-yhteenveto.py" --liitteet --json yhteenveto.json matriisi.json
+          bash "$RUNNER_TEMP/lokiin.sh" viimeistely-matriisi-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }} yhteenveto.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: l5v-matriisi-${{ matrix.selain }}-${{ matrix.kuorma || 'normaali' }}
+          path: |
+            matriisi.json
+            yhteenveto.json
+          retention-days: 14
+
+  negatiivinen:
+    name: negatiivinen ${{ matrix.selain }} ${{ matrix.id }} ${{ matrix.kuorma || 'normaali' }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # L5.3:n jako (docs/qa/225-l53-r1-ajastus/README.md, kohta 6): L5- ja L5.2-mutantit L5- ja L5.2-testeillä,
+          # L5.3-mutantit R1-testeillä, kontrollit kaikilla kolmella. Selaimet ja kuormat kuten alkuperäisissä havainnoissa.
+          - { selain: chromium, id: kontrolli, kuorma: '', specs: kaikki }
+          - { selain: chromium, id: M-L5-1, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5-2b, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5-3, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5-4, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5.2-0, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5.2-a, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5.2-b, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5.2-d, kuorma: '', specs: l5 }
+          - { selain: chromium, id: M-L5.3-0, kuorma: '', specs: r1 }
+          - { selain: chromium, id: M-L5.3-c, kuorma: '', specs: r1 }
+          - { selain: chromium, id: M-L5.3-e, kuorma: '', specs: r1 }
+          - { selain: chromium, id: M-L5.3-f, kuorma: '', specs: r1 }
+          - { selain: firefox, id: kontrolli, kuorma: '', specs: kaikki }
+          - { selain: firefox, id: kontrolli, kuorma: jank, specs: kaikki }
+          - { selain: firefox, id: M-L5.3-0, kuorma: '', specs: r1 }
+          - { selain: firefox, id: M-L5.3-0, kuorma: jank, specs: r1 }
+          - { selain: firefox, id: M-L5.3-a, kuorma: '', specs: r1 }
+          - { selain: firefox, id: M-L5.3-b, kuorma: jank, specs: r1 }
+          - { selain: firefox, id: M-L5.3-d, kuorma: '', specs: r1 }
+          - { selain: firefox, id: M-L5.3-g, kuorma: '', specs: r1 }
+          - { selain: webkit, id: kontrolli, kuorma: '', specs: kaikki }
+          - { selain: webkit, id: M-L5.3-c, kuorma: '', specs: r1 }
+          - { selain: webkit, id: M-L5.3-e, kuorma: '', specs: r1 }
+          - { selain: webkit, id: M-L5.3-f, kuorma: '', specs: r1 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Skriptit talteen ja ehdokkaan tarkka puu
+        run: |
+          cp docs/qa/225-sim/skriptit/mutaatiot.mjs docs/qa/225-l54-final/skriptit/lokiin.sh "$RUNNER_TEMP/"
+          git checkout -q --detach "$EHDOKAS"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EHDOKAS_PUU"
+          git log -1 --format='%H %T %s'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Näennäinen äänilaite (PulseAudio null-sink)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=5 update -qq && sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe && pactl info | grep -i sink
+      - name: Mutantti, käännös lähteestä ja testit
+        env: { L5_KUORMA: '${{ matrix.kuorma }}' }
+        run: |
+          case "${{ matrix.selain }}" in
+            chromium) CONFIG=playwright.config.ts ;;
+            firefox) CONFIG=playwright.regressio-d2-firefox.config.ts ;;
+            webkit) CONFIG=playwright.regressio-d2-macos.config.ts ;;
+          esac
+          case "${{ matrix.specs }}" in
+            l5) SPECS=tests/e2e/song-d2-saumat.spec.ts,tests/e2e/song-d2-saumakorjaus.spec.ts ;;
+            r1) SPECS=tests/e2e/song-d2-r1.spec.ts ;;
+            *) SPECS=tests/e2e/song-d2-saumat.spec.ts,tests/e2e/song-d2-saumakorjaus.spec.ts,tests/e2e/song-d2-r1.spec.ts ;;
+          esac
+          node "$RUNNER_TEMP/mutaatiot.mjs" . "$RUNNER_TEMP/mutaatiot" --config "$CONFIG" --project desktop --repeat 1 --specs "$SPECS" ${{ matrix.id }}
+      - name: Yhteenveto lokiin
+        if: ${{ !cancelled() }}
+        run: |
+          ls -la "$RUNNER_TEMP/mutaatiot"
+          for f in "$RUNNER_TEMP"/mutaatiot/*yhteenveto*.json; do echo "== $f"; cat "$f"; echo; done
+          cd "$RUNNER_TEMP" && bash ./lokiin.sh viimeistely-negatiivinen-${{ matrix.selain }}-${{ matrix.id }}-${{ matrix.kuorma || 'normaali' }} mutaatiot/*yhteenveto*.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: l5v-negatiivinen-${{ matrix.selain }}-${{ matrix.id }}-${{ matrix.kuorma || 'normaali' }}
+          path: ${{ runner.temp }}/mutaatiot/
+          retention-days: 14
+
+  a4:
+    name: a4 webkit desktop ${{ matrix.kuorma || 'normaali' }}
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        kuorma: ['', jank]
+    env: { L5_KUORMA: '${{ matrix.kuorma }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Skriptit talteen ja ehdokkaan tarkka puu
+        run: |
+          cp docs/qa/225-l54-final/skriptit/matriisi-yhteenveto.py docs/qa/225-l54-final/skriptit/lokiin.sh "$RUNNER_TEMP/"
+          git checkout -q --detach "$EHDOKAS"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EHDOKAS_PUU"
+          git log -1 --format='%H %T %s'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: c-testit ja c-kontrollit toistettuina (15 ×)
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_FILE=a4.json npx playwright test -c playwright.regressio-d2-macos.config.ts \
+            tests/e2e/song-d2-saumat.spec.ts --project=desktop -g "c 4|c-kontrolli" --repeat-each=15 --workers=1 \
+            --retries=0 --forbid-only --reporter=dot,json --output="$RUNNER_TEMP/out" || true
+          test -s a4.json
+      - name: Yhteenveto lokiin
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -I "$RUNNER_TEMP/matriisi-yhteenveto.py" --liitteet --json yhteenveto.json a4.json
+          bash "$RUNNER_TEMP/lokiin.sh" viimeistely-a4-webkit-${{ matrix.kuorma || 'normaali' }} yhteenveto.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: l5v-a4-webkit-${{ matrix.kuorma || 'normaali' }}
+          path: |
+            a4.json
+            yhteenveto.json
+          retention-days: 14
