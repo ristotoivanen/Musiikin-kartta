@@ -1,0 +1,55 @@
+0809ae35d51c85f1c56dacd49050ed5be9bc9352 harjoitus: #249 (SIM-225) + lopullinen L5-ehdokas 4505bedd (ristiriidat ratkaistu: molemmat)
+
+diff --git a/tests/e2e/fixtures/d2-saumat.ts b/tests/e2e/fixtures/d2-saumat.ts
+remerge CONFLICT (content): Merge conflict in tests/e2e/fixtures/d2-saumat.ts
+index f0d6888c..0117afea 100644
+--- a/tests/e2e/fixtures/d2-saumat.ts
++++ b/tests/e2e/fixtures/d2-saumat.ts
+@@ -65,13 +65,10 @@ export function installSeamProbe(options: SeamProbeOptions) {
+     stallLead: NaN, stallReached: false,
+     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
+     recorder: null as unknown,
+-<<<<<<< e262c60e ([CF-Pages-Skip] [skip ci] docs(#225 SIM-225): raportti, tulokset ja simulaattorikokeiden työkalut)
+     /** SIM-225: riippumattoman varmennuksen valinta ja tila (attachSeamRecorder). */
+     riippumaton: options.riippumaton === true, independent: null as unknown,
+-=======
+     /** L5.4: kontekstikohtainen AudioWorklet-esilataus. lahteitaEnnen = lähteet, jotka aloitettiin ennen valmistumista. */
+     esilataus: new WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }>(),
+->>>>>>> 4505bedd ([CF-Pages-Skip] docs(#225 L5.4): A1/A2-ilmiöperhe ja portin tulkinta, pöytäkirjaan A18, C9, F6 ja kellovahti)
+   };
+   w.__saumat = probe;
+ 
+@@ -240,13 +237,9 @@ export function installSeamProbe(options: SeamProbeOptions) {
+  * (128 kehystä) kanavan 0, ja dump() palauttaa pyydetyt kehysvälit, jos ne ovat vielä renkaassa.
+  */
+ export async function attachSeamRecorder(ringSeconds: number) {
+-<<<<<<< e262c60e ([CF-Pages-Skip] [skip ci] docs(#225 SIM-225): raportti, tulokset ja simulaattorikokeiden työkalut)
+-  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+-=======
+-  const w = window as unknown as { __saumat: { recorder: unknown;
++  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown;
+     esilataus?: WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }> };
+     __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+->>>>>>> 4505bedd ([CF-Pages-Skip] docs(#225 L5.4): A1/A2-ilmiöperhe ja portin tulkinta, pöytäkirjaan A18, C9, F6 ja kellovahti)
+   const { context, player } = w.__kappaleD1;
+   const existing = w.__saumat.recorder as { context?: AudioContext } | null;
+   if (existing?.context === context) return { rate: context.sampleRate, reused: true };
+diff --git a/tests/e2e/song-d2-saumat.spec.ts b/tests/e2e/song-d2-saumat.spec.ts
+remerge CONFLICT (content): Merge conflict in tests/e2e/song-d2-saumat.spec.ts
+index b567b3a9..fb8b493a 100644
+--- a/tests/e2e/song-d2-saumat.spec.ts
++++ b/tests/e2e/song-d2-saumat.spec.ts
+@@ -220,13 +220,10 @@ for (const rate of RATES) {
+         const label = `c-${at.toFixed(2)}`;
+         // Kelaus, istunnon merkintä ja ensimmäinen näyte samassa sivukutsussa: 9,95 s:n sauma on vain 0,1 s kelauksen jälkeen.
+         const sampled = await page.evaluate(samplePositions, { until: at + 1, intervalMs: 50, timeoutMs: 8000, seek: at, label });
+-<<<<<<< e262c60e ([CF-Pages-Skip] [skip ci] docs(#225 SIM-225): raportti, tulokset ja simulaattorikokeiden työkalut)
+         // SIM-225 (A4, tutkimus): aikakatkaisun luokittelu – äänikello, soittimen tila, kellovahti, verkko ja pääsäie.
+         if (!sampled.reached) await testInfo.attach('a4-diagnostiikka.json', { contentType: 'application/json', body: JSON.stringify(await page.evaluate(diagnoseStall, sampled.samples), null, 1) });
+-=======
+         // #225 A4: kellovahdin pysäytys ennen kelausta tai sen aikana on epäonnistunut esiehto, ei etenemisvirhe.
+         await expectClockWatchQuiet(page, testInfo, label);
+->>>>>>> 4505bedd ([CF-Pages-Skip] docs(#225 L5.4): A1/A2-ilmiöperhe ja portin tulkinta, pöytäkirjaan A18, C9, F6 ja kellovahti)
+         expect(sampled.reached, `${label}: kohta saavutti ${at + 1} s`).toBe(true);
+         sessions.push({ label, start: at, seams: at < 10 ? [10] : [] });
+         positions.push({ label, samples: sampled.samples });

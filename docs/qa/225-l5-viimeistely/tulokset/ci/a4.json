@@ -1,0 +1,44 @@
+{
+ "webkit-jank": {
+  "stats": {
+   "expected": 60,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 453965.155
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 15
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 45
+   }
+  },
+  "kellovahtiEsiehto": 0,
+  "esiehtoHylkaykset": 0,
+  "kestoMediaaniS": 7.0,
+  "hylatyt": []
+ },
+ "webkit-normaali": {
+  "stats": {
+   "expected": 60,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 490023.51
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 15
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 45
+   }
+  },
+  "kellovahtiEsiehto": 0,
+  "esiehtoHylkaykset": 0,
+  "kestoMediaaniS": 6.4,
+  "hylatyt": []
+ }
+}

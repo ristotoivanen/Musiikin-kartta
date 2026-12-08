@@ -1,0 +1,42 @@
+[
+ {
+  "raportti": "249-d2-desktop.json",
+  "stats": {
+   "expected": 71,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 540722.367
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.8,
+  "virheet": [],
+  "asetelma": "qa/225-sim (e262c60e) + 4505bedd yhdistettynä paikallisesti, SIM_RIIPPUMATON=1, Chromium 141, desktop, --retries=0"
+ }
+]

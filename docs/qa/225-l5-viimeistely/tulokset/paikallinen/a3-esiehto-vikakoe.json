@@ -1,0 +1,34 @@
+[
+ {
+  "muunnelma": "puuttuu",
+  "vika": "probe.esilataus.set(this, state) poistettu: kontekstilla ei esilatausta",
+  "testi": "desktop r1-sovellusvaihto 48 kHz",
+  "stats": {
+   "expected": 0,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 4285.864
+  },
+  "esiehtoHylkaykset": 1,
+  "virhe": [
+   "Error: page.evaluate: Error: L5.4-esiehto: äänikontekstilla ei ole AudioWorklet-esilatausta"
+  ]
+ },
+ {
+  "muunnelma": "myohassa",
+  "vika": "lahteitaEnnen + 1: lähde aloitettu ennen esilatauksen valmistumista",
+  "testi": "desktop r1-sovellusvaihto 48 kHz",
+  "stats": {
+   "expected": 0,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 4293.847
+  },
+  "esiehtoHylkaykset": 1,
+  "virhe": [
+   "Error: page.evaluate: Error: L5.4-esiehto: 1 lähdettä aloitettiin ennen AudioWorkletin esilatausta"
+  ]
+ }
+]

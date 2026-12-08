@@ -1,0 +1,34 @@
+[
+ {
+  "raportti": "vikakoe-lammittely.json",
+  "stats": {
+   "expected": 0,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 13021.019
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "unexpected": 1
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-saumat.spec.ts",
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "virhe": "Error: esiehto: kellovahti keskeytti soiton (äänikello ei edennyt testiympäristössä) – soittimen toimintaa ei testattu. Kohta ei saavuttanut 0.2 s:ia 10000 ms:ssa: {\"state\":{\"position\":0,\"playing\":false,\"state\":\"valmis\",\"waiting\":false,\"rate\":48000,\"events\":[\"ensitavut\",\"kalibroitu\",\"allas\",\"ladattu\",\"ladattu\",\"ladattu\",\"pala\",\"alku-valmis\",\"valmis\",\"kello\",\"soitto\",\"tauko\"],\"levels\":[0.85,0.78,0.78]},\"alert\":[\"Ääni pysähtyi (esimerkiksi näytön lukituksen jälkeen). Paina Soita jatkaaksesi samasta kohdasta.\"]}",
+    "liitteet": [
+     {}
+    ]
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 1,
+  "ohitetut": [],
+  "kestoMediaaniS": 11.4,
+  "virheet": []
+ }
+]

@@ -1,0 +1,22 @@
+# Lopullisen ehdokkaan rajaus (paikallinen git-tarkistus 2026-12-08T05:03:32Z)
+Ehdokas 042f78f5 (puu 1c3a6acb2962cf715d046b1d247a3eb70a1bfe52), CI-varmennettu 4505bedd (puu cce1e90c442d73bb56b1fdc7f614dcf0e105da33)
+## git diff --name-status bdffcc50 042f78f5
+M	docs/qa/225-a-aanentoisto/laitetesti.md
+A	docs/qa/225-l54-valjas/README.md
+M	tests/e2e/fixtures/d2-saumat.ts
+M	tests/e2e/song-d2-r1.spec.ts
+M	tests/e2e/song-d2-saumat.spec.ts
+## Muutokset docs/- ja tests/-polkujen ulkopuolella (tyhjä = ei yhtään)
+## Ylätason puut bdffcc50 vs 042f78f5, jotka eroavat (sallittu vain docs ja tests)
+docs eroaa
+tests eroaa
+## A3-valjas: git diff fcc47f0a 042f78f5 -- tests/e2e/fixtures/d2-saumat.ts (tyhjä = ennallaan)
+## Testikoodi: git diff 4505bedd 042f78f5 -- tests (tyhjä = CI-varmennettu testikoodi sellaisenaan)
+## git diff --stat 4505bedd 042f78f5
+ docs/qa/225-a-aanentoisto/laitetesti.md |  7 +++---
+ docs/qa/225-l54-valjas/README.md        | 40 ++++++++++++++++++++-------------
+ 2 files changed, 29 insertions(+), 18 deletions(-)
+## Esivanhemmat
+bdffcc50 (#248) on ehdokkaan esivanhempi (fast-forward mahdollinen)
+fcc47f0a (hyväksytty L5.4-ehdokas) on ehdokkaan esivanhempi
+beta 334d3a84 on #248:n esivanhempi

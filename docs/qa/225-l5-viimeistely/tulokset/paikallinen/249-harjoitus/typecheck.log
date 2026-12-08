@@ -1,0 +1,5 @@
+
+> typecheck
+> tsc --noEmit
+
+npm run typecheck exit 0
