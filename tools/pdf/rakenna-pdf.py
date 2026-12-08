@@ -140,11 +140,42 @@ def toc_row(href, inner, page):
             f'<span class="dots"></span><span class="toc-page">{page}</span></div>')
 
 
+def koontipaiva():
+    """Toistettava koontipäivä (#225 J3): SOURCE_DATE_EPOCH tai oppaan lähteiden viimeisimmän commitin päivä (UTC).
+
+    Sama sisältö tuottaa näin saman PDF:n ja saman sisältötiivisteellisen nimen koontipäivästä riippumatta.
+    """
+    epoch = os.environ.get('SOURCE_DATE_EPOCH')
+    if epoch is None:
+        # Vain PDF:n lähteet: kootut sivut, niiden kuvat, tyylit ja kokoaja. Ei book/index.html:ää eikä
+        # versioi-pdf.py:tä, joiden linkkimuutokset muuten muuttaisivat päivää (ja nimeä) kehänä.
+        lahteet = [f'book/{d}.html' for d in DOCS] + ['book/reader.css',
+                                                       'tools/pdf/kooste.css', 'tools/pdf/rakenna-pdf.py']
+        r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', *lahteet],
+                           cwd=ROOT, capture_output=True, text=True)
+        epoch = r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+    if epoch is None or not epoch.isdigit():
+        sys.exit('Koontipäivää ei voitu päätellä: aja Git-työpuussa tai anna SOURCE_DATE_EPOCH.')
+    return datetime.datetime.fromtimestamp(int(epoch), datetime.timezone.utc).date()
+
+
+PDF_PAIVAYS = re.compile(rb"/(CreationDate|ModDate) \(D:\d{14}\+00'00'\)")
+
+
+def vakioi_paivaykset(data, paiva):
+    """Korvaa Chromen koontihetken saman pituisella koontipäivällä, jotta xref-siirtymät säilyvät."""
+    leima = paiva.strftime('%Y%m%d').encode() + b'000000'
+    uusi, maara = PDF_PAIVAYS.subn(lambda m: b'/' + m.group(1) + b" (D:" + leima + b"+00'00')", data)
+    if maara != 2 or len(uusi) != len(data):
+        sys.exit(f'PDF:n päiväyksiä ei voitu vakioida ({maara} osumaa); Chromen muoto on muuttunut.')
+    return uusi
+
+
 def build_html(docs, pages):
     def page_of(target):
         return pages.get(target, '00')
 
-    today = datetime.date.today()
+    today = koontipaiva()
 
     toc = []
     for d in docs:
@@ -314,7 +345,7 @@ def main():
         if '?' in pages.values():
             print('Varoitus: osan kohteiden sivunumeroa ei löytynyt.', file=sys.stderr)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(pdf_path, args.out)
+        args.out.write_bytes(vakioi_paivaykset(pdf_path.read_bytes(), koontipaiva()))
         if args.html:
             args.html.write_text(html, encoding='utf-8')
 

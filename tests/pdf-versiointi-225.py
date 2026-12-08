@@ -60,6 +60,17 @@ class Tarkistus(Pohja):
         p.write_text(p.read_text().replace(self.nykyinen, 'pdf/'))
         self.hylkaa('linkki puuttuu')
 
+    def test_vaarat_osoitteet_linkissa(self):
+        for vaara in (self.nykyinen.replace('.pdf', '.PDF'), self.nykyinen[:-5] + '.pdf',
+                      self.nykyinen.replace(self.nykyinen[20:30], self.nykyinen[20:30].upper()), 'pdf/musiikin-kartta-0000000000.pdf'):
+            with self.subTest(vaara=vaara):
+                p = self.tmp / 'index.html'
+                alkuperainen = p.read_text()
+                p.write_text(alkuperainen.replace(self.nykyinen, vaara))
+                with self.assertRaises(v['Virhe']):
+                    v['tarkista'](self.tmp)
+                p.write_text(alkuperainen)
+
     def test_linkitetty_puuttuu(self):
         (self.tmp / self.nykyinen).unlink()
         self.hylkaa('tiiviste-PDF puuttuu')
@@ -118,6 +129,41 @@ class Versiointi(Pohja):
                             capture_output=True, text=True)
         self.assertEqual(ei.returncode, 1)
         self.assertIn('PDF-VERSIOINTI HYLÄTTY', ei.stderr)
+
+
+
+class Toistettavuus(unittest.TestCase):
+    """rakenna-pdf.py: koontipäivä ja PDF:n päiväykset eivät riipu koontihetkestä (#225 J3)."""
+
+    def setUp(self):
+        self.r = runpy.run_path(str(ROOT / 'tools/pdf/rakenna-pdf.py'), run_name='rakenna_pdf')
+
+    def test_paivaykset_vakioidaan_saman_pituisina(self):
+        import datetime
+        pdf = b"%PDF-1.4\n<</CreationDate (D:20261208160548+00'00')\n/ModDate (D:20261208160548+00'00')>>\nxref"
+        out = self.r['vakioi_paivaykset'](pdf, datetime.date(2026, 11, 14))
+        self.assertEqual(len(out), len(pdf))
+        self.assertEqual(out.count(b"(D:20261114000000+00'00')"), 2)
+        for huono in (pdf.replace(b'/ModDate', b'/Mod'), pdf.replace(b"+00'00'", b"+02'00'")):
+            with self.assertRaises(SystemExit):
+                self.r['vakioi_paivaykset'](huono, datetime.date(2026, 11, 14))
+
+    def test_source_date_epoch(self):
+        import os
+        vanha = os.environ.get('SOURCE_DATE_EPOCH')
+        os.environ['SOURCE_DATE_EPOCH'] = '1763164800'
+        try:
+            self.assertEqual(str(self.r['koontipaiva']()), '2025-11-15')
+        finally:
+            if vanha is None:
+                del os.environ['SOURCE_DATE_EPOCH']
+            else:
+                os.environ['SOURCE_DATE_EPOCH'] = vanha
+
+    def test_paiva_ei_riipu_linkkisivuista(self):
+        lahde = (ROOT / 'tools/pdf/rakenna-pdf.py').read_text()
+        self.assertNotIn("'book/index.html'", lahde)
+        self.assertNotIn('versioi-pdf.py', lahde.split('def koontipaiva')[1].split('def ')[0].split('lahteet')[1])
 
 
 if __name__ == '__main__':

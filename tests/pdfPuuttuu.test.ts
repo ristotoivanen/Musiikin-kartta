@@ -27,6 +27,23 @@ describe('PDF-polkujen funktio (#225 H5)', () => {
     }
   });
 
+  it('väärät PDF-osoitteet eivät saa etusivua onnistuneena vastauksena', async () => {
+    const etusivu = () => vastaus('<!doctype html><title>Etusivu</title>', 200, 'text/html; charset=utf-8');
+    for (const path of ['/pdf/musiikin-kartta-771CDC070E.pdf', '/pdf/musiikin-kartta-771cdc070.pdf',
+      '/pdf/musiikin-kartta-771cdc070e.PDF', '/pdf/musiikin-kartta.pdf/', '/pdf/musiikin-kartta-771cdc070e.pdf?x=1',
+      '/pdf/%2e%2e/index.html']) {
+      const res = await call(etusivu(), 'GET', path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get('Content-Type'), path).not.toContain('text/html');
+    }
+  });
+
+  it('muu kuin HTML-paluu välitetään sellaisenaan (esim. octet-stream tai uudelleenohjaus)', async () => {
+    expect((await call(vastaus(pdf.slice(), 200, 'application/octet-stream'))).status).toBe(200);
+    const ohjaus = await call(() => Promise.resolve(new Response(null, { status: 308, headers: { Location: '/pdf/x.pdf' } })));
+    expect(ohjaus.status).toBe(308);
+  });
+
   it('HEAD puuttuvaan PDF:ään on 404 ilman runkoa', async () => {
     const res = await call(vastaus(null, 200, 'TEXT/HTML'), 'HEAD');
     expect(res.status).toBe(404);
