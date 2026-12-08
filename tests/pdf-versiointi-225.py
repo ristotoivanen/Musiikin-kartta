@@ -160,6 +160,39 @@ class Toistettavuus(unittest.TestCase):
             else:
                 os.environ['SOURCE_DATE_EPOCH'] = vanha
 
+    def test_paiva_ei_riipu_rootista_eika_tyohakemistosta(self):
+        """#151:n lähdetesti korvaa ROOTin tyhjällä hakemistolla; päivä tulee silti lähteistä (CI 48127816523)."""
+        import os, tempfile
+        from unittest.mock import patch
+        odotettu = self.r['koontipaiva']()
+        g = self.r['koontipaiva'].__globals__
+        vanha_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(g, {'ROOT': Path(tmp)}):
+            os.chdir(tmp)
+            try:
+                self.assertEqual(self.r['koontipaiva'](), odotettu)
+            finally:
+                os.chdir(vanha_cwd)
+
+    def test_lahteet_gitin_ulkopuolella_vaativat_epochin(self):
+        import os, shutil, tempfile
+        from unittest.mock import patch
+        g = self.r['koontipaiva'].__globals__
+        with tempfile.TemporaryDirectory() as tmp:
+            kopio = Path(tmp) / 'tools' / 'pdf'
+            kopio.mkdir(parents=True)
+            vanha = os.environ.pop('SOURCE_DATE_EPOCH', None)
+            try:
+                with patch.dict(g, {'HERE': kopio, 'BOOK': Path(tmp) / 'book'}):
+                    with self.assertRaises(SystemExit):
+                        self.r['koontipaiva']()
+                    os.environ['SOURCE_DATE_EPOCH'] = '1796688000'
+                    self.assertEqual(str(self.r['koontipaiva']()), '2026-12-08')
+            finally:
+                os.environ.pop('SOURCE_DATE_EPOCH', None)
+                if vanha is not None:
+                    os.environ['SOURCE_DATE_EPOCH'] = vanha
+
     def test_paiva_ei_riipu_linkkisivuista(self):
         lahde = (ROOT / 'tools/pdf/rakenna-pdf.py').read_text()
         self.assertNotIn("'book/index.html'", lahde)

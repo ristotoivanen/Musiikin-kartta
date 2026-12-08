@@ -147,15 +147,17 @@ def koontipaiva():
     """
     epoch = os.environ.get('SOURCE_DATE_EPOCH')
     if epoch is None:
-        # Vain PDF:n lähteet: kootut sivut, niiden kuvat, tyylit ja kokoaja. Ei book/index.html:ää eikä
+        # Vain PDF:n lähteet: kootut sivut, niiden tyylit ja kokoaja. Ei book/index.html:ää eikä
         # versioi-pdf.py:tä, joiden linkkimuutokset muuten muuttaisivat päivää (ja nimeä) kehänä.
-        lahteet = [f'book/{d}.html' for d in DOCS] + ['book/reader.css',
-                                                       'tools/pdf/kooste.css', 'tools/pdf/rakenna-pdf.py']
-        r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', *lahteet],
-                           cwd=ROOT, capture_output=True, text=True)
+        # Git ajetaan lähteiden omasta hakemistosta absoluuttisin poluin, ei ROOT:sta: koonti on sama
+        # riippumatta työhakemistosta tai siitä, onko ROOT korvattu (esim. #151:n lähdetesti).
+        lahteet = [BOOK / f'{d}.html' for d in DOCS] + [BOOK / 'reader.css', HERE / 'kooste.css', HERE / 'rakenna-pdf.py']
+        r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', *map(str, lahteet)],
+                           cwd=HERE, capture_output=True, text=True)
         epoch = r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
     if epoch is None or not epoch.isdigit():
-        sys.exit('Koontipäivää ei voitu päätellä: aja Git-työpuussa tai anna SOURCE_DATE_EPOCH.')
+        sys.exit('Koontipäivää ei voitu päätellä: PDF:n lähteet eivät ole Git-työpuussa. Anna SOURCE_DATE_EPOCH '
+                 '(esim. lähteiden viimeisimmän commitin aika); koontihetkeä ei käytetä.')
     return datetime.datetime.fromtimestamp(int(epoch), datetime.timezone.utc).date()
 
 
