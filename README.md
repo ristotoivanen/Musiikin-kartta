@@ -23,7 +23,7 @@ Suunnitteluun ja katselmointiin: [käytettävyyden, saavutettavuuden ja pedagogi
 | [11 · Moodit käytännössä](https://rinnepelto.com/book/osa-11) | Syventävä: seitsemän moodia pentatonisen boksin pohjalta. |
 | [Sanasto](https://rinnepelto.com/book/sanasto) | Oppaan termit lyhyesti ja luku, jossa kukin esitellään. |
 
-[Oppaan lukukohtainen sisällysluettelo](book/SISALLYSLUETTELO.md) · [Koko opas tulostettavana PDF:nä](pdf/musiikin-kartta.pdf)
+[Oppaan lukukohtainen sisällysluettelo](book/SISALLYSLUETTELO.md) · [Koko opas tulostettavana PDF:nä](pdf/musiikin-kartta-771cdc070e.pdf)
 
 ## Otelautakartta
 
@@ -94,7 +94,7 @@ Asennusohje on [harjoittelijan README:ssä](harjoittelija/README.md).
 
 ## Tulostettava versio
 
-[Koko opas on yhtenä PDF-tiedostona](pdf/musiikin-kartta.pdf), jossa on sisällysluettelo, kaaviot ja harjoitusten vastaukset. Ääniesimerkkien kohdalla on linkki verkkoversioon. PDF kootaan oppaan sivuista komennolla `python3 tools/pdf/rakenna-pdf.py`, ja ohjeet ovat tiedostossa [tools/pdf/README.md](tools/pdf/README.md). Yksittäisen osan voi tulostaa myös suoraan selaimesta.
+[Koko opas on yhtenä PDF-tiedostona](pdf/musiikin-kartta-771cdc070e.pdf), jossa on sisällysluettelo, kaaviot ja harjoitusten vastaukset. Ääniesimerkkien kohdalla on linkki verkkoversioon. PDF kootaan oppaan sivuista komennolla `python3 tools/pdf/rakenna-pdf.py`, ja ohjeet ovat tiedostossa [tools/pdf/README.md](tools/pdf/README.md). Yksittäisen osan voi tulostaa myös suoraan selaimesta.
 
 ## Paikallinen käyttö
 

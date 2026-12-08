@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { onRequest } from '../functions/pdf/[[path]].ts';
+
+const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
+const vastaus = (body: BodyInit | null, status: number, type: string, extra: Record<string, string> = {}) => () =>
+  Promise.resolve(new Response(body, { status, headers: { 'Content-Type': type, ETag: '"e"', ...extra } }));
+const call = (next: () => Promise<Response>, method = 'GET', path = '/pdf/musiikin-kartta-771cdc070e.pdf',
+  headers: Record<string, string> = {}) =>
+  onRequest({ request: new Request('https://example.test' + path, { method, headers }), next });
+
+describe('PDF-polkujen funktio (#225 H5)', () => {
+  it('välittää olemassa olevan PDF:n tavuineen ja otsakkeineen', async () => {
+    const res = await call(vastaus(pdf.slice(), 200, 'application/pdf', { 'Cache-Control': 'public, max-age=0' }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('application/pdf');
+    expect(res.headers.get('ETag')).toBe('"e"');
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(pdf);
+  });
+
+  it('puuttuva PDF (Pagesin HTML-paluu) on 404 eikä etusivu', async () => {
+    for (const path of ['/pdf/musiikin-kartta-0000000000.pdf', '/pdf/', '/pdf/x']) {
+      const res = await call(vastaus('<!doctype html><title>Etusivu</title>', 200, 'text/html; charset=utf-8'), 'GET', path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(await res.text()).not.toContain('<!doctype');
+    }
+  });
+
+  it('HEAD puuttuvaan PDF:ään on 404 ilman runkoa', async () => {
+    const res = await call(vastaus(null, 200, 'TEXT/HTML'), 'HEAD');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe('');
+  });
+
+  it('ei muuta Range-, ehdollisia, virhe- eikä muita metodeja', async () => {
+    const osittainen = await call(vastaus(pdf.slice(0, 2), 206, 'application/pdf', { 'Content-Range': 'bytes 0-1/6' }),
+      'GET', '/pdf/musiikin-kartta.pdf', { Range: 'bytes=0-1' });
+    expect(osittainen.status).toBe(206);
+    expect(osittainen.headers.get('Content-Range')).toBe('bytes 0-1/6');
+    expect((await call(vastaus(null, 304, 'application/pdf'))).status).toBe(304);
+    expect((await call(vastaus('ei', 404, 'text/plain'))).status).toBe(404);
+    const post = await call(vastaus('<html>', 200, 'text/html'), 'POST');
+    expect(post.status).toBe(200);
+  });
+});

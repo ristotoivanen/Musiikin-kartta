@@ -1,5 +1,9 @@
 # Tulostettava opas
 
-`musiikin-kartta.pdf` on koko opas yhtenä tulostettavana tiedostona. Se kootaan automaattisesti `book`-kansion sivuista, joten älä muokkaa PDF:ää käsin. Ohjeet ovat tiedostossa [`../tools/pdf/README.md`](../tools/pdf/README.md).
+Koko opas yhtenä tulostettavana tiedostona. PDF kootaan automaattisesti `book`-kansion sivuista, joten älä muokkaa sitä käsin. Ohjeet ovat tiedostossa [`../tools/pdf/README.md`](../tools/pdf/README.md).
 
-Kokoa PDF uudelleen aina, kun muutat oppaan sivuja, ja tallenna se samaan muutokseen.
+- **Uusin painos** on sisältötiivisteellisessä osoitteessa `musiikin-kartta-<sha256:10>.pdf`. Etusivu, oppaan etusivu ja README linkittävät siihen.
+- **`musiikin-kartta.pdf` on jäädytetty** marraskuun 2026 tuotantoversion (H) tavuihin. Sitä ei muuteta, jotta vanhat linkit ja palautukset eivät koskaan saa samasta osoitteesta eri sisältöä (#225 H5, L11).
+- Aiempia tiiviste-PDF:iä ei poisteta, jotta niihin kopioidut linkit toimivat myöhemmissäkin versioissa.
+
+Kokoa PDF uudelleen aina, kun muutat oppaan sivuja, ja tallenna uusi tiedosto ja linkit samaan muutokseen.

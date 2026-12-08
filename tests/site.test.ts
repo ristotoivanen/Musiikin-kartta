@@ -110,7 +110,8 @@ describe('staattisen sivuston yhteensopivuus',()=>{
     // Päävalikko avaa etusivun yläreunaan (ei fragmenttia); Oppimiskartan otsikon ankkuri säilyy suoria linkkejä varten.
     expect(html).toContain('<a href="index.html" aria-current="page">Opi &amp; oivalla</a>');
     expect(html).toContain('<a class="brand" href="index.html">Musiikin <span>kartta</span></a>');
-    expect(html).toContain('href="pdf/musiikin-kartta.pdf"');
+    // #225 H5: linkki osoittaa sisältötiivisteelliseen PDF:ään; pysyvä vanha osoite säilyy jäädytettynä.
+    expect(html).toMatch(/href="pdf\/musiikin-kartta-[0-9a-f]{10}\.pdf"/);
     expect(html).toContain('href="book/sanasto.html"');
     expect(html).toContain("location.replace('otelautaharjoittelija.html')");
     expect(html).toContain('followOldTrainerLink()');

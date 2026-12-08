@@ -5,7 +5,10 @@ Käyttö repon juuresta:
 
     python3 tools/pdf/rakenna-pdf.py
 
-PDF tallentuu tiedostoon pdf/musiikin-kartta.pdf. Skripti tarvitsee
+Ilman --out-valitsinta PDF versioidaan sisältötiivisteelliseen osoitteeseen
+pdf/musiikin-kartta-<sha256:10>.pdf ja linkit päivitetään (tools/pdf/versioi-pdf.py,
+#225 H5). Pysyvä osoite pdf/musiikin-kartta.pdf on jäädytetty, eikä sitä kirjoiteta.
+--out polku kirjoittaa vain annettuun polkuun (CI ja testit). Skripti tarvitsee
 Chromen tai Chromiumin. Polun voi antaa CHROME-ympäristömuuttujalla.
 Eristetyssä CI-ympäristössä CHROME_NO_SANDBOX=1 sallii tulostuksen ilman
 Chromiumin sandboxia, jos käyttöjärjestelmä estää sen käynnistymisen.
@@ -32,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / 'book'
 HERE = Path(__file__).resolve().parent
-DEFAULT_OUT = ROOT / 'pdf' / 'musiikin-kartta.pdf'
+JAADYTETTY = ROOT / 'pdf' / 'musiikin-kartta.pdf'
 SITE = 'https://rinnepelto.com'
 PARTS = [f'osa-{n}' for n in range(1, 12)]
 APPENDICES = ['sanasto', 'h-savelnimen-alkupera']
@@ -277,9 +280,16 @@ def destination_pages(pdf_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('-o', '--out', type=Path, default=DEFAULT_OUT, help='PDF-tiedoston polku')
+    parser.add_argument('-o', '--out', type=Path,
+                        help='PDF-tiedoston polku; oletus: versioi tiivisteosoitteeseen ja päivitä linkit')
     parser.add_argument('--html', type=Path, help='tallenna myös koottu HTML tähän tiedostoon')
     args = parser.parse_args()
+    if args.out is not None and args.out.resolve() == JAADYTETTY.resolve():
+        parser.error('pdf/musiikin-kartta.pdf on jäädytetty (#225 H5); jätä --out pois, jolloin PDF versioidaan')
+    versioi = args.out is None
+    if versioi:
+        koonti = Path(tempfile.mkdtemp(prefix='musiikin-kartta-pdf-'))
+        args.out = koonti / 'musiikin-kartta.pdf'
 
     docs = [read_doc(slug) for slug in DOCS]
     chrome = find_chrome()
@@ -309,6 +319,12 @@ def main():
             args.html.write_text(html, encoding='utf-8')
 
     total = len(re.findall(rb'/Type\s*/Page[^s]', args.out.read_bytes()))
+    if versioi:
+        import runpy
+        tulos = runpy.run_path(str(HERE / 'versioi-pdf.py'), run_name='versioi_pdf')['versioi'](args.out, ROOT)
+        shutil.rmtree(args.out.parent, ignore_errors=True)
+        print(f'{tulos}: {total} sivua (linkit päivitetty)')
+        return
     print(f'{args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}: {total} sivua')
 
 

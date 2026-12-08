@@ -13,7 +13,7 @@ ROOT_FILES = {
     'LICENSE', 'index.html', 'harjoitustaustat.html', 'kitaraharjoittelija.html', 'kitaratreeni.html',
     'musapelit.html', 'otelautaharjoittelija.html', 'riffikaiku.html', 'savelverkko.html',
     'sointipaja-prototyyppi.html', 'soittopakki.html', 'pdf/musiikin-kartta.pdf',
-    'functions/assets/audio/[[path]].ts',
+    'pdf/musiikin-kartta-771cdc070e.pdf', 'functions/assets/audio/[[path]].ts', 'functions/pdf/[[path]].ts',
 }
 NOTICES = {
     'assets/audio/AANITTEET-LISENSSI.md',

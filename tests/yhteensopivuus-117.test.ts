@@ -129,7 +129,10 @@ describe('#117: 73 ennen uudistusta julkaistua sisältöosoitetta', () => {
       expect(existsSync(new URL(t.url.slice(1), root)), t.url).toBe(true);
     }
     expect(home).toContain('id="oppimisaiheet"');
-    expect(home).toContain('href="pdf/musiikin-kartta.pdf"');
+    const pdf = home.match(/href="(pdf\/musiikin-kartta-[0-9a-f]{10}\.pdf)"/)?.[1];
+    expect(pdf, 'tiiviste-PDF-linkki').toBeTruthy();
+    expect(existsSync(new URL(pdf!, root)), pdf).toBe(true);
+    expect(existsSync(new URL('pdf/musiikin-kartta.pdf', root)), 'vanha PDF-osoite säilyy').toBe(true);
     expect(existsSync(new URL('book/index.html', root))).toBe(true);
     expect(existsSync(new URL('book/sanasto.html', root))).toBe(true);
     expect(existsSync(new URL('book/h-savelnimen-alkupera.html', root))).toBe(true);

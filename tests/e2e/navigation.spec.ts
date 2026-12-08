@@ -130,8 +130,8 @@ test.describe('Etusivu', () => {
     expect(await recommendation.evaluate(link => Boolean(link.compareDocumentPosition(document.querySelector('.topic-card')!)
       & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 
-    for (const href of ['book/index.html', 'pdf/musiikin-kartta.pdf', 'book/sanasto.html']) {
-      const reference = page.locator('main a[href="' + href + '"]');
+    for (const href of ['book/index.html', 'pdf/musiikin-kartta-', 'book/sanasto.html']) {
+      const reference = page.locator('main a[href^="' + href + '"]');
       await expect(reference).toBeVisible();
       expect(await reference.evaluate(link => {
         const lastCard = [...document.querySelectorAll('.topic-card')].at(-1)!;
@@ -478,7 +478,7 @@ test.describe('Musiikin teoria -aloitusnäkymä', () => {
     await page.goto('/book/index.html');
     const extras = page.locator('section.extras');
     await expect(extras.getByRole('heading', { name: 'Lisämateriaalit' })).toBeVisible();
-    await expect(extras.getByRole('link', { name: 'Koko opas tulostettavana PDF:nä' })).toHaveAttribute('href', '../pdf/musiikin-kartta.pdf');
+    await expect(extras.getByRole('link', { name: 'Koko opas tulostettavana PDF:nä' })).toHaveAttribute('href', /^\.\.\/pdf\/musiikin-kartta-[0-9a-f]{10}\.pdf$/);
     await expect(extras.getByRole('link', { name: 'Sanasto' })).toHaveAttribute('href', 'sanasto.html');
   });
 });

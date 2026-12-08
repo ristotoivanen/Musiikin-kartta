@@ -445,7 +445,7 @@ test.describe('sivuston yhtenäisyys', () => {
       .getByRole('link', { name: 'Kitaratreeni', exact: true });
     await expect(trainerLink).toBeVisible();
     await expect(trainerLink).toHaveAttribute('href', 'kitaratreeni.html');
-    await expect(page.locator('a[href="pdf/musiikin-kartta.pdf"]').first()).toBeVisible();
+    await expect(page.locator('a[href^="pdf/musiikin-kartta-"][href$=".pdf"]').first()).toBeVisible();
 
     // Yhdistetty otelautakartta: moodi valitaan pudotusvalikosta, ei enää painikkeesta.
     await page.goto('/otelautaharjoittelija.html');
