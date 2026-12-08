@@ -4,6 +4,9 @@
  * Mitä mitataan ja mihin verrataan (ei soittimen omia laskelmia):
  * - Luotain kirjaa jokaisen AudioBufferSourceNoden start(when, offset)- ja stop(when)-kutsun sekä kontekstin kellon
  *   kutsuhetkellä. Raita tunnistetaan liitännästä soittimen raitatuloon (player.inputs).
+ * - #225 / L5.5 P2b (QA-prototyyppi): lähde voi kytkeytyä palan porttiin (player.gateTrack: portti → raita). Portin
+ *   irrotus pysäyttää sen lähteiden kuuluvan soiton, joten se kirjataan kuten stop()-kutsu ilman aikaa. Ehdokkaassa
+ *   ilman portteja (gateTrack puuttuu) nämä kohdat eivät tee mitään.
  * - Puskurin sisällöstä otetaan kopio palan alusta ja lopusta heti ajastuksen yhteydessä, joten altaan paikan
  *   myöhempi uudelleenkäyttö ei vaikuta tulokseen.
  * - Sisältö verrataan saman MP3:n koko tiedoston purkuun erillisessä OfflineAudioContextissa (48 kHz), ei soittimen
@@ -145,6 +148,22 @@ export function installSeamProbe(options: SeamProbeOptions) {
     };
     return source;
   };
+
+  // #225 / L5.5 P2b: soittimen portin irrotus (stopItem ohjaa portin hiljaiseen nieluun) on portin lähteiden kuuluvan
+  // soiton pysäytys. Kirjataan kuten stop() ilman aikaa: vain lähteille, joiden ajastettu loppu on vielä edessä.
+  // Lähteeseen ei pidetä viitettä (kääreen elinkaari on kiertotavan ehto); portti tunnistetaan Rec.input-kentästä.
+  const disconnect = AudioNode.prototype.disconnect;
+  AudioNode.prototype.disconnect = function (this: AudioNode, ...args: unknown[]) {
+    const result = Reflect.apply(disconnect, this, args);
+    const gates = (w.__kappaleD1 as { player?: { gateTrack?: WeakMap<AudioNode, string> } } | undefined)?.player?.gateTrack;
+    if (args.length === 0 && gates?.has(this)) {
+      const now = this.context.currentTime;
+      for (const rec of probe.sources) {
+        if (rec.input === this && rec.stoppedAt === undefined && (rec.stop === undefined || rec.stop > now)) rec.stoppedAt = now;
+      }
+    }
+    return result;
+  } as typeof AudioNode.prototype.disconnect;
 
   // Hidas purku (e1): soittimen palapurku valmistuu viiveellä, kun decodeDelayMs > 0.
   // L5.2 (V1): decodeHold pidättää purun, kunnes istunnon seuraavaan saumaan on seamOffsetMs (negatiivinen = ennen).
@@ -380,7 +399,7 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
     __saumat: { sources: Rec[]; decodeDelayMs: number; decodeHold: unknown; heldDecodes: number; jankTicks: number; fetch: typeof fetch;
       recorder: { dump(r: [number, number][]): Promise<{ out: (Float32Array[] | null)[]; end: number; stale: number; jumps: number }> } | null };
     __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode>; events: { kind: string; [key: string]: unknown }[];
-      duration: number; bufferBytes: number } };
+      duration: number; bufferBytes: number; gateTrack?: WeakMap<AudioNode, string> } };
   };
   const probe = w.__saumat;
   const { context, player } = w.__kappaleD1;
@@ -392,7 +411,9 @@ export async function analyzeSeams({ urls, sessions, positions, tolerance, rende
   const grid = MP3 / gcd(MP3, Math.round(rate));
   const N = 2048, LONG = 24000;
   const isInt = (x: number, eps = 1e-6) => Number.isFinite(x) && Math.abs(x - Math.round(x)) <= eps;
-  const trackOf = (rec: Rec) => tracks.find(track => player.inputs[track] === rec.input);
+  // P2b: lähde kytkeytyy raitatuloon suoraan (ehdokas) tai palan portin kautta (prototyyppi).
+  const trackOf = (rec: Rec) => tracks.find(track => player.inputs[track] === rec.input ||
+    (rec.input instanceof AudioNode && player.gateTrack?.get(rec.input) === track));
 
   // Riippumaton vertailu: koko MP3:n purku. Talteen alku (40 s) ja loppu (12 s, L5.2: kappaleen loppu ja loopin sauma).
   probe.decodeDelayMs = 0;

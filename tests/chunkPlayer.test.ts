@@ -37,15 +37,34 @@ class FakeBuffer {
   copyToChannel(source: Float32Array, c: number, offset = 0) { this.data[c].set(source, offset); }
 }
 
+/** #225 / L5.5 P2b: GainNode, joka muistaa ensimmäisen kytkentänsä (palan portilla raidan tulo). */
+class FakeGain {
+  gain = { value: 1, setTargetAtTime(value: number) { this.value = value; } };
+  connected: unknown = null; first: unknown = null;
+  connect(target: unknown) { this.connected = target; this.first ??= target; } disconnect() { this.connected = null; }
+}
+
 class FakeSource {
-  buffer: FakeBuffer | null = null; started: [number, number] | null = null; stopped = false; connected: unknown = null;
+  buffer: FakeBuffer | null = null; started: [number, number] | null = null; connected: unknown = null;
   /** Ajastettu pysäytys (stop(when)); stopped kertoo välittömästä pysäytyksestä (stop()). */
   stopAt: number | null = null;
   onended: (() => void) | null = null;
+  private hardStop = false;
+  /**
+   * P2b: pysäytetty = stop() tai palan portti ohjattu pois raidan tulosta (prototyyppi ei pysäytä soivia lähteitä, vaan
+   * ohjaa niiden portit hiljaiseen nieluun). Testit tarkistavat näin kuultavan toiminnan kummassakin toteutuksessa.
+   */
+  get stopped() {
+    const gate = this.connected;
+    return this.hardStop || (gate instanceof FakeGain && gate.first !== null && gate.connected !== gate.first);
+  }
   connect(target: unknown) { this.connected = target; } disconnect() { this.connected = null; }
   start(when: number, offset = 0) { this.started = [when, offset]; }
-  stop(when?: number) { if (when === undefined) this.stopped = true; else this.stopAt = when; }
+  stop(when?: number) { if (when === undefined) this.hardStop = true; else this.stopAt = when; }
 }
+
+/** P2b: palan päättymisen havaitsija (ConstantSourceNode). */
+class FakeMarker extends FakeSource { offset = { value: 1 }; }
 
 /**
  * Väärennetty AudioContext. Purku tulkitsee synteettiset kehykset: kehysmallin näyte p = kehys × 1152 + i
@@ -55,10 +74,11 @@ class FakeSource {
  */
 function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFrames = 0, noise = false, rate = RATE } = {}) {
   const sources: FakeSource[] = [];
+  const markers: FakeMarker[] = [];
+  const gains: FakeGain[] = [];
   const created: FakeBuffer[] = [];
   const decodes: { frames: number; resolve: () => void; reject: (e: Error) => void }[] = [];
   let manual = false, failNext = false;
-  const gain = () => ({ gain: { value: 1, setTargetAtTime(value: number) { this.value = value; } }, connect() {}, disconnect() {} });
   function decode(data: ArrayBuffer): FakeBuffer {
     const bytes = new Uint8Array(data), view = new DataView(data);
     const file = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
@@ -84,7 +104,8 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
   }
   const context = {
     currentTime: 10, sampleRate: rate, destination: {} as AudioNode, outputLatency: 0, baseLatency: 0,
-    createGain: () => gain() as unknown as GainNode,
+    createGain: () => { const g = new FakeGain(); gains.push(g); return g as unknown as GainNode; },
+    createConstantSource: () => { const m = new FakeMarker(); markers.push(m); return m as unknown as ConstantSourceNode; },
     createBuffer: (channels: number, length: number, rate: number) => { const b = new FakeBuffer(channels, length, rate); created.push(b); return b as unknown as AudioBuffer; },
     createBufferSource: () => { const s = new FakeSource(); sources.push(s); return s as unknown as AudioBufferSourceNode; },
     decodeAudioData(data: ArrayBuffer) {
@@ -94,7 +115,7 @@ function fakeContext(totalFrames: number, { extra = 0, silent = false, silentFra
       return new Promise<AudioBuffer>((resolve, reject) => decodes.push({ frames: out.length, resolve: () => resolve(out as unknown as AudioBuffer), reject }));
     },
   };
-  return { context: context as unknown as ChunkPlayerContext & typeof context, sources, created, decodes,
+  return { context: context as unknown as ChunkPlayerContext & typeof context, sources, markers, gains, created, decodes,
     manual: () => { manual = true; }, failNext: () => { failNext = true; } };
 }
 
@@ -121,7 +142,9 @@ function setup(frames = 8842, extra: SetupOptions = {}) {
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
   const advance = async (to: number) => { fake.context.currentTime = to; tick?.(); await flush(); };
   const live = () => fake.sources.filter(s => !s.stopped && s.connected);
-  return { ...fake, player, flush, advance, live, layout: parseMp3(mp3) };
+  /** P2b: lähteen palan päättymisen havaitsija (sama alkuhetki; viimeisin, koska kilpailutilanne ajastaa uudelleen). */
+  const endOf = (source: FakeSource) => fake.markers.filter(m => m.started && source.started && m.started[0] === source.started[0]).at(-1);
+  return { ...fake, player, flush, advance, live, endOf, layout: parseMp3(mp3) };
 }
 const urls = { backing: 'b.mp3', guitar: 'g.mp3', vocals: 'v.mp3' };
 const delay = 576;
@@ -249,20 +272,22 @@ describe('D2: paloittainen purku kiinteästä altaasta (issue #9)', () => {
   });
 
   it('soi loppuun ilman looppia: onEnded, kohta = kesto', async () => {
-    const frames = 30, { player, sources, advance } = setup(frames);
+    const frames = 30, { player, sources, advance, endOf } = setup(frames);
     await player.load(urls);
     let ended = 0;
     player.onEnded = () => { ended++; };
     player.play(0); await Promise.resolve(); await advance(10.2);
     expect(sources).toHaveLength(3);
-    sources[0].onended?.();
+    // P2b: palan päättyminen havaitaan havaitsijasta (ConstantSourceNode), ei lähteestä.
+    expect(sources[0].onended).toBeNull();
+    endOf(sources[0])!.onended?.();
     expect(ended).toBe(1);
     expect(player.playing).toBe(false);
     expect(player.position()).toBeCloseTo(player.duration, 9);
   });
 
   it('allas ei kasva: koko kappaleen läpisoitto ja kymmenen versionvaihtoa käyttävät enintään POOL_SLOTS paikkaa', async () => {
-    const { player, sources, created, advance, flush, context } = setup();
+    const { player, created, markers, advance, flush, context } = setup();
     // Yksi koko läpisoitto ja sen jälkeen kymmenen versionvaihtoa, joista jokainen soittaa kaksi palaa.
     for (let round = 0; round < 11; round++) {
       await player.load(urls);
@@ -272,7 +297,8 @@ describe('D2: paloittainen purku kiinteästä altaasta (issue #9)', () => {
       while (player.playing && t < begin + (round === 0 ? 230 : 15)) {
         t += 1;
         // Soineet palat päättyvät: kutsutaan päättymiskäsittelijät ajassa.
-        for (const s of sources) if (s.started && !s.stopped && s.onended && s.connected && s.started[0] + SEGMENT_SECONDS <= t) s.onended();
+        // P2b: päättymiskäsittelijä on palan havaitsijassa (pysäytetyn palan havaitsija on pysäytetty ja ilman käsittelijää).
+        for (const m of markers) if (m.started && !m.stopped && m.onended && m.connected && m.started[0] + SEGMENT_SECONDS <= t) m.onended();
         await advance(t);
       }
       expect(player.playing).toBe(round > 0);
@@ -292,7 +318,8 @@ describe('D2: paloittainen purku kiinteästä altaasta (issue #9)', () => {
     expect(player.level('guitar')).toBe(0);
     expect(player.level('vocals')).toBe(0.5);
     expect(sources).toHaveLength(3);
-    expect(sources[1].connected).toBe(player.inputs.guitar);
+    // P2b: lähde kytkeytyy palan porttiin ja portti raidan tuloon.
+    expect((sources[1].connected as FakeGain).connected).toBe(player.inputs.guitar);
   });
 
   it('latauksen peruutus ja purkuvirhe soiton aikana', async () => {
@@ -502,7 +529,7 @@ describe('D2: katselmoinnin korjaukset (loopin alku, näytetaajuus, kilpailutila
   });
 
   it('loop pois aivan lopussa: kappale päättyy, vaikka viimeinen pala soi loppuun ennen lopetuksen päättämistä', async () => {
-    const { player, sources, flush, context } = setup();
+    const { player, sources, flush, context, endOf } = setup();
     let ended = 0;
     player.onEnded = () => { ended++; };
     await player.load(urls);
@@ -515,14 +542,14 @@ describe('D2: katselmoinnin korjaukset (loopin alku, näytetaajuus, kilpailutila
     expect(sources.slice(3).every(s => s.stopped)).toBe(true);
     // Loppu tulee ennen seuraavaa ajastuskierrosta.
     context.currentTime = end + 0.01;
-    last.onended!(); await flush();
+    endOf(last)!.onended!(); await flush();
     expect(ended).toBe(1);
     expect(player.playing).toBe(false);
     expect(player.position()).toBe(player.duration);
   });
 
   it('loop pois loopin alun purun aikana: kappale päättyy, vaikka viimeinen pala soi loppuun ennen purun valmistumista', async () => {
-    const fake = setup(), { player, sources, flush, context, manual, decodes } = fake;
+    const fake = setup(), { player, sources, flush, context, manual, decodes, endOf } = fake;
     let ended = 0;
     player.onEnded = () => { ended++; };
     await player.load(urls);
@@ -537,7 +564,7 @@ describe('D2: katselmoinnin korjaukset (loopin alku, näytetaajuus, kilpailutila
     expect(decodes).toHaveLength(3);
     const tail = sources[before];
     context.currentTime = tail.stopAt! + 0.01;
-    tail.onended!(); await flush();
+    endOf(tail)!.onended!(); await flush();
     player.setLoop(false);
     await settle(fake, flush);
     expect(ended).toBe(1);
@@ -1154,7 +1181,8 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     expect(f.attempt[0].started).not.toBeNull();
     expect(f.attempt.slice(1).every(s => s.started === null)).toBe(true);
     // Käynnistetty raita pysäytetään, kun palan alku on vielä yli renderöintijakson päässä: se ei ole soinut.
-    expect(f.attempt.every(s => s.stopped && !s.connected && s.onended === null)).toBe(true);
+    // P2b: pysäytetty raita jää kytketyksi palan porttiin, jotta se päättyy (WebKit 26.0 ei käsittele irrotettua lähdettä).
+    expect(f.attempt.every(s => s.stopped && s.connected instanceof FakeGain && s.onended === null)).toBe(true);
     expect(underruns(f.player)[0]).toMatchObject({ kilpailu: true, raita: 1, ohitettu: 0, raja: 384, kello: 'suora', purske: 128 });
     // Kello eteni ajastuksen aikana 200 kehystä > purske 128: arvio nousee (jakson tarkkuudella) seuraavia päätöksiä varten.
     expect(f.player.clockBurst).toBe(256);
@@ -1266,6 +1294,83 @@ describe('#225 / L5.3: R1-A – myöhästymisraja kontekstin kellon havaitun kä
     const f = await nearSeam(null, 896);
     await f.finish(2900);
     expect(underruns(f.player)[0]).toMatchObject({ raja: 2992, kello: 'tuntematon' });
+  });
+});
+
+describe('#225 / L5.5 P2b: kiertotapa (QA-prototyyppi) – soiviin lähteisiin ei viitettä eikä kuuntelijaa', () => {
+  const sinkOf = (gains: FakeGain[], destination: unknown) => gains.find(g => g.first === destination && g.gain.value === 0)!;
+
+  it('lähteillä ei ole päättymiskäsittelijää; jokaisella palalla on havaitsija hiljaisessa nielussa samoin kehyksin', async () => {
+    const { player, sources, markers, gains, context, flush } = setup();
+    await player.load(urls);
+    player.play(0); await flush();
+    const sink = sinkOf(gains, context.destination);
+    expect(sink.connected).toBe(context.destination);
+    expect(sources.length).toBeGreaterThanOrEqual(3);
+    expect(sources.every(s => s.onended === null)).toBe(true);
+    expect(markers).toHaveLength(sources.length / 3);
+    for (const [i, m] of markers.entries()) {
+      const first = sources[3 * i];
+      expect(m.offset.value).toBe(0);
+      expect(m.connected).toBe(sink);
+      expect(m.started![0]).toBe(first.started![0]);
+      expect(m.stopAt).toBe(first.stopAt);
+      expect(typeof m.onended).toBe('function');
+      // Raidan lähde → palan portti → raidan tulo; portin vahvistus 1.
+      for (const [k, track] of (['backing', 'guitar', 'vocals'] as const).entries()) {
+        const gate = sources[3 * i + k].connected as FakeGain;
+        expect(gate.connected).toBe(player.inputs[track]);
+        expect(gate.gain.value).toBe(1);
+        expect(player.gateTrack.get(gate as unknown as AudioNode)).toBe(track);
+      }
+    }
+  });
+
+  it('tauko ei kutsu soivien lähteiden stop()-metodia: portit hiljaiseen nieluun, havaitsija pysäytetään', async () => {
+    const { player, sources, markers, gains, context, flush, advance } = setup();
+    await player.load(urls);
+    player.play(0); await flush();
+    await advance(context.currentTime + 1);
+    const scheduled = sources.length;
+    player.pause();
+    const sink = sinkOf(gains, context.destination);
+    for (const s of sources.slice(0, scheduled)) {
+      expect((s.connected as FakeGain).connected).toBe(sink);
+      expect(s.stopped).toBe(true);
+    }
+    // Lähteet soivat mykistettyinä ajastettuun loppuunsa: ennenaikaista stop()-kutsua ei tehty.
+    expect(sources.slice(0, scheduled).every(s => (s as unknown as { hardStop: boolean }).hardStop === false)).toBe(true);
+    expect(markers.every(m => m.stopped && m.onended === null)).toBe(true);
+  });
+
+  it('pysäytetyn palan portit ja havaitsija irrotetaan vasta lähteiden ajastetun lopun ja marginaalin jälkeen', async () => {
+    const { player, sources, markers, context, flush } = setup();
+    await player.load(urls);
+    player.play(0); await flush();
+    const first = sources.slice(0, 3), gate = first[0].connected as FakeGain, end = first[0].stopAt!;
+    player.pause();
+    // Ennen lopun ja marginaalin täyttymistä uusi soitto ei irrota vanhoja portteja.
+    context.currentTime = end + 0.5;
+    player.play(30); await flush();
+    expect(gate.connected).not.toBeNull();
+    expect(markers[0].connected).not.toBeNull();
+    player.pause();
+    context.currentTime = end + 1.01;
+    player.play(60); await flush();
+    expect(gate.connected).toBeNull();
+    expect(markers[0].connected).toBeNull();
+  });
+
+  it('dispose irrottaa kaikki eläköityneet solmut ja hiljaisen nielun', async () => {
+    const { player, sources, markers, gains, context, flush } = setup();
+    await player.load(urls);
+    player.play(0); await flush();
+    player.pause();
+    const sink = sinkOf(gains, context.destination);
+    player.dispose();
+    expect(sources.every(s => (s.connected as FakeGain).connected === null)).toBe(true);
+    expect(markers.every(m => m.connected === null)).toBe(true);
+    expect(sink.connected).toBeNull();
   });
 });
 

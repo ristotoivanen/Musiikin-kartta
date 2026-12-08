@@ -21,6 +21,8 @@ type AudioHook = { context: AudioContext; player: {
   decoderDelay: number;
   data: Record<Track, { bytes: Uint8Array<ArrayBuffer> }>;
   inputs: Record<Track, GainNode>;
+  /** #225 / L5.5 P2b (QA-prototyyppi): palan portti → raita. Puuttuu ehdokkaasta. */
+  gateTrack?: WeakMap<AudioNode, Track>;
   events: { kind: string; dekooderiviive?: number }[];
   readRange(track: Track, start: number, count: number): Promise<Float32Array[]>;
 } };
@@ -40,6 +42,36 @@ export function installD2AudioProbe(mutation: Mutation) {
   const probe: Probe = { sources: [], snapshots: {}, history: [], phase: 'initial', revisions };
   w.d2AudioProbe = probe;
   const buffers = new WeakMap<AudioBuffer, number>();
+  // #225 / L5.5 P2b: portin (player.gateTrack) havaitut lähteet. Lähteeseen ei pidetä viitettä, vain havaintoon.
+  const gated = new WeakMap<AudioNode, Source[]>();
+  /** Pysäytyksen kirjaus (stop() tai portin irrotus). Palauttaa true, jos tämä oli havainnon ensimmäinen pysäytys. */
+  const noteStop = (observed: Source, when: number | undefined, whenToUse: number | undefined, now: number) => {
+    const intentionalPause = probe.pauseClick && probe.pauseClick.eventPhase !== Event.NONE && (when ?? 0) <= now;
+    if (intentionalPause) {
+      if (mutation === 'pool-reuse' && probe.phase === 'initial' && observed === probe.sources[0]) {
+        observed.buffer.copyToChannel(new Float32Array([0.25]), 0, 1000);
+      }
+      return false;
+    }
+    // Before the source has stopped, a new stop supersedes the earlier one.
+    const end = Math.min(observed.stop ?? Infinity,
+      observed.when + Math.min(observed.duration ?? Infinity, observed.buffer.duration - observed.offset));
+    if (now >= end) return false;
+    const firstStop = observed.stop === undefined;
+    observed.stop = Math.max(now, whenToUse ?? 0);
+    return firstStop;
+  };
+  const disconnect = AudioNode.prototype.disconnect;
+  AudioNode.prototype.disconnect = function (this: AudioNode, ...args: unknown[]) {
+    const result = Reflect.apply(disconnect, this, args);
+    // P2b: stopItem ohjaa portin hiljaiseen nieluun; portin lähteiden kuuluva soitto päättyy kuten stop()-kutsulla.
+    const list = args.length === 0 ? gated.get(this) : undefined;
+    if (list) {
+      const now = this.context.currentTime;
+      for (const observed of list) noteStop(observed, undefined, undefined, now);
+    }
+    return result;
+  } as typeof AudioNode.prototype.disconnect;
   const create = BaseAudioContext.prototype.createBufferSource;
   BaseAudioContext.prototype.createBufferSource = function () {
     const source = create.call(this);
@@ -68,7 +100,8 @@ export function installD2AudioProbe(mutation: Mutation) {
         : whenToUse !== when ? [whenToUse, offset, ...args.slice(2)] : args;
       Reflect.apply(start, this, nativeArgs);
       if (!isPlayer) return;
-      const track = (Object.keys(hook.player.inputs) as Track[]).find(track => hook.player.inputs[track] === input);
+      const gate = input instanceof AudioNode ? hook.player.gateTrack?.get(input) : undefined;
+      const track = gate ?? (Object.keys(hook.player.inputs) as Track[]).find(track => hook.player.inputs[track] === input);
       if (!track) return;
       let id = buffers.get(buffer);
       if (id === undefined) {
@@ -78,6 +111,11 @@ export function installD2AudioProbe(mutation: Mutation) {
       }
       observed = { track, buffer, when: whenToUse, offset, duration: durationToUse, id, revision };
       probe.sources.push(observed);
+      if (gate && input instanceof AudioNode) {
+        const list = gated.get(input) ?? [];
+        list.push(observed);
+        gated.set(input, list);
+      }
     };
     source.stop = function (...args: [when?: number]) {
       const [when] = args;
@@ -86,19 +124,7 @@ export function installD2AudioProbe(mutation: Mutation) {
       const now = this.context.currentTime;
       Reflect.apply(stop, this, whenToUse !== when ? [whenToUse] : args);
       if (!observed) return;
-      const intentionalPause = probe.pauseClick && probe.pauseClick.eventPhase !== Event.NONE && (when ?? 0) <= now;
-      if (intentionalPause) {
-        if (mutation === 'pool-reuse' && probe.phase === 'initial' && observed === probe.sources[0]) {
-          observed.buffer.copyToChannel(new Float32Array([0.25]), 0, 1000);
-        }
-        return;
-      }
-      // Before the source has stopped, a new stop supersedes the earlier one.
-      const end = Math.min(observed.stop ?? Infinity,
-        observed.when + Math.min(observed.duration ?? Infinity, observed.buffer.duration - observed.offset));
-      if (now >= end) return;
-      const firstStop = observed.stop === undefined;
-      observed.stop = Math.max(now, whenToUse ?? 0);
+      const firstStop = noteStop(observed, when, whenToUse, now);
       if (mutation === 'later-stop' && firstStop && when !== undefined &&
           probe.phase === 'initial' && observed === probe.sources[0]) {
         queueMicrotask(() => source.stop(when - 1 / 48000));

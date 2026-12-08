@@ -1,0 +1,157 @@
+name: QA 225 L5.5 P2b – kiertotavan prototyyppi (tutkimus, ei yhdistetä)
+# Prototyyppi: harjoittelija/chunkPlayer.ts (portit ja päättymisen havaitsija, ei viitettä soiviin lähteisiin).
+# Ennakkokirjaus ja tulkinta: docs/qa/225-l55-kiertotapa/README.md, kohta 3.
+# Ajaa yksikkötestit, bundlen toistettavuuden, kaikki aiemmat D2-, L5.2-, L5.3- ja R1-A-regressiot
+# (WebKit macOS, Firefox, Chromium) ja elinkaarikokeen sekä prototyypille että ehdokkaalle 042f78f5.
+# Ei kirjoitusoikeuksia, ei julkaisua, ei yhdistämistä.
+on:
+  push:
+    branches: [qa/225-l55-kiertotapa]
+    paths:
+      - '.github/workflows/qa-225-l55-kiertotapa.yml'
+      - 'harjoittelija/**'
+      - 'assets/harjoittelija/**'
+      - 'tests/**'
+      - 'docs/qa/225-l55-kiertotapa/e2e/**'
+permissions:
+  contents: read
+concurrency:
+  group: qa-225-l55-kiertotapa-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_VERSION: '22.23.5'
+  EHDOKAS: '042f78f529ec8a850796997f2b95ea9298c647ed'
+jobs:
+  yksikko:
+    name: Lint, tyypit, Vitest ja bundlen toistettavuus
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Koko build ja versiohallinnan bundlet
+        run: |
+          npm run build
+          node tools/ci/tarkista-bundlet.mjs
+
+  d2-webkit-macos:
+    name: D2-regressiot WebKit macOS (desktop ja iPhone)
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: Kirjaa testattu versio
+        run: |
+          {
+            echo "HEAD: $(git rev-parse HEAD)"
+            echo "macOS: $(sw_vers -productVersion), $(uname -m)"
+            echo "Playwright: $(node -p "require('@playwright/test/package.json').version")"
+            node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === 'webkit'))"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Kaikki song-*-testit (D2, L5.2, L5.3, R1-A)
+        run: npx playwright test -c playwright.regressio-d2-macos.config.ts --forbid-only --reporter=list
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with: { name: 'p2b-d2-webkit-macos', path: test-results/, retention-days: 14 }
+
+  d2-firefox:
+    name: D2-regressiot Firefox Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain ja näennäinen äänilaite (kuten d2-saumat-firefox.yml)
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps firefox
+          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe
+      - name: song-d2-saumat, song-d2-saumakorjaus, song-d2-r1
+        run: npx playwright test -c playwright.regressio-d2-firefox.config.ts --forbid-only --reporter=list
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with: { name: 'p2b-d2-firefox', path: test-results/, retention-days: 14 }
+
+  d2-chromium:
+    name: D2-regressiot Chromium Linux (${{ matrix.projekti }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        projekti: [desktop, phone]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Selain
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps chromium
+      - name: Kaikki song-*-testit (kuten beta-regression Chromium-osat)
+        run: npx playwright test --project=${{ matrix.projekti }} tests/e2e/song- --workers=2 --retries=0 --forbid-only --reporter=list
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with: { name: 'p2b-d2-chromium-${{ matrix.projekti }}', path: test-results/, retention-days: 14 }
+
+  elinkaari:
+    name: Elinkaari ${{ matrix.selain }} ${{ matrix.variantti }}
+    runs-on: ${{ matrix.selain == 'webkit' && 'macos-15-intel' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        selain: [webkit, chromium, firefox]
+        variantti: [prototyyppi, ehdokas]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - name: Ehdokkaan bundle (vain variantti ehdokas)
+        if: ${{ matrix.variantti == 'ehdokas' }}
+        run: |
+          git checkout "$EHDOKAS" -- assets/harjoittelija/app.js assets/harjoittelija/app.js.map kitaraharjoittelija.html
+          git status --short
+      - name: Selain (macOS)
+        if: ${{ matrix.selain == 'webkit' }}
+        run: npx playwright install webkit
+      - name: Selain (Linux)
+        if: ${{ matrix.selain != 'webkit' }}
+        run: |
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99-qa
+          npx playwright install --with-deps ${{ matrix.selain }}
+      - name: Näennäinen äänilaite (Firefox)
+        if: ${{ matrix.selain == 'firefox' }}
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=koe && pactl set-default-sink koe
+      - name: Kirjaa testattu versio
+        run: |
+          echo "HEAD: $(git rev-parse HEAD), variantti ${{ matrix.variantti }}, bundle $(grep -o 'app.js?v=[0-9a-f]*' kitaraharjoittelija.html)"
+          node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === '${{ matrix.selain }}'))"
+      - name: Elinkaarikoe
+        env:
+          P2B_VARIANTTI: ${{ matrix.variantti }}
+        run: npx playwright test -c docs/qa/225-l55-kiertotapa/e2e/playwright.config.ts --project=${{ matrix.selain }} --forbid-only --reporter=list
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: 'p2b-elinkaari-${{ matrix.selain }}-${{ matrix.variantti }}', path: test-results/, retention-days: 14 }

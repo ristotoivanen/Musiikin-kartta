@@ -28,6 +28,12 @@ export const LOOKAHEAD_SECONDS = 6;
  */
 export const PREPARE_SECONDS = 1;
 const PUMP_INTERVAL_MS = 400;
+/**
+ * #225 / L5.5 P2b (QA-prototyyppi, ei tuotantoehdotus): pysäytetyn tai päättyneen palan portit ja päättymisen
+ * havaitsija irrotetaan vasta, kun palan lähteiden ajastetusta lopusta on kulunut tämän verran. Lähteisiin ei ole
+ * viitettä, joten niiden on päätyttävä itse (docs/qa/225-l55-kiertotapa/README.md).
+ */
+const RETIRE_MARGIN_SECONDS = 1;
 /** Pala on myöhässä, jos sen alku ei ole vähintään näin monta kehystä renderöinnin edellä. */
 const LATE_FRAMES = 256;
 /**
@@ -93,6 +99,8 @@ const planEnd = (layout: Mp3Layout, endFrame: number) => (endFrame < layout.fram
 export interface ChunkPlayerContext extends PlayerContext {
   readonly sampleRate: number;
   createBuffer(channels: number, length: number, sampleRate: number): AudioBuffer;
+  /** #225 / L5.5 P2b: palan päättymisen havaitsija (ConstantSourceNode, offset 0). */
+  createConstantSource(): ConstantSourceNode;
 }
 
 export interface ChunkPlayerOptions {
@@ -134,7 +142,13 @@ interface Slot {
   gen: number; start: number; length: number;
   ready: boolean; filling: boolean; users: number; used: number;
 }
-interface Scheduled { slot: Slot; frame: number; timelineStart: number; length: number; sources: AudioBufferSourceNode[]; done: boolean }
+/**
+ * #225 / L5.5 P2b: soiviin AudioBufferSourceNodeihin ei jää JS-viitettä eikä ended-kuuntelijaa (H-GC: WebKit 26.0:n
+ * roskienkeruu ottaa elossa olevan lähteen prosessilukon, ja lähde pudottaa renderöintijakson). Pala pysäytetään
+ * raitakohtaisten porttien (GainNode) kautta, ja sen päättyminen havaitaan ConstantSourceNodesta (marker).
+ */
+interface Scheduled { slot: Slot; frame: number; timelineStart: number; length: number; gates: Record<BufferTrack, GainNode>;
+  marker: ConstantSourceNode; endTime: number; done: boolean }
 interface Session { id: number; items: Scheduled[]; nextFrame: number | null; nextTimeline: number; ending: boolean;
   /** Seuraavan palan tavut eivät ole vielä saapuneet (virtalataus): istuntoa pumpataan uudelleen, kun ne ovat. */
   byteWait?: AbortController;
@@ -164,8 +178,14 @@ export class ChunkSongPlayer {
   clockKind: ClockKind | null = null;
   /** #225 / L5.3: suoran kellon mitattu renderöintipurske kehyksinä (kellon suurin eteneminen yhdellä kertaa). */
   clockBurst: number | null = null;
-  /** Mittausta varten: raitakohtaiset tulot ennen tasoa (lähteet kytkeytyvät näihin). */
+  /** Mittausta varten: raitakohtaiset tulot ennen tasoa (palojen portit kytkeytyvät näihin). */
   readonly inputs: Record<BufferTrack, GainNode>;
+  /** #225 / L5.5 P2b, mittausta varten: palan portti → raita (lähde kytkeytyy porttiin, portti raidan tuloon). */
+  readonly gateTrack = new WeakMap<AudioNode, BufferTrack>();
+  /** #225 / L5.5 P2b: hiljainen nielu (vahvistus 0 → kohde): päättymisen havaitsijat ja pysäytettyjen palojen portit. */
+  private readonly sink: GainNode;
+  /** #225 / L5.5 P2b: pysäytettyjen ja päättyneiden palojen solmut, jotka irrotetaan hetken until jälkeen. */
+  private retired: { nodes: AudioNode[]; until: number }[] = [];
   private readonly levels: Record<BufferTrack, GainNode>;
   private data: Record<BufferTrack, TrackData> | null = null;
   private length = 0;
@@ -227,6 +247,9 @@ export class ChunkSongPlayer {
     }
     this.inputs = inputs;
     this.levels = levels;
+    this.sink = context.createGain();
+    this.sink.gain.value = 0;
+    this.sink.connect(context.destination);
   }
 
   private record(kind: string, details: Record<string, unknown> = {}) {
@@ -368,10 +391,12 @@ export class ChunkSongPlayer {
   dispose() {
     this.release();
     this.slots = [];
+    this.sweepRetired(Infinity);
     for (const track of BUFFER_TRACKS) {
       this.inputs[track].disconnect();
       this.levels[track].disconnect();
     }
+    this.sink.disconnect();
   }
 
   /**
@@ -381,6 +406,7 @@ export class ChunkSongPlayer {
   play(at: number = this.offset): boolean {
     if (this.state !== 'valmis' || this.length <= 0) return false;
     this.stopSession();
+    this.sweepRetired(this.context.currentTime);
     const grid = this.grid;
     const start = Math.max(0, Math.min(Math.round(at * this.rate / grid) * grid, this.length - grid));
     this.session = { id: ++this.sessionId, items: [], nextFrame: null, nextTimeline: start, ending: false };
@@ -720,6 +746,7 @@ export class ChunkSongPlayer {
     if (this.pumping) { this.pumpQueued = true; return; }
     const session = this.session;
     if (!session) return;
+    this.sweepRetired(this.context.currentTime);
     this.pumping = true;
     try {
       while (!session.ending && !session.byteWait) {
@@ -955,7 +982,9 @@ export class ChunkSongPlayer {
     // Palan kesto kontekstin kehyksinä: kokonaisluku, koska pituus on ruudukossa.
     const span = Math.round(length * rate / this.rate);
     // Lähteet luodaan ennen kellon lukua: myöhästymistarkistuksen ja start()-kutsujen väli on mahdollisimman lyhyt.
-    let sources = this.createSources(slot);
+    // P2b: lähteet kytketään palan portteihin; viite niihin on vain tämän funktion ajan.
+    const gates = this.createGates();
+    let sources = this.createSources(slot, gates);
     const clock = this.context.currentTime;
     const limit = this.lateLimit(), burstUsed = this.clockKind === 'suora' ? { purske: this.clockBurst } : {};
     // Tuore aloitus: vähintään START_LEAD_SECONDS + päivitysväli (L5.2) ja vähintään myöhästymisraja (L5.3).
@@ -989,18 +1018,25 @@ export class ChunkSongPlayer {
       skip = Math.min(length - this.grid, Math.ceil(sounded * this.rate / rate / this.grid) * this.grid);
       this.underrun(frame, after, limit, lag + step, { verkko: network, ...burstUsed, kilpailu: true, raita: stopped, tarkistusEnnakko: guardLead, ohitettu: skip });
       frame = earliest(this.context.currentTime);
-      sources = this.createSources(slot);
+      sources = this.createSources(slot, gates);
       this.startSources(sources, frame, Math.round((length - skip) * rate / this.rate), offsetInSlot + skip, 0);
     }
     const when = frame / rate;
-    const item: Scheduled = { slot, frame, timelineStart: start + skip, length: length - skip, sources, done: false };
+    const end = frame + Math.round((length - skip) * rate / this.rate);
+    // P2b: päättymisen havaitsija soi täsmälleen samat kehykset kuin palan lähteet (start ja stop samoihin kehyksiin).
+    const marker = this.context.createConstantSource();
+    marker.offset.value = 0;
+    marker.connect(this.sink);
+    marker.start(when);
+    marker.stop(end / rate);
+    const item: Scheduled = { slot, frame, timelineStart: start + skip, length: length - skip, gates, marker, endTime: end / rate, done: false };
     slot.users++;
-    sources[0].onended = () => this.finished(session, item);
+    marker.onended = () => this.finished(session, item);
     session.items.push(item);
     if (session.items.length === 1) {
       this.record('soitto', { when, offset: start / this.rate, contextTime: this.context.currentTime, kellonViive: Math.round((lag + step) * 1000) });
     } else this.record('pala-ajastettu', { when, offset: start / this.rate, pituus: length / this.rate });
-    session.nextFrame = frame + Math.round((length - skip) * rate / this.rate);
+    session.nextFrame = end;
     session.nextTimeline = start + length;
   }
 
@@ -1026,11 +1062,23 @@ export class ChunkSongPlayer {
     this.onUnderrun?.({ myohassa, verkko: details.verkko, kilpailu: details.kilpailu === true });
   }
 
-  private createSources(slot: Slot): AudioBufferSourceNode[] {
+  /** P2b: palan raitakohtaiset portit (vahvistus 1, bittitarkka läpivienti) raitojen tuloihin. */
+  private createGates(): Record<BufferTrack, GainNode> {
+    const gates = {} as Record<BufferTrack, GainNode>;
+    for (const track of BUFFER_TRACKS) {
+      const gate = this.context.createGain();
+      gate.connect(this.inputs[track]);
+      this.gateTrack.set(gate, track);
+      gates[track] = gate;
+    }
+    return gates;
+  }
+
+  private createSources(slot: Slot, gates: Record<BufferTrack, GainNode>): AudioBufferSourceNode[] {
     return BUFFER_TRACKS.map(track => {
       const source = this.context.createBufferSource();
       source.buffer = slot.buffers[track];
-      source.connect(this.inputs[track]);
+      source.connect(gates[track]);
       return source;
     });
   }
@@ -1051,32 +1099,61 @@ export class ChunkSongPlayer {
     return null;
   }
 
+  /**
+   * P2b: kilpailutilanteen lähteet pysäytetään ilman irrotusta. Ne eivät ole ehtineet soida, ja kytkettyinä porttiin ne
+   * päättyvät seuraavassa renderöintijaksossa. WebKit 26.0 ei käsittele irrotettua lähdettä, jolloin se ei päättyisi
+   * (vapautumiskoe, kuvio B).
+   */
   private discardSources(sources: AudioBufferSourceNode[]) {
     for (const source of sources) {
-      source.onended = null;
-      try { source.stop(); } catch { /* jo pysäytetty */ }
-      source.disconnect();
+      try { source.stop(); } catch { /* ei käynnistetty */ }
     }
   }
 
 
 
+  /**
+   * P2b: lähteisiin ei ole viitettä. Palan portit ohjataan raitojen tuloista hiljaiseen nieluun: ääni katkeaa seuraavassa
+   * renderöintijaksossa kuten stop()-kutsulla, ja lähteet soivat mykistettyinä ajastettuun loppuunsa ja päättyvät
+   * (vapautumiskoe, kuvio GS). Portit ja havaitsija irrotetaan myöhemmin (sweepRetired).
+   */
   private stopItem(item: Scheduled) {
     if (item.done) return;
     item.done = true;
     item.slot.users = Math.max(0, item.slot.users - 1);
-    for (const source of item.sources) {
-      source.onended = null;
-      try { source.stop(); } catch { /* ei vielä käynnistynyt tai jo pysähtynyt */ }
-      source.disconnect();
+    item.marker.onended = null;
+    try { item.marker.stop(); } catch { /* jo pysäytetty */ }
+    for (const track of BUFFER_TRACKS) {
+      const gate = item.gates[track];
+      gate.disconnect();
+      gate.connect(this.sink);
     }
+    this.retire(item);
+  }
+
+  /** P2b: palan solmut irrotetaan, kun sen lähteiden ajastetusta lopusta on kulunut RETIRE_MARGIN_SECONDS. */
+  private retire(item: Scheduled) {
+    this.retired.push({ nodes: [...BUFFER_TRACKS.map(track => item.gates[track]), item.marker], until: item.endTime + RETIRE_MARGIN_SECONDS });
+  }
+
+  private sweepRetired(now: number) {
+    if (!this.retired.length) return;
+    const keep: { nodes: AudioNode[]; until: number }[] = [];
+    for (const entry of this.retired) {
+      if (entry.until > now) { keep.push(entry); continue; }
+      for (const node of entry.nodes) node.disconnect();
+    }
+    this.retired = keep;
   }
 
   private finished(session: Session, item: Scheduled) {
     if (item.done) return;
     item.done = true;
     item.slot.users = Math.max(0, item.slot.users - 1);
-    for (const source of item.sources) { source.onended = null; source.disconnect(); }
+    item.marker.onended = null;
+    // P2b: portit jäävät kytketyiksi, kunnes lähteet ovat varmasti päättyneet (eri taajuuksilla lähde voi päättyä
+    // havaitsijaa yhden jakson myöhemmin).
+    this.retire(item);
     if (this.session !== session) return;
     // Viimeksi soinut pala jää aikajanan laskentaa varten, vanhemmat poistetaan.
     const index = session.items.indexOf(item);
