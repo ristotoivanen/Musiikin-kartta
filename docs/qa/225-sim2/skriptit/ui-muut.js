@@ -1,0 +1,1 @@
+(async()=>{await new Promise(r=>setTimeout(r,800));return {polku:location.pathname,teksti:document.body.innerText.replace(/\s+/g,' ').match(/\d+ \/ \d+ kappaletta suoritettu|Merkitty tehdyksi[^.]{0,40}|Luku tehty[^.]{0,30}|\d+\/\d+ aiemmista[^.]{0,30}/g)}})()
