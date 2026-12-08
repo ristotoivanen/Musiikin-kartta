@@ -19,7 +19,7 @@ class Pohja(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='pdf-versiointi-'))
         for rel in ('index.html', 'book/index.html', 'README.md', 'tools/julkaisu/julkaisualue.json',
-                    'pdf/musiikin-kartta.pdf', *v['tiiviste_pdft'](ROOT)):
+                    'pdf/musiikin-kartta.pdf', 'pdf/painokset.json', *v['tiiviste_pdft'](ROOT)):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, self.tmp / rel)
         self.nykyinen = v['tarkista'](self.tmp)
@@ -99,6 +99,10 @@ class Versiointi(Pohja):
         self.assertIn(uusi, juuri)
         self.assertIn(self.nykyinen, juuri)
         self.assertIn('pdf/musiikin-kartta.pdf', juuri)
+        rivit = {r['polku']: r for r in json.loads((self.tmp / 'pdf/painokset.json').read_text())['painokset']}
+        self.assertEqual((rivit[uusi]['sha256'], rivit[uusi]['tila']), (hashlib.sha256(sisalto).hexdigest(),
+                                                                       'uusi-katselmoimaton'))
+        self.assertIn(self.nykyinen, rivit)
         self.assertEqual(v['tarkista'](self.tmp), uusi)
 
     def test_sama_painos_uudelleen_on_idempotentti(self):
@@ -196,7 +200,7 @@ class Toistettavuus(unittest.TestCase):
     def test_paiva_ei_riipu_linkkisivuista(self):
         lahde = (ROOT / 'tools/pdf/rakenna-pdf.py').read_text()
         self.assertNotIn("'book/index.html'", lahde)
-        self.assertNotIn('versioi-pdf.py', lahde.split('def koontipaiva')[1].split('def ')[0].split('lahteet')[1])
+        self.assertNotIn('versioi-pdf.py', lahde.split('def lahteiden_epoch')[1].split('\ndef ')[0].split('lahteet = ')[1])
 
 
 if __name__ == '__main__':

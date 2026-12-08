@@ -1,0 +1,36 @@
+{
+  "versio": 1,
+  "kuvaus": "Julkaistujen ja julkaistaviksi esitettyjen PDF-painosten vain kasvava luettelo (#225 KOR4). Rivejä ei poisteta eikä polkua, sha256:ta, tavumäärää tai alkuperää muuteta; tila ja hyväksyntä saavat täydentyä. tools/pdf/versioi-pdf.py --tarkista valvoo luetteloa ja --vertaa-ref <ref> sen kasvamista.",
+  "painokset": [
+    {
+      "polku": "pdf/musiikin-kartta.pdf",
+      "sha256": "7294a90d39e2e757da3c77f9fbbd9c59cb1bbe46450acb0e9ec82b27e1b40cc2",
+      "tavuja": 2552329,
+      "sivuja": 67,
+      "alkupera": {
+        "koonticommit": "0d048179792211da3c49766d7d47fffbe8f15ff2",
+        "koontiaika": "2026-11-10T13:38:39Z",
+        "tuottaja": "Skia/PDF m157 (HeadlessChrome 157, macOS)",
+        "toistettava": false,
+        "julkaisu": "H: main 68b8a772, Cloudflare Pages 861a75ac"
+      },
+      "tila": "julkaistu-jaadytetty",
+      "hyvaksynta": "tuotannossa H:ssa; pysyvä osoite jäädytetty (#225 H5)"
+    },
+    {
+      "polku": "pdf/musiikin-kartta-771cdc070e.pdf",
+      "sha256": "771cdc070e94dd6c3d13df87db62926d08a7fd9262fec765190f68780faa70d3",
+      "tavuja": 2610156,
+      "sivuja": 69,
+      "alkupera": {
+        "koonticommit": "bc3443bbd644f7224894edf08867c2bf7027cc77",
+        "koontiaika": "2026-12-05T07:53:10Z",
+        "tuottaja": "Skia/PDF m158 (HeadlessChrome 158, macOS)",
+        "toistettava": false,
+        "julkaisu": null
+      },
+      "tila": "julkaistava-ehdokas",
+      "hyvaksynta": null
+    }
+  ]
+}

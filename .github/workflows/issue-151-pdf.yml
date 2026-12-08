@@ -6,10 +6,15 @@ on:
     paths:
       - 'tools/pdf/rakenna-pdf.py'
       - 'tests/issue-151-pdf.py'
+      - 'tests/pdf-toistettavuus-225.py'
+      - 'tools/pdf/**'
+      - 'package-lock.json'
+      - 'package.json'
       - '.github/workflows/issue-151-pdf.yml'
       # PDF:n lähteet ja etusivu, josta rakentaja aiemmin riippui (#151): regressio
       # havaitaan myös silloin, kun vain lähdesisältö muuttuu.
       - 'book/**'
+      - 'pdf/**'
       - 'index.html'
   workflow_dispatch:
 
@@ -37,35 +42,107 @@ jobs:
   fresh-pdf:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    container:
+      # v1.56.1-noble, linux/amd64. Digest kiinnittää myös fontit, fontconfigin ja Chromiumin kirjastot.
+      image: mcr.microsoft.com/playwright@sha256:42f02d323c310069b4d54c94bd91a608966a486c3492c48ae0b1cea747ec5ca2
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
+    env:
+      TZ: UTC
+      LANG: C.UTF-8
+      CHROME_NO_SANDBOX: '1'
+      PDF_TOISTETTAVUUS_KOONTI: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          node-version: '22'
-          cache: npm
-      - name: Install Playwright Chromium
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.12.12'
+      - name: Kiinnitä PDF:n koontipäivä (SOURCE_DATE_EPOCH)
         run: |
+          set -euo pipefail
+          EPOCH="$(python3 tools/pdf/rakenna-pdf.py --lahteiden-epoch)"
+          echo "SOURCE_DATE_EPOCH=$EPOCH" >> "$GITHUB_ENV"
+          echo "PDF:n koontipäivä kiinnitetty: SOURCE_DATE_EPOCH=$EPOCH"
+      - name: Install pinned dependencies
+        run: |
+          set -euo pipefail
           npm ci
-          npx playwright install --with-deps chromium
-      - name: Install PDF inspector
-        run: python3 -m pip install --disable-pip-version-check 'PyMuPDF==1.26.6'
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tools/pdf/ci-requirements.txt
+      - name: Verify the headless shell and record the font inventory
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/issue-151-pdf
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(node -p "require('playwright/package.json').version")" = 1.56.1
+          CHROME=/ms-playwright/chromium_headless_shell-1194/chrome-linux/headless_shell
+          test -x "$CHROME"
+          test "$("$CHROME" --version)" = 'Chromium 141.0.7390.37'
+          printf 'CHROME=%s\n' "$CHROME" >> "$GITHUB_ENV"
+          mkdir -p "$OUTPUT_DIR"
+          fc-list -f '%{file}\n' | LC_ALL=C sort -u > "$OUTPUT_DIR/font-files.txt"
+          test -s "$OUTPUT_DIR/font-files.txt"
+          while IFS= read -r font; do sha256sum -- "$font"; done \
+            < "$OUTPUT_DIR/font-files.txt" > "$OUTPUT_DIR/fonts.sha256"
+          {
+            uname -m
+            cat /etc/os-release
+            node --version
+            npm --version
+            python3 --version
+            python3 -c 'import fitz; print("PyMuPDF", fitz.VersionBind)'
+            "$CHROME" --version
+            sha256sum -- "$CHROME" "$OUTPUT_DIR/fonts.sha256"
+            fc-match system-ui
+            fc-match monospace
+          } > "$OUTPUT_DIR/environment.txt"
+      - name: PDF-koonnin tavutason toistettavuus (täysi ja matala klooni)
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test -x "$CHROME"
+          test -n "$SOURCE_DATE_EPOCH"
+          python3 -B tests/pdf-toistettavuus-225.py -v
       - name: Source-assembly and homepage independence regression
         run: python3 tests/issue-151-pdf.py --source-only
       - name: Validate against PR #150 original regression, without copying its tests into this PR
         run: |
-          git fetch --no-tags --depth=1 origin b7441d363ec766d477dbcc12962fe89d7e37fceb
-          git show FETCH_HEAD:tests/issue-117-pdf-sources.py > tests/issue-117-pdf-sources.py
+          set -euo pipefail
+          git fetch --no-tags origin b7441d363ec766d477dbcc12962fe89d7e37fceb
+          historical="$(mktemp tests/.issue-117-XXXXXX)"
+          trap 'rm -f -- "$historical"' EXIT
+          git show FETCH_HEAD:tests/issue-117-pdf-sources.py > "$historical"
+          python3 "$historical"
           python3 tests/issue-117-pdf-sources.py
+      - name: Verify frozen editions and the edition ledger
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python3 -B tests/pdf-painokset-225.py
+          python3 -B tests/pdf-versiointi-225.py
+          git cat-file -e "${BASE_SHA}^{commit}"
+          if git cat-file -e "$BASE_SHA:pdf/painokset.json" 2>/dev/null; then
+            python3 -B tools/pdf/versioi-pdf.py --tarkista --vertaa-ref "$BASE_SHA"
+          else
+            # Ensimmäinen käyttöönotto: pohjassa ei vielä ole painosluetteloa.
+            python3 -B tools/pdf/versioi-pdf.py --tarkista
+          fi
       - name: Build a new PDF from the checked-out source tree
         env:
           OUTPUT_DIR: ${{ runner.temp }}/issue-151-pdf
-          CHROME_NO_SANDBOX: '1'
         run: |
           set -euo pipefail
           mkdir -p "$OUTPUT_DIR"
           test ! -e "$OUTPUT_DIR/musiikin-kartta.pdf"
-          CHROME="$(node -p "require('playwright').chromium.executablePath()")" \
-            python3 tools/pdf/rakenna-pdf.py \
+          printf '%s\n' "$SOURCE_DATE_EPOCH" > "$OUTPUT_DIR/SOURCE_DATE_EPOCH.txt"
+          test -x "$CHROME"
+          python3 tools/pdf/rakenna-pdf.py \
               --out "$OUTPUT_DIR/musiikin-kartta.pdf" \
               --html "$OUTPUT_DIR/musiikin-kartta.html"
           python3 tests/issue-151-pdf.py \
@@ -73,9 +150,13 @@ jobs:
             --html "$OUTPUT_DIR/musiikin-kartta.html"
       - name: Upload exact PDF and visual inspection samples
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: issue-151-fresh-pdf
-          path: ${{ runner.temp }}/issue-151-pdf/
+          path: |
+            ${{ runner.temp }}/issue-151-pdf/*.pdf
+            ${{ runner.temp }}/issue-151-pdf/*.txt
+            ${{ runner.temp }}/issue-151-pdf/*.sha256
+            ${{ runner.temp }}/issue-151-pdf/previews/*.png
           if-no-files-found: warn
           retention-days: 14
