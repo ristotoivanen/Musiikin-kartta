@@ -26,5 +26,9 @@ for (const [arm, cell] of Object.entries(report.arms ?? {})) {
   console.log(`${arm}: renders ${cell.renders}, source-seconds ${Math.round(cell.sourceSeconds)}, drops ${cell.drops.length}, ` +
     `other anomalies ${cell.anomalies.length}, wrappers collected ${cell.collected}/${cell.wrappers}`);
 }
+if (report.retentionCheck) {
+  const { ok, collected, wrappers } = report.retentionCheck;
+  console.log(`retention check (referenced arm): ${ok ? 'OK' : 'FAILED'} (${collected}/${wrappers} collected)`);
+}
 if (report.error) console.log('virhe:', report.error);
 await browser.close();

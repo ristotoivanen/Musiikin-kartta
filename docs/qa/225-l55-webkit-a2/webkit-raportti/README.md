@@ -17,6 +17,77 @@ kohti, `seconds=10`, `sources=24`, `rate=48000` ja `load=alloc`.
 Validointi koskee vain toistimen toimivuutta liitteenä. Ilmiön ja mekanismin näyttö on E1–E3:ssa
 (`../README.md`). Validoinnin tulokset kirjataan tämän tiedoston loppuun ajon jälkeen.
 
+### Validointiajo 1: hyväksymisraja ei täyttynyt (CI 48037263382, commit `7fb7d866`)
+
+Raakatulokset ovat hakemistossa `../tulokset/ci-48037263382/<selain>-<alusta>/` (`raportti.json`, `tuloste.txt`,
+`ymparisto.txt`). Solun muoto on: pudotukset / muut poikkeamat / kerätyt kääreet renderöinnin jälkeen.
+
+| Selain ja alusta | Itsetesti | `referenced` | `unreferenced` | `listener` |
+| --- | --- | --- | --- | --- |
+| WebKit 26.0, macOS 15.7.9 (Intel) | OK | 0 / 0 / 1440 of 1440 | 0 / 0 / 1440 of 1440 | 13 / 0 / 768 of 1440 |
+| WebKit 26.0, Linux (Ubuntu 24.04) | OK | 0 / 0 / 1440 of 1440 | 0 / 0 / 1440 of 1440 | 22 / 1 / 720 of 1440 |
+| Chromium 141.0.7390.37, Linux | OK | 0 / 0 / 144 of 1440 | 0 / 0 / 744 of 1440 | 0 / 0 / 696 of 1440 |
+| Firefox 142.0.1, Linux | OK | 0 / 0 / 0 of 1440 | 0 / 0 / 0 of 1440 | 0 / 0 / 0 of 1440 |
+
+**Tulos ennalta kirjatulla rajalla:** WebKit macOS -ehto `referenced` ≥ 5 ei täyttynyt (0 pudotusta). Toistinta ei
+hyväksytty. Chromiumin ja Firefoxin ehdot täyttyivät.
+
+**Syy:** `referenced`-haaran manipulaatio epäonnistui.
+
+- **Todennettu toistimen omasta mittauksesta:** haaran kaikki 1440 käärettä kerättiin molemmilla WebKit-alustoilla.
+  Haara ei siis pitänyt kääreitä elossa, vaan vastasi käytännössä `unreferenced`-haaraa.
+- **Mekanismi lähdekoodista, ei erikseen todennettu:**
+  - Toistin piti taulukon async-funktion paikallisessa muuttujassa, jota ei lueta `await`:n jälkeen.
+  - JavaScriptCore tallentaa `await`-kohdassa vain elävät paikalliset muuttujat. Lähde on
+    `Source/JavaScriptCore/bytecode/BytecodeGeneratorification.cpp` (main `68ac3970`, rivit 150–177: "which variables
+    should be saved and resumed").
+  - Taulukko ei siksi ollut saavutettavissa renderöinnin aikana.
+  - E3a:n koesivulla (`../koe/index.html`) sama taulukko oli sulkeuman sieppaama ja pysyi elossa (kerätty 0 / 2880).
+  - Chromiumissakin `referenced`-haarasta kerättiin 144 / 1440.
+
+**Kuvailevat havainnot.** Nämä eivät ole hyväksymisnäyttöä, ja ne on tehty jälkikäteen.
+
+- **`listener`-haara:** ended-kuuntelija piti osan kääreistä elossa, ja WebKit tuotti A-allekirjoituksen mukaisia
+  pudotuksia:
+  - macOS: 13 pudotusta, joista 12 × 128 ja 1 × 640 kehystä
+  - Linux: 22 pudotusta, kaikki 128 kehystä
+  - Jokainen pudotus alkoi jaksorajalta, ja viive kasvoi täsmälleen pudotuksen pituudella.
+- **WebKit Linuxin muu poikkeama:** "initial lag" (lähde 11, renderöinti 56).
+  - Lähteen aloituskehys oli 919. Ääni alkoi kehyksessä 1024 ja oli 105 kehystä myöhässä.
+  - Tämä vastaa tilannetta, jossa aloituskvantti (kehykset 896–1023) jää käsittelemättä ja `updateSchedulingInfo()`
+    aloittaa seuraavasta kvantista puskurin alusta.
+  - Havainto on mekanismin kanssa yhdenmukainen, mutta se on yksittäinen.
+- **Kerätyt kääreet:** kun kääreet kerättiin (WebKitin `referenced`- ja `unreferenced`-haarat), pudotuksia oli 0.
+  Tämä on H-GC:n kanssa yhdenmukaista. Sitä ei käytetä lisänäyttönä, koska vertailu syntyi virheestä eikä ennalta
+  kirjatusta asetelmasta.
+
+### Validointiajo 2: korjattu toistin (kirjattu ennen ajoa)
+
+**Poikkeama suunnitelmasta:** suunnitelmassa oli yksi ajo. Toinen ajo tehdään, koska ensimmäinen ei mitannut
+`referenced`-haaraa lainkaan: manipulaatio epäonnistui. Raja ja parametrit pysyvät samoina.
+
+**Korjaus:**
+
+- `referenced`-haaran taulukko ja `GainNode`-vertailukääreiden taulukko ovat skriptitason oliossa `retained`. E3a:ssa
+  vastaavat taulukot olivat sulkeuman sieppaamia.
+- Toistin raportoi säilytystarkistuksen (`retentionCheck`): `referenced`-haarasta ei saa kerätä yhtään käärettä.
+  Kuljetin tulostaa tarkistuksen CI-lokiin.
+- **Paikallinen savutesti** Chromium 141:llä, 4 renderöintiä haaraa kohti: itsetesti OK ja säilytystarkistus OK
+  (0 / 96). Chromium ei kuitenkaan erota virhettä luotettavasti, joten korjauksen vaikutus WebKitissä nähdään vasta
+  ajossa.
+
+**Säännöt:**
+
+- **Hyväksymisraja on muuttumaton:** yllä oleva taulukko ja samat parametrit. "Ei muita poikkeamia" luetaan
+  tiukimmin: ei yhtään muuta poikkeamaa missään WebKit macOS -haarassa.
+- **Kelpoisuusehto:** WebKit macOS -ajon säilytystarkistus on OK (`referenced`: kerätty 0 / 1440). Jos tarkistus
+  epäonnistuu, ajo on kelvoton. Kelvotonta ajoa ei tulkita toistimen hylkäämiseksi eikä hyväksymiseksi.
+- **Ajoja on enintään yksi.** Jos ajo on kelvoton tai raja ei täyty:
+  - toistinta ei hyväksytä liitteeksi
+  - uusia ajoja ei tehdä tässä tehtävässä
+  - raporttiluonnos nojaa E3a:n koesivuun (`../koe/index.html`, esiasetus `e3a`)
+  - asia kirjataan avoimeksi.
+
 ---
 
 ## Report draft (English)
@@ -199,4 +270,5 @@ playback.
 
 ### Validation run
 
-Tulokset kirjataan tähän ajon jälkeen (CI-ajon numero, selainversiot, pudotukset haaroittain ja otteet).
+Validointiajon 2 tulokset kirjataan tähän ajon jälkeen: CI-ajon numero, selainversiot, pudotukset haaroittain ja
+otteet. Validointiajo 1 on kirjattu suomenkieliseen esiosaan.

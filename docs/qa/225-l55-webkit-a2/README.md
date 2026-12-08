@@ -10,7 +10,7 @@ eikä julkaista. Tämä ei ole ääniarkkitehtuurin kehityskierros.
 
 **Lähtötila:** L5:n lopullinen ehdokas `042f78f529ec8a850796997f2b95ea9298c647ed`, Git-puu
 `1c3a6acb2962cf715d046b1d247a3eb70a1bfe52` (sama kuin ehdokkaan). Tämä haara lisää vain tämän hakemiston ja
-työnkulun `.github/workflows/qa-225-l55-webkit-a2.yml`.
+työnkulut `.github/workflows/qa-225-l55-webkit-a2.yml` ja `.github/workflows/qa-225-l55-toistin.yml`.
 
 ## Tiivistelmä
 
@@ -767,6 +767,10 @@ A1/A2:n vuoksi.
 | `skriptit/lokiin.sh`, `skriptit/lokista.py` | Tulosten pakkaus CI-lokiin ja purku |
 | `tulokset/ci-48000899135/<selain>/` | E1/E2-raakatulokset (`tulos.jsonl`) ja ympäristö (`ymparisto.txt`) |
 | `tulokset/ci-48005173961/<selain>/` | E3-raakatulokset ja ympäristö |
+| `webkit-raportti/README.md` | WebKit-virheraporttiluonnos (englanniksi, ei lähetetty) ja toistimen validoinnin kirjaus |
+| `webkit-raportti/toistin.html`, `webkit-raportti/aja-toistin.mjs` | Itsenäinen toistin ja sen Playwright-kuljetin |
+| `tulokset/ci-48037263382/<selain>-<alusta>/` | Toistimen validointiajo 1 (hyväksymisraja ei täyttynyt, ks. `webkit-raportti/README.md`) |
+| `.github/workflows/qa-225-l55-toistin.yml` (repositorion juuresta) | Toistimen validointityönkulku |
 | `.github/workflows/qa-225-l55-webkit-a2.yml` (repositorion juuresta) | CI-työnkulku. Muuttuja `SARJAT_ETULIITE` valitsee sarjajoukon. |
 
 ### 10.3 Toisto
