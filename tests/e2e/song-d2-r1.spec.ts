@@ -20,6 +20,10 @@ import { open, playButton, reach, RATES, RENDER_TOLERANCE, setLabel, setProbe, s
  * Tarpeettomat katkokset: suoralla kellolla (muuttuu saman tehtävän aikana; Chromium ja WebKit mitatusti) alivuoto on
  * sallittu vain, jos ennakko oli alle soittimen mittaaman renderöintipurskeen + 2 × 128 kehystä (vähintään 256).
  * Kellon laji mitataan testissä erikseen samalla menetelmällä, eikä testi tunnista selainta nimeltä.
+ *
+ * #225 A1/A2 (WebKit, avoin; docs/qa/225-l54-valjas/README.md): yksi lähde pudottaa yhden 128 kehyksen jakson ja jää
+ * 128 kehystä jälkeen palan loppuun. Nykyiset rajat hylkäävät sen. Hylkäys on portin hylkäys: sitä ei hyväksytä
+ * uusinnalla, vaan se kirjataan issueen #225.
  */
 const RENDER_QUANTUM = 128;
 const LATE_FRAMES = 256;
