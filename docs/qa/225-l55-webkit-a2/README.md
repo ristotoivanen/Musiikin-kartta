@@ -4,6 +4,10 @@
 ovat kohdissa 1–10. Ennakkokirjaukset on säilytetty muuttamattomina: alkuperäinen koeasetelma commitissa `d99e54d2` ja
 lisäkoe E3 commitissa `c963ad89`. Ainoa jälkikäteinen merkintä on alla oleva korjaushuomautus yhteen lukuvirheeseen.
 
+**P2-jatko:** WebKit-virheraportin englanninkielinen luonnos ja itsenäinen toistin ovat hakemistossa `webkit-raportti/`.
+Raporttia ei ole lähetetty. Toistin validoitiin ennalta kirjatulla rajalla toisella ajolla (CI 48039195109). Ensimmäinen
+ajo (CI 48037263382) ei täyttänyt rajaa toistimen virheen vuoksi, ja se on kirjattu samaan tiedostoon.
+
 **Rajaus:** tutkimushaara `qa/225-l55-webkit-a2`. L5:n kehitystyö on jäädytetty. Tuotantokoodia, PR-haaroja, L5:n
 lopullista ehdokasta, tallennuseheyttä, julkaisuporttia, mainia, betaa ja Cloudflarea ei muuteta. Mitään ei yhdistetä
 eikä julkaista. Tämä ei ole ääniarkkitehtuurin kehityskierros.
@@ -770,6 +774,7 @@ A1/A2:n vuoksi.
 | `webkit-raportti/README.md` | WebKit-virheraporttiluonnos (englanniksi, ei lähetetty) ja toistimen validoinnin kirjaus |
 | `webkit-raportti/toistin.html`, `webkit-raportti/aja-toistin.mjs` | Itsenäinen toistin ja sen Playwright-kuljetin |
 | `tulokset/ci-48037263382/<selain>-<alusta>/` | Toistimen validointiajo 1 (hyväksymisraja ei täyttynyt, ks. `webkit-raportti/README.md`) |
+| `tulokset/ci-48039195109/<selain>-<alusta>/` | Toistimen validointiajo 2 korjatulla toistimella (raja täyttyi) |
 | `.github/workflows/qa-225-l55-toistin.yml` (repositorion juuresta) | Toistimen validointityönkulku |
 | `.github/workflows/qa-225-l55-webkit-a2.yml` (repositorion juuresta) | CI-työnkulku. Muuttuja `SARJAT_ETULIITE` valitsee sarjajoukon. |
 

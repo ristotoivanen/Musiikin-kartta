@@ -2,7 +2,8 @@
 
 **Tila:** luonnos. Raporttia ei ole lähetetty WebKit Bugzillaan eikä muuhun ulkoiseen palveluun. Lähettäminen on
 ulospäin näkyvä toimi, ja siitä päättää omistaja. Raportissa ei ole henkilö- tai projektitietoja. Liitteet ovat
-`toistin.html` (itsenäinen toistin) ja validointiajon JSON-raportit.
+`toistin.html` (itsenäinen toistin) ja validointiajon JSON-raportit. Toistin on validoitu ennalta kirjatulla
+rajalla (validointiajo 2, alla).
 
 **Toistimen validointi (hyväksymisraja kirjattu ennen ajoa):** toistin ajetaan kerran työnkululla
 `.github/workflows/qa-225-l55-toistin.yml`. Kuljetin on `aja-toistin.mjs`, ja parametrit ovat `renders=60` haaraa
@@ -88,6 +89,32 @@ hyväksytty. Chromiumin ja Firefoxin ehdot täyttyivät.
   - raporttiluonnos nojaa E3a:n koesivuun (`../koe/index.html`, esiasetus `e3a`)
   - asia kirjataan avoimeksi.
 
+**Tulos (lisätty ajon jälkeen; CI 48039195109, commit `1fd03db7`):** kelpoisuusehto ja hyväksymisraja täyttyivät.
+Toistin hyväksytään raporttiluonnoksen liitteeksi. Raakatulokset ovat hakemistossa
+`../tulokset/ci-48039195109/<selain>-<alusta>/`. Solun muoto on sama kuin ajossa 1.
+
+| Selain ja alusta | Itsetesti | Säilytystarkistus | `referenced` | `unreferenced` | `listener` |
+| --- | --- | --- | --- | --- | --- |
+| WebKit 26.0, macOS 15.7.9 (Intel) | OK | OK (0 / 1440) | 16 / 0 / 0 of 1440 | 0 / 0 / 1440 of 1440 | 13 / 0 / 768 of 1440 |
+| WebKit 26.0, Linux (Ubuntu 24.04) | OK | OK (0 / 1440) | 23 / 1 / 0 of 1440 | 0 / 0 / 1440 of 1440 | 9 / 0 / 720 of 1440 |
+| Chromium 141.0.7390.37, Linux | OK | OK (0 / 1440) | 0 / 0 / 0 of 1440 | 0 / 0 / 744 of 1440 | 0 / 0 / 696 of 1440 |
+| Firefox 142.0.1, Linux | OK | OK (0 / 1440) | 0 / 0 / 0 of 1440 | 0 / 0 / 0 of 1440 | 0 / 0 / 0 of 1440 |
+
+- **Rajan kohdat (WebKit macOS):**
+  - `referenced` 16 ≥ 5
+  - `unreferenced` 0
+  - muita poikkeamia 0 kaikissa haaroissa
+  - itsetesti OK
+  - Chromium ja Firefox 0 pudotusta.
+- **Kuvaileva:**
+  - Kaikki 61 WebKit-pudotusta alkoivat jaksorajalta, ja viive kasvoi täsmälleen pudotuksen pituudella.
+  - Pudotuksista 60 oli 128 kehyksen mittaisia. Yksi (macOS, `referenced`, renderöinti 117, lähde 23) oli 32 128
+    kehystä eli 251 kvanttia.
+  - WebKit Linuxin muu poikkeama oli taas "initial lag": lähde 5, renderöinti 126, aloitus 697, ääni alkoi kehyksessä
+    768 ja oli 71 kehystä myöhässä. Selitys on sama kuin ajon 1 tapauksessa.
+- **Vertailu, vain viitteeksi, ei ennalta kirjattu testi:** `unreferenced` 0 ja `referenced` 16 samalla
+  altistuksella. Yksisuuntainen ehdollinen binomitesti antaa p = 0,5^16 ≈ 1,5·10⁻⁵.
+
 ---
 
 ## Report draft (English)
@@ -98,7 +125,8 @@ GC marks its JS wrapper (processLock contention)
 **Component:** Web Audio (WebCore). The GC part is in WebCore JS bindings.
 
 **Observed in:** WebKit 26.0 (Playwright 1.56.1 WebKit build 2215) on macOS 15.7.9 (24G830, Intel Core i7-8700B).
-See "Validation run" for the other platforms. Not yet verified in Safari itself or on iOS.
+Also reproduced in Playwright's Linux build of WebKit 26.0. See "Validation run" for the other platforms. Not yet
+verified in Safari itself or on iOS.
 
 ### Summary
 
@@ -153,7 +181,8 @@ render, whatever the GC does.
 
 ### Actual result
 
-Drop events occur in the `referenced` and `listener` arms, but not in the `unreferenced` arm. Results with the same
+Drop events occur in the `referenced` and `listener` arms, but not in the `unreferenced` arm. The attached page itself
+gave 16 / 0 / 13 events on WebKit/macOS (see "Validation run"). Results of our pre-registered experiment with the same
 page logic (our experiment E3a, OfflineAudioContext 48 kHz, 120 renders per arm, arms interleaved):
 
 | Arm | Source-seconds | Drop events | Other anomalies | Wrappers collected after render |
@@ -270,5 +299,60 @@ playback.
 
 ### Validation run
 
-Validointiajon 2 tulokset kirjataan tähän ajon jälkeen: CI-ajon numero, selainversiot, pudotukset haaroittain ja
-otteet. Validointiajo 1 on kirjattu suomenkieliseen esiosaan.
+The attached page was run once per browser in GitHub Actions with
+`?renders=60&seconds=10&sources=24&rate=48000&load=alloc` (Playwright 1.56.1). The raw JSON reports are attached. An
+acceptance rule was registered before the run:
+
+- On WebKit/macOS: ≥ 5 drop events in `referenced`, 0 in `unreferenced`, no other anomalies in any arm, detector
+  self-test OK, and every wrapper of the `referenced` arm kept alive.
+- On Chromium and Firefox: 0 drop events.
+
+The rule was met.
+
+| Browser and platform | Arm | Source-seconds | Drop events | Other anomalies | Wrappers collected after render |
+| --- | --- | --- | --- | --- | --- |
+| WebKit 26.0 (Playwright build 2215), macOS 15.7.9 (24G830), Intel x86_64 | referenced | 14 372 | 16 | 0 | 0 / 1 440 |
+| | unreferenced | 14 372 | 0 | 0 | 1 440 / 1 440 |
+| | listener | 14 372 | 13 | 0 | 768 / 1 440 |
+| WebKit 26.0 (Playwright's Linux build), Ubuntu 24.04 x86_64 | referenced | 14 372 | 23 | 1 (initial lag, below) | 0 / 1 440 |
+| | unreferenced | 14 372 | 0 | 0 | 1 440 / 1 440 |
+| | listener | 14 372 | 9 | 0 | 720 / 1 440 |
+| Chromium 141.0.7390.37, Ubuntu 24.04 | each arm | 14 372 | 0 | 0 | 0, 744 and 696 / 1 440 |
+| Firefox 142.0.1, Ubuntu 24.04 | each arm | 14 372 | 0 | 0 | 0 / 1 440 |
+
+**Drop events:**
+
+- All 61 WebKit drop events start on a quantum boundary, and the lag after each equals its length.
+- 60 events are 128 frames long.
+- One event (macOS, `referenced`, render 117, source 23) is 32 128 frames, or 251 quanta, long. Offline rendering runs
+  faster than real time, so these 251 quanta took much less wall-clock time than 0.67 s.
+
+**Initial lag (Linux):** source 5 of render 126 was scheduled to start at frame 697. It started at frame 768 with the
+first sample of its buffer, 71 frames late. The race predicts this when the failed `tryLock()` falls in the quantum
+that contains the start frame (frames 640–767):
+
+- `updateSchedulingInfo()` is skipped in that quantum.
+- In the next quantum the start time is in the past, so playback starts at the quantum's first frame from buffer
+  offset 0.
+
+**Comparison of arms:** with equal exposure, `unreferenced` had 0 events and `referenced` had 16. A one-sided
+conditional binomial test gives p = 0.5^16 ≈ 1.5·10⁻⁵. This is for reference only: the registered rule was the
+threshold above.
+
+Real excerpt (WebKit/macOS, `referenced`, render 0, source 19; ramp index per frame, 0 = exact zero):
+
+```text
+frame:  472445  472446  472447 | 472448  472449  …  472574  472575 | 472576  472577  472578
+value:  471231  471232  471233 | 0       0       …  0       0      | 471234  471235  471236
+```
+
+The source played ramp sample 471233 at frame 472447. It then output exact zeros for the quantum 472448–472575
+(472448 = 3691 × 128) and resumed with sample 471234, 128 frames late.
+
+**Incidental observation (not part of the registered rule):**
+
+- A first version of the page kept the `referenced` array in a local variable of the async `run()` function. That
+  variable was not read after `await ctx.startRendering()`.
+- JavaScriptCore does not keep such dead locals across `await`. So every wrapper of that arm was collected
+  (1 440 / 1 440), and the arm showed 0 drop events on both WebKit platforms, like `unreferenced`.
+- The attached page keeps the arrays in a script-level object and reports a retention check.
