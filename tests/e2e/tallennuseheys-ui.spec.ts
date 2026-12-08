@@ -257,7 +257,7 @@ test('UUSI-01.7 / S2-02: kopio säilyy, kun sama tuntematon versio on yhä peili
   await expect(evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' })).toBeVisible();
   await idle(page);
   expect((await journal(page))?.kept?.map(entry => entry.reason)).toEqual(['tuntematon']);
-  await expect(page.getByTestId('unknown-copies')).toContainText('toimii tähän myös silloin, kun tuloksia ei ole');
+  await expect(page.getByTestId('unknown-copies')).toContainText('kun poistat harjoitustulokset, myös silloin, kun tuloksia ei ole');
 
   // Peili on yhä tuntematon: ikkuna ei lupaa kopion poistoa vaan kertoo syyn ja toimivan reitin.
   await openSettings(page);
@@ -290,6 +290,9 @@ test('UUSI-01.7 / S2-02: kopio säilyy, kun sama tuntematon versio on yhä peili
   await evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' }).click();
   await expect(evidence.getByRole('button', { name: 'Korvaa yhteensopivuuskopio' })).toHaveCount(0);
   await expect(resetButton(page)).toBeEnabled();
+  // Nollauksen ilmoitus seuraa kopiota: korvauksen jälkeen se ei enää väitä tuntemattoman version olevan peilissä.
+  await expect(note(page)).toContainText('Tuntemattoman tallennusversion kopio on yhä tallessa. Voit poistaa sen valitsemalla Poista harjoitustulokset');
+  await expect(note(page)).not.toContainText('edelleen sama tuntematon versio');
   await resetButton(page).click();
   await expect.poll(() => seen.length).toBe(4);
   expect(seen[3]).toMatch(/^Harjoitustuloksia ei ole\. Poistetaanko tallessa oleva tuntemattoman tallennusversion kopio tästä selaimesta\?/);
