@@ -18,6 +18,8 @@ concurrency:
   cancel-in-progress: false
 env:
   NODE_VERSION: '22.23.5'
+  # Ajettava sarjajoukko: '' = E1/E2 (ajo 48000899135), 'e3-' = lisäkoe E3 (README: Lisäkoe E3, kirjattu ennen ajoa).
+  SARJAT_ETULIITE: 'e3-'
 jobs:
   koe:
     name: koe ${{ matrix.selain }}
@@ -65,9 +67,10 @@ jobs:
           (cd docs/qa/225-l55-webkit-a2/koe && nohup python3 -m http.server 8792 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8792/index.html && break; sleep 1; done
           curl -sf -o /dev/null http://127.0.0.1:8792/index.html && echo "palvelin valmis"
-          SARJAT=docs/qa/225-l55-webkit-a2/koe/sarjat-${{ matrix.selain == 'webkit' && 'webkit' || 'vertailu' }}.json
+          SARJAT=docs/qa/225-l55-webkit-a2/koe/sarjat-${SARJAT_ETULIITE}${{ matrix.selain == 'webkit' && 'webkit' || 'vertailu' }}.json
+          echo "sarjat: $SARJAT"
           KOE_SELAIN=${{ matrix.selain }} node docs/qa/225-l55-webkit-a2/koe/koe.mjs http://127.0.0.1:8792/index.html "$SARJAT" l55koe/tulos.jsonl | cut -c1-700 || true
-          bash docs/qa/225-l55-webkit-a2/skriptit/lokiin.sh l55koe-${{ matrix.selain }} l55koe
+          bash docs/qa/225-l55-webkit-a2/skriptit/lokiin.sh l55koe-${SARJAT_ETULIITE}${{ matrix.selain }} l55koe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-        with: { name: 'l55koe-${{ matrix.selain }}', path: l55koe/, retention-days: 14 }
+        with: { name: 'l55koe-${{ env.SARJAT_ETULIITE }}${{ matrix.selain }}', path: l55koe/, retention-days: 14 }

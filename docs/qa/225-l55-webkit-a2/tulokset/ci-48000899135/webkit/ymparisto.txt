@@ -1,0 +1,5 @@
+HEAD: d99e54d28153ff294824ebc1c4e7ebdc724c5107
+Git-puu: 72ff0c4ea20d6397e989109c49d4f33e078978a9
+Playwright: 1.56.1
+{"name":"webkit","revision":"2215","installByDefault":true,"revisionOverrides":{"debian11-x64":"2105","debian11-arm64":"2105","mac10.14":"1446","mac10.15":"1616","mac11":"1816","mac11-arm64":"1816","mac12":"2009","mac12-arm64":"2009","mac13":"2140","mac13-arm64":"2140","ubuntu20.04-x64":"2092","ubuntu20.04-arm64":"2092"},"browserVersion":"26.0"}
+Runner: macos15 20260824.0482.1 Darwin x86_64

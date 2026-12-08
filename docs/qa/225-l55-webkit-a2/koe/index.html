@@ -6,12 +6,25 @@
 </head>
 <body>
 <p>#225 L5.5: AudioBufferSourceNode-lähteen yhden renderöintijakson pudotus. Ei sovelluskoodia, ei AudioWorkletia eikä ScriptProcessoria.</p>
+<p>
+  <label for="sarja">Laitekoe (käsin ajettaessa):</label>
+  <select id="sarja">
+    <option value="e1-kosketus">E1 offline 48 kHz, kuorma + lähdekääreiden kosketus (noin 1 min)</option>
+    <option value="e1-ei">E1 offline 48 kHz, ei kuormaa (noin 1 min)</option>
+    <option value="k">K: reaaliaika 48 kHz, positiivinen kontrolli (30 s)</option>
+    <option value="r-c">R-c: reaaliaika 48 kHz, lyhyt ennakko, jatkuva kuorma (120 s)</option>
+    <option value="r-b">R-b: reaaliaika 48 kHz, lyhyt ennakko, purku (120 s)</option>
+    <option value="analyysi">Analyysitesti (synteettinen)</option>
+  </select>
+</p>
 <button id="aloita" type="button">Aloita</button>
 <pre id="tila"></pre>
+<p><label for="tulos">Tulos (kopioi ja liitä issueen #225):</label><br>
+<textarea id="tulos" rows="12" cols="80" readonly></textarea></p>
 <script>
 'use strict';
-// Kokeet (ks. ../README.md, kohta 5):
-//  E1 offline  – OfflineAudioContext, 16 lähdettä omille kanavilleen, sisältö tarkka ramppi. Renderöinti tapahtuu
+// Kokeet (ks. ../README.md):
+//  E1 offline  – OfflineAudioContext, 24 lähdettä omille kanavilleen, sisältö tarkka ramppi. Renderöinti tapahtuu
 //                WebKitissä omassa säikeessään, joten pääsäikeen kuorma ja roskienkeruu ovat sen kanssa rinnakkain.
 //                Jokainen kehys luokitellaan: tarkka nolla tai jättämä = (f − aloitus) − sisällön indeksi.
 //  E2 realtime – AudioContext, kolme raitaa kuten soittimessa (input → level → destination), 10 s:n allaspaikat,
@@ -126,47 +139,80 @@ function analyse(out, start, k, result) {
   }
 }
 
+const noop = () => {};
+
+// E1/E3a: lähteet luodaan omassa funktiossaan, jotta haaraan 'ei' ei jää yhtään JS-viitettä lähteisiin.
+//  kaikki     – lähteet taulukossa koko renderöinnin ajan (E1).
+//  ei         – ei viitteitä eikä kuuntelijaa: kääre ei ole saavutettavissa, joten roskienkeruu ei käy sitä läpi.
+//  kuuntelija – ei viitteitä, mutta ended-kuuntelija pitää kääreen elossa soiton ajan
+//               (AudioScheduledSourceNode::virtualHasPendingActivity).
+// GainNode-vertailukääreet luodaan kaikissa haaroissa, jotta allokointi on sama.
+function createOfflineSources(ctx, merger, buffer, n, rate, arm, starts, kept, gains, weak) {
+  for (let k = 0; k < n; k++) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(merger, 0, k);
+    const start = 4 * Q + 37 * k;   // jaksorajasta poikkeavat aloitukset
+    source.start(start / rate);
+    starts.push(start);
+    if (weak) weak.push(new WeakRef(source));
+    if (arm === 'kaikki') kept.push(source);
+    else if (arm === 'kuuntelija') source.onended = noop;
+    gains.push(ctx.createGain());   // vertailukääreet (alloc-kosketus-gain), eivät graafissa
+  }
+}
+
 // E1. Parametrit: rate, lahteet (24), sekunnit (10), renderointeja (8), kuorma, tyoMs (2).
+// E3a: lisäksi haarat (esim. ['kaikki', 'ei', 'kuuntelija']); renderöinti r käyttää haaraa haarat[r % pituus].
 // Jokainen renderöinti on oma OfflineAudioContext; kuorma ja GC-anturi ovat käynnissä koko sarjan ajan.
 async function offline(p) {
   const rate = p.rate, n = p.lahteet ?? 24, length = Math.round((p.sekunnit ?? 10) * rate), renders = p.renderointeja ?? 8;
   const result = { koe: 'offline', rate, lahteet: n, sekunnit: length / rate, renderointeja: renders, kuorma: p.kuorma, renderMs: [],
     tapahtumat: [], alkuviiveet: [], alkujattamat: {}, poikkeamat: [], poikkeamia: 0, lahdesekunteja: 0 };
   const content = ramp(length);
+  const arms = p.haarat ?? ['kaikki'];
+  const perArm = Object.fromEntries(arms.map(arm => [arm, { renderointeja: 0, lahdesekunteja: 0, tapahtumia: 0, poikkeamia: 0, kaareita: 0, kerattyRenderoinninJalkeen: 0 }]));
   let sources = [], gains = [];
   const targets = p.kuorma === 'alloc-kosketus-gain' ? () => gains : () => sources;
   const stopProbe = gcProbe();
   const stop = stress(p.kuorma, targets, p.tyoMs ?? 2, 0);
   for (let r = 0; r < renders; r++) {
+    const arm = arms[r % arms.length];
     const ctx = new OfflineAudioContext({ numberOfChannels: n, length, sampleRate: rate });
     const merger = ctx.createChannelMerger(n);
     merger.connect(ctx.destination);
     const buffer = ctx.createBuffer(1, length, rate);
     buffer.copyToChannel(content, 0);
-    const starts = [];
+    const starts = [], weak = p.haarat ? [] : null;
     sources = []; gains = [];
-    for (let k = 0; k < n; k++) {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(merger, 0, k);
-      const start = 4 * Q + 37 * k;   // jaksorajasta poikkeavat aloitukset
-      source.start(start / rate);
-      sources.push(source);
-      starts.push(start);
-      gains.push(ctx.createGain());   // vertailukääreet (alloc-kosketus-gain), eivät graafissa
-    }
+    createOfflineSources(ctx, merger, buffer, n, rate, arm, starts, sources, gains, weak);
     const t0 = performance.now();
     const rendered = await ctx.startRendering();
     result.renderMs.push(Math.round(performance.now() - t0));
-    const before = result.tapahtumat.length;
+    const before = result.tapahtumat.length, anomaliesBefore = result.poikkeamia;
+    let seconds = 0;
     for (let k = 0; k < n; k++) {
       analyse(rendered.getChannelData(k), starts[k], k, result);
-      result.lahdesekunteja += (length - starts[k]) / rate;
+      seconds += (length - starts[k]) / rate;
     }
-    for (let i = before; i < result.tapahtumat.length; i++) result.tapahtumat[i].renderointi = r;
+    result.lahdesekunteja += seconds;
+    for (let i = before; i < result.tapahtumat.length; i++) {
+      result.tapahtumat[i].renderointi = r;
+      if (p.haarat) result.tapahtumat[i].haara = arm;
+    }
+    const cell = perArm[arm];
+    cell.renderointeja++;
+    cell.lahdesekunteja += seconds;
+    cell.tapahtumia += result.tapahtumat.length - before;
+    cell.poikkeamia += result.poikkeamia - anomaliesBefore;
+    if (weak) { cell.kaareita += weak.length; cell.kerattyRenderoinninJalkeen += weak.filter(w => w.deref() === undefined).length; }
   }
   Object.assign(result, stop(), stopProbe());
   result.lahdesekunteja = Math.round(result.lahdesekunteja);
+  if (p.haarat) {
+    for (const cell of Object.values(perArm)) cell.lahdesekunteja = Math.round(cell.lahdesekunteja);
+    result.haarat = perArm;
+  }
   return result;
 }
 
@@ -212,8 +258,11 @@ function makeWav(rate, seconds) {
 }
 
 // E2. Parametrit: rate, puskuriRate (oletus rate), sekunnit, palaS, ennakko ('pitka' 1 s | 'lyhyt' 20 ms),
-// kuorma ('ei' | 'purku' = decodeAudioData + kopio jokaisen palan ajastuksen jälkeen | 'jatkuva' = alloc-kosketus 3 ms / 10 ms),
-// kontrolli (true: joka 4. palassa backing-raidan vastaluku alkaa ja päättyy 128 kehystä myöhemmin = positiivinen kontrolli).
+// kuorma ('ei' | 'purku' = decodeAudioData + kopio jokaisen palan ajastuksen jälkeen | 'jatkuva' = alloc-kosketus 3 ms / 10 ms |
+// 'jatkuva-alloc' = alloc ilman kosketusta 3 ms / 10 ms), kontrolli (true: joka 4. palassa backing-raidan vastaluku alkaa ja
+// päättyy 128 kehystä myöhemmin = positiivinen kontrolli). E3b: viitteet (oletus true; false = lähteisiin ei jää JS-viitettä
+// eikä ended-kuuntelijaa ajastuksen jälkeen, jolloin roskienkeruu ei käy niiden kääreitä läpi; päättyneet lähteet irtoavat
+// graafista itsestään, kun viimeinenkin viite on poissa).
 async function realtime(p) {
   const ctx = new AudioContext({ sampleRate: p.rate });   // luodaan napsautuksen käsittelijässä ennen ensimmäistä odotusta
   if (ctx.state !== 'running') await ctx.resume();
@@ -233,6 +282,7 @@ async function realtime(p) {
   const pool = tracks.map(() => [0, 1, 2].map(() => ({ a: ctx.createBuffer(1, slotFrames, bufferRate), b: ctx.createBuffer(1, slotFrames, bufferRate) })));
   const wav = p.kuorma === 'purku' ? makeWav(bufferRate, pieceSec) : null;
   const pieces = [], live = new Set();
+  const keep = p.viitteet !== false, weak = p.viitteet === undefined ? null : [];   // E3b: kääreiden keräytymisen tarkistus
   let running = true, shifted = 0, decodes = 0, decodeKeep = null;
   let next = Math.ceil((ctx.currentTime + 0.5) * rate / Q) * Q + 37;   // aloitus jakson keskeltä
 
@@ -258,7 +308,8 @@ async function realtime(p) {
         source.buffer = buffer;
         source.connect(graph[t].input);
         sources.push(source);
-        live.add(source);
+        if (weak) weak.push(new WeakRef(source));
+        if (keep) live.add(source);
       }
     });
     margin = F / rate - ctx.currentTime;
@@ -267,8 +318,8 @@ async function realtime(p) {
       source.start((F + late) / rate, 0);
       source.stop((E + late) / rate);
     });
-    const piece = { index, F, E, control, margin: Math.min(margin, F / rate - ctx.currentTime), sources, done: false };
-    sources[0].onended = () => finished(piece);
+    const piece = { index, F, E, control, margin: Math.min(margin, F / rate - ctx.currentTime), sources: keep ? sources : [], done: false };
+    if (keep) sources[0].onended = () => finished(piece);
     pieces.push(piece);
     next = E;
     if (wav) {
@@ -314,7 +365,8 @@ async function realtime(p) {
     });
   };
 
-  const stopLoad = p.kuorma === 'jatkuva' ? stress('alloc-kosketus', () => live, 3, 7) : () => ({});
+  const stopLoad = p.kuorma === 'jatkuva' ? stress('alloc-kosketus', () => live, 3, 7)
+    : p.kuorma === 'jatkuva-alloc' ? stress('alloc', () => live, 3, 7) : () => ({});
   const stopProbe = gcProbe();
   scheduler();
   const pollTimer = setInterval(poll, 40);
@@ -334,15 +386,51 @@ async function realtime(p) {
     aPerhe: list.filter(d => d.laji.startsWith('A-perhe')).length, muut: list.filter(d => d.laji === 'muu').length,
     havainnot: list, kyselyja: polls, osumakyselyja: hitPolls, baseLatency: ctx.baseLatency ?? null, outputLatency: ctx.outputLatency ?? null,
     tila: ctx.state, ...load, decodeKeep: decodeKeep ? decodeKeep.length : 0 };
+  if (weak) Object.assign(result, { viitteet: keep, kaareita: weak.length, kaareitaKeratty: weak.filter(w => w.deref() === undefined).length });
   await ctx.close();
   return result;
 }
 
+// Laitekoe: sivu ajetaan käsin oikealla laitteella (esim. iPhone Safari), ilman Playwrightia. Parametrit ovat samat
+// kuin CI-sarjoissa (sarjat-webkit.json), paitsi pidemmät kestot. Valinta myös osoitteella ?sarja=<avain>.
+const LAITESARJAT = {
+  'e1-kosketus': { sarja: 'laite-E1', koe: 'offline', rate: 48000, kuorma: 'alloc-kosketus', lahteet: 24, sekunnit: 10, renderointeja: 12 },
+  'e1-ei': { sarja: 'laite-E1', koe: 'offline', rate: 48000, kuorma: 'ei', lahteet: 24, sekunnit: 10, renderointeja: 12 },
+  'k': { sarja: 'laite-K', koe: 'realtime', rate: 48000, ennakko: 'pitka', kuorma: 'ei', kontrolli: true, sekunnit: 30 },
+  'r-c': { sarja: 'laite-R-c', koe: 'realtime', rate: 48000, ennakko: 'lyhyt', kuorma: 'jatkuva', sekunnit: 120 },
+  'r-b': { sarja: 'laite-R-b', koe: 'realtime', rate: 48000, ennakko: 'lyhyt', kuorma: 'purku', sekunnit: 120 },
+  'analyysi': { sarja: 'laite-analyysitesti', koe: 'analyysitesti' },
+};
+const valinta = document.getElementById('sarja');
+const pyydetty = new URLSearchParams(location.search).get('sarja');
+if (pyydetty && LAITESARJAT[pyydetty]) valinta.value = pyydetty;
+
+function yhteenveto(r) {
+  if (r.virhe) return 'VIRHE: ' + r.virhe;
+  if (r.koe === 'analyysitesti') return `Analyysitesti: A-tapahtumia ${r.tapahtumat.length} (odotus 3), alkuviiveitä ${r.alkuviiveet.length} (odotus 1), poikkeamia ${r.poikkeamia} (odotus 0)`;
+  if (r.koe === 'offline') return `E1 ${r.rate} Hz, kuorma ${r.kuorma}: ${r.renderointeja} renderöintiä, ${r.lahdesekunteja} lähdesekuntia, ` +
+    `A-tapahtumia ${r.tapahtumat.length}, alkuviiveitä ${r.alkuviiveet.length}, muita poikkeamia ${r.poikkeamia}, renderöinti ${Math.min(...r.renderMs)}–${Math.max(...r.renderMs)} ms`;
+  return `${r.kontrolli ? 'K' : 'R'} ${r.rate} Hz, ennakko ${r.ennakko}, kuorma ${r.kuorma}: ${r.raitapaloja} raitapalaa, ` +
+    `kontrollit havaittu ${r.kontrolliHavaittu}/${r.kontrolliPaloja}, A-perhe ${r.aPerhe}, muut ${r.muut}, siirrettyjä ${r.siirrettyja}, kontekstin tila ${r.tila}`;
+}
+
 document.getElementById('aloita').addEventListener('click', () => {
-  const p = window.__param;
+  const manual = !window.__param;   // Playwright asettaa window.__param ennen napsautusta
+  const p = manual ? { ...LAITESARJAT[valinta.value] } : window.__param;
+  const button = document.getElementById('aloita');
+  if (manual) { button.disabled = true; document.getElementById('tulos').value = ''; }
   say('aloitus ' + JSON.stringify(p));
   const run = p.koe === 'offline' ? offline(p) : p.koe === 'analyysitesti' ? Promise.resolve(analyysitesti()) : realtime(p);
-  run.then(r => { window.__tulos = r; say('valmis'); }, e => { window.__tulos = { virhe: String((e && e.stack) || e), param: p }; say('virhe ' + e); });
+  const done = r => {
+    if (!manual) return;
+    button.disabled = false;
+    const report = { yhteenveto: yhteenveto(r), laite: { userAgent: navigator.userAgent, ytimia: navigator.hardwareConcurrency ?? null,
+      aika: new Date().toISOString() }, param: p, ...r };
+    say(report.yhteenveto);
+    document.getElementById('tulos').value = JSON.stringify(report);
+  };
+  run.then(r => { window.__tulos = r; say('valmis'); done(r); },
+    e => { window.__tulos = { virhe: String((e && e.stack) || e), param: p }; say('virhe ' + e); done(window.__tulos); });
 });
 </script>
 </body>

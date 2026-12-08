@@ -1,0 +1,130 @@
+[
+ {
+  "koe": "analyysitesti",
+  "sarja": "analyysitesti"
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "kaikki",
+   "ei",
+   "kuuntelija"
+  ],
+  "toisto": 1
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "ei",
+   "kuuntelija",
+   "kaikki"
+  ],
+  "toisto": 2
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "kuuntelija",
+   "kaikki",
+   "ei"
+  ],
+  "toisto": 3
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "kaikki",
+   "ei",
+   "kuuntelija"
+  ],
+  "toisto": 4
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "ei",
+   "kuuntelija",
+   "kaikki"
+  ],
+  "toisto": 5
+ },
+ {
+  "koe": "offline",
+  "sarja": "E3a",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "renderointeja": 9,
+  "kuorma": "alloc",
+  "haarat": [
+   "kuuntelija",
+   "kaikki",
+   "ei"
+  ],
+  "toisto": 6
+ },
+ {
+  "koe": "realtime",
+  "sarja": "K",
+  "rate": 48000,
+  "palaS": 1.5,
+  "sekunnit": 30,
+  "ennakko": "pitka",
+  "kuorma": "ei",
+  "kontrolli": true
+ },
+ {
+  "koe": "realtime",
+  "sarja": "E3b-viitteet",
+  "rate": 48000,
+  "palaS": 1.5,
+  "sekunnit": 60,
+  "ennakko": "lyhyt",
+  "kuorma": "jatkuva-alloc",
+  "kontrolli": true,
+  "viitteet": true,
+  "lohko": 1
+ },
+ {
+  "koe": "realtime",
+  "sarja": "E3b-ei-viitteita",
+  "rate": 48000,
+  "palaS": 1.5,
+  "sekunnit": 60,
+  "ennakko": "lyhyt",
+  "kuorma": "jatkuva-alloc",
+  "kontrolli": true,
+  "viitteet": false,
+  "lohko": 2
+ }
+]
