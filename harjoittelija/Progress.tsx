@@ -23,7 +23,7 @@ function sessionLine(session: Session): string {
  * Nollaus poistaa kopion vain, jos samaa tuntematonta versiota ei ole enää selaimessa. Muuten tallentaja tallettaa sen
  * heti uudelleen. Poistopainike on siksi käytössä myös ilman tuloksia, kun poistettavana on vain tällainen kopio.
  */
-export const UNKNOWN_REMOVAL = 'Kitaraharjoittelijassa kopio poistuu, kun poistat harjoitustulokset. Painike Poista harjoitustulokset toimii tähän myös silloin, kun tuloksia ei ole. Jos selaimessa on yhä sama tuntematon versio ja näkyvissä on painike Korvaa yhteensopivuuskopio tai Korvaa tuntematon tallenne, valitse se ensin. Muuten nollaus tallettaa saman version heti uudelleen kopioksi. Kopio poistuu myös, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta.';
+export const UNKNOWN_REMOVAL = 'Kitaraharjoittelijassa kopio poistuu, kun poistat harjoitustulokset, myös silloin, kun tuloksia ei ole. Jos näkyvissä on painike Korvaa yhteensopivuuskopio tai Korvaa tuntematon tallenne, valitse se ensin, sillä muuten nollaus tallettaa saman version heti uudelleen. Kopio poistuu myös, kun kolme uudempaa kopiota syrjäyttää sen tai kun sivuston tiedot poistetaan selaimesta.';
 
 type UnknownWhere = NonNullable<StoreNotice['unknown']>['where'];
 const REPLACE_BUTTON: Record<UnknownWhere, string> = { peili: 'Korvaa yhteensopivuuskopio', tallenne: 'Korvaa tuntematon tallenne' };
@@ -50,7 +50,8 @@ export type ClearCheck = { outcome: ClearOutcome; unknownBefore: number };
 /**
  * Nollauksen ilmoitus nykyisestä, luetusta tallennustilasta (UUSI-01.7). S2-01: *peili odottaa* vaihtuu, kun peili on
  * luettu ajantasaiseksi. S2-02: tuntemattoman version kopion poistumisesta kerrotaan vain, kun kopiot on luettu
- * nollauksen jälkeen IndexedDB:stä. settled = ilmoitus ei enää muutu tallennustilan mukana.
+ * nollauksen jälkeen IndexedDB:stä. Säilynyt kopio seurataan, kunnes se poistuu, jotta syy ja reitti pysyvät oikeina myös
+ * korvauksen jälkeen (UUSI-01.7, iOS-uusinta). settled = ilmoitus ei enää muutu tallennustilan mukana.
  */
 export function clearNote(check: ClearCheck, store: Pick<ProgressStore, 'evidence' | 'evidenceRead'>): { text: string; error: boolean; settled: boolean } {
   const { outcome, unknownBefore } = check;
@@ -58,17 +59,17 @@ export function clearNote(check: ClearCheck, store: Pick<ProgressStore, 'evidenc
   const { mirror, kept, unknown } = store.evidence;
   const mirrorPending = outcome === 'peili-odottaa' && !(store.evidenceRead && mirror === 'ajantasainen');
   const parts = [mirrorPending ? CLEAR_NOTE['peili-odottaa'] : outcome === 'peili-odottaa' ? CLEAR_MIRROR_FIXED : CLEAR_NOTE.poistettu];
-  let copiesKnown = true;
+  let copiesSettled = true;
   if (unknownBefore) {
     const after = kept.filter(entry => entry.reason === 'tuntematon').length;
+    copiesSettled = store.evidenceRead && !after;
     if (!store.evidenceRead) {
-      copiesKnown = false;
       parts.push('Tuntemattoman tallennusversion kopion poistoa ei voitu vielä tarkistaa. Lataa kopio tarvittaessa painikkeella Lataa eriävät kopiot.');
     } else if (!after) parts.push(unknownBefore === 1 ? 'Myös tuntemattoman tallennusversion kopio poistettiin.' : 'Myös tuntemattoman tallennusversion kopiot poistettiin.');
     else if (unknown) parts.push(`Tuntemattoman tallennusversion kopio on yhä tallessa, koska ${UNKNOWN_SOURCE[unknown.where]} on edelleen sama tuntematon versio. Jos haluat poistaa kopion, valitse ensin ${REPLACE_BUTTON[unknown.where]} ja sitten Poista harjoitustulokset.`);
-    else parts.push('Tallessa on yhä tuntemattoman tallennusversion kopio. Voit ladata sen painikkeella Lataa eriävät kopiot.');
+    else parts.push('Tuntemattoman tallennusversion kopio on yhä tallessa. Voit poistaa sen valitsemalla Poista harjoitustulokset tai ladata sen painikkeella Lataa eriävät kopiot.');
   }
-  return { text: parts.join(' '), error: mirrorPending, settled: !mirrorPending && copiesKnown };
+  return { text: parts.join(' '), error: mirrorPending, settled: !mirrorPending && copiesSettled };
 }
 
 /** Nollauksen vahvistusikkuna (UUSI-01.6 Y2, UUSI-01.7 S2-02 ja S2-03). Ohje ei riipu selaimen painikkeiden nimistä. */

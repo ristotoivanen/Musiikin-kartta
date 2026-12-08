@@ -43,7 +43,12 @@ describe('UUSI-01.7 / S2-02: tuntemattoman version kopion poisto', () => {
     expect(kept.text).toContain('kopio on yhä tallessa, koska selaimen yhteensopivuuskopiossa on edelleen sama tuntematon versio');
     expect(kept.text).toContain('valitse ensin Korvaa yhteensopivuuskopio ja sitten Poista harjoitustulokset');
     expect(kept.text).not.toMatch(/kopio poistettiin/);
-    expect(kept.settled).toBe(true);
+    // Ilmoitus seuraa säilynyttä kopiota: korvauksen jälkeen syy ei enää pidä paikkaansa.
+    expect(kept.settled).toBe(false);
+    const replaced = clearNote({ outcome: 'poistettu', unknownBefore: 1 }, read(notice({ kept: [copy('x')] })));
+    expect(replaced.text).toBe('Harjoitustulokset poistettu. Tuntemattoman tallennusversion kopio on yhä tallessa. Voit poistaa sen valitsemalla Poista harjoitustulokset tai ladata sen painikkeella Lataa eriävät kopiot.');
+    expect(replaced.text).not.toContain('edelleen sama tuntematon versio');
+    expect(replaced.settled).toBe(false);
   });
   it('vahvistusikkuna ei lupaa poistaa kopiota, jonka lähde on yhä selaimessa', () => {
     const text = clearConfirm(1, notice({ mirror: 'tuntematon', kept: [copy('x')], unknown: { digest: 'x', where: 'peili' } }));
