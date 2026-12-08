@@ -11,6 +11,7 @@
   <select id="sarja">
     <option value="e1-kosketus">E1 offline 48 kHz, kuorma + lähdekääreiden kosketus (noin 1 min)</option>
     <option value="e1-ei">E1 offline 48 kHz, ei kuormaa (noin 1 min)</option>
+    <option value="e3a">E3a offline 48 kHz, kuorma, haarat kaikki / ei / kuuntelija (noin 1–2 min)</option>
     <option value="k">K: reaaliaika 48 kHz, positiivinen kontrolli (30 s)</option>
     <option value="r-c">R-c: reaaliaika 48 kHz, lyhyt ennakko, jatkuva kuorma (120 s)</option>
     <option value="r-b">R-b: reaaliaika 48 kHz, lyhyt ennakko, purku (120 s)</option>
@@ -396,6 +397,7 @@ async function realtime(p) {
 const LAITESARJAT = {
   'e1-kosketus': { sarja: 'laite-E1', koe: 'offline', rate: 48000, kuorma: 'alloc-kosketus', lahteet: 24, sekunnit: 10, renderointeja: 12 },
   'e1-ei': { sarja: 'laite-E1', koe: 'offline', rate: 48000, kuorma: 'ei', lahteet: 24, sekunnit: 10, renderointeja: 12 },
+  'e3a': { sarja: 'laite-E3a', koe: 'offline', rate: 48000, kuorma: 'alloc', lahteet: 24, sekunnit: 10, renderointeja: 9, haarat: ['kaikki', 'ei', 'kuuntelija'] },
   'k': { sarja: 'laite-K', koe: 'realtime', rate: 48000, ennakko: 'pitka', kuorma: 'ei', kontrolli: true, sekunnit: 30 },
   'r-c': { sarja: 'laite-R-c', koe: 'realtime', rate: 48000, ennakko: 'lyhyt', kuorma: 'jatkuva', sekunnit: 120 },
   'r-b': { sarja: 'laite-R-b', koe: 'realtime', rate: 48000, ennakko: 'lyhyt', kuorma: 'purku', sekunnit: 120 },
@@ -408,8 +410,9 @@ if (pyydetty && LAITESARJAT[pyydetty]) valinta.value = pyydetty;
 function yhteenveto(r) {
   if (r.virhe) return 'VIRHE: ' + r.virhe;
   if (r.koe === 'analyysitesti') return `Analyysitesti: A-tapahtumia ${r.tapahtumat.length} (odotus 3), alkuviiveitä ${r.alkuviiveet.length} (odotus 1), poikkeamia ${r.poikkeamia} (odotus 0)`;
-  if (r.koe === 'offline') return `E1 ${r.rate} Hz, kuorma ${r.kuorma}: ${r.renderointeja} renderöintiä, ${r.lahdesekunteja} lähdesekuntia, ` +
-    `A-tapahtumia ${r.tapahtumat.length}, alkuviiveitä ${r.alkuviiveet.length}, muita poikkeamia ${r.poikkeamia}, renderöinti ${Math.min(...r.renderMs)}–${Math.max(...r.renderMs)} ms`;
+  if (r.koe === 'offline') return `${r.haarat ? 'E3a' : 'E1'} ${r.rate} Hz, kuorma ${r.kuorma}: ${r.renderointeja} renderöintiä, ${r.lahdesekunteja} lähdesekuntia, ` +
+    `A-tapahtumia ${r.tapahtumat.length}, alkuviiveitä ${r.alkuviiveet.length}, muita poikkeamia ${r.poikkeamia}, renderöinti ${Math.min(...r.renderMs)}–${Math.max(...r.renderMs)} ms` +
+    (r.haarat ? '; haarat: ' + Object.entries(r.haarat).map(([a, h]) => `${a} ${h.tapahtumia} (kääreitä kerätty ${h.kerattyRenderoinninJalkeen}/${h.kaareita})`).join(', ') : '');
   return `${r.kontrolli ? 'K' : 'R'} ${r.rate} Hz, ennakko ${r.ennakko}, kuorma ${r.kuorma}: ${r.raitapaloja} raitapalaa, ` +
     `kontrollit havaittu ${r.kontrolliHavaittu}/${r.kontrolliPaloja}, A-perhe ${r.aPerhe}, muut ${r.muut}, siirrettyjä ${r.siirrettyja}, kontekstin tila ${r.tila}`;
 }

@@ -1,0 +1,5 @@
+HEAD: c963ad897bde3d601d023e925c3eaebe3c327acd
+Git-puu: a2ecc34b5b59d6f53a22d16512a12468e290ed9b
+Playwright: 1.56.1
+{"name":"chromium","revision":"1194","installByDefault":true,"browserVersion":"141.0.7390.37"}
+Runner: ubuntu24 20261129.29.1 Linux x86_64
