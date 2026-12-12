@@ -204,6 +204,11 @@ def font_css():
                 sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {path.name}')
             faces.append(f'@font-face {{ font-family: "Liberation {family} PDF"; font-weight: {weight}; '
                          f'font-style: {style}; src: url("{path.as_uri()}") format("truetype"); }}')
+    music = FONT_DIR / 'NotoMusic-Regular.ttf'
+    if not music.is_file():
+        sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {music.name}')
+    faces.append(f'@font-face {{ font-family: "Noto Music PDF"; '
+                 f'src: url("{music.as_uri()}") format("truetype"); unicode-range: U+266D-266F; }}')
     return '\n'.join(faces)
 
 
