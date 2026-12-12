@@ -73,7 +73,7 @@ class Tarkistus(Pohja):
 
     def test_linkitetty_puuttuu(self):
         (self.tmp / self.nykyinen).unlink()
-        self.hylkaa('tiiviste-PDF puuttuu')
+        self.hylkaa('linkitettyä PDF:ää' if v['tiiviste_pdft'](self.tmp) else 'tiiviste-PDF puuttuu')
 
     def test_julkaisualueesta_puuttuu(self):
         p = self.tmp / 'tools/julkaisu/julkaisualue.json'

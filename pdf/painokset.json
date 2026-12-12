@@ -29,6 +29,21 @@
         "toistettava": false,
         "julkaisu": null
       },
+      "tila": "syrjaytetty-ehdokas",
+      "hyvaksynta": null
+    },
+    {
+      "polku": "pdf/musiikin-kartta-cd0a662815.pdf",
+      "sha256": "cd0a662815a94106e195f93ad79753c2ed786c331a1d5032d1e9459c296f699d",
+      "tavuja": 1923816,
+      "sivuja": 68,
+      "alkupera": {
+        "source_date_epoch": 1797109683,
+        "koontiymparisto": "macOS arm64, Playwright Chromium Headless Shell 1194",
+        "toistettava": null,
+        "koonticommit": "91a39e7c66ee754c5eef2bfb4859e9db89477711",
+        "julkaisu": null
+      },
       "tila": "julkaistava-ehdokas",
       "hyvaksynta": null
     }

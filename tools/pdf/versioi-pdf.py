@@ -37,6 +37,8 @@ ALUE = 'tools/julkaisu/julkaisualue.json'
 PAINOKSET = 'pdf/painokset.json'
 KAIKKI_PDFT = re.compile(r'^pdf/musiikin-kartta(?:-[0-9a-f]{10})?\.pdf$')
 SAILYVAT_KENTAT = ('polku', 'sha256', 'tavuja', 'alkupera')
+SYRJAYTETTY = 'syrjaytetty-ehdokas'
+JULKAISTUT = {'julkaistu', 'julkaistu-jaadytetty'}
 
 
 class Virhe(Exception):
@@ -84,6 +86,10 @@ def tarkista_painokset(root, vertaa_ref=None):
         raise Virhe(f'painosluettelosta puuttuu: {luetteloimattomat}')
     for p, rivi in rivit.items():
         tiedosto = root / p
+        if rivi.get('tila') == SYRJAYTETTY and (p == JAADYTETTY or rivi.get('hyvaksynta') is not None
+                                               or rivi.get('julkaisu') is not None
+                                               or rivi['alkupera'].get('julkaisu') is not None):
+            raise Virhe(f'{p}: hyväksyttyä tai julkaistua painosta ei voi syrjäyttää')
         if not tiedosto.is_file():
             raise Virhe(f'{p}: painosluettelon painos puuttuu (painoksia ei saa poistaa)')
         data = tiedosto.read_bytes()
@@ -99,6 +105,8 @@ def tarkista_painokset(root, vertaa_ref=None):
         for p, rivi in vanhat.items():
             if p not in rivit:
                 raise Virhe(f'{p}: painos poistettu luettelosta viitteeseen {vertaa_ref} nähden')
+            if rivi.get('tila') in JULKAISTUT and rivit[p].get('tila') not in JULKAISTUT:
+                raise Virhe(f'{p}: julkaistua painosta ei voi palauttaa ehdokastilaan')
             muuttuneet = [k for k in SAILYVAT_KENTAT if rivit[p].get(k) != rivi.get(k)]
             if muuttuneet:
                 raise Virhe(f'{p}: painosluettelon kenttiä {muuttuneet} muutettu viitteeseen {vertaa_ref} nähden')
@@ -135,9 +143,12 @@ def tarkista(root=ROOT, vertaa_ref=None):
         raise Virhe(f'linkki puuttuu tiedostosta: {puuttuu}')
     alue = json.loads((root / ALUE).read_text(encoding='utf-8'))
     juuri = alue['juuritiedostot']
-    if JAADYTETTY not in juuri or any(p not in juuri for p in pdft):
+    rivit = tarkista_painokset(root, vertaa_ref)
+    arkistoidut = {path for path, row in rivit.items() if row.get('tila') == SYRJAYTETTY}
+    if uusin in arkistoidut or arkistoidut.intersection(juuri):
+        raise Virhe('syrjäytettyä ehdokasta ei linkitetä eikä oteta julkaisualueeseen')
+    if JAADYTETTY not in juuri or any(p not in juuri and p not in arkistoidut for p in pdft):
         raise Virhe('julkaisualueesta puuttuu jäädytetty tai tiiviste-PDF (aiempia ei saa poistaa)')
-    tarkista_painokset(root, vertaa_ref)
     return uusin
 
 

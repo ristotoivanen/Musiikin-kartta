@@ -55,8 +55,8 @@ class Painokset(unittest.TestCase):
 
     def test_painoksen_hyvaksyntamerkinta_vastaa_tilaa(self):
         rivi = next(r for r in self.luettelo()['painokset'] if r['polku'] == PAINOS)
-        self.assertIn(rivi['tila'], {'julkaistava-ehdokas', 'julkaistu', 'julkaistu-jaadytetty'})
-        if rivi['tila'] == 'julkaistava-ehdokas':
+        self.assertIn(rivi['tila'], {'julkaistava-ehdokas', v['SYRJAYTETTY'], 'julkaistu', 'julkaistu-jaadytetty'})
+        if rivi['tila'] in {'julkaistava-ehdokas', v['SYRJAYTETTY']}:
             self.assertIsNone(rivi['hyvaksynta'])
         else:
             hyv = rivi['hyvaksynta']
@@ -116,10 +116,46 @@ class Painokset(unittest.TestCase):
         (self.tmp / PAINOS).unlink()
         alue_polku = self.tmp / 'tools/julkaisu/julkaisualue.json'
         alue = json.loads(alue_polku.read_text())
-        alue['juuritiedostot'].remove(PAINOS)
+        if PAINOS in alue['juuritiedostot']:
+            alue['juuritiedostot'].remove(PAINOS)
         alue_polku.write_text(json.dumps(alue, ensure_ascii=False, indent=2) + '\n')
         v['tarkista'](self.tmp)  # ilman viitettä paikallinen tila on sisäisesti johdonmukainen
         self.hylkaa('poistettu luettelosta', 'HEAD')
+
+    def test_syrjaytetyn_ehdokkaan_tavut_sailyvat_julkaisualueen_ulkopuolella(self):
+        data = self.luettelo()
+        old = next(row for row in data['painokset'] if row['polku'] == PAINOS)
+        active = v['tarkista'](self.tmp)
+        if active == PAINOS:
+            new_pdf = self.tmp / 'uusi.pdf'
+            new_pdf.write_bytes(b'%PDF-1.7\nuusi\n')
+            active = v['versioi'](new_pdf, self.tmp)
+            data = self.luettelo()
+            old = next(row for row in data['painokset'] if row['polku'] == PAINOS)
+        old['tila'] = v['SYRJAYTETTY']
+        self.kirjoita(data)
+        area_path = self.tmp / 'tools/julkaisu/julkaisualue.json'
+        area = json.loads(area_path.read_text())
+        if PAINOS in area['juuritiedostot']:
+            area['juuritiedostot'].remove(PAINOS)
+        area_path.write_text(json.dumps(area))
+        self.assertEqual(v['tarkista'](self.tmp), active)
+        self.assertEqual(v['sha256']((self.tmp / PAINOS).read_bytes()), PAINOS_SHA256)
+
+        area['juuritiedostot'].append(PAINOS)
+        area_path.write_text(json.dumps(area))
+        self.hylkaa('syrjäytettyä ehdokasta')
+        old['tila'] = 'julkaistu'
+        old['hyvaksynta'] = {'hyvaksyja': 'koe', 'paiva': '2026-12-12'}
+        self.kirjoita(data)
+        git('add', '-A', cwd=self.tmp)
+        git('commit', '-qm', 'julkaistu painos', cwd=self.tmp)
+        old['tila'] = v['SYRJAYTETTY']
+        self.kirjoita(data)
+        self.hylkaa('hyväksyttyä tai julkaistua painosta ei voi syrjäyttää')
+        old['hyvaksynta'] = None
+        self.kirjoita(data)
+        self.hylkaa('julkaistua painosta ei voi palauttaa', 'HEAD')
 
     def test_vain_kasvava_kenttamuutos(self):
         for kentta, arvo in (('alkupera', {'koonticommit': 'muutettu'}), ('tavuja', 1), ('sha256', '0' * 64)):
@@ -131,18 +167,21 @@ class Painokset(unittest.TestCase):
                     v['tarkista'](self.tmp, 'HEAD')
 
     def test_tila_ja_hyvaksynta_saavat_taydentya(self):
+        active = v['tarkista'](self.tmp)
         data = self.luettelo()
-        rivi = next(r for r in data['painokset'] if r['polku'] == PAINOS)
+        rivi = next(r for r in data['painokset'] if r['polku'] == active)
         rivi['tila'], rivi['hyvaksynta'] = 'julkaistu', {'hyvaksyja': 'omistaja', 'paiva': '2026-12-31'}
+        rivi['julkaisu'] = 'LAB'
         self.kirjoita(data)
-        self.assertEqual(v['tarkista'](self.tmp, 'HEAD'), PAINOS)
+        self.assertEqual(v['tarkista'](self.tmp, 'HEAD'), active)
 
     def test_uusi_painos_lisataan_luetteloon_ja_vanhat_sailyvat(self):
         uusi_pdf = self.tmp / 'uusi.pdf'
+        vanhat = {r['polku'] for r in self.luettelo()['painokset']}
         uusi_pdf.write_bytes(b'%PDF-1.7\nkoe\n')
         uusi = v['versioi'](uusi_pdf, self.tmp)
         rivit = {r['polku']: r for r in self.luettelo()['painokset']}
-        self.assertEqual(set(rivit), {'pdf/musiikin-kartta.pdf', PAINOS, uusi})
+        self.assertEqual(set(rivit), vanhat | {uusi})
         self.assertEqual(v['tarkista'](self.tmp, 'HEAD'), uusi)
 
     def test_komentorivi_vertaa_ref(self):

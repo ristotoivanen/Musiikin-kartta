@@ -4,16 +4,18 @@
 
 1. **Pysyvä osoite `pdf/musiikin-kartta.pdf` on jäädytetty** marraskuun 2026 tuotantoversion (H, Pages `861a75ac`) tavuihin (SHA-256 `7294a90d…`). Sitä ei muuteta. `rakenna-pdf.py` ei kirjoita sitä, ja `versioi-pdf.py --tarkista` hylkää muutoksen.
 2. **Uusi painos saa sisältötiivisteellisen nimen** `pdf/musiikin-kartta-<sha256:10>.pdf`. `python3 tools/pdf/rakenna-pdf.py` (ilman `--out`) kokoaa ja versioi painoksen sekä päivittää linkit (`index.html`, `book/index.html`, `README.md`) ja julkaisualueen.
-3. **Aiempia tiiviste-PDF:iä ei poisteta.** Niihin kopioidut linkit toimivat myös myöhemmissä versioissa (L11: ei poistoja).
+3. **Julkaistuja tiiviste-PDF:iä ei poisteta.** Niihin kopioidut linkit toimivat myös myöhemmissä versioissa (L11: ei poistoja).
 4. **Koonti on toistettava:**
    - Kansipäivä ja PDF:n `CreationDate`/`ModDate` tulevat `SOURCE_DATE_EPOCH`-muuttujasta tai PDF:n lähteiden viimeisimmästä commitista. Lähteet ovat kootut sivut, `reader.css`, `kooste.css` ja `rakenna-pdf.py`.
-   - Sama sisältö tuottaa saman tiedoston ja saman nimen.
-   - CI:ssä matala klooni (`fetch-depth: 1`) antaa HEAD-commitin päivän. Anna `SOURCE_DATE_EPOCH`, jos CI:n PDF:n on vastattava paikallista tavulleen.
+   - Myös tools/pdf/fonts-hakemiston kiinnitetyt fontit ovat lähteitä. Tee tavuvertailu samassa koontiympäristössä.
+   - Matala klooni ilman kiinnitettyä epochia keskeyttää koonnin. Anna `SOURCE_DATE_EPOCH`, jos CI:n PDF:n on vastattava paikallista tavulleen.
 5. **Painosluettelo `pdf/painokset.json` (KOR4).**
    - Jokainen painos luetellaan täydellä SHA-256:lla, tavumäärällä, sivumäärällä ja alkuperällä.
    - `versioi-pdf.py --tarkista` vaatii, että jokainen `pdf/musiikin-kartta*.pdf` on luettelossa ja vastaa sitä tavulleen.
    - `--vertaa-ref <edellinen julkaisu>` vaatii, että luettelo on vain kasvanut: rivejä ei ole poistettu, eikä polkua, tiivistettä, tavumäärää tai alkuperää ole muutettu.
    - Julkaisuportin L11 pysäyttää lisäksi julkaistun painoksen poiston tai muutoksen, eikä poikkeus ohita sitä (`tools/julkaisu/vertaa-mediamanifestit.py`, J1-linjan KOR4-muutos).
+   - Julkaisematon, hyväksymätön ehdokas voidaan siirtää tilaan `syrjaytetty-ehdokas`. Säilytä rivi ja PDF Gitissä, poista vain sen julkaisualueen merkintä ja vaihda linkit. Varmenna julkaisuhistoria ja vertaa luetteloa hyväksyttyyn viitteeseen ennen siirtoa.
+   - Pidä uuden painoksen alkuperä muuttumattomana. Kirjaa omistajan hyväksyntä kenttiin `hyvaksynta.hyvaksyja` ja `hyvaksynta.paiva`. Lisää toteutuneen julkaisun näyttö erilliseen rivin `julkaisu`-kenttään L-1-rekisteriä varten. Älä lisää kokeen tietoja oikeaan luetteloon.
 6. **Julkaistava painos on commitoitu tiedosto.**
    - Uudelleenkoonti on vain tarkistus, koska koontiympäristöä ei ole kiinnitetty: macOS-koonti on 69 sivua ja Linux-koonti 71 (`pdf-koontiymparisto.md`).
    - Painoksen epoch kirjataan painosluetteloon, jotta rebase tai myöhempi kokoajan muutos ei vaihda päivää (K3 P3-2).
