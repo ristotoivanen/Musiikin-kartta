@@ -326,3 +326,139 @@ test('UUSI-01.6 / Y3: Riffikaiku selittää tuntemattoman tallennusversion kopio
   await idle(page, riffKey);
   expect((await journal(page, riffKey))?.kept?.map(entry => entry.reason)).toEqual(['tuntematon']);
 });
+
+test.describe('#225 R2: nollaus käyttää vahvistettua tallennustilaa', () => {
+  for (const locks of ['käytössä', 'puuttuu', 'hylätään'] as const) {
+    test(`sovelluksen nollaus ja seuraava uusi nollaus, Web Locks ${locks}`, async ({ page }) => {
+      dialogs(page);
+      if (locks !== 'käytössä') await page.addInitScript(mode => {
+        Object.defineProperty(navigator, 'locks', { configurable: true, value: mode === 'puuttuu' ? undefined : {
+          request: () => Promise.reject(new Error('Kokeen lukitus hylättiin')),
+        } });
+      }, locks);
+      await page.addInitScript(key => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+          version: 3, recent: [], stats: {}, sessions: [], settings: { strings: [5], min: 0, max: 0 },
+        }));
+      }, trainerKey);
+      await openTrainer(page);
+      for (let round = 0; round < 2; round++) {
+        await answer(page);
+        await expect.poll(async () => results((await journal(page))?.confirmed?.raw)).toBe(1);
+        await expect(page.getByText('1 vastattua kysymystä', { exact: false })).toBeVisible();
+        await expect.poll(async () => JSON.parse((await local(page)) ?? '{}').sessions?.length).toBe(1);
+        const previous = await local(page);
+        await openSettings(page);
+        await resetButton(page).click();
+        await expect(note(page)).toHaveText('Harjoitustulokset poistettu.');
+        expect(results(await local(page))).toBe(0);
+        expect(await local(page)).not.toBe(previous);
+      }
+    });
+  }
+
+  for (const change of ['uusi tulos', 'palautus', 'säilytyskopio', 'epäselvä aie', 'saman revision eri sisältö'] as const) {
+    test(`vahvistuksen jälkeinen ${change} edellyttää uutta vahvistusta`, async ({ page, context }) => {
+      const shown = dialogs(page);
+      await openTrainer(page);
+      await answer(page);
+      await idle(page);
+      await openSettings(page);
+      const other = await context.newPage();
+      dialogs(other);
+      await openTrainer(other);
+
+      // Vain nollaavan sivun seuraava lukkopyyntö odottaa. Toisen välilehden kirjoitus pääsee ensin IDB:hen.
+      await page.evaluate(() => {
+        const original = navigator.locks.request;
+        let release!: () => void;
+        const gate = new Promise<void>(resolve => { release = resolve; });
+        Object.assign(window, { releaseReset: release });
+        navigator.locks.request = function (this: LockManager, ...args: Parameters<typeof original>) {
+          navigator.locks.request = original;
+          return gate.then(() => original.apply(this, args));
+        } as typeof original;
+      });
+      const click = resetButton(page).click();
+      await expect.poll(() => shown.seen.length).toBe(1);
+
+      if (change === 'uusi tulos') {
+        await answer(other);
+        await idle(other);
+      } else if (change === 'palautus') {
+        const raw = await local(other);
+        const data = JSON.parse(raw!);
+        data.recent[0].id = 'palautettu-tulos';
+        await other.getByLabel('Varmuuskopiotiedosto').setInputFiles({
+          name: 'varmuuskopio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+        });
+        await expect(other.getByTestId('progress-note')).toHaveText('Varmuuskopio palautettu.');
+      } else {
+        await other.evaluate(({ key, dbName, change }) => new Promise<void>((resolve, reject) => {
+          const opening = indexedDB.open(dbName);
+          opening.onerror = () => reject(opening.error);
+          opening.onsuccess = () => {
+            const db = opening.result;
+            const tx = db.transaction('writes', 'readwrite');
+            const store = tx.objectStore('writes');
+            const req = store.get(key);
+            req.onsuccess = () => {
+              const state = req.result;
+              if (change === 'säilytyskopio') state.kept = [{ digest: 'koetiiviste', raw: '{}', reason: 'eriava', at: 1, revision: 1 }];
+              else if (change === 'epäselvä aie') state.ambiguous = { kind: 'aie', revision: 10, id: 'toinen-aie', mirror: null, at: 1 };
+              else {
+                const data = JSON.parse(state.confirmed.raw);
+                data.recent[0].id = 'eri-sisalto-samalla-revisiolla';
+                state.confirmed.raw = JSON.stringify(data);
+              }
+              store.put(state, key);
+            };
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onabort = () => { db.close(); reject(tx.error); };
+          };
+        }), { key: trainerKey, dbName, change });
+      }
+      const updated = await journal(other);
+      const updatedMirror = await local(other);
+      await page.evaluate(() => (window as unknown as { releaseReset: () => void }).releaseReset());
+      await click;
+      await expect(note(page)).toContainText('Tallennustila muuttui vahvistuksen aikana. Nollausta ei tehty.');
+      if (change === 'saman revision eri sisältö') {
+        // Uusi lukukerta saa korjata peilin, mutta vahvistettu muuttunut sisältö säilyy.
+        expect((await journal(page))?.confirmed?.raw).toBe(updated?.confirmed?.raw);
+        expect(await local(page)).toBe(updated?.confirmed?.raw);
+      } else {
+        expect(await journal(page)).toEqual(updated);
+        expect(await local(page)).toBe(updatedMirror);
+      }
+      if (change === 'uusi tulos') await expect(page.getByText('2 vastattua kysymystä', { exact: false })).toBeVisible();
+      await resetButton(page).click();
+      await expect(note(page)).toHaveText('Harjoitustulokset poistettu.');
+      expect(shown.seen).toHaveLength(2);
+      const after = await journal(page);
+      expect(results(after?.confirmed?.raw)).toBe(0);
+      expect(after?.kept ?? []).toHaveLength(0);
+    });
+  }
+
+  test('IndexedDB:n nollaustransaktion abortti säilyttää tiedot', async ({ page }) => {
+    dialogs(page);
+    await openTrainer(page);
+    await answer(page);
+    await idle(page);
+    await openSettings(page);
+    const previous = await journal(page);
+    await page.evaluate(() => {
+      const original = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        this.transaction.abort();
+        IDBObjectStore.prototype.put = original;
+        return original.apply(this, args);
+      };
+    });
+    await resetButton(page).click();
+    await expect(note(page)).toContainText('Tuloksia ei poistettu');
+    expect(await journal(page)).toEqual(previous);
+    expect(results(await local(page))).toBe(1);
+  });
+});
