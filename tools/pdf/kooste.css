@@ -69,3 +69,26 @@
 .listen figcaption::after { content: none; }
 .listen-link { margin: .35rem 0 0; color: var(--muted); font-size: .9em; }
 .listen-link a::after { content: none; }
+
+/* PDF:n fontit ovat repoon kiinnitettyjä. Verkkokirjan fontit säilyvät reader.css:ssä. */
+body.print-book, .chord-diagram text, .tab text {
+  font-family: "Liberation Sans PDF", sans-serif;
+}
+code, pre, kbd, samp {
+  font-family: "Liberation Mono PDF", monospace;
+}
+@page {
+  @bottom-left { font-family: "Liberation Sans PDF", sans-serif; }
+  @bottom-right { font-family: "Liberation Sans PDF", sans-serif; }
+}
+
+/* Pidä osan otsikko samalla rivillä, jotta Chromiumin kirjanmerkin sanat eivät yhdisty. */
+#osa-1 > .hero h1 { max-width: none; }
+
+/* Lyhyt äänitelähteiden huomautus pysyy yhtenä lohkona. */
+.part .sources[aria-label="Harjoitusäänitteet"] {
+  break-inside: avoid;
+  margin-top: .75rem;
+  padding-top: .4rem;
+}
+.part .sources[aria-label="Harjoitusäänitteet"] p { margin-block: .35rem; }

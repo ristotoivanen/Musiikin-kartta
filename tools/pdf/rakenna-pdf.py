@@ -35,6 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / 'book'
 HERE = Path(__file__).resolve().parent
+FONT_DIR = HERE / 'fonts'
+FONT_STYLES = (('Regular', 400, 'normal'), ('Bold', 700, 'normal'),
+               ('Italic', 400, 'italic'), ('BoldItalic', 700, 'italic'))
 JAADYTETTY = ROOT / 'pdf' / 'musiikin-kartta.pdf'
 SITE = 'https://rinnepelto.com'
 PARTS = [f'osa-{n}' for n in range(1, 12)]
@@ -158,6 +161,7 @@ def lahteiden_epoch(salli_matala=False):
     # Git ajetaan lähteiden omasta hakemistosta absoluuttisin poluin, ei ROOT:sta: koonti on sama
     # riippumatta työhakemistosta tai siitä, onko ROOT korvattu (esim. #151:n lähdetesti).
     lahteet = [BOOK / f'{d}.html' for d in DOCS] + [BOOK / 'reader.css', HERE / 'kooste.css', HERE / 'rakenna-pdf.py']
+    lahteet += sorted(FONT_DIR.glob('*.ttf'))
     r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', *map(str, lahteet)],
                        cwd=HERE, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
@@ -191,6 +195,18 @@ def vakioi_paivaykset(data, paiva):
     return uusi
 
 
+def font_css():
+    faces = []
+    for family in ('Sans', 'Mono'):
+        for name, weight, style in FONT_STYLES:
+            path = FONT_DIR / f'Liberation{family}-{name}.ttf'
+            if not path.is_file():
+                sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {path.name}')
+            faces.append(f'@font-face {{ font-family: "Liberation {family} PDF"; font-weight: {weight}; '
+                         f'font-style: {style}; src: url("{path.as_uri()}") format("truetype"); }}')
+    return '\n'.join(faces)
+
+
 def build_html(docs, pages, paiva=None):
     def page_of(target):
         return pages.get(target, '00')
@@ -210,7 +226,7 @@ def build_html(docs, pages, paiva=None):
         chapters = '<ol class="toc-chapters">%s</ol>' % rows if rows else ''
         toc.append('<li class="toc-part">%s%s</li>' % (part, chapters))
 
-    styles = [(BOOK / 'reader.css').read_text(encoding='utf-8')]
+    styles = [font_css(), (BOOK / 'reader.css').read_text(encoding='utf-8')]
     for d in docs:
         styles += d['styles']
     styles.append((HERE / 'kooste.css').read_text(encoding='utf-8'))
