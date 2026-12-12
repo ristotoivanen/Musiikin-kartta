@@ -35,6 +35,7 @@ export type StoreNotice = {
 export type ShownEvidence = { digests: readonly string[]; ambiguous?: Pick<Ambiguous, 'kind' | 'revision' | 'id'> };
 export type StoreResult = StoreNotice & {
   raw: string | null; mirrored: boolean;
+  resetSnapshot?: string;
   /** Sisältö vahvistettiin, mutta julkaisu ja talletettujen kopioiden luku epäonnistuivat. Aiempi ilmoitus on voimassa. */
   unread?: true;
 };
@@ -48,6 +49,9 @@ export type StoreOptions = {
    * eriävän peilin tiivisteet kirjataan omaan historiaan. Nollaus edellyttää, että peili voidaan lukea.
    */
   forget?: boolean;
+  /** Palauta nollausvahvistusta varten nähty tila. */
+  observeReset?: boolean;
+  reset?: { snapshot: string; id: string };
 };
 type StorageAccess = Pick<Storage, 'getItem' | 'setItem'>;
 type MirrorClass = { kind: 'ajantasainen' | 'puuttuu' | 'vanhempi' | 'talletettu' | KeptReason; digest?: string };
@@ -167,6 +171,8 @@ function journal(value: State | Receipt | undefined): State {
 function matches(mark: Mark, seen: ReturnType<typeof metadata>) {
   return mark.revision === seen.revision && mark.id === seen.id;
 }
+
+export class ResetChanged extends Error {}
 
 function unconfirmed() {
   return new Error('Selaintietokannan kirjoitusta ei voitu vahvistaa.');
@@ -315,6 +321,17 @@ function readLocal(storage: StorageAccess, key: string): string | null | undefin
   try { return storage.getItem(key); } catch { return undefined; }
 }
 
+
+function resetSnapshot(state: State, raw: string | null, local: string | null, ambiguous = state.ambiguous) {
+  // Peilin tila, vanhan protokollan aikeet ja kopiot voivat vaihtua ilman vahvistetun sisällön uutta revisiota.
+  // Epäselvän aikeen havaintoaika voi vaihtua pelkästä lukemisesta.
+  return sha256(JSON.stringify([
+    state.confirmed?.revision, state.confirmed?.id, raw, local,
+    state.last, state.intent, state.kept,
+    ambiguous && [ambiguous.kind, ambiguous.revision, ambiguous.id, ambiguous.mirror],
+  ]));
+}
+
 function confirmVisit(state: State, store: IDBObjectStore, key: string, storage: StorageAccess, prepare: Prepare,
   id: string, since: number, options: StoreOptions): { raw: string | null } | typeof waiting {
   const local = readLocal(storage, key);
@@ -344,7 +361,10 @@ function confirmVisit(state: State, store: IDBObjectStore, key: string, storage:
       if (keepable(seen.kind)) kept = keep(kept, local!, seen.digest!, seen.kind, floor);
     }
   }
-  const predecessor = base === null ? null : value?.digest ?? sha256(base);
+  if (options.reset && (local === undefined || resetSnapshot(state, base, local, ambiguous) !== options.reset.snapshot)) {
+    throw new ResetChanged();
+  }
+  const predecessor = base === null ? null : (options.reset ? undefined : value?.digest) ?? sha256(base);
   if (!value && predecessor) known = remember(known, { revision: metadata(base).revision ?? 0, digest: predecessor });
   const kind = content(base, options.versions);
   if (options.replace !== undefined ? options.replace !== predecessor : kind === 'tuntematon') {
@@ -380,41 +400,50 @@ function confirmVisit(state: State, store: IDBObjectStore, key: string, storage:
 const again = Symbol('julkaise uudelleen');
 
 function publishVisit(state: State, store: IDBObjectStore, key: string, storage: StorageAccess,
-  options: StoreOptions, since: number): StoreResult | typeof again {
+  options: StoreOptions, since: number): StoreResult | typeof again | typeof waiting {
   const value = state.confirmed;
   const local = readLocal(storage, key);
+  const observed = (journal: State, mirror: MirrorState, raw: string | null, visible: string | null, unknown?: StoreNotice['unknown']) => {
+    const result = summary(journal, mirror, raw, unknown);
+    if (options.observeReset) result.resetSnapshot = resetSnapshot(journal, raw, visible);
+    return result;
+  };
   if (!value) {
     if (local === undefined) throw unconfirmed();
     const legacy = legacyBase(state, local, since);
     const kind = content(legacy.raw, options.versions);
     const unknown = kind === 'tuntematon' && legacy.raw !== null ? { digest: sha256(legacy.raw), where: 'tallenne' as const } : undefined;
-    return summary({ ...state, ambiguous: legacy.wait ? state.ambiguous : legacy.ambiguous },
-      legacy.raw === local ? 'ajantasainen' : 'odottaa', legacy.raw, unknown);
+    if (legacy.wait && options.observeReset) return waiting;
+    return observed({ ...state, ambiguous: legacy.wait ? state.ambiguous : legacy.ambiguous },
+      legacy.raw === local ? 'ajantasainen' : 'odottaa', legacy.raw, local, unknown);
   }
   if (local === undefined) return summary(state, 'lukuvirhe', value.raw);
   const seen = classify(state, value.raw, local, options.versions);
-  const erase = options.forget && (seen.kind === 'eriava' || seen.kind === 'rikkinainen');
-  if (keepable(seen.kind) && !erase && !state.kept?.some(entry => entry.digest === seen.digest)) {
+  if (keepable(seen.kind) && !state.kept?.some(entry => entry.digest === seen.digest)) {
     // Talleta eriävä arvo ensin. Peili korjataan vasta, kun talletus on vahvistettu. Nollaus poistaa sen.
     store.put(clean({ ...state, kept: keep(state.kept, local!, seen.digest!, seen.kind, value.revision) }), key);
     return again;
   }
   if (seen.kind === 'tuntematon' && options.replace !== seen.digest) {
-    return summary(state, 'tuntematon', value.raw, { digest: seen.digest!, where: 'peili' });
+    return observed(state, 'tuntematon', value.raw, local, { digest: seen.digest!, where: 'peili' });
   }
   if (seen.kind !== 'ajantasainen') {
-    try { storage.setItem(key, value.raw); } catch { return summary(state, 'odottaa', value.raw); }
+    try { storage.setItem(key, value.raw); } catch { return observed(state, 'odottaa', value.raw, local); }
   }
   const next = value.mirrored ? state : { ...state, confirmed: { ...value, mirrored: true } };
   if (next !== state) store.put(clean(next), key);
-  return summary(next, 'ajantasainen', value.raw);
+  return observed(next, 'ajantasainen', value.raw, value.raw);
 }
 
 async function publish(db: IDBDatabase, key: string, storage: StorageAccess, deadline: number, options: StoreOptions = {}) {
   const since = Date.now();
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 3;) {
     const outcome = await inTransaction(db, key, deadline, (state, store) => publishVisit(state, store, key, storage, options, since));
-    if (outcome !== again) return outcome;
+    if (outcome === waiting) {
+      deadline = Math.max(deadline, since + bridgeMs + databaseWaitMs);
+      await pause(25);
+    } else if (outcome === again) round++;
+    else return outcome;
   }
   throw unconfirmed();
 }
@@ -425,7 +454,7 @@ const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export function recoverStored(key: string, storage: StorageAccess, locks?: LockManager, options: StoreOptions = {}) {
   return ordered(key, async () => {
     const db = await connect();
-    return publish(db, key, storage, Date.now() + databaseWaitMs, { versions: options.versions });
+    return publish(db, key, storage, Date.now() + databaseWaitMs, { versions: options.versions, observeReset: options.observeReset });
   }, locks);
 }
 
@@ -434,7 +463,7 @@ export function writeStored(key: string, storage: StorageAccess, prepare: Prepar
     const db = await connect();
     const since = Date.now();
     let deadline = since + databaseWaitMs;
-    const id = crypto.randomUUID();
+    const id = options.reset?.id ?? crypto.randomUUID();
     let committed: { raw: string | null } | undefined;
     while (!committed) {
       const outcome = await inTransaction(db, key, deadline,
@@ -491,7 +520,7 @@ export function forgetKept(key: string, storage: StorageAccess, shown: ShownEvid
         ? undefined : state.ambiguous;
       if (kept?.length !== state.kept?.length || ambiguous !== state.ambiguous) store.put(clean({ ...state, kept, ambiguous }), key);
     });
-    return publish(db, key, storage, deadline, { versions: options.versions });
+    return publish(db, key, storage, deadline, { versions: options.versions, observeReset: options.observeReset });
   }, locks);
 }
 
@@ -499,7 +528,7 @@ export function forgetKept(key: string, storage: StorageAccess, shown: ShownEvid
 export function replaceMirror(key: string, storage: StorageAccess, digest: string, locks?: LockManager, options: StoreOptions = {}) {
   return ordered(key, async () => {
     const db = await connect();
-    return publish(db, key, storage, Date.now() + databaseWaitMs, { versions: options.versions, replace: digest });
+    return publish(db, key, storage, Date.now() + databaseWaitMs, { versions: options.versions, observeReset: options.observeReset, replace: digest });
   }, locks);
 }
 
