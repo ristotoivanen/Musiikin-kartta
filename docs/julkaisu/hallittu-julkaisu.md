@@ -276,8 +276,39 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    tiedostotiivisteet, esbuildin ja workerdin alustapaketit binääritiivisteineen sekä Node.js:n
    todellinen polku, versio ja SHA-256. Julkaisualusta on rajattu Apple Silicon -Maciin (`darwin-arm64`). Sen asennustiiviste
    `0ddaaabc…` (11 135 tiedostoa) toistui kahdessa erillisessä `npm ci` -asennuksessa. Linuxissa ja muilla
-   alustoilla ajetaan vain testit. Julkaisukomento keskeytyy niillä, koska kiinnitystä ei ole. Node.js:n dynaamisia kirjastoja asennustiiviste ei kata. Käytä mieluiten
-   virallista Node.js-binääriä omassa hakemistossaan.
+   alustoilla ajetaan vain testit. Julkaisukomento keskeytyy niillä, koska kiinnitystä ei ole.
+
+   Ennen kirjoittavaa Pages-ajoa tarkista valitulla Macilla työ- ja Wrangler-hakemistojen kanoniset ketjut
+   juureen asti sekä Wrangler-asennuspuu. Tarkista omistaja, POSIX-oikeudet ja macOS:n ACL:t esimerkiksi
+   `ls -lde` -tuloksesta. Huomioi ACL:n periytyvät merkinnät ja ryhmien jäsenyydet. Hakemistopolun vaihtoon,
+   tiedostojen korvaamiseen tai muuttamiseen oikeuttavia ACL-merkintöjä ei saa jäädä muille käyttäjille.
+   Pelkkä omistajan kotihakemiston poistokielto ei myönnä kirjoitusoikeutta. Portin kopiointitarkistus
+   tarkastaa POSIX-oikeudet. ACL-tarkistus tehdään julkaisun ennakkovarmennuksessa.
+
+   Tee vastaava tarkistus Noden varsinaiselle binäärille sekä sen käyttämille järjestelmän ulkopuolisille
+   dynaamisille kirjastoille. Tarkista kirjastot ja hakupolut `otool -L` ja `otool -l` -tulosteista. Käy
+   läpi myös suorituksessa käytettyjen symbolisten linkkien hakemistot ja kohdeketjut. Node-binäärin
+   SHA-256 ja Wrangler-asennustiiviste eivät kata näitä kirjastoja. Suosi varmennettua arm64 Node-jakelua
+   omistajan erillisessä hakemistossa. Keskeytä ennen kirjoittavan tunnisteen lataamista, jos jokin kuljettu
+   hakemisto on jaettu tai periytyvä kirjoitus- tai korvausoikeus jää selvittämättä. Tallenna oikeus- ja
+   kirjastonäyttö luvan kanssa. Pidä Node- ja npm-päivitykset tauolla julkaisuvuoron ajan.
+
+   Virallisen Node-paketin SHA-256 verrataan nodejs.org:n `SHASUMS256.txt`:hen ennen purkamista. Jos
+   PGP-allekirjoitusta ei voi varmentaa, kirjaa se jäännösriskiksi, koska tarkistussumma ja paketti tulevat
+   samasta HTTPS-lähteestä. Tarkista ennen ensimmäistä suoritusta Node-binäärin Apple-koodiallekirjoitus:
+   Developer ID ja Team ID `HX7739G8FX` (Node.js Foundation). Node sallii allekirjoituksessaan
+   `DYLD_*`-muuttujat ja vieraat kirjastot, joten ympäristötarkistus ja Wranglerin rajattu ympäristö ovat
+   välttämättömiä.
+
+   Samat ketjuvaatimukset koskevat työkaluja ajavaa Pythonia (`python3 -I -B`) sekä bootstrapin `gh`:ta.
+   Bootstrap käynnistetään tyhjästä ympäristöstä absoluuttisin poluin, ja se käyttää Gitiä, jq:ta ja shasumia vain
+   järjestelmäpoluista (`/usr/bin/git`, `/usr/bin/jq`, `/usr/bin/shasum`); ketju ja sen rajat:
+   [luotettu käynnistysketju](kayttoonotto-l15.md) (KOR2). Bootstrapin tulostamat `Käynnistysketju`-rivit kirjataan.
+   Kirjaa niiden kanoninen polku, versio, omistaja, POSIX-oikeudet, ACL:t ja dynaamiset kirjastot. Kirjaa
+   Pythonille myös `site-packages`-hakemistot, mahdolliset `.pth`-tiedostot sekä OpenSSL-kirjasto ja
+   CA-tiedosto, joilla HTTPS varmennetaan. `-I` ei estä järjestelmän `site-packages`-hakemiston `.pth`-tiedostoja.
+   Homebrew'n hakemistot (`Cellar`, `opt`, `lib`, `etc`) ovat oletuksena `admin`-ryhmälle kirjoitettavia.
+   Käytä niitä vain omistajan kirjaamalla riskipäätöksellä, jossa ryhmän jäsenet on selvitetty.
 7. **Kertalupa (R6).** `--kertalupa` on omistajan uusi tunniste jokaiselle luvalle, ja se kuuluu
    raporttiin. Kirjaa lupa muodossa *kertalupa, raportin SHA-256, aikaikkuna*. Merkitse lupa käytetyksi
    heti julkaisukomennon jälkeen, myös epäonnistuneen ajon jälkeen. Palautuksen jälkeen sama raportti

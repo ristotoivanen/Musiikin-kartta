@@ -630,9 +630,10 @@ class R3Python(CliPohja):
 
 class R4Git(CliPohja):
     def test_paikalliset_asetukset_estetaan(self):
+        include = kirjoita(YMP.root / 'paikallinen.gitconfig', '# Testin oma voimassa oleva Git-asetustiedosto.\n')
         for key, value in [('url.https://evil.invalid/.insteadOf', 'https://github.com/'),
                            ('core.fsmonitor', 'true'), ('core.hooksPath', '/tmp'), ('filter.x.clean', 'cat'),
-                           ('http.proxy', 'http://evil.invalid'), ('include.path', '/tmp/x'),
+                           ('http.proxy', 'http://evil.invalid'), ('include.path', str(include)),
                            ('core.ignoreStat', 'true'), ('merge.x.driver', 'true')]:
             with self.subTest(key):
                 git(YMP.repo.root, 'config', key, value)

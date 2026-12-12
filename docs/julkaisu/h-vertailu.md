@@ -45,7 +45,7 @@ Rajaus, rekonstruoitu manifesti ja HTTP-havainnot ovat eri tiedostoina L1.4-todi
 Toista rekonstruktio käyttäen aineiston täsmällistä rajauskopiota.
 
 ```sh
-python3 -B tools/julkaisu/kokoa-vertailuartefakti.py 68b8a772ac228371744e32b7fbc84c500b073687 \
+python3 -I -B tools/julkaisu/kokoa-vertailuartefakti.py 68b8a772ac228371744e32b7fbc84c500b073687 \
   --profiili tuotanto --asetus "$TODISTEAINEISTO/H-julkaisualue-rekonstruktio.json" \
   --tulos "$TYOHAKEMISTO/H" --manifesti "$TYOHAKEMISTO/H-manifesti.json"
 ```
@@ -116,6 +116,20 @@ sys.stdout.write("".join(x+"\n" for x in p))' | shasum -a 256
 | 5 | Juuri ennen A:ta kanoninen deployment on yhä `861a75ac…`. | `julkaise-hallitusti.py` tarkistaa tämän API:sta ennen Wrangleria. | Tarkista käsin ennen luvan antamista. |
 | 6 | PDF- ja mediapoikkeukset ratkaistaan lopullisen A:n L11 H ↔ A -ajon perusteella. | Ei tehty, koska lopullista A:ta ei ole. | Aja L11 lopulliselle A:lle ja päätä poikkeuksista. |
 
-Vertailutodisteeseen kirjataan oikean H:n `lahdecommit`, ja tarkistus kokoaa vertailun `asetus_commit`-
-rajauksella. Hyväksy H:n ja lopullisen A-ehdokkaan vertailu ennen erillistä A-julkaisulupaa.
+Sulje ehdot seuraavassa järjestyksessä. Arkistoi ensin rajaus ja toista rekonstruktio tuoreessa kloonissa
+arkiston `asetus_commit`-arvolla. Tallenna arkistoviite, sen commit ja puu, rajaus- ja manifestitiivisteet
+sekä 85 URLin listan koko SHA-256. Kirjaa omistajan hyväksymä poistuvien URL-osoitteiden lista. Säilytä
+vertailutavut tai SHA-256:t myös poluille, joita ei enää ole lopullisessa A:ssa. Kirjaa omistajan
+välimuistivalinta ja odotettu `Cache-Control` alias- ja hash-osoitteille.
+
+Aja lopullisen A:n puulle H ↔ A L6 (`--css`) ja L11 molempiin suuntiin. Kiinnitä A:n commit, puu ja
+raporttitiivisteet. Jos sama PDF- tai media-URL muuttaa tavuja, pysäytä. Ratkaise se säilyttämällä
+yhteensopivat tavut tai hakemalla erillinen URL-, tiiviste- ja suuntakohtainen hyväksyntä.
+
+Lue kanoninen tuotanto lopuksi Cloudflaren projektin API:sta juuri ennen A-lupaa. Tallenna kellonaika,
+projekti, aktiivinen ID, lähdecommit, `production`, `success`, `main`, `commit_dirty=false` ja hash-osoite.
+Poikkeava aktiivinen H pysäyttää hyväksynnän. Vertailutodisteen `lahdecommit` on oikean H:n commit ja
+`asetus_commit` arkistoitu rajauscommit. Lisää koottu H-näyttö ja URL-listan tiiviste ennen
+`todiste_sha256`:n laskemista. Omistaja hyväksyy kaikki kuusi ehtoa ennen erillistä A-julkaisulupaa.
+Varmenna julkaistun A:n alias ja hash [HTTP-matriisilla](kayttoonotto-l15.md#http-näyttö-hash--ja-alias-osoitteesta).
 [Hallitun julkaisun vertailutodiste](hallittu-julkaisu.md#h--a--b--omistajan-päätökset-ja-komennot).

@@ -14,6 +14,7 @@ Sivuston JS-, CSS- ja HTML-tiedostot tuotetaan ja versioidaan kehityksessä (`np
 - `tools/julkaisu/julkaisualue.json` luettelee juuren tiedostot, lisenssiliitteet ja vain esikatseluun
   kuuluvat sivut. Hakemistojen säännöt ovat kokoajassa.
 - `tools/julkaisu/tarkista-julkaisu.py` vertaa julkaistua sivustoa manifestiin ja Gitiin HTTP:n yli.
+  Poikkeava HTML erotellaan koosteesta tiukalla säännöllä (`tools/julkaisu/cf_html.py`); tuntematon muutos hylätään.
 - `tests/julkaisualue-225.py` ja `tests/julkaisutarkistus-225.py` sisältävät regressiot.
 
 Julkaisuportti käyttää aina profiilia **tuotanto**. Git-integroitu beta-build käyttää profiilia **esikatselu**

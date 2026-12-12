@@ -6,8 +6,10 @@
 
 Vertailumanifesti kootaan paikallisesti samasta commitista. Tarkistin
   * vaatii, että julkaistu julkaisu-manifesti.json on täsmälleen sama kuin odotettu (myös Functions-osio),
-  * hakee jokaisen manifestin tiedoston ja vertaa SHA-256:n (Cloudflare Web Analyticsin tarkka
-    HTML-lisäys poistetaan ensin, muut erot hylätään),
+  * hakee jokaisen manifestin tiedoston ja vertaa SHA-256:n. Jos HTML poikkeaa, se erotellaan koosteen
+    odotetuista tavuista H4:n tiukalla säännöllä (cf_html.py): vain tunnetut Cloudflaren lohkot tunnetuissa
+    kohdissa hyväksytään, kaikki muu (myös tuntematon lohko) hylätään. Erottelu vaatii koosteen: --revision
+    kokoaa sen, --manifesti vaatii --kooste-hakemiston; ilman sitä poikkeava HTML keskeyttää tarkistuksen,
   * testaa Pages Functionin käyttäytymisen: Range-vastausten tavut verrataan Gitin alkuperäiseen
     tiedostoon, lisäksi 416, HEAD, If-Range, monialuepyyntö, latausotsake ja puuttuvan äänen 404,
   * varmistaa, etteivät julkaisuun kuulumattomat repon tiedostot ole saatavilla.
@@ -33,10 +35,8 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-# Cloudflare Pages Web Analytics lisää täsmälleen tämän lohkon ennen </body>-tagia (havaittu 5.12.2026).
-ANALYTICS = re.compile(
-    rb'<!-- Cloudflare Pages Analytics --><script defer src=\'https://static\.cloudflareinsights\.com/beacon\.min\.js\' '
-    rb'data-cf-beacon=\'\{"token": "[0-9a-f]{32}"\}\'></script><!-- Cloudflare Pages Analytics -->(?=</body>)')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cf_html  # noqa: E402  (KOR3: H4:n tiukka erottelu, ei omaa väljää sääntöä)
 USER_AGENT = 'musiikin-kartta-julkaisutarkistus/2'
 SENTINELS = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'package.json', 'package-lock.json', '.gitignore',
              'tests/site.test.ts', 'tools/julkaisu/kokoa-julkaisu.py', 'tools/julkaisu/julkaisualue.json',
@@ -90,29 +90,38 @@ class Client:
         raise Keskeytys(f'{path}: verkkovirhe {type(last).__name__}: {last}')
 
 
-def strip_analytics(body):
-    stripped, count = ANALYTICS.subn(b'', body)
-    if count > 1:
-        raise ValueError('useampi Analytics-lisäys')
-    return stripped
-
-
-def expected_manifest(args):
+def expected_manifest(args, tmp):
+    """Palauttaa (manifesti, koosteen hakemisto tai None). Kooste antaa HTML:n odotetut tavut erottelulle."""
     if args.manifesti:
         try:
-            return json.loads(Path(args.manifesti).read_text(encoding='utf-8'))
+            manifest = json.loads(Path(args.manifesti).read_text(encoding='utf-8'))
         except (OSError, json.JSONDecodeError) as error:
             raise Keskeytys(f'vertailumanifesti ei luettavissa: {error}')
+        return manifest, (Path(args.kooste) if args.kooste else None)
+    if args.kooste:
+        raise Keskeytys('--kooste annetaan vain --manifesti-tilassa')
     if not (args.revision and args.profiili):
         raise Keskeytys('anna --manifesti tai --revision ja --profiili')
-    with tempfile.TemporaryDirectory() as tmp:
-        manifest = Path(tmp) / 'manifesti.json'
-        result = subprocess.run([sys.executable, str(REPO / 'tools/julkaisu/kokoa-julkaisu.py'), '--revision',
-                                 args.revision, '--profiili', args.profiili, '--tulos', str(Path(tmp) / 'julkaisu'),
-                                 '--manifesti', str(manifest)], capture_output=True, text=True)
-        if result.returncode != 0:
-            raise Keskeytys('vertailumanifestin kokoaminen epäonnistui: ' + result.stderr.strip()[-500:])
-        return json.loads(manifest.read_text(encoding='utf-8'))
+    manifest, kooste = Path(tmp) / 'manifesti.json', Path(tmp) / 'julkaisu'
+    result = subprocess.run([sys.executable, str(REPO / 'tools/julkaisu/kokoa-julkaisu.py'), '--revision',
+                             args.revision, '--profiili', args.profiili, '--tulos', str(kooste),
+                             '--manifesti', str(manifest)], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise Keskeytys('vertailumanifestin kokoaminen epäonnistui: ' + result.stderr.strip()[-500:])
+    return json.loads(manifest.read_text(encoding='utf-8')), kooste
+
+
+def odotetut_tavut(kooste, path, sha256):
+    """Koosteen tiedosto, jonka SHA-256 on oltava manifestin mukainen; muuten tarkistus ei ole luotettava."""
+    if kooste is None:
+        raise Keskeytys(f'{path}: elävä HTML poikkeaa manifestista; tiukka erottelu vaatii koosteen (--kooste)')
+    target = (kooste / path).resolve()
+    if kooste.resolve() not in target.parents or not target.is_file():
+        raise Keskeytys(f'{path}: koosteesta puuttuu tiedosto')
+    data = target.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise Keskeytys(f'{path}: koosteen tiedosto ei vastaa manifestia')
+    return data
 
 
 def git_blob(commit, path):
@@ -169,14 +178,20 @@ def check_audio(client, expected, commit, failures):
 
 
 def run(args):
+    with tempfile.TemporaryDirectory(prefix='julkaisutarkistus-') as tmp:
+        return _run(args, tmp)
+
+
+def _run(args, tmp):
     base = args.url
     parts = urllib.parse.urlsplit(base)
     if parts.scheme not in ('https', 'http') or not parts.netloc:
         raise Keskeytys(f'virheellinen osoite {base}')
     if parts.scheme == 'http' and parts.hostname not in ('127.0.0.1', 'localhost') and not args.salli_http:
         raise Keskeytys('http-osoite sallitaan vain paikallisesti (--salli-http)')
+    host = parts.hostname
     client = Client(base, args.aikaraja, args.yritykset)
-    expected = expected_manifest(args)
+    expected, kooste = expected_manifest(args, tmp)
     for key in ('versio', 'profiili', 'commit', 'tiedostot', 'functions'):
         if key not in expected:
             raise Keskeytys(f'vertailumanifestista puuttuu {key}')
@@ -186,7 +201,7 @@ def run(args):
                                   capture_output=True, text=True).stdout.strip()
         if resolved != commit:
             raise Keskeytys(f'vertailumanifestin commit {commit} ei vastaa revisiota {args.revision}')
-    failures, notes = [], []
+    failures, notes, lohkot = [], [], {}
 
     status, _headers, body = client.get('julkaisu-manifesti.json')
     try:
@@ -203,22 +218,25 @@ def run(args):
         path, meta = item
         status, headers, body = client.get(path)
         if status != 200:
-            return f'{path}: tila {status}'
-        if path.endswith('.html'):
-            try:
-                body = strip_analytics(body)
-            except ValueError as error:
-                return f'{path}: {error}'
+            return f'{path}: tila {status}', []
         digest = hashlib.sha256(body).hexdigest()
-        return None if digest == meta['sha256'] else f'{path}: sha256 {digest[:12]} ≠ {meta["sha256"][:12]}'
+        if digest == meta['sha256']:
+            return None, []
+        tyyppi = headers.get('content-type', '')
+        if not tyyppi.lower().startswith('text/html'):
+            return f'{path}: sha256 {digest[:12]} ≠ {meta["sha256"][:12]}', []
+        sama, tunnistetut, syy = cf_html.vertaa(body, odotetut_tavut(kooste, path, meta['sha256']), host, tyyppi)
+        return (None, tunnistetut) if sama else (f'{path}: sha256 {digest[:12]} ≠ {meta["sha256"][:12]} ({syy})', [])
 
     items = sorted(expected['tiedostot'].items())
     checked = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(args.rinnakkaisuus, 8))) as pool:
-        for result in pool.map(fetch, items):  # poikkeus (Keskeytys) katkaisee koko tarkistuksen
+        for result, tunnistetut in pool.map(fetch, items):  # poikkeus (Keskeytys) katkaisee koko tarkistuksen
             checked += 1
             if result:
                 failures.append(result)
+            for nimi in tunnistetut:
+                lohkot[nimi] = lohkot.get(nimi, 0) + 1
     if checked != len(items) or checked != expected.get('tiedostoja'):
         raise Keskeytys(f'tarkistettiin {checked}/{len(items)} tiedostoa')
 
@@ -230,12 +248,8 @@ def run(args):
         source = git_blob(commit, path)
         if source is None:
             continue
-        status, _h, body = client.get(path)
-        try:
-            body = strip_analytics(body)
-        except ValueError:
-            pass
-        if status == 200 and body == source:
+        status, h, body = client.get(path)
+        if status == 200 and cf_html.vertaa(body, source, host, h.get('content-type', ''))[0]:
             failures.append(f'{path}: julkaisuun kuulumaton repon tiedosto on saatavilla')
         else:
             notes.append(f'{path}: {status}, ei lähdetiedoston sisältöä')
@@ -243,6 +257,9 @@ def run(args):
         status, _h, body = client.get('otelautaopas-beta.html')
         if b'Otelautaopas BETA' in body:
             failures.append('otelautaopas-beta.html: BETA-opas näkyy tuotantojulkaisussa')
+    if lohkot:
+        notes.append('Cloudflaren tunnistetut HTML-lohkot (cf_html): '
+                     + ', '.join(f'{nimi} {lkm}' for nimi, lkm in sorted(lohkot.items())))
     return expected, failures, notes
 
 
@@ -252,6 +269,7 @@ def main(argv=None):
     parser.add_argument('--manifesti')
     parser.add_argument('--revision')
     parser.add_argument('--profiili', choices=('tuotanto', 'esikatselu'))
+    parser.add_argument('--kooste', help='--manifesti-tilassa: koottu julkaisuhakemisto HTML:n tiukkaa erottelua varten')
     parser.add_argument('--rinnakkaisuus', type=int, default=4)
     parser.add_argument('--aikaraja', type=float, default=30.0, help='sekuntia pyyntöä kohden')
     parser.add_argument('--yritykset', type=int, default=2, help='yritykset verkkovirheen sattuessa (ei sisältövirheille)')

@@ -20,11 +20,19 @@ Silloin jokaisen L11-poikkeuksen on tultava käytetyksi jommassakummassa suunnas
 vastakkaisen suunnan poikkeus on passiivinen huomio; muut käyttämättömät poikkeukset hylkäävät.
 Julkaisuportti käyttää aina molempia suuntia.
 
+Säilytettävät PDF-painokset (KOR4, docs/julkaisu/pdf-versiointi.md säännöt 1–3): jokainen edellisessä
+julkaisussa ollut `pdf/musiikin-kartta.pdf` (jäädytetty pysyvä osoite) ja `pdf/musiikin-kartta-<10 hex>.pdf`
+(sisältötiivisteinen painos) on oltava uudessa julkaisussa samoilla tavuilla. Poisto tai muutos on julkaisu-
+suunnassa aina hylkäys: --hylkaa-poistot ei vaikuta siihen, eikä L11-poikkeus ohita sitä. Muiden tiedostojen
+poisto- ja poikkeuskäytäntö on ennallaan. Palautussuunnassa (uusi -> vanha) uudemmat painokset saavat puuttua
+(dokumentoitu H-rajoitus), mutta saman polun muuttunut sisältö hylätään kuten muulla medialla.
+
 Hakemistosyötteen tiedostot verrataan sen julkaisu-manifesti.json:iin, jos se on mukana.
 Tulos: exit 0 HYVÄKSYTTY, 1 HYLÄTTY, 2 KESKEYTYI. JSON-raportti tulostetaan stdoutiin.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -37,6 +45,11 @@ IMAGE = {'.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ico'}
 VIDEO = {'.mp4', '.webm'}
 DOCUMENT = {'.pdf'}
 MEDIA = AUDIO | IMAGE | VIDEO | DOCUMENT
+SAILYTETTAVA_PDF = re.compile(r'pdf/musiikin-kartta(?:-[0-9a-f]{10})?\.pdf')
+
+
+def sailytettava(path):
+    return bool(SAILYTETTAVA_PDF.fullmatch(path))
 
 
 def laji(path):
@@ -67,9 +80,14 @@ def vertaa(vanha, uusi, poikkeukset, hylkaa_poistot=False, suunta='julkaisu'):
             tilasto['ennallaan'] += 1
             continue
         tilasto['muuttunut'] += 1
-        item = poikkeukset.hae(path, uusi_sha=b, vanha_sha=a)
         entry = {'laji': 'sama-url-muuttunut', 'suunta': suunta, 'polku': path, 'media': laji(path),
                  'vanha_sha256': a, 'uusi_sha256': b}
+        if suunta == 'julkaisu' and sailytettava(path):
+            virheet.append({**entry, 'laji': 'sailytettava-pdf-muuttunut',
+                            'selitys': f'{suunta}: {path}: julkaistu PDF-painos on säilytettävä samoilla tavuilla; '
+                                       'muutosta ei voi hyväksyä poikkeuksella (uusi painos = uusi tiivisteosoite)'})
+            continue
+        item = poikkeukset.hae(path, uusi_sha=b, vanha_sha=a)
         if item:
             tilasto['poikkeus'] += 1
             huomiot.append({**entry, 'poikkeus': item['tunniste'],
@@ -89,6 +107,10 @@ def vertaa(vanha, uusi, poikkeukset, hylkaa_poistot=False, suunta='julkaisu'):
         tilasto['poistunut'] += 1
         entry = {'laji': 'poistunut', 'suunta': suunta, 'polku': path, 'media': laji(path),
                  'selitys': f'{suunta}: {path}: poistunut; auki olevat vanhat sivut saavat 404:n tai SPA-paluun'}
+        if suunta == 'julkaisu' and sailytettava(path):
+            virheet.append({**entry, 'laji': 'sailytettava-pdf-poistunut',
+                            'selitys': f'{suunta}: {path}: julkaistu PDF-painos on säilytettävä; poisto on aina hylkäys'})
+            continue
         (virheet if hylkaa_poistot else varoitukset).append(entry)
     return virheet, varoitukset, huomiot, tilasto
 
