@@ -39,6 +39,8 @@ export const CLEAR_NOTE: Record<ClearOutcome, string> = {
   poistettu: 'Harjoitustulokset poistettu.',
   'peili-odottaa': 'Harjoitustulokset poistettiin selaintietokannasta, mutta selaimen yhteensopivuuskopiota ei voitu vielä päivittää. Vanhempi sivuversio voi näyttää poistetut tulokset, kunnes päivitys onnistuu. Valitse Tarkista selaintallennus uudelleen.',
   'ei-poistettu': 'Tuloksia ei poistettu, koska selaintallennusta ei voitu lukea tai vahvistaa. Aiemmat tiedot ovat ennallaan. Voit yrittää nollausta uudelleen. Jos virhe toistuu, lataa käytettävissä olevista tiedoista varmuuskopio ja eriävät kopiot ennen kuin poistat sivuston tiedot selaimesta.',
+  muuttunut: 'Tallennustila muuttui vahvistuksen aikana. Nollausta ei tehty. Tarkista tulokset ja kopiot ja vahvista poisto uudelleen.',
+  'poistettu-tila-muuttui': 'Nollaus tehtiin. Selaintallennukseen kirjoitettiin sen jälkeen uudelleen. Tarkista nykyiset tulokset ja kopiot.',
   epavarma: 'Nollausta ei voitu vahvistaa, eikä selaimesta voitu tarkistaa, poistettiinko tulokset. Näkyvät tiedot voivat olla vanhentuneita. Valitse Tarkista selaintallennus uudelleen ja yritä sitten nollausta uudelleen. Jos virhe toistuu, lataa käytettävissä olevista tiedoista varmuuskopio ja eriävät kopiot ennen kuin poistat sivuston tiedot selaimesta.',
 };
 /** UUSI-01.7, S2-01: peili korjattiin nollauksen jälkeen (tarkistus tai myöhempi tallennus luki sen ajantasaiseksi). */
@@ -55,7 +57,7 @@ export type ClearCheck = { outcome: ClearOutcome; unknownBefore: number };
  */
 export function clearNote(check: ClearCheck, store: Pick<ProgressStore, 'evidence' | 'evidenceRead'>): { text: string; error: boolean; settled: boolean } {
   const { outcome, unknownBefore } = check;
-  if (outcome === 'ei-poistettu' || outcome === 'epavarma') return { text: CLEAR_NOTE[outcome], error: true, settled: true };
+  if (outcome === 'ei-poistettu' || outcome === 'epavarma' || outcome === 'muuttunut' || outcome === 'poistettu-tila-muuttui') return { text: CLEAR_NOTE[outcome], error: true, settled: true };
   const { mirror, kept, unknown } = store.evidence;
   const mirrorPending = outcome === 'peili-odottaa' && !(store.evidenceRead && mirror === 'ajantasainen');
   const parts = [mirrorPending ? CLEAR_NOTE['peili-odottaa'] : outcome === 'peili-odottaa' ? CLEAR_MIRROR_FIXED : CLEAR_NOTE.poistettu];
@@ -80,13 +82,14 @@ export function clearConfirm(total: number, evidence: StoreNotice): string {
   // Sama tuntematon versio talletetaan nollauksen jälkeen heti uudelleen. Muut tuntemattoman version kopiot poistuvat.
   const staying = unknown ? unknownCopies.filter(entry => entry.digest === unknown.digest).length : 0;
   const removed = unknownCopies.length - staying;
-  const head = total ? 'Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta?'
+  const head = total ? `Poistetaanko kaikki harjoitustulokset ja tilastot tästä selaimesta? Vastattuja kysymyksiä: ${total}.`
     : `Harjoitustuloksia ei ole. Poistetaanko ${copies(removed)} tästä selaimesta?`;
   return [head, 'Asetukset säilyvät.',
     foreign || ambiguous ? 'Myös tallessa olevat eriävät kopiot poistetaan.' : '',
     total && removed ? `Myös ${copies(removed)} poistetaan. Sen on voinut kirjoittaa uudempi sivuversio.` : '',
     unknown ? `${UNKNOWN_HERE[unknown.where]} on yhä tuntematon tallennusversio. Nollaus ei poista sitä, vaan se jää talteen tuntemattoman tallennusversion kopioksi. Jos haluat poistaa sen, valitse ensin ${REPLACE_BUTTON[unknown.where]} ja sitten Poista harjoitustulokset.` : '',
     kept.length || ambiguous || unknown ? 'Jos haluat säilyttää kopiot, älä vahvista poistoa vaan lataa ne ensin painikkeella Lataa eriävät kopiot.' : '',
+    'Sulje ensin muut vanhassa sivuversiossa avoinna olevat harjoitteluvälilehdet. Ne voivat tallentaa muistissaan olevat tulokset uudelleen.',
     'Tätä ei voi perua.'].filter(Boolean).join(' ');
 }
 
@@ -112,6 +115,7 @@ export function PendingResults({ store, warning = false }: { store: ProgressStor
 export function Progress({ store, s, locked, changed }: { store: ProgressStore; s: Settings; locked: boolean; changed: () => void }) {
   const [note, setNote] = useState('');
   const [noteError, setNoteError] = useState(false);
+  const [clearing, setClearing] = useState(false);
   // Nollauksen ilmoitus seuraa tallennustilaa, kunnes peili ja kopiot on luettu (UUSI-01.7, S2-01 ja S2-02).
   const [cleared, setCleared] = useState<ClearCheck | null>(null);
   const clearShown = cleared && clearNote(cleared, store);
@@ -148,11 +152,21 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
   const unknownCopies = store.evidence.kept.filter(entry => entry.reason === 'tuntematon').length;
   // S2-02: ilman tuloksia nollaus on käytössä, jos se voi poistaa tuntemattoman version kopion (lähde ei ole enää selaimessa).
   const canClear = total > 0 || unknownCopies > 0 && !store.evidence.unknown;
+  const { resetSnapshot, evidence } = store;
   async function clear() {
-    if (!window.confirm(clearConfirm(total, store.evidence))) return;
-    const unknownBefore = store.evidence.kept.filter(entry => entry.reason === 'tuntematon').length;
-    const outcome = await store.clearProgress();
-    setCleared({ outcome, unknownBefore }); changed();
+    setClearing(true);
+    try {
+      if (!resetSnapshot) await store.retryStorage();
+      const shown = resetSnapshot ? { resetSnapshot, evidence, total } : {
+        resetSnapshot: store.resetSnapshot, evidence: store.evidence,
+        total: statRows(store.data.stats).reduce((n, row) => n + row.stat.attempts, 0),
+      };
+      const hasCopies = !shown.evidence.unknown && shown.evidence.kept.some(entry => entry.reason === 'tuntematon');
+      if (!shown.resetSnapshot || !(shown.total || hasCopies) || !window.confirm(clearConfirm(shown.total, shown.evidence))) return;
+      const unknownBefore = shown.evidence.kept.filter(entry => entry.reason === 'tuntematon').length;
+      const outcome = await store.clearProgress(shown.resetSnapshot);
+      setCleared({ outcome, unknownBefore }); changed();
+    } finally { setClearing(false); }
   }
 
   return <section className="progress-panel" aria-labelledby="progress-title"><h2 id="progress-title">Edistymisesi</h2>
@@ -181,7 +195,7 @@ export function Progress({ store, s, locked, changed }: { store: ProgressStore; 
         <button type="button" disabled={store.loading} onClick={() => download('musiikin-kartta-harjoittelu.json', store.data)}>Lataa varmuuskopio</button>
         <button type="button" disabled={locked} onClick={() => file.current?.click()}>Palauta varmuuskopio</button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Varmuuskopiotiedosto" onChange={e => void restore(e.target.files?.[0])} />
-        <button type="button" disabled={locked || !canClear} onClick={clear}>Poista harjoitustulokset</button>
+        <button type="button" disabled={locked || clearing || !canClear} onClick={clear}>Poista harjoitustulokset</button>
       </div>
       {clearShown ? <p role="status" className={clearShown.error ? 'error' : undefined} data-testid="progress-note">{clearShown.text}</p>
         : note && <p role="status" className={noteError ? 'error' : undefined} data-testid="progress-note">{note}</p>}
