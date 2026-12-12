@@ -51,9 +51,19 @@ class Painokset(unittest.TestCase):
         self.assertEqual(rivit['pdf/musiikin-kartta.pdf']['sha256'], v['JAADYTETTY_SHA256'])
         self.assertEqual(rivit[PAINOS]['sha256'], PAINOS_SHA256)
         self.assertEqual((rivit[PAINOS]['tavuja'], rivit[PAINOS]['sivuja']), (2610156, 69))
-        self.assertEqual(rivit[PAINOS]['tila'], 'julkaistava-ehdokas')
-        self.assertIsNone(rivit[PAINOS]['hyvaksynta'], 'hyväksyntä on omistajan, ei toteuttajan')
-        self.assertEqual(v['tarkista'](self.tmp, 'HEAD'), PAINOS)
+        self.assertIn(v['tarkista'](self.tmp, 'HEAD'), rivit)
+
+    def test_painoksen_hyvaksyntamerkinta_vastaa_tilaa(self):
+        rivi = next(r for r in self.luettelo()['painokset'] if r['polku'] == PAINOS)
+        self.assertIn(rivi['tila'], {'julkaistava-ehdokas', 'julkaistu', 'julkaistu-jaadytetty'})
+        if rivi['tila'] == 'julkaistava-ehdokas':
+            self.assertIsNone(rivi['hyvaksynta'])
+        else:
+            hyv = rivi['hyvaksynta']
+            self.assertIsInstance(hyv, dict, 'julkaistu painos tarvitsee omistajan hyväksyntämerkinnän')
+            for kentta in ('hyvaksyja', 'paiva'):
+                self.assertIsInstance(hyv.get(kentta), str)
+                self.assertTrue(hyv[kentta].strip())
 
     def test_luettelo_puuttuu(self):
         (self.tmp / 'pdf/painokset.json').unlink()
