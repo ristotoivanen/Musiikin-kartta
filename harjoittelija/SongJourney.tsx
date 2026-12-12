@@ -28,6 +28,16 @@ const EXPOSE_PLAYER_HOOK = D2_MODE && typeof navigator !== 'undefined' && naviga
  * Testausta varten ?naytetaajuus=44100 pyytää toisen taajuuden (soitin kohdistaa palat silloin ruudukkoon).
  */
 const D2_SAMPLE_RATE = EXPOSE_PLAYER_HOOK && PARAMS.get('naytetaajuus') === '44100' ? 44100 : 48000;
+/**
+ * #225 / L5.3 (omistajan päätös): yksittäisestä lyhyestä alivuodosta ei näytetä ilmoitusta (soitin kirjaa kaikki
+ * diagnostiikkaan). Merkittävästä (vähintään UNDERRUN_NOTICE_MS myöhässä) tai toistuvasta (UNDERRUN_REPEAT kertaa
+ * UNDERRUN_WINDOW_MS:n aikana) katkoksesta näytetään hillitty, syytä vastaava tilailmoitus. Verkko-odotuksesta kerrotaan
+ * jo odotuksen aikana, joten yksittäinen verkon aiheuttama katkos ei tuota toista ilmoitusta.
+ */
+const UNDERRUN_NOTICE_MS = 250;
+const UNDERRUN_REPEAT = 3;
+const UNDERRUN_WINDOW_MS = 20000;
+const UNDERRUN_NOTICE_SHOW_MS = 6000;
 /** D2 lukee raidat virtana ja aloittaa ennen koko latausta; ?lataus=koko lataa koko version ensin. */
 const D2_PROGRESSIVE = D2_MODE && PARAMS.get('lataus') !== 'koko';
 
@@ -115,6 +125,10 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
   const [legacyOffer, setLegacyOffer] = useState(false);
   const [d1State, setD1State] = useState<BufferPlayerState>('tyhja');
   const [d2Waiting, setD2Waiting] = useState(false);
+  const [interruption, setInterruption] = useState('');
+  const underruns = useRef<number[]>([]);
+  const interruptionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (interruptionTimer.current !== null) clearTimeout(interruptionTimer.current); }, []);
   const [version, setVersion] = useState<SongVersion>(initialVersion);
   const song = VERSIONS[version];
   const [playing, setPlaying] = useState(false);
@@ -270,6 +284,16 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       const player = new ChunkSongPlayer(context, { progressive: D2_PROGRESSIVE });
       player.onStateChange = setD1State;
       player.onWaitingChange = setD2Waiting;
+      player.onUnderrun = ({ myohassa, verkko }) => {
+        const now = performance.now();
+        underruns.current = [...underruns.current.filter(at => now - at < UNDERRUN_WINDOW_MS), now];
+        const repeated = underruns.current.length >= UNDERRUN_REPEAT;
+        if (!repeated && (verkko || myohassa < UNDERRUN_NOTICE_MS)) return;
+        setInterruption(verkko ? 'Yhteys on hidas: toisto pysähtyy hetkittäin, kun kappaletta ladataan.'
+          : 'Toisto katkesi hetkeksi, koska laite ei ehtinyt valmistella ääntä ajoissa.');
+        if (interruptionTimer.current !== null) clearTimeout(interruptionTimer.current);
+        interruptionTimer.current = setTimeout(() => { interruptionTimer.current = null; setInterruption(''); }, UNDERRUN_NOTICE_SHOW_MS);
+      };
       player.onError = message => {
         // Uusi yritys lataa version uudelleen ja jatkaa katkenneesta kohdasta.
         const at = player.position();
@@ -649,6 +673,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         vanhaa soitinta</a>.</>}</p>}
       {recoveryNote && <p className="tools-note" role="status">{recoveryNote}</p>}
       {D2_MODE && d2Waiting && <p className="tools-note song-load-wait" role="status">Ladataan valittua kohtaa…</p>}
+      {D2_MODE && interruption && <p className="tools-note song-interruption" role="status">{interruption}</p>}
       {D2_MODE && <DownloadProgressLine state={d1State} read={() => {
         // D2: taustalatauksen eteneminen soittimen todellisista tavuista (ei soittoajasta).
         const player = d1.current?.player;
