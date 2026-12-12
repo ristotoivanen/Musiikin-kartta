@@ -32,8 +32,10 @@ import platform  # noqa: E402
 import re  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
+import tarfile  # noqa: E402
 import tempfile  # noqa: E402
 import urllib.parse  # noqa: E402
+from datetime import date  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 import julkaisuportti as portti  # noqa: E402
@@ -69,8 +71,9 @@ def lue_vertailu(path, naytto, vaihe):
     vika = tarkista_osoitin({key: data[key] for key in OSOITINAVAIMET})
     if vika:
         raise Keskeytys(f'vertailutodiste: {vika}')
-    if data['vaihe'] != {'A': 'H', 'B': 'A'}[vaihe]:
-        raise Keskeytys('A:n vertailu on H ja B:n vertailu on A')
+    # H (palautus arkistoidusta H:sta) korvaa nykyisen, varmennetun tuotannon, joka on A tai B.
+    if data['vaihe'] not in {'A': {'H'}, 'B': {'A'}, 'H': {'A', 'B'}}[vaihe]:
+        raise Keskeytys('A:n vertailu on H, B:n vertailu on A ja H-palautuksen vertailu on nykyinen A tai B')
     if not isinstance(data['deployment'], str) or not re.fullmatch(
             r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', data['deployment']):
         raise Keskeytys('vertailudeploymentin UUID on virheellinen')
@@ -180,10 +183,189 @@ def functions(manifest):
     return {path: meta['sha256'] for path, meta in manifest['functions'].items()}
 
 
-def kokoa(args, vertailu, staging):
+# --- H-palautustila (#225 H2) ------------------------------------------------------------------------
+# H-palautus julkaisee arkistoidun H:n sisällön uutena julkaisuna nykyisen tuotannon (A tai B) päälle. Yleistä
+# poikkeusta suojattuihin muutoksiin ei ole: ehdokkaan koko Git-puu lasketaan kiinnityksestä ja vertailusta, ja
+# ainoat sallitut suojatut erot ovat H:n oma julkaisualue ja Functions, jotka on sidottu kiinnitettyihin tiivisteisiin.
+# Kiinnitys luetaan vain luotetusta Git-versiosta (ei overlaysta), ja se sitoo arkiston, lähdepuun, rajauspuun,
+# julkaisualueen, manifestin tiedostolistan, Function-tiivisteet ja hyväksytyn koeraportin.
+H_KIINNITYS = 'tools/julkaisu/h-palautus.json'
+H_AVAIMET = {'versio', 'kuvaus', 'deployment', 'lahdecommit', 'lahdepuu', 'rajauscommit', 'rajauspuu',
+             'arkisto_sha256', 'julkaisualue_sha256', 'tiedostot_sha256', 'tiedostoja', 'functions',
+             'koeraportti_sha256', 'hyvaksyja', 'hyvaksytty'}
+HEX64 = re.compile(r'^[0-9a-f]{64}$')
+UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
+
+
+def suojattu(path):
+    """Sama predikaatti kuin portin suojatut_muutokset (yksi määritelmä, K4 KM3): HM4b:n ekvivalenssi edellyttää tätä."""
+    return portti.on_suojattu(path)
+
+
+def h_sisalto(path):
+    """Suojattu polku, joka kuuluu H:n julkaisun sisältöön ja tulee siksi H:sta: julkaisualue ja Functions."""
+    return path == portti.CONFIG or path == 'functions' or path.startswith('functions/')
+
+
+def puun_rivit(rev):
+    """Koko puu rekursiivisesti: polku -> (tila, tyyppi, objekti). Submoduulit ja symboliset linkit mukana."""
+    raw = git('ls-tree', '-r', '-z', '--full-tree', rev, binary=True)
+    rivit = {}
+    for item in filter(None, raw.split(b'\0')):
+        meta, _, path = item.partition(b'\t')
+        mode, kind, obj = meta.decode().split(' ')
+        rivit[path.decode('utf-8')] = (mode, kind, obj)
+    return rivit
+
+
+def tiedostot_sha256(manifest):
+    return sha256(json.dumps(manifest['tiedostot'], ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':')).encode())
+
+
+def lue_h_kiinnitys(args):
+    data = show_json(args.luotettu, H_KIINNITYS)
+    if not isinstance(data, dict) or set(data) != H_AVAIMET or data['versio'] != 1:
+        raise Keskeytys(f'H-palautus vaatii luotettuun Git-versioon kiinnitetyn {H_KIINNITYS}:n')
+    for key in ('lahdecommit', 'lahdepuu', 'rajauscommit', 'rajauspuu'):
+        if not isinstance(data[key], str) or not HEX40.fullmatch(data[key]):
+            raise Keskeytys(f'H-kiinnitys: {key} ei ole täysi SHA')
+    for key in ('arkisto_sha256', 'julkaisualue_sha256', 'tiedostot_sha256', 'koeraportti_sha256'):
+        if not isinstance(data[key], str) or not HEX64.fullmatch(data[key]):
+            raise Keskeytys(f'H-kiinnitys: {key} ei ole SHA-256')
+    if (not isinstance(data['deployment'], str) or not UUID.fullmatch(data['deployment'])
+            or not isinstance(data['tiedostoja'], int) or isinstance(data['tiedostoja'], bool) or data['tiedostoja'] < 1
+            or not isinstance(data['functions'], dict) or not data['functions']
+            or not all(isinstance(k, str) and h_sisalto(k) and isinstance(v, str) and HEX64.fullmatch(v)
+                       for k, v in data['functions'].items())
+            or not isinstance(data['hyvaksyja'], str) or not data['hyvaksyja'].strip()):
+        raise Keskeytys('H-kiinnitys: deployment, tiedostoja, functions tai hyväksyjä on virheellinen')
+    try:
+        date.fromisoformat(data['hyvaksytty'])
+    except (TypeError, ValueError):
+        raise Keskeytys('H-kiinnitys: hyvaksytty ei ole päivämäärä') from None
+    # Rajauscommit on lähdecommitin suora lapsi, joka lisää vain julkaisualueen; puut ja tavut täsmäävät.
+    if (commit(data['rajauscommit'], 'H:n rajauscommit') != data['rajauscommit']
+            or git('rev-parse', data['rajauscommit'] + '^{tree}') != data['rajauspuu']
+            or git('rev-list', '--parents', '-n', '1', data['rajauscommit']).split()[1:] != [data['lahdecommit']]
+            or git('rev-parse', data['lahdecommit'] + '^{tree}') != data['lahdepuu']):
+        raise Keskeytys('H-kiinnitys: rajaus- tai lähdecommit ei vastaa kiinnitettyjä puita')
+    muutos = git('diff', '--name-only', '--no-renames', '-z', data['lahdecommit'], data['rajauscommit'], '--', binary=True)
+    if [p for p in muutos.decode('utf-8').split('\0') if p] != [portti.CONFIG]:
+        raise Keskeytys('H-kiinnitys: rajauscommit saa muuttaa vain julkaisualuetta')
+    if sha256(git('show', f'{data["rajauscommit"]}:{portti.CONFIG}', binary=True)) != data['julkaisualue_sha256']:
+        raise Keskeytys('H-kiinnitys: rajauspuun julkaisualue ei vastaa kiinnitettyä tiivistettä')
+    h_functions = {p: sha256(git('show', f'{data["rajauscommit"]}:{p}', binary=True))
+                   for p, e in puun_rivit(data['rajauscommit']).items() if p.startswith('functions/') and e[1] == 'blob'}
+    if h_functions != data['functions']:
+        raise Keskeytys('H-kiinnitys: rajauspuun Functions eivät vastaa kiinnitettyjä tiivisteitä')
+    return data, sha256(git('show', f'{args.luotettu}:{H_KIINNITYS}', binary=True))
+
+
+def tarkista_h_aineisto(args, kiinnitys):
+    """Arkisto ja hyväksytty koeraportti ovat omistajan hallussa; molemmat sidotaan tiivisteellä ja sisällöllä."""
+    with open(args.h_arkisto, 'rb') as f:
+        arkisto = f.read()
+    if sha256(arkisto) != kiinnitys['arkisto_sha256']:
+        raise Keskeytys('H-arkiston SHA-256 ei vastaa kiinnitystä')
+    try:
+        with tarfile.open(args.h_arkisto, 'r:') as tar:
+            nimet = [m for m in tar.getmembers() if m.isfile() and m.name.endswith('/git/rajauscommit.txt')]
+            if len(nimet) != 1:
+                raise Keskeytys('H-arkistosta puuttuu yksiselitteinen git/rajauscommit.txt')
+            rivit = tar.extractfile(nimet[0]).read().decode('utf-8').splitlines()
+    except tarfile.TarError:
+        raise Keskeytys('H-arkisto ei ole luettava tar') from None
+    if rivit[:2] != [f'commit {kiinnitys["rajauscommit"]}', f'tree {kiinnitys["rajauspuu"]}']:
+        raise Keskeytys('H-arkiston rajauscommit tai puu ei vastaa kiinnitystä')
+    raaka = args.h_koeraportti.read_bytes()
+    if sha256(raaka) != kiinnitys['koeraportti_sha256']:
+        raise Keskeytys('hyväksytyn H-koeraportin SHA-256 ei vastaa kiinnitystä')
+    koe = json.loads(raaka)
+    if (not isinstance(koe, dict) or koe.get('puu') != kiinnitys['rajauspuu']
+            or koe.get('functions') != kiinnitys['functions']):
+        raise Keskeytys('hyväksytty H-koeraportti ei koske kiinnitettyä rajauspuuta ja Functionsia')
+
+
+def h_odotettu(kiinnitys, perusta):
+    """Palautuscommitin koko puu (polku -> tila, tyyppi, objekti) ja tarkka sallittujen suojattujen muutosten joukko.
+
+    Sisältö (suojaamattomat polut) tulee H:n rajauspuusta. Suojatut polut tulevat nykyisestä tuotannosta (perusta),
+    joten luotetut työkalut ja työnkulut säilyvät. Poikkeus: H:n julkaisun sisältöön kuuluvat suojatut polut
+    (julkaisualue ja functions/**) tulevat rajauspuusta, ja ne ovat ainoat sallitut suojatut muutokset.
+    Sama funktio sekä muodostaa (muodosta-h) että tarkistaa (--vaihe H) palautuksen.
+    """
+    h_rivit, a_rivit = puun_rivit(kiinnitys['rajauscommit']), puun_rivit(perusta)
+    odotettu = {p: e for p, e in h_rivit.items() if not suojattu(p) or h_sisalto(p)}
+    odotettu.update({p: e for p, e in a_rivit.items() if suojattu(p) and not h_sisalto(p)})
+    sallitut = sorted(p for p in set(odotettu) | set(a_rivit)
+                      if suojattu(p) and odotettu.get(p) != a_rivit.get(p))
+    if any(not h_sisalto(p) for p in sallitut):  # rakenteellinen invariantti, ks. h-palautustila.md (HM4)
+        raise Keskeytys('H-palautuksen laskettu puu muuttaisi muuta kuin H:n julkaisualuetta tai Functionsia')
+    return odotettu, sallitut
+
+
+def tarkista_h_puu(args, kiinnitys, perusta):
+    """Ehdokkaan puu = h_odotettu. Tarkistetaan ennen kokoamista."""
+    odotettu, sallitut = h_odotettu(kiinnitys, perusta)
+    ehdokas = puun_rivit(args.commit)
+    if ehdokas != odotettu:
+        erot = sorted(set(ehdokas) ^ set(odotettu) | {p for p in set(ehdokas) & set(odotettu) if ehdokas[p] != odotettu[p]})
+        raise Keskeytys(f'H-palautuksen Git-puu ei vastaa kiinnityksestä laskettua puuta ({len(erot)} eroa: '
+                        + ', '.join(erot[:5]) + ')')
+    if suojatut_muutokset(perusta, args.commit) != sallitut:
+        raise Keskeytys('H-palautuksen suojatut muutokset eivät ole täsmälleen sallittu joukko')
+    return sallitut
+
+
+def muodosta_h(luotettu, perusta):
+    """Deterministinen palautuscommit: sama luotettu versio ja perusta antavat aina saman commitin (KIINTEA-tekijä ja
+    -aika, viesti kiinnityksestä). Ei siirrä haaroja: tulostaa commitin, jonka omistaja tarkistaa ja pushaa erikseen."""
+    if not all(isinstance(x, str) and HEX40.fullmatch(x) for x in (luotettu, perusta)):
+        raise Keskeytys('anna täydet SHA:t --luotettu ja --perusta')
+    # Samat luotetun työpuun tarkistukset (Git-asetukset, HEAD, puhtaus, perustan puu) kuin julkaisutarkistuksessa.
+    varmista_git(SimpleNamespace(luotettu=luotettu, commit=perusta, puu=git('rev-parse', perusta + '^{tree}')))
+    kiinnitys, kiinnitys_sha = lue_h_kiinnitys(SimpleNamespace(luotettu=luotettu))
+    osoitin = show_json(luotettu, TUOTANTO)
+    if tarkista_osoitin(osoitin) or osoitin.get('lahdecommit') != perusta or commit(perusta, 'perusta') != perusta:
+        raise Keskeytys('perustan on oltava luotetun version varmennettu nykyinen tuotanto (edellinen-tuotanto.json)')
+    odotettu, sallitut = h_odotettu(kiinnitys, perusta)
+    tmp = Path(tempfile.mkdtemp(prefix='h-palautus-'))
+    try:
+        env = {**ajo.git_ymparisto(), **portti.KIINTEA, 'GIT_INDEX_FILE': str(tmp / 'index')}
+
+        def g(*a, syote=None):
+            r = subprocess.run(['git', *a], cwd=portti.REPO, input=syote, capture_output=True, env=env)
+            if r.returncode:
+                raise Keskeytys(f'git {a[0]}: {r.stderr.decode(errors="replace").strip()[:300]}')
+            return r.stdout.decode().strip()
+        g('read-tree', '--empty')
+        g('update-index', '-z', '--index-info',
+          syote=b''.join(f'{m} {o}\t{p}'.encode() + b'\0' for p, (m, _, o) in sorted(odotettu.items())))
+        puu = g('write-tree')
+        viesti = (f'[CF-Pages-Skip] H-palautus: {kiinnitys["deployment"]} arkistosta\n\n'
+                  f'kiinnitys {kiinnitys_sha}\nperusta {perusta}\nrajauspuu {kiinnitys["rajauspuu"]}\n'
+                  f'sallitut suojatut muutokset: {", ".join(sallitut) or "ei"}\n')
+        tulos = g('commit-tree', puu, '-p', perusta, syote=viesti.encode())
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if puun_rivit(tulos) != odotettu:
+        raise Keskeytys('muodostettu palautuscommit ei vastaa laskettua puuta')
+    return {'commit': tulos, 'puu': puu, 'perusta': perusta, 'kiinnitys_sha256': kiinnitys_sha,
+            'sallitut_suojatut': sallitut}
+
+
+def tarkista_h_kooste(kiinnitys, manifest):
+    if (tiedostot_sha256(manifest) != kiinnitys['tiedostot_sha256'] or len(manifest['tiedostot']) != kiinnitys['tiedostoja']
+            or functions(manifest) != kiinnitys['functions']):
+        raise Keskeytys('H-palautuksen kooste ei vastaa kiinnitettyä tiedostolistaa tai Function-tiivisteitä')
+
+
+def kokoa(args, vertailu, staging, h=None):
     previous = commit(vertailu['lahdecommit'], 'vertailu')
     if previous == args.commit or git('merge-base', '--is-ancestor', previous, args.commit, check=False).returncode:
         raise Keskeytys('vertailucommitin on oltava ehdokkaan edeltäjä')
+    sallitut = tarkista_h_puu(args, h[0], previous) if h else None
     gate = Portti(SimpleNamespace(kohde='main', kayttoonotto=False, tyohakemisto=staging / 'portti'))
     gate.raportti['ehdokas'] = {'commit': args.commit, 'puu': args.puu}
     dist, code = gate.kokoa(args.commit, 'tuotanto')
@@ -212,7 +394,17 @@ def kokoa(args, vertailu, staging):
         path = staging / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+    raportti_h = {}
+    if h:
+        kiinnitys, kiinnitys_sha = h
+        tarkista_h_kooste(kiinnitys, manifest)
+        raportti_h = {'h_palautus': {
+            'kiinnitys_sha256': kiinnitys_sha, 'deployment': kiinnitys['deployment'],
+            'lahdecommit': kiinnitys['lahdecommit'], 'rajauspuu': kiinnitys['rajauspuu'],
+            'arkisto_sha256': kiinnitys['arkisto_sha256'], 'koeraportti_sha256': kiinnitys['koeraportti_sha256'],
+            'tiedostot_sha256': kiinnitys['tiedostot_sha256'], 'sallitut_suojatut': sallitut}}
     return dist, {
+        **raportti_h,
         'versio': 1, 'vaihe': args.vaihe, 'ymparisto': args.ymparisto, 'repo': args.repo,
         'tili': args.tili, 'projekti': args.projekti, 'haara': 'main', 'luotettu': args.luotettu,
         'commit': args.commit, 'puu': args.puu, 'vertailu': vertailu,
@@ -265,7 +457,11 @@ def aja(args, tyo):
     varmista_haara(args)
     vertailu = lue_vertailu(args.vertailu, args.naytto, args.vaihe)
     varmista_osoitin(args, vertailu)
-    dist, raportti = kokoa(args, vertailu, staging)
+    h = None
+    if args.vaihe == 'H':
+        h = lue_h_kiinnitys(args)
+        tarkista_h_aineisto(args, h[0])
+    dist, raportti = kokoa(args, vertailu, staging, h)
     # R2 ja R6: lupa sitoo Wrangler-asennuksen, ajoympäristön ja omistajan kertakäyttöisen lupatunnisteen.
     raportti.update(kertalupa=args.kertalupa, wrangler=wrangler, ajoymparisto=ajoymparisto())
     raw = json_bytes(raportti)
@@ -286,10 +482,27 @@ def aja(args, tyo):
         julkaise(args, dist, tyo, digest, viimeinen, vertailu)
 
 
+def muodosta_main(argv):
+    parser = argparse.ArgumentParser(prog='julkaise-hallitusti.py muodosta-h',
+                                     description='H-palautuscommitin deterministinen muodostus (ei julkaise, ei pushaa)')
+    parser.add_argument('--luotettu', required=True)
+    parser.add_argument('--perusta', required=True, help='nykyinen tuotantocommit (luotetun osoittimen lahdecommit)')
+    args = parser.parse_args(argv)
+    try:
+        ajo.tarkista_ymparisto(os.environ)  # sama tarkistus kuin julkaisussa (oletusarvo on os.environ)
+        print(json.dumps(muodosta_h(args.luotettu, args.perusta), ensure_ascii=False, sort_keys=True))
+    except (Keskeytys, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError) as error:
+        print(f'H-PALAUTUS KESKEYTYI: {error}', file=sys.stderr)
+        return 2
+    return 0
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'muodosta-h':
+        return muodosta_main(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('toiminto', choices=('tarkista', 'julkaise'))
-    parser.add_argument('--vaihe', choices=('A', 'B'), required=True)
+    parser.add_argument('--vaihe', choices=('A', 'B', 'H'), required=True)
     parser.add_argument('--ymparisto', choices=('koe', 'tuotanto'), required=True)
     for field in ('repo', 'tili', 'projekti', 'luotettu', 'commit', 'puu'):
         parser.add_argument('--' + field, required=True)
@@ -303,7 +516,11 @@ def main():
                         help='npm ci -asennus tools/julkaisu/wrangler/-kiinnityksestä (R2)')
     parser.add_argument('--node', type=Path, required=True, help='Node.js:n absoluuttinen polku (R2)')
     parser.add_argument('--lupa', help='omistajan erikseen hyväksymän raportin SHA-256')
+    parser.add_argument('--h-arkisto', type=Path, help='H-palautus: kiinnitetty H-arkisto (tar)')
+    parser.add_argument('--h-koeraportti', type=Path, help='H-palautus: hyväksytyn koejulkaisun raportti')
     args = parser.parse_args()
+    if (args.vaihe == 'H') != (args.h_arkisto is not None and args.h_koeraportti is not None):
+        parser.error('--h-arkisto ja --h-koeraportti kuuluvat vain ja aina vaiheeseen H')
     if (not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+', args.repo)
             or not re.fullmatch(r'[0-9a-f]{32}', args.tili)
             or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,57}', args.projekti)
@@ -315,7 +532,8 @@ def main():
         ajo.tarkista_ymparisto()
         # Raportin ja vertailutodisteen on oltava omistajan hallussa työpuun ulkopuolella.
         repo = portti.REPO
-        paths = (args.vertailu, args.naytto, args.raportti, args.tyohakemisto, args.wrangler_asennus)
+        paths = (args.vertailu, args.naytto, args.raportti, args.tyohakemisto, args.wrangler_asennus,
+                 *(p for p in (args.h_arkisto, args.h_koeraportti) if p is not None))
         if any(Path(os.path.realpath(path)).is_relative_to(repo) for path in paths):
             raise Keskeytys('säilytä vertailutodiste, raportti, työhakemisto ja Wrangler luotetun työpuun ulkopuolella')
         if len({args.vertailu.resolve(), args.naytto.resolve(), args.raportti.resolve()}) != 3:

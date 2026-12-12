@@ -80,11 +80,15 @@ def git(*args, check=True, binary=False):
     return result if not check else (result.stdout if binary else result.stdout.decode().strip())
 
 
+def on_suojattu(path):
+    """Suojatun polun ainoa määritelmä: portti ja H-palautus (julkaise-hallitusti.suojattu) käyttävät tätä (K4 KM3)."""
+    return (path in SUOJATUT_POLUT or path.endswith('/.gitattributes')
+            or any(path == directory or path.startswith(directory + '/') for directory in SUOJATUT_HAKEMISTOT))
+
+
 def suojatut_muutokset(perusta, ehdokas):
     raw = git('diff', '--name-only', '--no-renames', '-z', perusta, ehdokas, '--', binary=True)
-    return sorted(path for path in raw.decode('utf-8').split('\0')
-                  if path in SUOJATUT_POLUT or path.endswith('/.gitattributes') or any(path == directory or path.startswith(directory + '/')
-                                                 for directory in SUOJATUT_HAKEMISTOT))
+    return sorted(path for path in raw.decode('utf-8').split('\0') if path and on_suojattu(path))
 
 def commit(rev, nimi):
     if not rev or rev == NOLLA:
