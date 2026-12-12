@@ -207,7 +207,7 @@ def font_css():
     music = FONT_DIR / 'NotoMusic-Regular.ttf'
     if not music.is_file():
         sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {music.name}')
-    faces.append(f'@font-face {{ font-family: "Noto Music PDF"; '
+    faces.append(f'@font-face {{ font-family: "Noto Music PDF"; font-weight: 100 900; '
                  f'src: url("{music.as_uri()}") format("truetype"); unicode-range: U+266D-266F; }}')
     return '\n'.join(faces)
 
