@@ -50,6 +50,19 @@ describe('PDF-polkujen funktio (#225 H5)', () => {
     expect(await res.text()).toBe('');
   });
 
+  it('puuttuvan PDF:n HTML-osavastaus hylätään myös Range-pyynnöllä', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const res = await call(vastaus(method === 'HEAD' ? null : '<html>', 206, 'TEXT/HTML; charset=utf-8',
+        { 'Content-Range': 'bytes 0-5/400' }), method, '/pdf/puuttuva.pdf', { Range: 'bytes=0-5' });
+      expect(res.status).toBe(404);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(res.headers.has('Content-Range')).toBe(false);
+      expect(res.headers.has('ETag')).toBe(false);
+      expect(await res.text()).toBe(method === 'HEAD' ? '' : 'PDF-tiedostoa ei löydy.');
+    }
+    expect((await call(vastaus(null, 416, 'application/pdf'))).status).toBe(416);
+  });
+
   it('ei muuta Range-, ehdollisia, virhe- eikä muita metodeja', async () => {
     const osittainen = await call(vastaus(pdf.slice(0, 2), 206, 'application/pdf', { 'Content-Range': 'bytes 0-1/6' }),
       'GET', '/pdf/musiikin-kartta.pdf', { Range: 'bytes=0-1' });
