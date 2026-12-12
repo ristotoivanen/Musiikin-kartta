@@ -92,3 +92,6 @@ code, pre, kbd, samp {
   padding-top: .4rem;
 }
 .part .sources[aria-label="Harjoitusäänitteet"] p { margin-block: .35rem; }
+
+/* Ensimmäisen osan lyhyttä lähdeluetteloa ei jaeta kahdelle sivulle. */
+#osa-1 .sources { break-inside: avoid; }
