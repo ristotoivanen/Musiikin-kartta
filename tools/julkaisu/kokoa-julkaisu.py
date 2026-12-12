@@ -291,6 +291,11 @@ def collect_functions(source):
     if errors:
         raise JulkaisuVirhe('\n'.join(errors))
     data = source.read_many(paths)
+    # L1.6/P2: git archive jättää export-ignore-tiedostot pois. Arkistosta luetun joukon on vastattava Git-puuta,
+    # jottei manifestista puutu Function-tiedostoa huomaamatta.
+    if set(data) != set(paths):
+        raise JulkaisuVirhe('Functions-tiedostojen arkisto ei vastaa Git-puuta (esim. export-ignore): '
+                            + ', '.join(sorted(set(paths) ^ set(data))))
     return {p: {'sha256': hashlib.sha256(b).hexdigest(), 'git': blob_sha1(b), 'koko': len(b), 'reitti': function_route(p)}
             for p, b in sorted(data.items())}
 
