@@ -58,6 +58,7 @@ class Repo:
         self.root.mkdir()
         tool = self.root / 'tools' / 'julkaisu'
         tool.mkdir(parents=True)
+        shutil.copy(TOOL.with_name('luotettu_ajo.py'), tool)
         shutil.copy(TOOL, tool / 'kokoa-julkaisu.py')
         for path, text in files.items():
             target = self.root / path

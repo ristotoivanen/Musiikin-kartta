@@ -45,6 +45,7 @@ from pathlib import Path
 # Sisarmoduuli lisätään polun loppuun, jottei työkaluhakemisto peitä standardikirjastoa (myös python -I).
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
+import luotettu_ajo as ajo
 from luotettu_ajo import UA, Keskeytys, git_ymparisto, hae_json, python_komento, python_ymparisto  # noqa: E402,F401
 
 REPO = Path(__file__).resolve().parents[2]
@@ -74,7 +75,7 @@ TULOS = {0: 'HYVÄKSYTTY', 1: 'HYLÄTTY', 2: 'KESKEYTYI'}
 
 def git(*args, check=True, binary=False):
     # R4: ei järjestelmän, käyttäjän eikä ympäristön Git-asetuksia (GIT_DIR, GIT_CONFIG_* ym.).
-    result = subprocess.run(['git', *args], cwd=REPO, capture_output=True, env={**git_ymparisto(), **KIINTEA})
+    result = subprocess.run(['/usr/bin/git', *args], cwd=REPO, capture_output=True, env={**git_ymparisto(), **KIINTEA})
     if check and result.returncode != 0:
         raise Keskeytys(f'git {" ".join(args)}: {result.stderr.decode(errors="replace").strip()[:300]}')
     return result if not check else (result.stdout if binary else result.stdout.decode().strip())
@@ -104,7 +105,7 @@ def show_json(rev, path):
     if result.returncode != 0:
         return None
     try:
-        return json.loads(result.stdout.decode('utf-8'))
+        return json.loads(result.stdout.decode('utf-8'), object_pairs_hook=ajo.yksikasitteinen)
     except (UnicodeDecodeError, ValueError):
         raise Keskeytys(f'{rev[:12]}:{path} ei ole kelvollista JSONia')
 
@@ -246,6 +247,7 @@ class Portti:
 
     # --- 5. L6 ja L11 --------------------------------------------------------------------------------
     def tarkistimet(self, ehdokas, uusi, vanha):
+        ajo.tarkista_tyokalut(REPO, 'HEAD')
         exceptions = None
         result = git('show', f'{ehdokas}:{POIKKEUKSET}', check=False)
         if result.returncode == 0:
@@ -281,6 +283,7 @@ class Portti:
     # --- ajo -----------------------------------------------------------------------------------------
     def aja(self):
         args = self.args
+        self.raportti['tyokalut_sha256'] = ajo.tarkista_tyokalut(REPO, 'HEAD')
         if args.kohde not in KOHTEET:
             raise Keskeytys(f'tuntematon kohdehaara {args.kohde!r} (sallitut: {", ".join(KOHTEET)})')
         profiili = KOHTEET[args.kohde]

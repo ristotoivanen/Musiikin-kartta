@@ -65,14 +65,14 @@ def https(url):
 
 
 def lue_vertailu(path, naytto, vaihe):
-    data = json.loads(path.read_text(encoding='utf-8'))
+    data = ajo.lue_json(path.read_bytes(), 'vertailutodiste')
     if not isinstance(data, dict) or set(data) != OSOITINAVAIMET | TODISTEAVAIMET:
         raise Keskeytys('vertailutodisteen kentät eivät vastaa skeemaa')
     vika = tarkista_osoitin({key: data[key] for key in OSOITINAVAIMET})
     if vika:
         raise Keskeytys(f'vertailutodiste: {vika}')
     # H (palautus arkistoidusta H:sta) korvaa nykyisen, varmennetun tuotannon, joka on A tai B.
-    if data['vaihe'] not in {'A': {'H'}, 'B': {'A'}, 'H': {'A', 'B'}}[vaihe]:
+    if data['vaihe'] not in {'A': {'H'}, 'B': {'A'}, 'H': {'A', 'B'}, 'P': {'A', 'B', 'P'}}[vaihe]:
         raise Keskeytys('A:n vertailu on H, B:n vertailu on A ja H-palautuksen vertailu on nykyinen A tai B')
     if not isinstance(data['deployment'], str) or not re.fullmatch(
             r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', data['deployment']):
@@ -160,7 +160,15 @@ def varmista_cloudflare(args, vertailu):
         raise Keskeytys('vertailun alias ei ole Pages-projektin tuotantoalias')
     if pinned != f'{deployment_id[:8]}.{subdomain}':
         raise Keskeytys('vertailun hash-osoite ei kuulu Pages-projektin vertailudeploymentiin')
-    if args.vaihe == 'B':
+    if args.vaihe == 'A' and args.ymparisto == 'tuotanto':
+        # H ei tarjoa manifestia. Tarkista molemmista osoitteista arkiston pysyvä PDF.
+        path = 'pdf/musiikin-kartta.pdf'
+        pdf = git('show', vertailu['lahdecommit'] + ':' + path, binary=True)
+        for endpoint in (vertailu['deployment_url'], vertailu['alias']):
+            request = {'Accept-Encoding': 'identity', 'User-Agent': ajo.UA}
+            if ajo.hae_tavut(endpoint.rstrip('/') + '/' + path, request, len(pdf), 'application/pdf') != pdf:
+                raise Keskeytys('elävän H:n PDF ei vastaa arkistoa')
+    if args.vaihe in ('B', 'P') or (args.vaihe == 'H' and args.ymparisto == 'tuotanto'):
         for endpoint in (vertailu['deployment_url'], vertailu['alias']):
             url = endpoint.rstrip('/') + '/' + MANIFEST
             headers = {'User-Agent': ajo.UA, 'Accept-Encoding': 'identity'}
@@ -238,7 +246,8 @@ def lue_h_kiinnitys(args):
             or not isinstance(data['functions'], dict) or not data['functions']
             or not all(isinstance(k, str) and h_sisalto(k) and isinstance(v, str) and HEX64.fullmatch(v)
                        for k, v in data['functions'].items())
-            or not isinstance(data['hyvaksyja'], str) or not data['hyvaksyja'].strip()):
+            or not isinstance(data['hyvaksyja'], str) or not data['hyvaksyja'].strip()
+            or data['hyvaksyja'].strip().upper() == 'VAHVISTAMATTA'):
         raise Keskeytys('H-kiinnitys: deployment, tiedostoja, functions tai hyväksyjä on virheellinen')
     try:
         date.fromisoformat(data['hyvaksytty'])
@@ -281,7 +290,7 @@ def tarkista_h_aineisto(args, kiinnitys):
     raaka = args.h_koeraportti.read_bytes()
     if sha256(raaka) != kiinnitys['koeraportti_sha256']:
         raise Keskeytys('hyväksytyn H-koeraportin SHA-256 ei vastaa kiinnitystä')
-    koe = json.loads(raaka)
+    koe = ajo.lue_json(raaka, 'H-koeraportti')
     if (not isinstance(koe, dict) or koe.get('puu') != kiinnitys['rajauspuu']
             or koe.get('functions') != kiinnitys['functions']):
         raise Keskeytys('hyväksytty H-koeraportti ei koske kiinnitettyä rajauspuuta ja Functionsia')
@@ -335,7 +344,7 @@ def muodosta_h(luotettu, perusta):
         env = {**ajo.git_ymparisto(), **portti.KIINTEA, 'GIT_INDEX_FILE': str(tmp / 'index')}
 
         def g(*a, syote=None):
-            r = subprocess.run(['git', *a], cwd=portti.REPO, input=syote, capture_output=True, env=env)
+            r = subprocess.run(['/usr/bin/git', *a], cwd=portti.REPO, input=syote, capture_output=True, env=env)
             if r.returncode:
                 raise Keskeytys(f'git {a[0]}: {r.stderr.decode(errors="replace").strip()[:300]}')
             return r.stdout.decode().strip()
@@ -423,8 +432,72 @@ def tarkista_functions_puu(rev, manifest_functions):
                         + ', '.join(sorted(puussa ^ set(manifest_functions)))[:300])
 
 
+def varmista_palautus(args, vertailu, staging, raportti):
+    """Toista johdanto luotetun version erillisestä päätöksestä ennen lupavertailua."""
+    import palautuskooste
+    pin = show_json(args.luotettu, 'tools/julkaisu/palautus.json')
+    if not isinstance(pin, dict) or not HEX64.fullmatch(str(pin.get('kiinnitys_sha256'))):
+        raise Keskeytys('johdetun palautuksen luotettu kiinnitys puuttuu')
+    with tempfile.TemporaryDirectory(dir=staging.parent) as tmp:
+        work = Path(tmp)
+        spec = SimpleNamespace(kiinnitys=args.kiinnitys, kiinnitys_sha256=pin['kiinnitys_sha256'],
+                               rekisteri=args.rekisteri, ehdokas=args.commit,
+                               manifesti=staging / 'portti' / 'ehdokas' / MANIFEST, tulos=work / 'tulos')
+        result = palautuskooste.run(spec, work)
+    if (result != pin or result['aktiivinen'] != vertailu['lahdecommit'] or result['puu'] != args.puu
+            or result['manifesti_sha256'] != raportti['manifesti_sha256']):
+        raise Keskeytys('palautus ei vastaa luotettua päätöstä, aktiivista julkaisua tai manifestia')
+    raportti['palautus'] = result
+
+
+def tuotantopaatos(args, raportti):
+    """Omistaja kiinnittää erikseen koko ehdokkaan ja sallitut suojatut muutokset."""
+    if platform.python_version() != '3.13.15':
+        raise Keskeytys('tuotanto vaatii hyväksytyn Pythonin 3.13.15')
+    pin = show_json(args.luotettu, 'tools/julkaisu/julkaisupaatos.json')
+    keys = ('vaihe', 'commit', 'puu', 'manifesti_sha256', 'functions', 'suojatut_muutokset',
+            'vertailu', 'kertalupa', 'ajoymparisto', 'projekti', 'tili')
+    if (not isinstance(pin, dict) or set(pin) != {*keys, 'alkaa', 'paattyy', 'lupahakemisto'}
+            or any(pin[k] != raportti[k] for k in keys)):
+        raise Keskeytys('luotettu tuotantopäätös puuttuu tai ei vastaa julkaisua')
+    tarkista_aika(pin)
+    if args.vaihe == 'A':
+        h, _ = lue_h_kiinnitys(args)
+        if any(raportti['vertailu'][k] != h[k] for k in ('deployment', 'lahdecommit', 'functions')):
+            raise Keskeytys('A:n aktiivinen H ei vastaa hyväksyttyä arkistoa')
+    return pin
+
+
+def tarkista_aika(pin):
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    if not datetime.fromisoformat(pin['alkaa']) <= now < datetime.fromisoformat(pin['paattyy']):
+        raise Keskeytys('kertalupa ei ole voimassa')
+
+
+def kuluta_lupa(pin, digest):
+    """Yhden julkaisukoneen pysyvä yksityinen rekisteri. Epäonnistuminenkin kuluttaa luvan."""
+    tarkista_aika(pin)
+    root = ajo.yksityinen_hakemisto(Path(pin['lupahakemisto']))
+    if root.is_relative_to(portti.REPO):
+        raise Keskeytys('luparekisterin on oltava pysyvä ja työpuun ulkopuolella')
+    try:
+        with (root / sha256(pin['kertalupa'].encode())).open('xb') as f:
+            f.write(digest.encode())
+            f.flush()
+            os.fsync(f.fileno())
+    except FileExistsError:
+        raise Keskeytys('kertalupa on jo käytetty') from None
+
+
 def ajoymparisto():
-    return {'alusta': ajo.alusta(), 'python': platform.python_version(), 'git': git('--version')}
+    def tiedosto(path):
+        real = Path(path).resolve(strict=True)
+        return {'polku': str(real), 'sha256': ajo.sha256_tiedosto(real)}
+
+    return {'alusta': ajo.alusta(), 'python': platform.python_version(), 'git': git('--version'),
+            'tulkki': tiedosto(sys.executable), 'git_bin': tiedosto('/usr/bin/git'),
+            'tyokalut_sha256': ajo.tarkista_tyokalut(portti.REPO, 'HEAD')}
 
 
 def julkaise(args, dist, tyo, digest, wrangler, vertailu):
@@ -443,6 +516,8 @@ def julkaise(args, dist, tyo, digest, wrangler, vertailu):
     cmd = [wrangler['node']['polku'], str(launcher), 'pages', 'deploy', str(dist), '--project-name', args.projekti,
            '--branch', 'main', '--commit-hash', args.commit, '--commit-dirty=false',
            '--commit-message', f'Hallittu julkaisu {args.kertalupa}, raportti {digest}']
+    if args.ymparisto == 'tuotanto':
+        kuluta_lupa(args.paatos, digest)
     result = subprocess.run(cmd, cwd=staging, env=env, check=False)
     if result.returncode:
         raise Keskeytys(f'Wrangler palautti exit {result.returncode}: lue aktiivinen deployment ennen uutta yritystä')
@@ -464,6 +539,11 @@ def aja(args, tyo):
     dist, raportti = kokoa(args, vertailu, staging, h)
     # R2 ja R6: lupa sitoo Wrangler-asennuksen, ajoympäristön ja omistajan kertakäyttöisen lupatunnisteen.
     raportti.update(kertalupa=args.kertalupa, wrangler=wrangler, ajoymparisto=ajoymparisto())
+    if args.vaihe == 'P':
+        varmista_palautus(args, vertailu, staging, raportti)
+    if args.ymparisto == 'tuotanto':
+        args.paatos = tuotantopaatos(args, raportti)
+        raportti['paatos_sha256'] = sha256(json_bytes(args.paatos))
     raw = json_bytes(raportti)
     digest = sha256(raw)
     if args.toiminto == 'julkaise':
@@ -502,7 +582,7 @@ def main():
         return muodosta_main(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('toiminto', choices=('tarkista', 'julkaise'))
-    parser.add_argument('--vaihe', choices=('A', 'B', 'H'), required=True)
+    parser.add_argument('--vaihe', choices=('A', 'B', 'H', 'P'), required=True)
     parser.add_argument('--ymparisto', choices=('koe', 'tuotanto'), required=True)
     for field in ('repo', 'tili', 'projekti', 'luotettu', 'commit', 'puu'):
         parser.add_argument('--' + field, required=True)
@@ -516,10 +596,14 @@ def main():
                         help='npm ci -asennus tools/julkaisu/wrangler/-kiinnityksestä (R2)')
     parser.add_argument('--node', type=Path, required=True, help='Node.js:n absoluuttinen polku (R2)')
     parser.add_argument('--lupa', help='omistajan erikseen hyväksymän raportin SHA-256')
+    parser.add_argument('--kiinnitys', type=Path)
+    parser.add_argument('--rekisteri', type=Path)
     parser.add_argument('--h-arkisto', type=Path, help='H-palautus: kiinnitetty H-arkisto (tar)')
     parser.add_argument('--h-koeraportti', type=Path, help='H-palautus: hyväksytyn koejulkaisun raportti')
     args = parser.parse_args()
-    if (args.vaihe == 'H') != (args.h_arkisto is not None and args.h_koeraportti is not None):
+    if any((args.vaihe == 'P') != (p is not None) for p in (args.kiinnitys, args.rekisteri)):
+        parser.error('--kiinnitys ja --rekisteri kuuluvat vain ja aina vaiheeseen P')
+    if any((args.vaihe == 'H') != (p is not None) for p in (args.h_arkisto, args.h_koeraportti)):
         parser.error('--h-arkisto ja --h-koeraportti kuuluvat vain ja aina vaiheeseen H')
     if (not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+', args.repo)
             or not re.fullmatch(r'[0-9a-f]{32}', args.tili)
@@ -533,7 +617,7 @@ def main():
         # Raportin ja vertailutodisteen on oltava omistajan hallussa työpuun ulkopuolella.
         repo = portti.REPO
         paths = (args.vertailu, args.naytto, args.raportti, args.tyohakemisto, args.wrangler_asennus,
-                 *(p for p in (args.h_arkisto, args.h_koeraportti) if p is not None))
+                 *(p for p in (args.h_arkisto, args.h_koeraportti, args.kiinnitys, args.rekisteri) if p is not None))
         if any(Path(os.path.realpath(path)).is_relative_to(repo) for path in paths):
             raise Keskeytys('säilytä vertailutodiste, raportti, työhakemisto ja Wrangler luotetun työpuun ulkopuolella')
         if len({args.vertailu.resolve(), args.naytto.resolve(), args.raportti.resolve()}) != 3:

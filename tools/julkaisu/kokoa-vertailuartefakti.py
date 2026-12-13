@@ -19,11 +19,13 @@ tulostetaan.
 """
 
 import argparse
-import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import git_ymparisto, yksikasitteinen  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = 'tools/julkaisu/julkaisualue.json'
@@ -31,14 +33,14 @@ KOKOAJA = Path(__file__).resolve().parent / 'kokoa-julkaisu.py'
 
 
 def git(*args, env=None, input_bytes=None):
-    result = subprocess.run(['git', *args], cwd=REPO, capture_output=True, env=env, input=input_bytes)
+    result = subprocess.run(['/usr/bin/git', *args], cwd=REPO, capture_output=True, env=env or git_ymparisto(), input=input_bytes)
     if result.returncode != 0:
         raise SystemExit(f'git {" ".join(args)}: {result.stderr.decode(errors="replace").strip()}')
     return result.stdout.decode().strip()
 
 
 def git_bytes(*args):
-    result = subprocess.run(['git', *args], cwd=REPO, capture_output=True)
+    result = subprocess.run(['/usr/bin/git', *args], env=git_ymparisto(), cwd=REPO, capture_output=True)
     if result.returncode != 0:
         raise SystemExit(f'git {" ".join(args)}: {result.stderr.decode(errors="replace").strip()}')
     return result.stdout
@@ -56,7 +58,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     commit = git('rev-parse', '--verify', '--end-of-options', args.commit + '^{commit}')
     tree = git('rev-parse', commit + '^{tree}')
-    has_config = subprocess.run(['git', 'cat-file', '-e', f'{commit}:{CONFIG}'], cwd=REPO,
+    has_config = subprocess.run(['/usr/bin/git', 'cat-file', '-e', f'{commit}:{CONFIG}'], env=git_ymparisto(), cwd=REPO,
                                 stderr=subprocess.DEVNULL).returncode == 0
     revision = commit
     config_bytes = None
@@ -69,7 +71,7 @@ def main(argv=None):
             print(f'{commit}: {CONFIG} puuttuu; anna --asetus tai --asetus-commit (esim. A:n rajaus)', file=sys.stderr)
             return 1
         with tempfile.TemporaryDirectory() as tmp:
-            env = {**os.environ, 'GIT_INDEX_FILE': str(Path(tmp) / 'index'), 'GIT_AUTHOR_NAME': 'vertailu',
+            env = {**git_ymparisto(), 'GIT_INDEX_FILE': str(Path(tmp) / 'index'), 'GIT_AUTHOR_NAME': 'vertailu',
                    'GIT_AUTHOR_EMAIL': 'vertailu@invalid', 'GIT_COMMITTER_NAME': 'vertailu',
                    'GIT_COMMITTER_EMAIL': 'vertailu@invalid', 'GIT_AUTHOR_DATE': '2000-01-01T00:00:00Z',
                    'GIT_COMMITTER_DATE': '2000-01-01T00:00:00Z'}
@@ -79,7 +81,7 @@ def main(argv=None):
             overlay_tree = git('write-tree', env=env)
             revision = git('commit-tree', overlay_tree, '-p', commit, '-m', f'Vertailuartefakti: {commit} + {CONFIG}',
                            env=env)
-    cmd = [sys.executable, str(KOKOAJA), '--revision', revision, '--profiili', args.profiili, '--tulos', args.tulos]
+    cmd = [sys.executable, '-I', '-B', str(KOKOAJA), '--revision', revision, '--profiili', args.profiili, '--tulos', args.tulos]
     if args.manifesti:
         cmd += ['--manifesti', args.manifesti]
     result = subprocess.run(cmd, cwd=REPO)

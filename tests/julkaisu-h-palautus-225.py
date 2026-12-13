@@ -454,6 +454,9 @@ class ABPolutEnnallaan(Pohja):
             vanha_r = json.loads(YMP.raportti('AB-vanha').read_bytes())
         finally:
             git(YMP.repo.root, 'checkout', '-q', '--detach', YMP.luotettu)
+        for key in ('tulkki', 'git_bin'):
+            self.assertRegex(uusi['ajoymparisto'].pop(key)['sha256'], r'^[0-9a-f]{64}$')
+        self.assertRegex(uusi['ajoymparisto'].pop('tyokalut_sha256'), r'^[0-9a-f]{64}$')
         for r in (uusi, vanha_r):
             r.pop('luotettu')
         self.assertEqual(json.dumps(uusi, sort_keys=True), json.dumps(vanha_r, sort_keys=True))
@@ -545,6 +548,9 @@ class APolkuPaastaPaahan(unittest.TestCase):
             vanha_r = json.loads(y.raportti('A-vanha').read_bytes())
         finally:
             git(y.repo.root, 'checkout', '-q', '--detach', y.luotettu)
+        for key in ('tulkki', 'git_bin'):
+            self.assertRegex(uusi['ajoymparisto'].pop(key)['sha256'], r'^[0-9a-f]{64}$')
+        self.assertRegex(uusi['ajoymparisto'].pop('tyokalut_sha256'), r'^[0-9a-f]{64}$')
         for r in (uusi, vanha_r):
             r.pop('luotettu')
         self.assertEqual(json.dumps(uusi, sort_keys=True), json.dumps(vanha_r, sort_keys=True))

@@ -46,6 +46,8 @@ def noise(seed, size):
 
 FILES = {
     'LICENSE': b'Unlicense',
+    'pdf/musiikin-kartta.pdf': b'%PDF-' + noise(3, 2500),
+    'functions/pdf/[[path]].ts': b'export const onRequest = () => null;',
     'index.html': b'<!doctype html><html><body><a href="sivu.html">s</a><audio src="assets/audio/raita.mp3"></audio></body></html>',
     'sivu.html': b'<!doctype html><html><body><a href="index.html">koti</a></body></html>',
     'assets/audio/raita.mp3': b'ID3' + noise(1, 3000),
@@ -55,7 +57,7 @@ FILES = {
     'package.json': b'{"name": "koe"}\n',
     '.gitignore': b'/dist/\n',
     'tools/julkaisu/julkaisualue.json': json.dumps({
-        'versio': 1, 'juuritiedostot': ['LICENSE', 'index.html', 'sivu.html'],
+        'versio': 1, 'juuritiedostot': ['LICENSE', 'index.html', 'sivu.html', 'pdf/musiikin-kartta.pdf'],
         'lisenssit': ['assets/audio/LISENSSI.md'], 'vain_esikatselu': ['beta.html']}).encode(),
 }
 
@@ -139,7 +141,18 @@ class PagesHandler(BaseHTTPRequestHandler):
             self.send(200, {'Content-Type': 'application/json'}, b'{"versio": 2}')
             return
         status, headers, body = self.static(path)
-        if not path.startswith('/assets/audio/'):
+        if path.startswith('/pdf/'):
+            if 'pdf-html' in faults:
+                self.send(200, {'Content-Type': 'text/html'}, b'<html>')
+                return
+            if headers['Content-Type'] == 'text/html':
+                self.send(404, {'Cache-Control': 'no-store', 'Content-Type': 'text/plain'}, b'')
+                return
+            headers['Content-Type'] = 'application/pdf'
+            if self.headers.get('If-None-Match') == headers['ETag']:
+                self.send(304, headers, b'')
+                return
+        elif not path.startswith('/assets/audio/'):
             self.send(status, headers, body)
             return
         # Function /assets/audio/*: 404 HTML-paluulle, Range, If-Range, HEAD ja latausotsake.
@@ -183,7 +196,7 @@ class Tarkistin(unittest.TestCase):
             target = cls.repo / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        for name in ('kokoa-julkaisu.py', 'tarkista-julkaisu.py', 'cf_html.py'):
+        for name in ('luotettu_ajo.py', 'kokoa-julkaisu.py', 'tarkista-julkaisu.py', 'cf_html.py'):
             shutil.copy(TOOLS / name, cls.repo / 'tools' / 'julkaisu' / name)
         git = lambda *a: subprocess.run(['git', *a], cwd=cls.repo, check=True, capture_output=True)
         git('init', '-q', '-b', 'main')
@@ -214,10 +227,10 @@ class Tarkistin(unittest.TestCase):
     def test_ehja_julkaisu_hyvaksytaan(self):
         code, report = self.check()
         self.assertEqual((code, report.get('tulos')), (0, 'HYVÄKSYTTY'), report)
-        self.assertEqual(report['functions'], ['functions/assets/audio/[[path]].ts'])
+        self.assertEqual(report['functions'], ['functions/assets/audio/[[path]].ts', 'functions/pdf/[[path]].ts'])
 
     def test_sisaltopoikkeamat_hylataan(self):
-        for fault, text in (('peukaloi', 'sivu.html: sha256'), ('range-tavut', 'eri tavut kuin Gitin'),
+        for fault, text in (('pdf-html', 'pdf/musiikin-kartta.pdf'), ('peukaloi', 'sivu.html: sha256'), ('range-tavut', 'eri tavut kuin Gitin'),
                             ('ei-range', 'odotettiin 206'), ('vuoto', 'julkaisuun kuulumaton'),
                             ('manifesti', 'eroaa odotetusta'), ('analytics-lisa', 'sivu.html'),
                             ('analytics-paikka', 'sivu.html')):

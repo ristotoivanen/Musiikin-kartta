@@ -19,7 +19,7 @@ Tämä moduuli hyväksyy pushin jälkeisen tilan vain, kun kaikki seuraavat pät
   jokainen vaihe ovat idle ja niiden molemmat aikakentät ovat eksplisiittisesti null;
 - ehdokascommitilla ei ole muita tietueita (esim. vertailua vanhempia tai `ad_hoc`-julkaisuja).
 
-Ehdokascommitin tietueiden puuttuminen kokonaan hyväksytään (push ei luonut tietuetta).
+Vähintään yksi ehdokkaan ohitettu push on todettava.
 Moduuli ei hae mitään verkosta: kutsuja antaa API-vastaukset (GET /pages/projects/<p> ja jokainen sivu
 GET /pages/projects/<p>/deployments?env=production&page=<n>). Tunnisteet eivät kulje tämän moduulin kautta.
 """
@@ -205,4 +205,6 @@ def tarkista(projekti, deployments, *, commit, vertailu_id, projektinimi):
     vanhemmat = [t for t in lista[ids.index(vertailu_id) + 1:] if t['commit'] == commit]
     if vanhemmat or vertailu['commit'] == commit:
         raise Hylatty('ehdokascommitilla on tietue ennen pushia tai se on jo aktiivinen; tila on ristiriitainen')
+    if not uudemmat:
+        raise Hylatty('ehdokkaan ohitettu push puuttuu')
     return {'tulos': 'HYVÄKSYTTY', 'aktiivinen': vertailu_id, 'ohitetut': [t['id'] for t in uudemmat]}

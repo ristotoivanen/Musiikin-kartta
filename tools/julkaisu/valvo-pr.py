@@ -64,7 +64,7 @@ class GitHub:
         if self.token:
             secret = base64.b64encode(f'x-access-token:{self.token}'.encode()).decode()
             lisa.append(('http.https://github.com/.extraheader', f'AUTHORIZATION: basic {secret}'))
-        result = subprocess.run(['git', *args], cwd=portti.REPO, env=ajo.git_ymparisto(lisa=lisa),
+        result = subprocess.run(['/usr/bin/git', *args], cwd=portti.REPO, env=ajo.git_ymparisto(lisa=lisa),
                                 capture_output=True, timeout=90)
         if result.returncode:
             raise Keskeytys(f'GitHubin Git-operaatio {args[0]} epäonnistui (exit {result.returncode})')
@@ -124,10 +124,10 @@ class GitHub:
 
 
 def varmista_tapahtuma(path, github, tila):
-    event = json.loads(path.read_text(encoding='utf-8'))
+    event = ajo.lue_json(path.read_bytes(), 'PR-tapahtuma')
     pr = event['pull_request']
-    if (event['repository']['full_name'].lower(), event['number'], pr['head']['sha'], pr['base']['ref']) != (
-            github.repo.lower(), github.numero, tila.head, tila.kohde):
+    if (event['repository']['full_name'].lower(), event['number'], pr['head']['sha'], pr['base']['ref'], pr['base'].get('sha')) != (
+            github.repo.lower(), github.numero, tila.head, tila.kohde, tila.perusta):
         raise Keskeytys('tulos kuuluisi vanhalle HEADille, väärälle kohteelle tai eri PR:lle')
 
 
@@ -139,10 +139,11 @@ def varmista_tyopuu(args):
     if git('rev-parse', 'HEAD') != args.luotettu:
         raise Keskeytys('työkalujen HEAD ei vastaa annettua luotettua committia')
     ajo.tarkista_puhdas(portti.REPO)
+    return ajo.tarkista_tyokalut(portti.REPO, args.luotettu)
 
 
 def aja(github, args, work, raportti):
-    varmista_tyopuu(args)
+    raportti['tyokalut_sha256'] = varmista_tyopuu(args)
     tila = github.tila()
     if args.tapahtuma:
         varmista_tapahtuma(args.tapahtuma, github, tila)
