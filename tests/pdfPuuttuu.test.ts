@@ -74,3 +74,30 @@ describe('PDF-polkujen funktio (#225 H5)', () => {
     expect(post.status).toBe(200);
   });
 });
+
+it('erottaa etusivun ja PDF:n ehdollisen vastauksen otsakkeettomalla HEAD-pyynnöllä', async () => {
+  for (const method of ['GET', 'HEAD']) for (const status of [304, 416]) {
+    const request = new Request('https://example.test/pdf/x.pdf?q=1', {
+      method, headers: { Range: 'bytes=999-', 'If-None-Match': '"index"', 'If-Range': '"index"' },
+    });
+    const next = () => Promise.resolve(new Response(null, { status, headers: { ETag: '"index"' } }));
+    for (const [code, type, expected] of [
+      [200, 'text/html; charset=utf-8', 404], [404, 'text/plain', 404],
+      [200, 'application/pdf', status], [302, 'text/html', 502], [503, '', 502],
+    ] as const) {
+      const fetch = async (probe: Request) => {
+        expect(probe.url).toBe(request.url);
+        expect(probe.method).toBe('HEAD');
+        expect(probe.redirect).toBe('manual');
+        expect([...probe.headers.keys()]).toEqual([]);
+        return new Response(null, { status: code, headers: { 'Content-Type': type } });
+      };
+      const res = await onRequest({ request, next, env: { ASSETS: { fetch } } });
+      expect(res.status).toBe(expected);
+      expect(res.headers.get('ETag')).toBe(expected === status ? '"index"' : null);
+      if (expected !== status) expect(res.headers.get('Cache-Control')).toBe('no-store');
+      if (method === 'HEAD') expect(res.body).toBeNull();
+    }
+    expect((await onRequest({ request, next })).status).toBe(502);
+  }
+});

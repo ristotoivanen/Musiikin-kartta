@@ -8,14 +8,25 @@
 
 interface Context {
   request: Request;
+  env?: { ASSETS: { fetch: (request: Request) => Promise<Response> } };
   next: () => Promise<Response>;
 }
 
-export async function onRequest({ request, next }: Context): Promise<Response> {
+export async function onRequest({ request, next, env }: Context): Promise<Response> {
   const response = await next();
   if (request.method !== 'GET' && request.method !== 'HEAD') return response;
   const type = (response.headers.get('Content-Type') ?? '').toLowerCase();
-  if ((response.status === 200 || response.status === 206) && type.startsWith('text/html')) {
+  let missing = (response.status === 200 || response.status === 206) && type.startsWith('text/html');
+  // Myös etusivu voi tuottaa 304:n tai 416:n ilman sisältötyyppiä. Tarkista
+  // epäselvä vastaus staattiselta palvelulta ilman ehtoja ja Range-otsakkeita.
+  if ((response.status === 304 || response.status === 416) && type.split(';')[0].trim() !== 'application/pdf') {
+    const probe = await env?.ASSETS.fetch(new Request(request.url, { method: 'HEAD', redirect: 'manual' }));
+    const mime = probe?.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+    if (probe?.status === 200 && mime === 'application/pdf') return response;
+    missing = probe?.status === 404 || (probe?.status === 200 && mime === 'text/html');
+    if (!missing) return new Response(null, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (missing) {
     return new Response(request.method === 'HEAD' ? null : 'PDF-tiedostoa ei löydy.', {
       status: 404,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
