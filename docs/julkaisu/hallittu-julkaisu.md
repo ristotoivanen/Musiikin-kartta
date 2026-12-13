@@ -21,7 +21,7 @@ Omistaja tekee [luotetun ajoympäristön](#luotettu-ajoympäristö-l15) mukaisen
 katselmoituun täyteen `TYOKALUT_SHA`:han ja ajaa:
 
 ```sh
-python3 -I -B tools/julkaisu/valvo-pr.py --repo ristotoivanen/Musiikin-kartta --pr "$PR" \
+/opt/homebrew/bin/python3.13 -I -B tools/julkaisu/valvo-pr.py --repo ristotoivanen/Musiikin-kartta --pr "$PR" \
   --luotettu "$TYOKALUT_SHA" --tulos-json "$TARKISTUSHAKEMISTO/pr.json"
 ```
 
@@ -142,11 +142,7 @@ säilyvät näyttönä samalle projektille ja asetuksille. Uusi ne, jos rollback
    A/B-saumoja ja vähintään 24 tunnin siirtymää.
 4. **B.** Lukitse lopullinen B:n puu, suorita L9 ja A ↔ B:n L6/L11 molempiin suuntiin sekä julkaisuajokirjan
    muut testit. Sido erillinen B-lupa B-raporttiin vasta uudelleen kootun yhdistetyn Git-puun ja paikallisen
-   raportin varmistuttua. B:n epäonnistuessa valitse Pages Rollbackissa nimenomaan varmennettu A:n
-   deployment-ID. Varmista A uudelleen commitista, manifestista, alias- ja hash-osoitteesta sekä R3-savukokeella.
-   Säilytä A:n deployment ja palautustiedot ennen B:tä. Git-puun palauttaminen vaatii uuden varmennuksen
-   ja erikseen luvitetun Wrangler-julkaisun, jos palautettu puu halutaan Pagesiin.
-   [Pages Rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+   raportin varmistuttua. B:n jälkeen käytä vain jäljempänä kuvattua johdettua palautusta.
 
 Vertailutodiste on omistajan hallussa työpuun ulkopuolella. Tallenna alla olevat kentät varmennetusta H:sta
 A:ta varten ja varmennetusta A:sta B:tä varten. Tallenna raa'an varmennusaineiston tiiviste
@@ -181,11 +177,11 @@ args=(--vaihe "$VAIHE" --ymparisto koe --repo "$KOEREPO" --tili "$PAGES_TILI"
       --puu "$HYVAKSYTTY_GIT_PUU" --vertailu "$VERTAILUTODISTE" --naytto "$VERTAILUNAYTTO"
       --raportti "$RAPORTTI" --kertalupa "$KERTALUPA" --tyohakemisto "$YKSITYINEN_TYOHAKEMISTO"
       --wrangler-asennus "$WRANGLER_ASENNUS" --node "$NODE")
-python3 -I -B tools/julkaisu/julkaise-hallitusti.py tarkista "${args[@]}"
+/opt/homebrew/bin/python3.13 -I -B tools/julkaisu/julkaise-hallitusti.py tarkista "${args[@]}"
 
 # Omistaja tarkastaa raportin, kirjaa erillisen A- tai B-luvan ja syöttää raportin SHA-256:n.
 # Cloudflare-tunniste annetaan vain erilliselle julkaisukomennolle.
-python3 -I -B tools/julkaisu/julkaise-hallitusti.py julkaise "${args[@]}" \
+/opt/homebrew/bin/python3.13 -I -B tools/julkaisu/julkaise-hallitusti.py julkaise "${args[@]}" \
   --lupa "$OMISTAJAN_HYVAKSYMA_RAPORTTI_SHA256"
 ```
 
@@ -223,7 +219,7 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    saa olla vain `core`-perusavaimet, `remote.*.url/fetch`, `branch.*.remote/merge`, `user.name/email`
    ja `extensions.objectformat/worktreeconfig`. Esimerkiksi `url.*.insteadOf`, `core.fsmonitor`,
    `core.hooksPath`, `filter.*`, `merge.*`, `http.*` ja `include.*` keskeyttävät ajon.
-2. **Eristetty Python (R3).** Käynnistä aina `python3 -I -B`. Ilman `-I`:tä työkalu ei käynnisty.
+2. **Eristetty Python (R3).** Käynnistä aina `/opt/homebrew/bin/python3.13 -I -B`. Ilman `-I`:tä työkalu ei käynnisty.
    Ennen omien moduuliensa lataamista se ohjaa tavukoodin välimuistin uuteen väliaikaishakemistoon.
    Työpuuhun istutettua `.pyc`:tä ei siksi lueta. Aliprosessit ajetaan `-I -B -X pycache_prefix=…`-
    lipuilla, ja niiden ympäristöstä poistetaan `PYTHON*`- ja `GIT_*`-muuttujat sekä tunnisteet.
@@ -300,7 +296,7 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    `DYLD_*`-muuttujat ja vieraat kirjastot, joten ympäristötarkistus ja Wranglerin rajattu ympäristö ovat
    välttämättömiä.
 
-   Samat ketjuvaatimukset koskevat työkaluja ajavaa Pythonia (`python3 -I -B`) sekä bootstrapin `gh`:ta.
+   Samat ketjuvaatimukset koskevat työkaluja ajavaa Pythonia (`/opt/homebrew/bin/python3.13 -I -B`) sekä bootstrapin `gh`:ta.
    Bootstrap käynnistetään tyhjästä ympäristöstä absoluuttisin poluin, ja se käyttää Gitiä, jq:ta ja shasumia vain
    järjestelmäpoluista (`/usr/bin/git`, `/usr/bin/jq`, `/usr/bin/shasum`); ketju ja sen rajat:
    [luotettu käynnistysketju](kayttoonotto-l15.md) (KOR2). Bootstrapin tulostamat `Käynnistysketju`-rivit kirjataan.
@@ -310,8 +306,61 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    Homebrew'n hakemistot (`Cellar`, `opt`, `lib`, `etc`) ovat oletuksena `admin`-ryhmälle kirjoitettavia.
    Käytä niitä vain omistajan kirjaamalla riskipäätöksellä, jossa ryhmän jäsenet on selvitetty.
 7. **Kertalupa (R6).** `--kertalupa` on omistajan uusi tunniste jokaiselle luvalle, ja se kuuluu
-   raporttiin. Kirjaa lupa muodossa *kertalupa, raportin SHA-256, aikaikkuna*. Merkitse lupa käytetyksi
-   heti julkaisukomennon jälkeen, myös epäonnistuneen ajon jälkeen. Palautuksen jälkeen sama raportti
-   läpäisisi tarkistukset uudelleen, joten vanhaa lupaa tai kertalupaa ei käytetä enää. Uusi julkaisu
+   raporttiin. Kirjaa lupa muodossa *kertalupa, raportin SHA-256, aikaikkuna*. Tuotantotyökalu varaa luvan ennen Wrangleria. Epäonnistuminenkin kuluttaa luvan. Uusi julkaisu
    vaatii uuden kertaluvan, uuden raportin ja uuden luvan. Wranglerin commit-viesti sisältää kertaluvan
    ja raportin SHA-256:n, joten deploymentin metatiedoista näkee, mikä lupa sen tuotti.
+
+## Työkalujen varmistus ja johdettu palautus (#225 H8)
+
+Kaikki tuotantoajot ovat estettyjä, kunnes omistaja on hyväksynyt työkalut, ajokoneen,
+kohteen ja luvan. Käytä yksityistä täyttä kertakloonia ilman muita kirjoittajia.
+Varmenna tulkki, Git ja hyväksytty luotettu commit erillisestä omistajan päätöksestä.
+Käynnistä tyhjästä ympäristöstä. Ennen työpuun ensimmäistä skriptiä aja repon juuressa
+alla oleva tarkistus. Sama vaatimus koskee bootstrapin ennakkotarkistusta.
+Keskeytä virheestä ja vertaa työkalulistan tiiviste päätökseen. Älä aja muuttuneesta kloonista.
+
+```bash
+set -euo pipefail
+/usr/bin/env -i PATH=/usr/bin:/bin GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  /usr/bin/git --no-replace-objects cat-file blob "$LUOTETTU:tools/julkaisu/luotettu_ajo.py" |
+  /opt/homebrew/bin/python3.13 -I -S -B - "$LUOTETTU"
+```
+
+Bootstrapin ennakkotarkistin tarvitsee kahdeksan aikaisemman parametrin lisäksi hyväksytyn
+PR-numeron ja lähdehaaran `qa/225-h8-portti`. Vanha #234:n tulos ei kelpaa. Varmenna uusi
+testimerge, molemmat vanhemmat ja laskettu puu vielä juuri ennen päätöstä. Perustan muutos
+mitätöi tuloksen. H1 vaatii koko listauksen ja vähintään yhden ehdokkaan ohitetun pushin.
+
+Ennen tuotantovaihetta kokoa erillisessä luotetussa versiossa `tools/julkaisu/julkaisupaatos.json`.
+Kentät ovat raportin vaihe, commit, puu, manifesti_sha256, functions, suojatut_muutokset,
+vertailu, kertalupa, ajoymparisto, projekti ja tili sekä aikavyöhykkeelliset ISO-ajat alkaa ja
+paattyy ja absoluuttinen lupahakemisto. Hakemiston on oltava pysyvä, yksityinen (0700)
+ja sama kaikilla ajoilla. Vain yksi hyväksytty kone. Säilytä myös ulkoinen lupakirjanpito.
+Arvioi käytetyt luvat ja aikaisemmat deploymentit ennen uutta tunnistetta.
+Päätöksen oma tiedosto muuttaa työkaluhakemistoa. Raportin työkalutiiviste lasketaan
+ajettavista tiedostoista, päätöksen tiiviste kirjataan erikseen.
+Tarkista myös H-arkiston kiinnitys ja elävän H:n vastaavuus ennen A:ta.
+A:n jälkeen päivitä edellinen-tuotanto.json erillisellä hyväksynnällä.
+
+1. Pysäytä julkaisut. Säilytä aktiivinen deployment, vertailunäyttö ja kaikki julkaistut
+   painokset. Pages Rollback A:han on kielletty B:n jälkeen. Jos julkaistujen painosten
+   tilaa ei voida osoittaa, pysy jäädytyksessä.
+2. Muodosta yksityinen rekisteri hyväksytystä painosluettelosta. Liitä jokaisen
+   julkaistun osoitteen täsmätavut, alkuperäinen manifesti ja omistajan päätös
+   `palautuskooste.py`:n tarkistamassa muodossa. Syrjäytetyt ehdokkaat jäävät Git-puuhun.
+   H, A ja A′ ovat historiallisia lähteitä. Uusi palautus on aktiivisen commitin lapsi.
+3. Kiinnitä kohde, aktiivinen versio, reittilähde ja kaikki tarvittavat alkuperät
+   commitilla, puulla ja manifestin SHA-256:lla sekä rekisteri sen SHA-256:lla.
+   Aja `palautuskooste.py --kiinnitys ... --kiinnitys-sha256 ... --rekisteri ... --tulos ...`.
+   Hae päätöksen SHA erillisestä luotetusta kanavasta. Tarkista tulos ja molempien
+   suuntien L6 ja L11. Hyväksy johdettu puu, manifesti ja suojatut erot erikseen.
+4. Siirrä hyväksytty palautus.json luotettuun työkaluversioon hakemistoon tools/julkaisu.
+   Kiinnitä aktiivisen tuotannon osoitin. Vaadi samat PR-, main-, H1- ja Pages-tarkistukset
+   kuin julkaisussa. Käytä hallitun ajon vaihetta P ja lisäargumentteja
+   `--kiinnitys ... --rekisteri ...`. Työkalu johtaa kohteen uudelleen ja vertaa tuloksia.
+   Vain erillinen voimassa oleva palautuksen kertalupa kelpaa. Historiallinen vaihe H vaatii
+   lisäksi aidon h-palautus.json-hyväksynnän eikä sovellu painoksia poistavaan palautukseen.
+5. Tarkista uuden deploymentin osoite ja alias erikseen komennolla
+   `tarkista-julkaisu.py URL --revision COMMIT --profiili tuotanto --tulos-json TULOS`.
+   Vaadi molemmissa täsmäävät tavut, PDF- ja äänikokeet sekä tallennuksen savukoe.
+   Älä päivitä luotettua osoitinta ennen tulosten hyväksyntää.

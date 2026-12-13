@@ -34,6 +34,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import git_ymparisto, yksikasitteinen  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = 'tools/julkaisu/julkaisualue.json'
@@ -55,7 +58,7 @@ class GitTiedot:
         self.root = Path(root)
 
     def _git(self, *args, check=True):
-        result = subprocess.run(['git', *args], cwd=self.root, capture_output=True, text=True)
+        result = subprocess.run(['/usr/bin/git', *args], env=git_ymparisto(), cwd=self.root, capture_output=True, text=True)
         if check and result.returncode != 0:
             raise Keskeytys(f'git {" ".join(args)} epäonnistui: {result.stderr.strip()[:300]} '
                             '(tarvitaan koko historia ja release-haarat: fetch-depth: 0)')

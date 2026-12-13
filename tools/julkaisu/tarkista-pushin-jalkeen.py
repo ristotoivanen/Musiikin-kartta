@@ -15,12 +15,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from luotettu_ajo import yksikasitteinen
 import pushin_jalkeen  # noqa: E402
 
 
 def lue(path, kuvaus):
     try:
-        return json.loads(Path(path).read_bytes())
+        return json.loads(Path(path).read_bytes(), object_pairs_hook=yksikasitteinen)
     except (OSError, UnicodeDecodeError, ValueError):
         raise pushin_jalkeen.Hylatty(f'{kuvaus} ei ole luettavaa JSONia') from None
 

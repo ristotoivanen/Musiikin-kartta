@@ -91,9 +91,6 @@ class Hyvaksytaan(unittest.TestCase):
         tulos = tarkista(projekti(), listaus(ohitettu(), vertailu(), vanha(1)))
         self.assertEqual(tulos['ohitetut'], [OHITETTU])
 
-    def test_ei_tietuetta_ollenkaan(self):
-        self.assertEqual(tarkista(projekti(), listaus(vertailu(), vanha(1)))['ohitetut'], [])
-
     def test_kaksi_ohitettua_samasta_commitista(self):
         toinen = ohitettu('32a9e624-0000-4000-8000-000000000003', '2026-12-08T10:20:00Z')
         self.assertEqual(len(tarkista(projekti(), listaus(toinen, ohitettu(), vertailu()))['ohitetut']), 2)
@@ -104,6 +101,9 @@ class Hylataan(unittest.TestCase):
         with self.assertRaises(pj.Hylatty) as e:
             tarkista(p, d, commit)
         self.assertIn(osa, str(e.exception))
+
+    def test_ei_tietuetta_ollenkaan(self):
+        self.hylkaa(projekti(), listaus(vertailu(), vanha(1)), 'ohitettu push puuttuu')
 
     def test_todellinen_julkaisu_ad_hoc(self):
         julkaisu = tietue('fe58c583-0000-4000-8000-000000000004', EHDOKAS, '2026-12-08T13:07:34Z', skipped=False,

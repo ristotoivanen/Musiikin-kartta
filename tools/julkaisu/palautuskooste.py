@@ -12,8 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parent))
 from julkaisuportti import KIINTEA, on_suojattu
-from luotettu_ajo import git_ymparisto, python_ymparisto
+from luotettu_ajo import Keskeytys, tarkista_tyokalut, python_komento, git_ymparisto, python_ymparisto
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
@@ -27,8 +28,8 @@ FIXED = 'pdf/musiikin-kartta.pdf'
 EDITION = re.compile(r'pdf/musiikin-kartta(?:-([0-9a-f]{10}))?\.pdf\Z')
 SHA40 = re.compile(r'[0-9a-f]{40}\Z')
 SHA64 = re.compile(r'[0-9a-f]{64}\Z')
-# H6-koe: ainoa johdannaiseen sallittu reittipäivitys. Historiakohteet ovat ennallaan.
-ROUTE_SOURCE = '7b210a64814506512193425f301d13d694846377'
+# H8: ainoa johdannaiseen sallittu reittipäivitys. Historiakohteet ovat ennallaan.
+ROUTE_SOURCE = 'cda7ba3392ad394a6877b60906210aa5c7d801c9'
 PRIOR_ROUTE = ('100644', 'blob', '1969b7218061241d8ca0fc82af7b1b82409f222b')
 HISTORICAL = {
     'H': '01fc90923f817475e35f0cb23e1e86731fc495a4',
@@ -76,7 +77,7 @@ def git(*args, data=None, index=None):
     env = {**git_ymparisto(), **KIINTEA, 'GIT_NO_REPLACE_OBJECTS': '1'}
     if index is not None:
         env['GIT_INDEX_FILE'] = str(index)
-    return subprocess.run(['git', *args], input=data, capture_output=True, check=True, cwd=REPO, env=env).stdout.strip()
+    return subprocess.run(['/usr/bin/git', *args], input=data, capture_output=True, check=True, cwd=REPO, env=env).stdout.strip()
 
 
 def pdf_paths(rows):
@@ -213,6 +214,7 @@ def derived_tree(active, target, target_manifest, active_manifest, function, led
 
 
 def run(args, work):
+    tarkista_tyokalut(REPO, 'HEAD')
     pin = pinned(args.kiinnitys, args.kiinnitys_sha256)
     require(set(pin) == {'versio', 'paatospohja', 'historia', 'kohde', 'aktiivinen', 'pdf_function', 'julkaisut', 'rekisteri_sha256'}
             and pin['versio'] == 1 and text(pin['paatospohja']), 'Palautuksen päätöskiinnitys puuttuu')
@@ -247,8 +249,8 @@ def run(args, work):
         ('tarkista-js-versiot.py', [new, '--css', '--vertailu', old]),
         ('vertaa-mediamanifestit.py', ['--vanha', old, '--uusi', new]),
     ):
-        result = subprocess.run([sys.executable, '-B', str(TOOLS / tool), *flags, '--molemmat-suunnat',
-                                 '--tulos-json', str(work / f'{tool}.json')], cwd=REPO, capture_output=True, text=True, env=python_ymparisto())
+        result = subprocess.run(python_komento(TOOLS / tool, *flags, '--molemmat-suunnat',
+                                 '--tulos-json', str(work / f'{tool}.json')), cwd=REPO, capture_output=True, text=True, env=python_ymparisto())
         require(result.returncode == 0, f'{tool} hylkäsi palautuksen: {result.stdout} {result.stderr}')
     args.tulos.mkdir(parents=True, exist_ok=False)
     for artifact in (new / KOKOAJA.MANIFEST, *sorted(work.glob('*.py.json'))):
@@ -278,7 +280,7 @@ def main():
         os.environ.update(env, GIT_NO_REPLACE_OBJECTS='1')
         with tempfile.TemporaryDirectory(prefix='palautuskooste-') as name:
             print(json.dumps(run(args, Path(name)), ensure_ascii=False))
-    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError, KOKOAJA.JulkaisuVirhe) as error:
+    except (Keskeytys, ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError, KOKOAJA.JulkaisuVirhe) as error:
         print(f'Palautus hylättiin: {error}', file=sys.stderr)
         return 1
     return 0

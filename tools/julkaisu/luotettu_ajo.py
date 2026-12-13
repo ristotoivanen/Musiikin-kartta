@@ -88,7 +88,8 @@ def valimuisti():
     return _VALIMUISTI[0]
 
 
-GIT_PAKOTETUT = (('core.attributesFile', os.devnull), ('core.hooksPath', os.devnull), ('core.fsmonitor', 'false'),
+GIT_PAKOTETUT = (('core.useReplaceRefs', 'false'), ('core.commitGraph', 'false'),
+                 ('core.attributesFile', os.devnull), ('core.hooksPath', os.devnull), ('core.fsmonitor', 'false'),
                  ('protocol.allow', 'never'), ('protocol.https.allow', 'always'))
 
 
@@ -100,7 +101,7 @@ def git_ymparisto(environ=None, lisa=()):
     env = {key: value for key, value in environ.items()
            if not key.upper().startswith('GIT_') and key.upper() not in SALLITUT_TUNNISTEET}
     asetukset = (*GIT_PAKOTETUT, *lisa)
-    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0',
+    env.update(GIT_NO_REPLACE_OBJECTS='1', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0',
                GIT_CONFIG_COUNT=str(len(asetukset)))
     for index, (key, value) in enumerate(asetukset):
         env[f'GIT_CONFIG_KEY_{index}'] = key
@@ -122,7 +123,7 @@ def python_komento(script, *args):
 
 
 def aja_git(repo, *args, check=True):
-    result = subprocess.run(['git', *args], cwd=repo, capture_output=True, env=git_ymparisto())
+    result = subprocess.run(['/usr/bin/git', *args], cwd=repo, capture_output=True, env=git_ymparisto())
     if check and result.returncode:
         raise Keskeytys(f'git {args[0]} epäonnistui (exit {result.returncode})')
     return result
@@ -152,8 +153,39 @@ def tarkista_git_asetukset(repo):
                         + '. Käytä tuoretta kloonia.')
 
 
+    common = Path(aja_git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.decode().strip())
+    if (aja_git(repo, 'for-each-ref', '--format=%(refname)', 'refs/replace').stdout
+            or any(os.path.lexists(common / p) for p in ('objects/info/alternates', 'info/grafts', 'shallow'))):
+        raise Keskeytys('luotettu klooni vaatii koko historian ilman korvausviitteitä, graftseja tai alternates-tiedostoja')
+
+
+def tarkista_tyokalut(repo, luotettu):
+    """Vertaa kaikki työkalut suoraan puun blobeihin indeksin tilasta riippumatta."""
+    root = Path(repo).resolve()
+    flags = aja_git(root, 'ls-files', '-v', '-z').stdout.split(b'\0')
+    if any(row and not row.startswith(b'H ') for row in flags):
+        raise Keskeytys('luotetun kloonin indeksissä on piilotettuja tai poikkeavia tiedostoja')
+    rows = aja_git(root, 'ls-tree', '-r', '-z', luotettu, '--', 'tools/julkaisu/').stdout
+    if not rows:
+        raise Keskeytys('luotettu työkalupuu puuttuu')
+    for row in rows.rstrip(b'\0').split(b'\0'):
+        meta, name = row.split(b'\t', 1)
+        mode, kind, oid = meta.split()
+        path = root / name.decode()
+        if (kind != b'blob' or mode not in (b'100644', b'100755') or path.resolve() != path
+                or not path.is_file() or path.is_symlink()):
+            raise Keskeytys(f'luotetun työkalun polku ei täsmää: {name!r}')
+        data = path.read_bytes()
+        if hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest().encode() != oid:
+            raise Keskeytys(f'luotetun työkalun sisältö poikkeaa Git-puusta: {name!r}')
+    # Päätös kiinnittää tämän tiivisteen. Itse päätös varmennetaan erikseen.
+    code = [row for row in rows.split(b'\0') if not row.endswith(b'\ttools/julkaisu/julkaisupaatos.json')]
+    return hashlib.sha256(b'\0'.join(code)).hexdigest()
+
+
 def tarkista_puhdas(repo):
     """R3: tuore checkout. Myös ignoroidut tiedostot, kuten __pycache__, hylkäävät ajon."""
+    tarkista_tyokalut(repo, 'HEAD')
     status = aja_git(repo, 'status', '--porcelain=v1', '-z', '--ignored', '--untracked-files=all').stdout
     if status:
         maara = status.count(b'\0')
@@ -169,6 +201,10 @@ class EiUudelleenohjausta(urllib.request.HTTPRedirectHandler):
 
 
 def hae_json(url, headers, raja=8 * MIB):
+    return hae_tavut(url, headers, raja, 'application/json')
+
+
+def hae_tavut(url, headers, raja, mime):
     """R7/R10/R11: ei uudelleenohjauksia eikä välityspalvelimia, JSON-sisältötyyppi ja kokoraja."""
     request = urllib.request.Request(url, headers={**headers, 'Cache-Control': 'no-cache'})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), EiUudelleenohjausta())
@@ -176,8 +212,8 @@ def hae_json(url, headers, raja=8 * MIB):
         with opener.open(request, timeout=30) as reply:
             if reply.geturl() != url:
                 raise Keskeytys('varmennusosoite ohjautui uudelleen')
-            if reply.headers.get_content_type() != 'application/json':
-                raise Keskeytys('varmennusvastauksen Content-Type ei ole application/json')
+            if reply.headers.get_content_type() != mime:
+                raise Keskeytys(f'varmennusvastauksen Content-Type ei ole {mime}')
             data = reply.read(raja + 1)
     except urllib.error.HTTPError as error:
         error.close()
@@ -189,9 +225,18 @@ def hae_json(url, headers, raja=8 * MIB):
     return data
 
 
+def yksikasitteinen(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('JSON-kaksoisavain')
+        result[key] = value
+    return result
+
+
 def lue_json(data, kuvaus):
     try:
-        return json.loads(data)
+        return json.loads(data, object_pairs_hook=yksikasitteinen)
     except (UnicodeDecodeError, ValueError):
         raise Keskeytys(f'{kuvaus} ei ole kelvollista JSONia') from None
 
@@ -227,10 +272,10 @@ def ls_remote(url, ref, token=None):
     with tempfile.TemporaryDirectory(prefix='elava-viite-') as tmp:
         gitdir = Path(tmp) / 'tyhja.git'
         env = git_ymparisto(lisa=lisa)
-        init = subprocess.run(['git', 'init', '-q', '--bare', str(gitdir)], capture_output=True, env=env, cwd=tmp)
+        init = subprocess.run(['/usr/bin/git', 'init', '-q', '--bare', str(gitdir)], capture_output=True, env=env, cwd=tmp)
         if init.returncode:
             raise Keskeytys('tyhjän Git-hakemiston luonti epäonnistui')
-        result = subprocess.run(['git', '--git-dir', str(gitdir), 'ls-remote', '--exit-code', '--refs', url, ref],
+        result = subprocess.run(['/usr/bin/git', '--git-dir', str(gitdir), 'ls-remote', '--exit-code', '--refs', url, ref],
                                 capture_output=True, env=env, cwd=tmp, timeout=90)
     if result.returncode:
         raise Keskeytys(f'GitHubin Git-viitteen luku epäonnistui (exit {result.returncode})')
@@ -494,3 +539,20 @@ def varmista_wrangler(asennus, node, kiinnitys, paketti, lukko):
         'tiedostot': tiedostot, 'natiivit': natiivit,
         'node': varmista_node(node, kiinnitys.get('node_vahintaan', '0.0.0')),
     }
+
+
+def ennakkotarkistus(luotettu):
+    """Suorita kiinnitetystä blobista ennen kuin työpuusta tuodaan mitään."""
+    if not HEX40.fullmatch(luotettu) or not sys.flags.isolated or not sys.flags.no_site:
+        raise Keskeytys('anna täysi luotettu SHA ja käytä python -I -S -B')
+    repo = Path.cwd()
+    tarkista_git_asetukset(repo)
+    if (aja_git(repo, 'rev-parse', 'HEAD').stdout.decode().strip() != luotettu
+            or Path(aja_git(repo, 'rev-parse', '--show-toplevel').stdout.decode().strip()).resolve() != repo):
+        raise Keskeytys('luotettu HEAD tai työhakemisto ei täsmää')
+    tarkista_puhdas(repo)
+    print(tarkista_tyokalut(repo, luotettu))
+
+
+if __name__ == '__main__':
+    ennakkotarkistus(sys.argv[1])

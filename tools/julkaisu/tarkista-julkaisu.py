@@ -33,6 +33,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import git_ymparisto, yksikasitteinen  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -54,7 +57,7 @@ class SameOriginRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(urllib.parse.urljoin(req.full_url, newurl))
-        if (old.scheme, old.netloc) != (new.scheme, new.netloc):
+        if old.path.startswith('/pdf/') or (old.scheme, old.netloc) != (new.scheme, new.netloc):
             raise Keskeytys(f'uudelleenohjaus toiseen originiin: {req.full_url} -> {newurl}')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -94,7 +97,7 @@ def expected_manifest(args, tmp):
     """Palauttaa (manifesti, koosteen hakemisto tai None). Kooste antaa HTML:n odotetut tavut erottelulle."""
     if args.manifesti:
         try:
-            manifest = json.loads(Path(args.manifesti).read_text(encoding='utf-8'))
+            manifest = json.loads(Path(args.manifesti).read_text(encoding='utf-8'), object_pairs_hook=yksikasitteinen)
         except (OSError, json.JSONDecodeError) as error:
             raise Keskeytys(f'vertailumanifesti ei luettavissa: {error}')
         return manifest, (Path(args.kooste) if args.kooste else None)
@@ -103,7 +106,7 @@ def expected_manifest(args, tmp):
     if not (args.revision and args.profiili):
         raise Keskeytys('anna --manifesti tai --revision ja --profiili')
     manifest, kooste = Path(tmp) / 'manifesti.json', Path(tmp) / 'julkaisu'
-    result = subprocess.run([sys.executable, str(REPO / 'tools/julkaisu/kokoa-julkaisu.py'), '--revision',
+    result = subprocess.run([sys.executable, '-I', '-B', str(REPO / 'tools/julkaisu/kokoa-julkaisu.py'), '--revision',
                              args.revision, '--profiili', args.profiili, '--tulos', str(kooste),
                              '--manifesti', str(manifest)], capture_output=True, text=True)
     if result.returncode != 0:
@@ -125,7 +128,7 @@ def odotetut_tavut(kooste, path, sha256):
 
 
 def git_blob(commit, path):
-    out = subprocess.run(['git', 'cat-file', 'blob', f'{commit}:{path}'], cwd=REPO, capture_output=True)
+    out = subprocess.run(['/usr/bin/git', 'cat-file', 'blob', f'{commit}:{path}'], env=git_ymparisto(), cwd=REPO, capture_output=True)
     return out.stdout if out.returncode == 0 else None
 
 
@@ -177,6 +180,57 @@ def check_audio(client, expected, commit, failures):
         failures.append(f'puuttuva äänitiedosto antoi {status} {headers.get("content-type")}, odotettiin 404 text/plain')
 
 
+def check_pdf(client, expected, commit, failures):
+    if 'functions/pdf/[[path]].ts' not in expected['functions']:
+        return
+    paths = {p for p in expected['tiedostot'] if p.startswith('pdf/') and p.endswith('.pdf')}
+    if 'pdf/musiikin-kartta.pdf' not in paths:
+        raise Keskeytys('pysyvä PDF puuttuu manifestista')
+
+    def pdf(headers):
+        return headers.get('content-type', '').partition(';')[0].strip().lower() == 'application/pdf'
+
+    for path in sorted(paths):
+        source = git_blob(commit, path)
+        digest = expected['tiedostot'][path]['sha256']
+        if (not source or not source.startswith(b'%PDF-') or hashlib.sha256(source).hexdigest() != digest
+                or path not in ('pdf/musiikin-kartta.pdf', f'pdf/musiikin-kartta-{digest[:10]}.pdf')):
+            raise Keskeytys(f'{path}: PDF:n nimi tai tavut eivät vastaa Git-puuta')
+        n = len(source)
+        status, headers, body = client.get(path)
+        tag = headers.get('etag', '')
+        if status != 200 or not pdf(headers) or body != source or not re.fullmatch(r'"[^"\\s]+"', tag):
+            failures.append(f'{path}: GET, PDF-tavut, tyyppi tai vahva ETag virheellinen')
+            continue
+        status, h, body = client.get(path, method='HEAD')
+        if (status != 200 or body or not pdf(h) or h.get('etag') != tag
+                or h.get('content-length') != str(n)):
+            failures.append(f'{path}: virheellinen HEAD')
+        for condition, code in (({}, 206), ({'If-Range': tag}, 206), ({'If-Range': '"h8-muu-' + digest + '"'}, 200)):
+            status, h, body = client.get(path, {'Range': 'bytes=0-4', **condition})
+            if (status != code or not pdf(h) or body != (source[:5] if code == 206 else source)
+                    or h.get('content-range') != (f'bytes 0-4/{n}' if code == 206 else None)):
+                failures.append(f'{path}: Range/If-Range {status}, odotettiin {code} ja täsmätavut')
+        status, h, body = client.get(path, {'If-None-Match': tag})
+        if status != 304 or body or h.get('etag') != tag:
+            failures.append(f'{path}: If-None-Match ei antanut oikeaa 304-vastausta')
+        status, h, _ = client.get(path, {'Range': f'bytes={n}-'})
+        if status != 416 or h.get('content-range') != f'bytes */{n}':
+            failures.append(f'{path}: virheellinen 416-vastaus')
+
+    status, headers, _ = client.get('')
+    tag = headers.get('etag')
+    if status != 200 or not tag:
+        raise Keskeytys('etusivun ETag puuttuu PDF-varavastauksen kokeesta')
+    for path in ('pdf/painokset.json', 'pdf/musiikin-kartta-771cdc070e.pdf', 'pdf/musiikin-kartta-0000000000.pdf'):
+        for method, extra in [('GET', {}), ('HEAD', {}), ('GET', {'Range': 'bytes=0-4'}),
+                              ('GET', {'If-None-Match': tag}), ('GET', {'Range': 'bytes=999999999-'})]:
+            status, h, body = client.get(path, extra, method)
+            if (status != 404 or h.get('cache-control') != 'no-store' or (method == 'HEAD' and body)
+                    or not h.get('content-type', '').lower().startswith('text/plain')):
+                failures.append(f'{path}: {method} {list(extra)} antoi {status}, vaaditaan 404 no-store')
+
+
 def run(args):
     with tempfile.TemporaryDirectory(prefix='julkaisutarkistus-') as tmp:
         return _run(args, tmp)
@@ -197,7 +251,7 @@ def _run(args, tmp):
             raise Keskeytys(f'vertailumanifestista puuttuu {key}')
     commit = expected['commit']
     if args.revision:
-        resolved = subprocess.run(['git', 'rev-parse', '--verify', args.revision + '^{commit}'], cwd=REPO,
+        resolved = subprocess.run(['/usr/bin/git', 'rev-parse', '--verify', args.revision + '^{commit}'], env=git_ymparisto(), cwd=REPO,
                                   capture_output=True, text=True).stdout.strip()
         if resolved != commit:
             raise Keskeytys(f'vertailumanifestin commit {commit} ei vastaa revisiota {args.revision}')
@@ -205,8 +259,8 @@ def _run(args, tmp):
 
     status, _headers, body = client.get('julkaisu-manifesti.json')
     try:
-        published = json.loads(body.decode('utf-8')) if status == 200 else None
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        published = json.loads(body.decode('utf-8'), object_pairs_hook=yksikasitteinen) if status == 200 else None
+    except (UnicodeDecodeError, ValueError):
         published = None
     if published is None:
         failures.append(f'julkaisu-manifesti.json: tila {status}, ei luettavaa manifestia')
@@ -241,6 +295,7 @@ def _run(args, tmp):
         raise Keskeytys(f'tarkistettiin {checked}/{len(items)} tiedostoa')
 
     check_audio(client, expected, commit, failures)
+    check_pdf(client, expected, commit, failures)
 
     for path in SENTINELS:
         if path in expected['tiedostot']:

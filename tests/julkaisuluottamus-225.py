@@ -128,7 +128,8 @@ class ElavaPR(Temp):
         path = self.path('event.json')
         source = {'repository': {'full_name': self.gh.repo}, 'number': self.gh.numero,
                   'pull_request': {'base': {'ref': 'beta'}, 'head': {'sha': self.tila.head}}}
-        for field, update in [('number', 43), ('pull_request', {'base': {'ref': 'main'}, 'head': {'sha': self.tila.head}}),
+        for field, update in [('number', 43),
+                              ('pull_request', {'base': {'ref': 'beta', 'sha': '0' * 40}, 'head': {'sha': self.tila.head}}), ('pull_request', {'base': {'ref': 'main'}, 'head': {'sha': self.tila.head}}),
                               ('pull_request', {'base': {'ref': 'beta'}, 'head': {'sha': SHA}})]:
             path.write_text(json.dumps({**source, field: update}))
             with self.assertRaisesRegex(gate.Keskeytys, 'väärälle kohteelle'):
@@ -187,6 +188,27 @@ class HallittuJulkaisu(Temp):
         with tempfile.TemporaryDirectory(dir=self.path('.')) as tmp:
             return deploy.aja(self.args, Path(tmp))
 
+    def test_kertalupa_kuluu_ja_vanhenee(self):
+        pin = {'alkaa': '2000-01-01T00:00:00Z', 'paattyy': '2100-01-01T00:00:00Z',
+               'lupahakemisto': '/testi', 'kertalupa': 'testilupa'}
+        with patch.object(deploy.ajo, 'yksityinen_hakemisto', return_value=self.path('.')):
+            deploy.kuluta_lupa(pin, '1' * 64)
+            with self.assertRaisesRegex(gate.Keskeytys, 'käytetty'):
+                deploy.kuluta_lupa(pin, '2' * 64)
+            with self.assertRaisesRegex(gate.Keskeytys, 'voimassa'):
+                deploy.kuluta_lupa({**pin, 'paattyy': pin['alkaa']}, '3' * 64)
+
+    def test_vertailun_kaksoisavain(self):
+        self.ticket.write_text('{"versio":1,' + self.ticket.read_text()[1:])
+        with self.assertRaisesRegex(gate.Keskeytys, 'JSON'):
+            deploy.lue_vertailu(self.ticket, self.naytto, 'A')
+
+    def test_suojattu_sisalto(self):
+        tool = self.repo.root / 'tools/julkaisu/kokoa-julkaisu.py'
+        tool.write_bytes(tool.read_bytes() + b'\n')
+        with self.assertRaisesRegex(gate.Keskeytys, 'sisältö poikkeaa'):
+            deploy.ajo.tarkista_tyokalut(self.repo.root, self.a)
+
     def test_wranglerin_muutos_ajon_aikana_pysayttaa(self):
         self.aja()
         self.args.lupa = deploy.sha256(self.args.raportti.read_bytes())
@@ -201,7 +223,7 @@ class HallittuJulkaisu(Temp):
         report = json.loads(self.args.raportti.read_bytes())
         self.assertEqual(report['wrangler'], {'versio': 'stub-wrangler'})
         self.assertEqual(report['kertalupa'], 'QA-kertalupa-1')
-        self.assertEqual(set(report['ajoymparisto']), {'alusta', 'python', 'git'})
+        self.assertEqual(set(report['ajoymparisto']), {'alusta', 'python', 'git', 'tulkki', 'git_bin', 'tyokalut_sha256'})
         first = deploy.sha256(self.args.raportti.read_bytes())
         self.args.kertalupa = 'QA-kertalupa-2'
         self.aja()

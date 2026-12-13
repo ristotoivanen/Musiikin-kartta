@@ -1,5 +1,5 @@
 #!/bin/bash
-# #225: tarkistaa #234:n ensimmäisen beta-käyttöönoton ennen omistajan yhdistämiskomentoa.
+# #225: tarkistaa kiinnitetyn PR:n ensimmäisen beta-käyttöönoton ennen omistajan yhdistämiskomentoa.
 #
 # Luotettu käynnistysketju (KOR2, docs/julkaisu/kayttoonotto-l15.md "Luotettu käynnistysketju"):
 #   /usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin KMK_GH=<gh:n kanoninen polku> \
@@ -58,13 +58,14 @@ ohjaavat=$(compgen -e | LC_ALL=C "$GREP" -E \
   || true)
 [[ -z $ohjaavat ]] || pysayta "ympäristö ohjaa Gitiä tai gh:ta: $("$TR" '\n' ' ' <<< "$ohjaavat")"
 g() {
-  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 "$GIT" \
-    -c core.attributesFile=/dev/null -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+  GIT_NO_REPLACE_OBJECTS=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 "$GIT" \
+    --no-replace-objects -c core.commitGraph=false -c core.attributesFile=/dev/null -c core.hooksPath=/dev/null -c core.fsmonitor=false \
     -c protocol.allow=never -c protocol.https.allow=always "$@"
 }
 
-[[ $# == 8 ]] || pysayta 'anna BETA HEAD TESTIMERGE PUU PR_JSON PR_SHA256 KOE_JSON KOE_SHA256'
-beta=$1 head=$2 testimerge=$3 puu=$4 pr_json=$5 pr_sha=$6 koe_json=$7 koe_sha=$8
+[[ $# == 10 ]] || pysayta 'anna BETA HEAD TESTIMERGE PUU PR_JSON PR_SHA256 KOE_JSON KOE_SHA256 PR LAHDEHAARA'
+beta=$1 head=$2 testimerge=$3 puu=$4 pr_json=$5 pr_sha=$6 koe_json=$7 koe_sha=$8 numero=$9 lahde=${10}
+[[ $numero =~ ^[1-9][0-9]*$ && $lahde == qa/225-h8-portti ]] || pysayta 'virheellinen PR tai lähdehaara'
 repo=ristotoivanen/Musiikin-kartta
 url="https://github.com/$repo.git"
 for sha in "$beta" "$head" "$testimerge" "$puu"; do
@@ -81,18 +82,46 @@ vierat=$("$AWK" -F '\t' '$1 != "command" { sub(/^[^\t]*\t/, ""); print }' <<< "$
   || true)
 [[ -z $vierat ]] || pysayta "kloonin Git-asetuksissa on sallimattomia avaimia: $("$TR" '\n' ' ' <<< "$vierat")"
 
+common=$(g rev-parse --path-format=absolute --git-common-dir)
+korvaukset=$(g for-each-ref --format='%(refname)' refs/replace)
+[[ -z $korvaukset ]] || pysayta 'kloonissa on korvausviitteitä'
+for nimi in info/grafts objects/info/alternates shallow; do
+  [[ ! -e $common/$nimi && ! -L $common/$nimi ]] || pysayta 'kloonin historia ei ole itsenäinen'
+done
+liput=$(g ls-files -v)
+[[ -n $liput && -z $("$GREP" -v '^H ' <<< "$liput" || true) ]] || pysayta 'poikkeava indeksilippu'
+rivit=$(g ls-tree -r "$head" -- tools/julkaisu/)
+[[ -n $rivit && ! -L tools && ! -L tools/julkaisu ]] || pysayta 'työkalupuu puuttuu'
+while read -r mode kind oid polku; do
+  [[ $kind == blob && $mode =~ ^100(644|755)$ && $polku == tools/julkaisu/* && -f $polku && ! -L $polku ]] \
+    || pysayta 'poikkeava työkalupolku'
+  blob=$(g hash-object --stdin < "$polku")
+  [[ $blob == "$oid" ]] || pysayta 'työkalu ei vastaa puuta'
+done <<< "$rivit"
 paikallinen_head=$(g rev-parse --verify HEAD)
 [[ $paikallinen_head == "$head" ]] || pysayta 'checkout ei vastaa hyväksyttyä HEADia'
 puhtaus=$(g status --porcelain --ignored --untracked-files=all)
 [[ -z $puhtaus ]] || pysayta 'checkoutissa on muutoksia tai ignoroituja tiedostoja'
+# jq purkaa kaksoisavaimet viimeisen arvon mukaan. Tarkista raakadata ensin.
+tarkista_json() {
+  /opt/homebrew/bin/python3.13 -I -S -B -c '
+import json, sys
+def unique(items):
+    if len(dict(items)) != len(items):
+        raise ValueError("JSON-kaksoisavain")
+    return dict(items)
+json.load(sys.stdin, object_pairs_hook=unique)' || pysayta 'virheellinen JSON'
+}
+tarkista_json < "$pr_json"
+tarkista_json < "$koe_json"
 pr_tiiviste=$("$SHASUM" -a 256 < "$pr_json")
 koe_tiiviste=$("$SHASUM" -a 256 < "$koe_json")
 [[ ${pr_tiiviste%% *} == "$pr_sha" && ${koe_tiiviste%% *} == "$koe_sha" ]] \
   || pysayta 'raporttien tiivisteet eivät vastaa huoltopäätöstä'
 
-"$JQ" -es --arg repo "$repo" --arg beta "$beta" --arg head "$head" --arg merge "$testimerge" --arg puu "$puu" '
+"$JQ" -es --argjson numero "$numero" --arg lahde "$lahde" --arg repo "$repo" --arg beta "$beta" --arg head "$head" --arg merge "$testimerge" --arg puu "$puu" '
   length == 1 and (.[0] |
-  .repo == $repo and .pr == 234 and .kohde == "beta" and .luotettu == $head
+  .repo == $repo and .pr == $numero and .kohde == "beta" and .luotettu == $head
   and .perusta == $beta and .head == $head and .testimerge == $merge and .puu == $puu
   and .tulos == "KESKEYTYI" and .syy == "L6/L11: tarkistus ei hyväksynyt ehdokasta"
   and .tarkistukset.L9.tulos == "HYVÄKSYTTY"
@@ -117,7 +146,7 @@ koe_tiiviste=$("$SHASUM" -a 256 < "$koe_json")
   and (.vaiheet.L11 | .exit == 2 and .tulos == "KESKEYTYI" and .selitys == "ei ajettu: vertailuartefakti puuttuu"))
 ' "$koe_json" >/dev/null || pysayta 'käyttöönottoraportin puu tai vaihekohtainen tulos poikkeaa odotetusta'
 
-g fetch --quiet --no-tags "$url" refs/pull/234/merge || pysayta 'testimergen haku epäonnistui'
+g fetch --quiet --no-tags "$url" refs/pull/$numero/merge || pysayta 'testimergen haku epäonnistui'
 haettu=$(g rev-parse --verify FETCH_HEAD)
 [[ $haettu == "$testimerge" ]] || pysayta 'haettu testimerge on muuttunut'
 testimerge_tiedot=$(g show -s --format='%P %T' "$haettu")
@@ -127,19 +156,20 @@ paikallinen_puu=$(g merge-tree --write-tree "$beta" "$head") || pysayta 'paikall
 [[ $paikallinen_puu == "$puu" ]] \
   || pysayta 'paikallinen yhdistämispuu ei vastaa hyväksyttyä puuta'
 
-pr=$("$GH" api --hostname github.com --method GET "repos/$repo/pulls/234") \
+pr=$("$GH" api --hostname github.com --method GET "repos/$repo/pulls/$numero") \
   || pysayta 'GitHubin PR-tietoja ei saatu'
-"$JQ" -es --arg repo "$repo" --arg beta "$beta" --arg head "$head" --arg merge "$testimerge" '
+tarkista_json <<< "$pr"
+"$JQ" -es --argjson numero "$numero" --arg lahde "$lahde" --arg repo "$repo" --arg beta "$beta" --arg head "$head" --arg merge "$testimerge" '
   length == 1 and (.[0] |
-  .number == 234 and .state == "open" and .merged == false and .draft == false and .mergeable == true
+  .number == $numero and .state == "open" and .merged == false and .draft == false and .mergeable == true
   and .base.repo.full_name == $repo and .base.ref == "beta" and .base.sha == $beta
-  and .head.repo.full_name == $repo and .head.ref == "claude/225-l1-julkaisuprosessi" and .head.sha == $head
+  and .head.repo.full_name == $repo and .head.ref == $lahde and .head.sha == $head
   and .merge_commit_sha == $merge)
 ' <<< "$pr" >/dev/null || pysayta 'elävä PR on muuttunut tai GitHubin testimerge ei ole valmis'
 
-viitteet=$(g ls-remote --exit-code --refs "$url" refs/heads/beta refs/pull/234/head refs/pull/234/merge) \
+viitteet=$(g ls-remote --exit-code --refs "$url" refs/heads/beta refs/pull/$numero/head refs/pull/$numero/merge) \
   || pysayta 'elävien Git-viitteiden haku epäonnistui'
-odotetut=$(printf '%s\t%s\n' "$beta" refs/heads/beta "$head" refs/pull/234/head "$testimerge" refs/pull/234/merge)
+odotetut=$(printf '%s\t%s\n' "$beta" refs/heads/beta "$head" refs/pull/$numero/head "$testimerge" refs/pull/$numero/merge)
 viitteet=$(LC_ALL=C "$SORT" <<< "$viitteet")
 odotetut=$(LC_ALL=C "$SORT" <<< "$odotetut")
 [[ $viitteet == "$odotetut" ]] \

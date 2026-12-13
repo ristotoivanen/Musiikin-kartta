@@ -675,7 +675,7 @@ class Vertailuartefakti(Temp):
         repo = self.path('repo')
         repo.mkdir()
         (repo / 'tools' / 'julkaisu').mkdir(parents=True)
-        for name in ('kokoa-julkaisu.py', 'kokoa-vertailuartefakti.py'):
+        for name in ('luotettu_ajo.py', 'kokoa-julkaisu.py', 'kokoa-vertailuartefakti.py'):
             shutil.copy(TOOLS / name, repo / 'tools' / 'julkaisu' / name)
         git(repo, 'init', '-q', '-b', 'main')
         git(repo, 'config', 'user.name', 't')
