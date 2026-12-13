@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import type { forgetKept, readKept, recoverStored, replaceMirror, sha256, ShownEvidence, shownEvidence, StoreOptions, StoreResult,
   writeStored } from '../../shared/storage-writes';
 
@@ -15,7 +15,10 @@ type AuditWindow = typeof window & {
   replaceMirror: typeof replaceMirror; sha256: typeof sha256; recoverStored: typeof recoverStored;
   shownEvidence: typeof shownEvidence;
 };
-type AppendOptions = { stale?: string; alwaysStale?: boolean; failPreparation?: boolean; locks?: boolean; failReads?: boolean } & StoreOptions;
+type AppendOptions = { stale?: string; alwaysStale?: boolean; failPreparation?: boolean; locks?: boolean; failReads?: boolean;
+  /** H7: kirjaa sivun sisäisen kutsujärjestyksen (arrived) ja valmistelujärjestyksen (prepared) ikkunaan `h7Order`. */
+  record?: boolean } & StoreOptions;
+type Order = { arrived: string[]; prepared: string[] };
 
 async function open(page: Page) {
   await page.goto('/book/index.html');
@@ -27,7 +30,10 @@ async function open(page: Page) {
 
 async function append(page: Page, entry: string, options: AppendOptions = {}) {
   return page.evaluate(async ({ key, entry, options }) => {
-    const { stale, alwaysStale, failPreparation, locks = true, failReads, ...store } = options;
+    const { stale, alwaysStale, failPreparation, locks = true, failReads, record, ...store } = options;
+    const order = (window as typeof window & { h7Order?: Order }).h7Order ??= { arrived: [], prepared: [] };
+    // Ensimmäinen lause: kirjaa saapumisen ennen writeStored-kutsua, joka pyytää lukon synkronisesti.
+    if (record) order.arrived.push(entry);
     let calls = 0;
     let error = '';
     let result: StoreResult | undefined;
@@ -42,6 +48,7 @@ async function append(page: Page, entry: string, options: AppendOptions = {}) {
       };
       result = await (window as AuditWindow).writeStored(key, storage, (raw, revision, id) => {
         calls++;
+        if (record) order.prepared.push(entry);
         // Erillinen korvaus aloittaa tyhjästä kuten sovellusten "korvaa tuntematon tallenne".
         let prior = { entries: [] as string[] };
         if (store.replace === undefined) prior = JSON.parse(raw ?? '{"entries":[]}');
@@ -229,20 +236,49 @@ test('UUSI-01.4: eriävien kopioiden määrä on rajattu, poisto ja nollaus tyhj
   expect((await state(page))?.kept).toBeUndefined();
 });
 
+/**
+ * H7: viisi rinnakkaista page.evaluate-kutsua eivät takaa sivun sisäistä kutsujärjestystä, joten järjestystä verrataan
+ * sivulla kirjattuun saapumisjärjestykseen eikä testin lähettämään järjestykseen. Chromium tarkistaa lisäksi
+ * tallennusoikeuden dokumentin ensimmäisillä Web Locks -kutsuilla asynkronisesti (LockManager::CheckStorageAccessAllowed),
+ * jolloin ensimmäiset lukkopyynnöt voivat lähteä selaimelle eri järjestyksessä kuin ne kutsuttiin. Järjestyskoe tekee
+ * siksi ensin yhden odotetun Web Locks -kyselyn. Ensikäyttö koetellaan erikseen ilman järjestysväitettä.
+ */
+async function queued(page: Page, locks: boolean, testInfo: TestInfo, label: string) {
+  const outcomes = await Promise.all(['a', 'b', 'c', 'd', 'e'].map(entry => append(page, entry, { locks, record: true })));
+  const order = await page.evaluate(() => (window as typeof window & { h7Order?: Order }).h7Order!);
+  const final = await confirmedEntries(page);
+  const local = await getLocal(page);
+  // Jokainen yritys säilyttää oman järjestysnäyttönsä myös onnistuessaan.
+  await testInfo.attach(`${label}-jarjestys.json`, { contentType: 'application/json',
+    body: JSON.stringify({ order, final, local, outcomes: outcomes.map(({ calls, error }) => ({ calls, error })) }, null, 2) });
+  expect(outcomes.map(outcome => [outcome.calls, outcome.error])).toEqual(Array(5).fill([1, '']));
+  expect([...order.arrived].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+  expect(order.prepared).toEqual(final);
+  expect([...final].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+  expect(JSON.parse(local!).entries).toEqual(final);
+  expect(JSON.parse((await state(page))!.confirmed!.raw).writeRevision).toBe(5);
+  expect((await state(page))?.kept).toBeUndefined();
+  return { order, final };
+}
+
 for (const locks of [true, false]) {
-  test(`UUSI-01.4: saman välilehden jonossa olevat kirjoitukset, Web Locks ${locks ? 'päällä' : 'pois'}`, async ({ page }) => {
+  test(`UUSI-01.4: saman välilehden jonossa olevat kirjoitukset, Web Locks ${locks ? 'päällä' : 'pois'}`, async ({ page }, testInfo) => {
     if (!locks) await block(page, 'locks');
     await open(page);
-    const outcomes = await Promise.all(['a', 'b', 'c', 'd', 'e'].map(entry => append(page, entry, { locks })));
-    expect(outcomes.map(outcome => [outcome.calls, outcome.error])).toEqual(Array(5).fill([1, '']));
-    const final = await confirmedEntries(page);
-    expect([...final].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
-    if (locks) expect(final).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(JSON.parse((await getLocal(page))!).entries).toEqual(final);
-    expect(JSON.parse((await state(page))!.confirmed!.raw).writeRevision).toBe(5);
-    expect((await state(page))?.kept).toBeUndefined();
+    if (locks) await page.evaluate(() => navigator.locks.query());
+    const { order, final } = await queued(page, locks, testInfo, 'jono');
+    if (locks) expect(final).toEqual(order.arrived);
   });
 }
+
+test('UUSI-01.4 / H7: Web Locksin ensikäyttö ei kadota eikä monista kirjoituksia', async ({ page }, testInfo) => {
+  await open(page);
+  const { order, final } = await queued(page, true, testInfo, 'ensikaytto');
+  // Järjestys voi poiketa kutsujärjestyksestä vain ensikäytössä. Poikkeama kirjataan, mutta se ei kaada koetta.
+  if (final.join('') !== order.arrived.join('')) {
+    testInfo.annotations.push({ type: 'H7-ensikaytto', description: `saapui ${order.arrived.join('')}, vahvistui ${final.join('')}` });
+  }
+});
 
 test('UUSI-01.4 / N8: tilapäinen LocalStorage-lukuvirhe ei estä vahvistettua kirjoitusta eikä jää pysyväksi', async ({ page }) => {
   await open(page);
