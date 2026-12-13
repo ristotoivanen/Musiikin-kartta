@@ -28,7 +28,7 @@ EDITION = re.compile(r'pdf/musiikin-kartta(?:-([0-9a-f]{10}))?\.pdf\Z')
 SHA40 = re.compile(r'[0-9a-f]{40}\Z')
 SHA64 = re.compile(r'[0-9a-f]{64}\Z')
 # H6-koe: ainoa johdannaiseen sallittu reittipäivitys. Historiakohteet ovat ennallaan.
-ROUTE_SOURCE = '4098d110bb50c9bf8cd4e1921ae772dd93edea49'
+ROUTE_SOURCE = '7b210a64814506512193425f301d13d694846377'
 PRIOR_ROUTE = ('100644', 'blob', '1969b7218061241d8ca0fc82af7b1b82409f222b')
 HISTORICAL = {
     'H': '01fc90923f817475e35f0cb23e1e86731fc495a4',
