@@ -1,6 +1,8 @@
 # #225 / L5.5 – P2b: sovellustason kiertotavan QA-prototyyppi
 
-**Tila:** kesken. Tämä tiedosto täydentyy vaiheittain, ja jokaisen vaiheen ennakkokirjaus tehdään ennen sen CI-ajoa.
+**Tila:** päättynyt 13.12.2026. Historiallinen QA- ja hyväksyntäaineisto, ei tuotantoehdotus. Jokaisen vaiheen
+ennakkokirjaus tehtiin ennen sen CI-ajoa. Lopputulos on kohdassa 3.5. Tuotantojulkaisun valmistelu jatkuu
+H6-loppukatselmoinnissa.
 
 **Rajaus:**
 
@@ -305,3 +307,102 @@ asennus) epäonnistunut työ ajetaan uudelleen enintään kerran, ja uusinta kir
    kumoaa myös arvion säännön 1 mukaan.
 4. Ehdokkaan vuoto ja prototyypin toimivuus eivät ole tuotantopäätöksiä. Muutos tuotantoon edellyttää omistajan
    päätöstä ja erillistä katselmointia.
+
+### 3.5 CI-tulokset ja tulkinta (lisätty ajojen jälkeen 13.12.2026)
+
+**Ajot:**
+
+| Ajo | Commit | Sisältö | Tulos |
+| --- | --- | --- | --- |
+| [48046231577](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/48046231577) | `dd4cc86f` | koko työnkulku: yksikkö, D2 (WebKit macOS, Firefox, Chromium) ja elinkaarikoe 3 selainta × 2 varianttia | 9/11 työtä läpi. Molemmat WebKit-elinkaarityöt pysähtyivät valjasvirheeseen ennen ensimmäistä testiä (alla). |
+| [48048588619](https://github.com/ristotoivanen/Musiikin-kartta/actions/runs/48048588619) | `499f2486` | vain elinkaarikoe 3 × 2 (`[p2b-vain-elinkaari]`); yksikkö- ja D2-työt ohitettiin tarkoituksella | **success**, 6/6 elinkaarityötä läpi |
+
+`499f2486` muuttaa vain elinkaarikokeen Playwright-konfiguraatiota ja työnkulkua. Sovelluskoodi, testit ja bundle ovat
+samat kuin `dd4cc86f`:ssä, joten yksikkö- ja D2-tulokset ovat ajosta 48046231577. Uusinta ajettiin kohdan 3.4 säännön
+mukaan kerran ja kaikille kuudelle elinkaarityölle, jotta ne käyttävät samaa konfiguraatiota.
+
+**Valjasvirhe: macOS-testipalvelimen käynnistys**
+
+- **Oire.** Ajossa 48046231577 molemmat macOS-WebKit-elinkaarityöt (`macos-15-intel`) pysähtyivät virheeseen
+  `Error: Timed out waiting 60000ms from config.webServer`. Yhtäkään testiä ei ajettu, joten mittaustulosta ei syntynyt.
+- **Juurisyy (todennettu).** CPythonin `HTTPServer.server_bind()` kutsuu `socket.getfqdn(host)`-käänteishakua
+  sidonnan jälkeen mutta ennen `listen()`-kutsua. Palvelin ei siis vastaa ennen kuin haku valmistuu.
+  - Uusinnan diagnostiikka-askel samoilla runnereilla: `getfqdn('127.0.0.1')` kesti **35,02 s ja 35,04 s**. Linux-töissä
+    se kesti 0,00 s.
+  - Ensimmäinen HTTP-vastaus tuli 35–36 s käynnistyksen jälkeen.
+  - Playwrightin porttitarkistus ilmoitti palvelimen valmiiksi 35,1 ja 35,4 s:n kohdalla (`DEBUG=pw:webserver`).
+  - Proxy-ympäristömuuttujia ei ollut, joten aiempi proxy-oletus ei saanut tukea.
+- **Sama vika on jo korjattu repossa.** Draft-PR [#235](https://github.com/ristotoivanen/Musiikin-kartta/pull/235)
+  (L3, `416498d0`) ohittaa käänteishaun `PlaywrightServer.server_bind`issa. Sen [riippumaton katselmointi](https://github.com/ristotoivanen/Musiikin-kartta/issues/225#issuecomment-7441456711)
+  on GO KORJAUKSIN, ”35 s Intel-macOS:llä, korjauksen jälkeen 0,4 s”.
+  - Korjaus on B-ehdokkaassa ja sen jälkeläisissä (`tools/playwright-server.py`, blob `9cfd4887`). Betassa (`334d3a84`)
+    ja L5-pinossa (#242, #245, #248, `042f78f5`, blob `63ddcd71`) sitä ei ole.
+  - Tämä QA-haara lähti `042f78f5`:stä, joten korjaus puuttui.
+  - Vertailu samana päivänä samalla runner-kuvalla (`macos-15-intel`, 20260824.0482.1): P3:n yhdistelmäehdokkaassa C1
+    (korjaus mukana) palvelin vastasi 0,37 s:ssa (ajo 48048074118).
+- **Paikallinen mekanismikoe (Linux, Python 3.13).** `socket.getfqdn` hidastettiin keinotekoisesti 3 s:lla.
+  - Vanha palvelin vastasi 3,03 s:ssa ja kutsui `getfqdn`:ää kerran.
+  - #235:n palvelin vastasi 0,02 s:ssa ilman `getfqdn`-kutsua.
+- **Ei todennettu:** miksi ajon 1 URL-tarkistus ei valmistunut 60 s:ssa, kun uusinnan porttitarkistus valmistui
+  35 s:ssa. Ajossa 1 ei ollut diagnostiikkaa. L3:n kirjauksissa sama alkuperäinen palvelin tuotti macOS-Intelillä sekä
+  60 s:n aikakatkaisuja että noin 36 s:n valmiuksia.
+- **Tämän haaran kiertotapa `499f2486`:ssa** (porttitarkistus, `-u`, stderr-putki, diagnostiikka) sietää 35 s:n viiveen,
+  mutta ei poista sitä. Varsinainen korjaus on #235:n palvelinmuutos, eikä tähän haaraan tehdä enää muutoksia.
+
+**Yksikkö, bundle ja regressiot (ajo 48046231577, `dd4cc86f`):**
+
+| Työ | Tulos |
+| --- | --- |
+| Lint, tyypit, Vitest, build, `tarkista-bundlet` | läpi; Vitest 51 tiedostoa / 876 testiä |
+| D2-, L5.2-, L5.3- ja R1-A-regressiot, WebKit 26.0 macOS 15.7.9 (Intel), desktop ja iPhone 13, `retries: 0` | 263 läpi, 1 ohitettu, 0 kaatui |
+| Samat, Firefox Linux | 69 läpi, 2 ohitettu, 0 kaatui |
+| Samat, Chromium Linux, desktop, `--retries=0` | 135 läpi, 0 kaatui |
+| Samat, Chromium Linux, phone, `--retries=0` | 134 läpi, 1 ohitettu, 0 kaatui |
+
+**Elinkaarikoe (ajo 48048588619; WebKit 26.0 macOS 15.7.9 Intel, Chromium 141 ja Firefox 142 Linux):**
+
+Testi 1: soivien lähteiden kerätyt kääreet / soivat lähteet allokointikuorman jälkeen. Testi 2: päättymättömät /
+ajastetut lähteet tauon, jatkon ja kahden kelauksen jälkeen. Testi 3: loopin saumojen määrä, kielletyt tapahtumat
+(alivuoto, virhe ym.), suurin poikkeama kontekstin kellosta 2 s:n välein 60 s ajan sekä päättymättömät / ajastetut.
+
+| Selain | Variantti | Testi 1: sovellus | Testi 1: vapaa | Testi 1: viitattu | Testi 2 | Testi 3 | Tulos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| WebKit | **prototyyppi** | **3/3** | 3/3 | 0/3 | **0/12** | 1 sauma, 0 kiellettyä, 3 ms, **0/27** | 3/3 läpi |
+| WebKit | ehdokas | **0/3** | 3/3 | 0/3 | **12/12** | 1 sauma, 0 kiellettyä, 0 ms, 9/27 | 3/3 läpi |
+| Chromium | prototyyppi | 0/3 | 0/3 | 0/3 | 0/12 | 1, 0, 0 ms, 0/24 | 3/3 läpi |
+| Chromium | ehdokas | 0/3 | 0/3 | 0/3 | 0/12 | 1, 0, 0 ms, 0/24 | 3/3 läpi |
+| Firefox | prototyyppi | 0/3 | 0/3 | 0/3 | 0/12 | 1, 0, 0 ms, 0/24 | 3/3 läpi |
+| Firefox | ehdokas | 0/3 | 0/3 | 0/3 | 0/12 | 1, 0, 0 ms, 0/24 | 3/3 läpi |
+
+- Chromium ja Firefox pitävät soivan lähteen kääreen elossa itse. Siksi testin 1 WebKit-väitteet eivät koske niitä, ja
+  vapaa kontrolli on niissä 0. Ajon 1 Linux-luvut olivat samat.
+- WebKitissä ajastettiin testissä 3 molemmilla varianteilla 27 lähdettä, Linuxissa 24. Eroa ei selvitetty, eikä sille
+  ollut ennakkosääntöä. Se ei riipu variantista.
+
+**Tulkinta kohdan 3.4 päätössääntöjen mukaan:**
+
+1. **Sääntö 2 (esiehto) täyttyi.** WebKitissä viittaamaton vapaa kontrolli kerättiin 3/3 molemmissa töissä, ja viitattu
+   kontrolli säilyi 0/3. Menetelmä erottaa elävän ja kerättävän kääreen.
+2. **Kääreiden elinkaari (H-GC:n ehto) todennettu WebKitissä.**
+   - Prototyypissä soivien sovelluslähteiden kääreet kerättiin 3/3, eli H-GC:n edellyttämä elävä kääre puuttuu.
+   - Ehdokkaassa kääreitä kerättiin 0/3, eli ehto on voimassa.
+3. **Lähteiden vapautuminen todennettu WebKitissä.**
+   - Prototyypin kaikki lähteet päättyivät (0/12 ja 0/27).
+   - Ehdokkaan stop() + disconnect() jätti sovelluksen todellisessa käytössä (tauko, kelaus, loop) päättymättä 12/12 ja
+     9/27 lähdettä. Tämä vahvistaa vaiheen 1 havainnon (P4 / L-2) sovelluspolussa.
+4. **Sääntö 1:** kaikki kohdan 3.4 taulukon tarkistukset menivät läpi, joten prototyyppi arvioidaan **toimivaksi
+   QA-prototyypiksi testatussa rajauksessa**.
+5. **Sääntö 3:** WebKitin regressioissa ei näkynyt A1/A2-tyyppistä pudotusta (263 läpi, 0 kaatui, ei uusintoja). Ilmiö
+   on harvinainen (rasitustesteissä 2/820), joten yhden ajon puuttuva pudotus **ei osoita**, että pudotukset loppuvat.
+6. **Sääntö 4:** tulos ei ole tuotantopäätös.
+
+**Ei testattu:**
+
+- A1/A2-pudotusten esiintyvyys prototyypillä. Se vaatisi E3:n kaltaisen ennakkokirjatun otosajon, jota ei tehty
+  (toimeksianto 13.12.2026: ei uusia laajoja ajoja).
+- Mykistetyn jälkisoiton suoritinkuorma (kohta 3.2) sekä RSS ja muisti oikeilla laitteilla. Muistista on vain välillistä
+  näyttöä: altaan raja D2-testeissä ja solmujen irrotus yksikkötesteissä.
+- iPhone/Safari ja muut fyysiset laitteet, kuultavuus ja oikea kitara.
+
+**Tila:** P2b päättyi tähän. Haara `qa/225-l55-kiertotapa` on historiallista QA-aineistoa. Prototyyppiä ei ehdoteta
+tuotantoon ilman omistajan päätöstä, riippumatonta katselmointia ja edellä lueteltuja kokeita.
