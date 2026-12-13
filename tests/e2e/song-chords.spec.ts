@@ -533,3 +533,24 @@ test.describe('Sointumerkintöjen esitystapa', () => {
     await expect(bars(page)).toHaveText(['G5', 'F5', 'G5', 'B♭5', 'F5', 'G5']);
   });
 });
+
+test('raidan latausvirhe ei siirrä sointukarttaa kesken painalluksen', async ({ page }) => {
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/*.mp3', async route => { await wait; await route.abort(); });
+  await page.goto(ACOUSTIC_LINK, { waitUntil: 'domcontentloaded' });
+  const summary = page.locator('details.song-chart-collapse > summary');
+  await summary.scrollIntoViewIfNeeded();
+  const box = await summary.boundingBox();
+  if (!box) throw new Error('Sointukartan otsikko puuttuu');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  release();
+  try {
+    await expect(page.locator('.song-player .backing-error')).toBeVisible();
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(page.locator('.song-chord-panel')).toBeVisible();
+  await expect(page.locator('.song-player .backing-error')).toBeVisible();
+});

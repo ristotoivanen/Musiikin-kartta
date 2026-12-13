@@ -131,6 +131,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
   useEffect(() => () => { if (interruptionTimer.current !== null) clearTimeout(interruptionTimer.current); }, []);
   const [version, setVersion] = useState<SongVersion>(initialVersion);
   const song = VERSIONS[version];
+  const backingMissing = song.label + ': säestysraita puuttuu. Pura kyseisen version ZIP-paketti projektin juureen.';
   const [playing, setPlaying] = useState(false);
   const [guitarOn, setGuitarOn] = useState(true);
   const [vocalsOn, setVocalsOn] = useState(true);
@@ -669,7 +670,13 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         </a>
         <span>{song.label}, koko kappale · {song.downloadSize}</span>
       </p>
-      {error && <p className="backing-error" role="alert">{error}{legacyOffer && <> <a href={legacyPlayerHref()}>Käytä
+      {/* Metadatan virhe voi saapua kesken sointukartan painalluksen. Varaa vanhan
+          soittimen pisimmän latausvirheen tila myös kapeassa näkymässä. */}
+      {LEGACY_PLAYER && <div style={{ display: 'grid', fontSize: 14 }}>
+        <span aria-hidden="true" style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{backingMissing}</span>
+        {error && <span className="backing-error" role="alert" style={{ gridArea: '1 / 1' }}>{error}</span>}
+      </div>}
+      {D2_MODE && error && <p className="backing-error" role="alert">{error}{legacyOffer && <> <a href={legacyPlayerHref()}>Käytä
         vanhaa soitinta</a>.</>}</p>}
       {recoveryNote && <p className="tools-note" role="status">{recoveryNote}</p>}
       {D2_MODE && d2Waiting && <p className="tools-note song-load-wait" role="status">Ladataan valittua kohtaa…</p>}
@@ -698,7 +705,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         onPause={event => {
           if (event.currentTarget === backingRef.current) setPlaying(false);
         }}
-        onError={() => setError(song.label + ': säestysraita puuttuu. Pura kyseisen version ZIP-paketti projektin juureen.')} />
+        onError={() => setError(backingMissing)} />
       <audio key={version + '-guitar'} ref={guitarRef} src={song.guitar} preload="metadata" muted={!guitarOn} loop={loopOn}
         onLoadedMetadata={() => { if (backingRef.current?.paused) syncStems(true); }}
         onError={() => setError(song.label + ': kitararaita puuttuu tai ei lataudu.')} />
