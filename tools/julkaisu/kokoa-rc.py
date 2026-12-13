@@ -2,11 +2,15 @@
 """Kokoa nimetyn Git-puun rajattu Pages-artefakti paikallisesti."""
 
 import argparse
+import sys
 import shutil
 import subprocess
 import tarfile
 import tempfile
 from pathlib import Path, PurePosixPath
+
+sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import git_ymparisto  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 ROOT_FILES = {
@@ -50,7 +54,7 @@ def allowed(name):
 
 
 def git(*args):
-    return subprocess.check_output(['git', *args], cwd=REPO)
+    return subprocess.check_output(['/usr/bin/git', *args], env=git_ymparisto(), cwd=REPO)
 
 
 def collect(tree):
@@ -74,8 +78,8 @@ def collect(tree):
 
 
 def extract(tree, files, output):
-    with subprocess.Popen(['git', 'archive', '--format=tar', tree, '--', *sorted(files)],
-                          cwd=REPO, stdout=subprocess.PIPE) as archive:
+    with subprocess.Popen(['/usr/bin/git', 'archive', '--format=tar', tree, '--', *sorted(files)],
+                          env=git_ymparisto(), cwd=REPO, stdout=subprocess.PIPE) as archive:
         with tarfile.open(fileobj=archive.stdout, mode='r|') as stream:
             for member in stream:
                 if member.isdir():
