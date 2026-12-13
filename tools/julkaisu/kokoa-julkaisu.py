@@ -33,6 +33,9 @@ import tarfile
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
+sys.path.append(str(Path(__file__).resolve().parent))
+from luotettu_ajo import git_ymparisto, yksikasitteinen  # noqa: E402
+
 from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
@@ -61,12 +64,12 @@ class JulkaisuVirhe(Exception):
 
 
 def git(*args, cwd=REPO):
-    return subprocess.run(['git', *args], cwd=cwd, check=True, capture_output=True).stdout
+    return subprocess.run(['/usr/bin/git', *args], env=git_ymparisto(), cwd=cwd, check=True, capture_output=True).stdout
 
 
 def git_toplevel(root):
     try:
-        out = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=root, capture_output=True, text=True)
+        out = subprocess.run(['/usr/bin/git', 'rev-parse', '--show-toplevel'], env=git_ymparisto(), cwd=root, capture_output=True, text=True)
     except FileNotFoundError:
         return None
     return Path(out.stdout.strip()).resolve() if out.returncode == 0 else None
@@ -107,8 +110,8 @@ class GitSource:
     def read_many(self, paths):
         if not paths:
             return {}
-        out = subprocess.run(['git', 'archive', '--format=tar', self.commit, '--', *sorted(paths)],
-                             cwd=self.root, check=True, capture_output=True).stdout
+        out = subprocess.run(['/usr/bin/git', 'archive', '--format=tar', self.commit, '--', *sorted(paths)],
+                             env=git_ymparisto(), cwd=self.root, check=True, capture_output=True).stdout
         data = {}
         with tarfile.open(fileobj=io.BytesIO(out), mode='r:') as archive:
             for member in archive:
@@ -167,7 +170,7 @@ class WorktreeSource:
 def load_config(source):
     if CONFIG not in source.entries:
         raise JulkaisuVirhe(f'{CONFIG} puuttuu lähteestä.')
-    config = json.loads(source.read(CONFIG).decode('utf-8'))
+    config = json.loads(source.read(CONFIG).decode('utf-8'), object_pairs_hook=yksikasitteinen)
     if config.get('versio') != 1:
         raise JulkaisuVirhe(f'{CONFIG}: tuntematon versio {config.get("versio")!r}.')
     for key in ('juuritiedostot', 'lisenssit', 'vain_esikatselu'):
@@ -207,7 +210,7 @@ def path_violation(path, config):
     suffix = pure.suffix.lower()
     if not parts or any(not SAFE_PART.match(part) for part in parts):
         return 'kielletty tai turvaton polun osa (piste- tai alaviiva-alkuinen, erikoismerkki)'
-    if parts[0] in FORBIDDEN_TOP:
+    if parts[0].casefold() in FORBIDDEN_TOP:
         return f'hakemisto {parts[0]}/ ei kuulu julkaisuun'
     if len(parts) == 1 and pure.name in NO_SUFFIX:
         return None
@@ -291,6 +294,11 @@ def collect_functions(source):
     if errors:
         raise JulkaisuVirhe('\n'.join(errors))
     data = source.read_many(paths)
+    # L1.6/P2: git archive jättää export-ignore-tiedostot pois. Arkistosta luetun joukon on vastattava Git-puuta,
+    # jottei manifestista puutu Function-tiedostoa huomaamatta.
+    if set(data) != set(paths):
+        raise JulkaisuVirhe('Functions-tiedostojen arkisto ei vastaa Git-puuta (esim. export-ignore): '
+                            + ', '.join(sorted(set(paths) ^ set(data))))
     return {p: {'sha256': hashlib.sha256(b).hexdigest(), 'git': blob_sha1(b), 'koko': len(b), 'reitti': function_route(p)}
             for p, b in sorted(data.items())}
 
@@ -412,7 +420,7 @@ def check_output(output, root):
         if '/' in rel:
             raise JulkaisuVirhe(f'Repon sisäisen tuloshakemiston on oltava suoraan juuressa (esim. dist), ei {rel}.')
         tracked = git('ls-files', '--', rel, cwd=root).strip()
-        ignored = subprocess.run(['git', 'check-ignore', '-q', rel + '/'], cwd=root).returncode == 0
+        ignored = subprocess.run(['/usr/bin/git', 'check-ignore', '-q', rel + '/'], env=git_ymparisto(), cwd=root).returncode == 0
         if tracked or not ignored:
             raise JulkaisuVirhe(f'Tuloshakemiston {rel}/ on oltava .gitignoressa eikä se saa sisältää Gitin tiedostoja.')
     if output.exists() or output.is_symlink():
