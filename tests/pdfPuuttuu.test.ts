@@ -99,5 +99,9 @@ it('erottaa etusivun ja PDF:n ehdollisen vastauksen otsakkeettomalla HEAD-pyynn√
       if (method === 'HEAD') expect(res.body).toBeNull();
     }
     expect((await onRequest({ request, next })).status).toBe(502);
+    const fetch = async (): Promise<Response> => { throw new Error('testi'); };
+    const unavailable = await onRequest({ request, next, env: { ASSETS: { fetch } } });
+    expect(unavailable.status).toBe(502);
+    expect(unavailable.headers.get('Cache-Control')).toBe('no-store');
   }
 });

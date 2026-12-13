@@ -111,9 +111,9 @@ Tarkat komennot, hyväksyntäkentät, vaiheiden järjestys ja varmistukset ovat
 
 ## 6. Palautus
 
-1. B:n ensisijainen palautus on Pages → Deployments → **varmennettu A:n deployment-ID** → Rollback.
-   Tarkista aktiivinen ID, lähdecommit, sama elävä manifesti aliaksesta ja hash-osoitteesta, Functions
-   sekä A:n savukoe. Säilytä A:n deployment ja palautustiedot ennen B:tä. [Pages Rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+1. B:n jälkeen älä palauta vanhaa deploymentia suoraan. Pysäytä julkaisut ja kokoa
+   [hallitun julkaisun ajokirjan](hallittu-julkaisu.md) mukainen johdettu palautus (vaihe P).
+   Sen pitää säilyttää julkaistut PDF-painokset sekä PDF-reitti ja läpäistä uusi hyväksyntä.
 2. Git-revert tai palautushaaran yhdistäminen muuttaa mainin Git-puuta. Automaattinen main-julkaisu on
    poissa käytöstä, joten Git-toimi jättää aktiivisen Pages-deploymentin ennalleen. Valmistele palautuspuu
    kokoajan ja yhteensopivien julkaisualueasetusten kanssa. Jos palautettu Git-puu on tarkoitus julkaista,

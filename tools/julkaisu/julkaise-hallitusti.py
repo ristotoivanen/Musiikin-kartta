@@ -73,7 +73,7 @@ def lue_vertailu(path, naytto, vaihe):
         raise Keskeytys(f'vertailutodiste: {vika}')
     # H (palautus arkistoidusta H:sta) korvaa nykyisen, varmennetun tuotannon, joka on A tai B.
     if data['vaihe'] not in {'A': {'H'}, 'B': {'A'}, 'H': {'A', 'B'}, 'P': {'A', 'B', 'P'}}[vaihe]:
-        raise Keskeytys('A:n vertailu on H, B:n vertailu on A ja H-palautuksen vertailu on nykyinen A tai B')
+        raise Keskeytys('A:n vertailu on H, B:n vertailu on A, H:n vertailu on A tai B ja P:n vertailu on A, B tai P')
     if not isinstance(data['deployment'], str) or not re.fullmatch(
             r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', data['deployment']):
         raise Keskeytys('vertailudeploymentin UUID on virheellinen')
@@ -441,11 +441,22 @@ def varmista_palautus(args, vertailu, staging, raportti):
     with tempfile.TemporaryDirectory(dir=staging.parent) as tmp:
         work = Path(tmp)
         spec = SimpleNamespace(kiinnitys=args.kiinnitys, kiinnitys_sha256=pin['kiinnitys_sha256'],
-                               rekisteri=args.rekisteri, ehdokas=args.commit,
-                               manifesti=staging / 'portti' / 'ehdokas' / MANIFEST, tulos=work / 'tulos')
+                               rekisteri=args.rekisteri, ehdokas=None, manifesti=None, tulos=work / 'tulos')
         result = palautuskooste.run(spec, work)
+        raw = (spec.tulos / MANIFEST).read_bytes()
     if (result != pin or result['aktiivinen'] != vertailu['lahdecommit'] or result['puu'] != args.puu
-            or result['manifesti_sha256'] != raportti['manifesti_sha256']):
+            or result['manifesti_sha256'] != sha256(raw)):
+        raise Keskeytys('johdettu palautus poikkeaa päätöksestä')
+    # Suojattu main saa myös nimenomaisen PR-mergecommitin. Sallitaan vain
+    # täsmälleen aktiivinen + johdettu, sama puu ja vain commit-kentältään eri manifesti.
+    if args.commit != result['commit']:
+        parents = git('show', '-s', '--format=%P', args.commit).split()
+        if parents != [result['aktiivinen'], result['commit']]:
+            raise Keskeytys('palautuksen mergecommitin vanhemmat eivät täsmää')
+    actual = (staging / 'portti' / 'ehdokas' / MANIFEST).read_bytes()
+    original = ajo.lue_json(raw, 'johdettu manifesti')
+    if (sha256(actual) != raportti['manifesti_sha256']
+            or ajo.lue_json(actual, 'palautusmanifesti') != {**original, 'commit': args.commit}):
         raise Keskeytys('palautus ei vastaa luotettua päätöstä, aktiivista julkaisua tai manifestia')
     raportti['palautus'] = result
 

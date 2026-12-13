@@ -152,7 +152,6 @@ def tarkista_git_asetukset(repo):
         raise Keskeytys('luotetun kloonin Git-asetuksissa on sallimattomia avaimia: ' + ', '.join(vierat)
                         + '. Käytä tuoretta kloonia.')
 
-
     common = Path(aja_git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.decode().strip())
     if (aja_git(repo, 'for-each-ref', '--format=%(refname)', 'refs/replace').stdout
             or any(os.path.lexists(common / p) for p in ('objects/info/alternates', 'info/grafts', 'shallow'))):

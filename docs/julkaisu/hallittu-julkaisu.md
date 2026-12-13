@@ -348,7 +348,11 @@ A:n jälkeen päivitä edellinen-tuotanto.json erillisellä hyväksynnällä.
 2. Muodosta yksityinen rekisteri hyväksytystä painosluettelosta. Liitä jokaisen
    julkaistun osoitteen täsmätavut, alkuperäinen manifesti ja omistajan päätös
    `palautuskooste.py`:n tarkistamassa muodossa. Syrjäytetyt ehdokkaat jäävät Git-puuhun.
-   H, A ja A′ ovat historiallisia lähteitä. Uusi palautus on aktiivisen commitin lapsi.
+   H, A ja A′ ovat historiallisia lähteitä. Paluu H8-A:n tallennussuojattuun sisältöön
+   käyttää kohdetta A-R2. Varmista sen julkiset tavut hyväksytyn A:n manifestista.
+   Johdettu palautus on aktiivisen commitin lapsi. Jos main vaatii yhdistämiscommitin,
+   sen vanhemmat ovat järjestyksessä aktiivinen ja johdettu. Puu on täsmälleen johdettu.
+   Kiinnitä yhdistämiscommitin oma manifesti ja hanki sille oma tuotantopäätös.
 3. Kiinnitä kohde, aktiivinen versio, reittilähde ja kaikki tarvittavat alkuperät
    commitilla, puulla ja manifestin SHA-256:lla sekä rekisteri sen SHA-256:lla.
    Aja `palautuskooste.py --kiinnitys ... --kiinnitys-sha256 ... --rekisteri ... --tulos ...`.
