@@ -182,14 +182,15 @@ test.describe('aloitus: kaksi käyttötapaa', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Riffikaiku (beta)');
   });
 
-  test('näppäimistö: Tab korttiin, Enter avaa; sijaintipolku näkyy ja palaa Kitaraharjoittelijaan', async ({ page }) => {
+  test('näppäimistö: Tab korttiin, Enter avaa; sijaintipolku näkyy ja palaa Kitaraharjoittelijaan', async ({ browserName, page }) => {
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await mockAudio(page);
     await page.goto('/riffikaiku.html');
     const back = page.getByRole('link', { name: 'Takaisin harjoitusvalikkoon' });
     await back.focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.getByTestId('mode-harjoitus')).toBeFocused();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.getByTestId('mode-peli')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\?tila=peli$/);
