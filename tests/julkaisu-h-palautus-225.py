@@ -354,7 +354,7 @@ class Negatiiviset(Pohja):
         data = json.loads(YMP.vertailu.read_text())
         data['vaihe'] = 'H'
         vertailu = kirjoita(YMP.root / 'evidence/vertailu-h.json', json.dumps(data))
-        self.estetty(self.tarkista('N-vertailu', vertailu=vertailu), 'H-palautuksen vertailu')
+        self.estetty(self.tarkista('N-vertailu', vertailu=vertailu), 'H:n vertailu on A tai B ja P:n vertailu on A, B tai P')
 
     def test_ehdokas_ei_ole_tuotannon_lapsi(self):
         r = YMP.repo
