@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
 from julkaisuportti import KIINTEA, on_suojattu
-from luotettu_ajo import Keskeytys, tarkista_tyokalut, python_komento, git_ymparisto, python_ymparisto
+from luotettu_ajo import Keskeytys, tarkista_git_asetukset, tarkista_tyokalut, python_komento, git_ymparisto, python_ymparisto
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
@@ -32,6 +32,7 @@ SHA64 = re.compile(r'[0-9a-f]{64}\Z')
 ROUTE_SOURCE = 'cda7ba3392ad394a6877b60906210aa5c7d801c9'
 PRIOR_ROUTE = ('100644', 'blob', '1969b7218061241d8ca0fc82af7b1b82409f222b')
 HISTORICAL = {
+    'A-R2': ROUTE_SOURCE,  # H8-A:n julkaistavat tavut ennen suojattujen työkalujen lisäystä
     'H': '01fc90923f817475e35f0cb23e1e86731fc495a4',
     'A': 'd62a4e1193c9bd4d57e4c26b81098fd009ebbfed',
     'A′': 'b67c1c8fc07a3014820d459b1789e68371817de8',
@@ -191,7 +192,9 @@ def derived_tree(active, target, target_manifest, active_manifest, function, led
     rows[LEDGER] = active.entries[LEDGER] if LEDGER in active.entries else blob(json_bytes(ledger))
     pdf_source, pdf_manifest = function
     if PDF_FUNCTION in rows:
-        require(target.commit == HISTORICAL['A′'] and rows[PDF_FUNCTION] == PRIOR_ROUTE, 'Kohteen PDF-Function poikkeaa kiinnitetystä')
+        require((target.commit == HISTORICAL['A′'] and rows[PDF_FUNCTION] == PRIOR_ROUTE)
+                or (target.commit == ROUTE_SOURCE and rows[PDF_FUNCTION] == pdf_source.entries[PDF_FUNCTION]),
+                'Kohteen PDF-Function poikkeaa kiinnitetystä')
     rows[PDF_FUNCTION] = pdf_source.entries[PDF_FUNCTION]
     pdf_meta = pdf_manifest['functions'][PDF_FUNCTION]
     require(rows[PDF_FUNCTION][0] == '100644' and pdf_meta['reitti'] == '/pdf/*', 'Väärä PDF-Function tai reitti')
@@ -214,6 +217,7 @@ def derived_tree(active, target, target_manifest, active_manifest, function, led
 
 
 def run(args, work):
+    tarkista_git_asetukset(REPO)
     tarkista_tyokalut(REPO, 'HEAD')
     pin = pinned(args.kiinnitys, args.kiinnitys_sha256)
     require(set(pin) == {'versio', 'paatospohja', 'historia', 'kohde', 'aktiivinen', 'pdf_function', 'julkaisut', 'rekisteri_sha256'}

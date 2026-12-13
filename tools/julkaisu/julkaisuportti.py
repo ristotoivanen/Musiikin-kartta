@@ -283,6 +283,7 @@ class Portti:
     # --- ajo -----------------------------------------------------------------------------------------
     def aja(self):
         args = self.args
+        ajo.tarkista_git_asetukset(REPO)
         self.raportti['tyokalut_sha256'] = ajo.tarkista_tyokalut(REPO, 'HEAD')
         if args.kohde not in KOHTEET:
             raise Keskeytys(f'tuntematon kohdehaara {args.kohde!r} (sallitut: {", ".join(KOHTEET)})')
