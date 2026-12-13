@@ -1,3 +1,6 @@
+/** Vite laskee kappalemäärän Ensikeikan keikkalistasta. */
+declare const __ENSIKEIKKA_SONG_COUNT__: number;
+
 export type LearningTrack = 'ear' | 'scales' | 'chords' | 'songs';
 
 /** Suorat linkit polkuihin (kitaraharjoittelija.html?polku=otelauta), esimerkiksi Otelautaoppaan alavalikosta. */
@@ -62,7 +65,7 @@ export function EarExerciseMenu({ onBack, onNotes }: { onBack: () => void; onNot
         <span className="learning-number" aria-hidden="true">03</span>
         <span className="learning-card-body">
           <strong>Ensikeikka (beta)</strong>
-          <span>Kuuntele kappaleita ja löydä melodian kotisävel viiden kappaleen ensikeikassa.</span>
+          <span>Kuuntele pelin {__ENSIKEIKKA_SONG_COUNT__} kappaletta ja löydä melodian kotisävel.</span>
           <small>Avaa peli</small>
         </span>
         <span className="learning-arrow" aria-hidden="true">→</span>

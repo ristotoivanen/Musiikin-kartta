@@ -29,6 +29,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from script_versions import versioned_scripts
 
 ROOT = Path(__file__).resolve().parents[2]
 TOPICS_FILE = ROOT / 'tools' / 'oppimiskartta' / 'aiheet.json'
@@ -628,7 +629,7 @@ def with_tool_script(path, text):
     """Lisää työkalusivulle oppimistapa.js:n heti oppimiskartta.js:n jälkeen (sama defer-järjestys)."""
     if path not in TOOL_PAGES or TOOL_SCRIPT in text:
         return text
-    tag = re.search(r'([ \t]*)<script defer src="assets/oppimiskartta\.js"></script>\n', text)
+    tag = re.search(r'([ \t]*)<script defer src="assets/oppimiskartta\.js(?:\?v=[0-9a-f]+)?"></script>\n', text)
     if not tag:
         raise RegistryError(f'{path}: oppimiskartta.js-skriptiä ei löydy')
     return text[:tag.end()] + f'{tag.group(1)}<script defer src="{TOOL_SCRIPT}"></script>\n' + text[tag.end():]
@@ -644,6 +645,9 @@ def versioned(files):
         return f'{match.group(1)}{href}?v={digest}{match.group(3)}'
     for path in OUTPUTS:
         files[path] = re.sub(r'(<link rel="stylesheet" href=")([^"?#]+\.css)(?:\?v=[0-9a-f]*)?(")', tag, files[path])
+    for path in files:
+        if path.endswith('.html'):
+            files[path] = versioned_scripts(path, files[path], files)
     return files
 
 

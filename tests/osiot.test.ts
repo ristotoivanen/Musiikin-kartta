@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -239,7 +240,11 @@ describe('pääosiot ja sisältörekisteri', () => {
       const html = read(page);
       expect(html, page).not.toContain('localStorage');
       const scripts = page === 'soittopakki.html' ? ['assets/oppimiskartta.js'] : ['assets/oppimiskartta.js', 'assets/osiot.js'];
-      expect([...html.matchAll(/<script\b[^>]*>/g)].map(m => m[0]), page).toEqual(scripts.map(src => `<script defer src="${src}">`));
+      const tags = scripts.map(src => {
+        const digest = createHash('sha256').update(read(src)).digest('hex').slice(0, 10);
+        return `<script defer src="${src}?v=${digest}">`;
+      });
+      expect([...html.matchAll(/<script\b[^>]*>/g)].map(m => m[0]), page).toEqual(tags);
     }
     expect(read('assets/osiot.js')).not.toMatch(/localStorage|sessionStorage/);
     // Oppimistavan säilyttävä skripti ei käytä tallennuksia.

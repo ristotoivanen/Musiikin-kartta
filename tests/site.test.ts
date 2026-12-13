@@ -61,8 +61,14 @@ describe('staattisen sivuston yhteensopivuus',()=>{
       expect(diagnostics).toEqual([]);
     }
     const html=read('otelautaharjoittelija.html');
-    expect(html).toContain('<script src="assets/otelauta.js"></script>');
-    expect(html).toContain('<script type="module" src="assets/visualizer.js"></script>');
+    const url = (file: string) => file + '?v=' + createHash('sha256').update(read(file)).digest('hex').slice(0, 10);
+    expect(html).toContain('<script src="' + url('assets/otelauta.js') + '"></script>');
+    expect(html).toContain('<script type="module" src="' + url('assets/visualizer.js') + '"></script>');
+  });
+  it('staattisten selain-JavaScriptien viitteet ja moduulituonnit versioidaan sisällön mukaan', () => {
+    const tool = (file: string) => fileURLToPath(new URL('../tools/' + file, import.meta.url));
+    execFileSync(process.execPath, [tool('versioi-skriptimoduulit.mjs'), '--tarkista']);
+    execFileSync('python3', [tool('oppimiskartta/script_versions.py'), '--tarkista']);
   });
   it('otelautakartassa ei ole harjoitus- tai äänentoistotoimintoja', () => {
     const visualizer = read('otelautaharjoittelija.html');

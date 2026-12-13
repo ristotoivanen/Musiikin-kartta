@@ -6,7 +6,7 @@ import {
   FAMILIES, MODES, QUALITIES, STRING_GROUPS, chordInfo, formatFrets, groupById, gripsFor, inversionLabel,
   matchAfterQualityChange, nearestGrip, neighbourGroup, parseChordParams, qualityById, supportsTriads,
   writeChordParams,
-} from './sointuotteet.js';
+} from './sointuotteet.js?v=003ea89d20';
 
 // Perusnäkymä: yleisimmät soinnut, Koko ote ja Triadit. Laaja näkymä: kaikki laadut, Sointusävelet ja Sävelet/Asteet-vaihto.
 const BASIC_QUALITIES = new Set(['maj', 'min', '7', 'maj7', 'm7']);

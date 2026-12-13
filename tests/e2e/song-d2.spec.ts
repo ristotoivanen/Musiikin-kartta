@@ -7,7 +7,7 @@ const SONG = '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaa
 const POOL_LIMIT = 4 * 3 * 480000 * 2 * 4;
 
 type Hook = { context: AudioContext; player: {
-  position(): number; duration: number; playing: boolean; bufferBytes: number; state: string;
+  position(contextTime?: number): number; duration: number; playing: boolean; bufferBytes: number; state: string;
   events: { kind: string; [key: string]: unknown }[];
   readRange(track: string, start: number, length: number): Promise<Float32Array[]>;
 } };
@@ -173,7 +173,12 @@ test('D2: 44,1 kHz:n konteksti kohdistaa palat ruudukkoon ja soi oikeassa tahdis
   expect(info.rate).toBe(44100);
   expect(info.event).toMatchObject({ mp3: 48000, konteksti: 44100, ruudukko: 160 });
   // Aikajana etenee kontekstin kellon mukaan (ei 48/44,1-kertaisesti).
-  const sample = () => page.evaluate(() => { const h = (window as unknown as { __kappaleD1: Hook }).__kappaleD1; return { t: h.context.currentTime, p: h.player.position() }; });
+  const sample = () => page.evaluate(() => {
+    const { context, player } = (window as unknown as { __kappaleD1: Hook }).__kappaleD1;
+    // Kellon kaksi lukua voivat osua peräkkäisiin renderöintijaksoihin.
+    const t = context.currentTime;
+    return { t, p: player.position(t) };
+  });
   await expect.poll(async () => (await sample()).p, { timeout: 10000 }).toBeGreaterThan(0.5);
   const a = await sample();
   await page.waitForTimeout(1500);

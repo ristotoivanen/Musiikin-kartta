@@ -232,6 +232,7 @@ describe('02 Hiljaisuus kuuluu rytmiin', () => {
     expect(page).toContain('komppikättä tasaisesti osumatta kieliin');
     expect(page).not.toContain('seuraavat neljä ovat hiljaisia');
     expect(page).not.toContain('github.com');
+    expect(page).not.toContain('erillinen keskeneräinen työ');
   });
 });
 
