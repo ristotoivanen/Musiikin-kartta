@@ -20,7 +20,12 @@ export async function onRequest({ request, next, env }: Context): Promise<Respon
   // Myös etusivu voi tuottaa 304:n tai 416:n ilman sisältötyyppiä. Tarkista
   // epäselvä vastaus staattiselta palvelulta ilman ehtoja ja Range-otsakkeita.
   if ((response.status === 304 || response.status === 416) && type.split(';')[0].trim() !== 'application/pdf') {
-    const probe = await env?.ASSETS.fetch(new Request(request.url, { method: 'HEAD', redirect: 'manual' }));
+    let probe: Response | undefined;
+    try {
+      probe = await env?.ASSETS.fetch(new Request(request.url, { method: 'HEAD', redirect: 'manual' }));
+    } catch {
+      return new Response(null, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    }
     const mime = probe?.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
     if (probe?.status === 200 && mime === 'application/pdf') return response;
     missing = probe?.status === 404 || (probe?.status === 200 && mime === 'text/html');
