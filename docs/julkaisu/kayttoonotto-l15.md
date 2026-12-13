@@ -1,5 +1,9 @@
 # Julkaisuportin käyttöönotto ja lopullinen B-koe (#225 L1.5–L1.6)
 
+**Historiallinen L1.5–L1.6-suunnitelma.** H8:ssa tämän tiedoston vanhaa #234:n siirto- tai
+yhdistämisketjua ei käytetä. H8:n uusi porttiehdokas sisältää #234:n ja #246:n muutokset.
+Noudata [H8:n tarkistuksia](hallittu-julkaisu.md) erikseen hyväksytyllä PR:llä ja ajantasaisella pohjalla.
+
 **Tila: valmisteltu, ei ajettu.** Mikään tämän dokumentin vaihe, joka muuttaa GitHubia, betaa, mainia tai
 Cloudflarea, ei ole tehty. Jokainen tällainen vaihe vaatii omistajan erillisen luvan. Komennot olettavat
 [luotetun ajoympäristön](hallittu-julkaisu.md#luotettu-ajoympäristö-l15).
