@@ -78,9 +78,13 @@ jobs:
           python3 -I -S -B .github/h9-puu.py | tee "$RUNNER_TEMP/m.log"
           mkdir -m 700 "$RUNNER_TEMP/m-home"
           for koe in julkaisu-h-palautus-225 julkaisuluottamus-mutaatiot-225; do
-            sudo -n /usr/bin/unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
-              /usr/bin/env -i HOME="$RUNNER_TEMP/m-home" PATH=/usr/bin:/bin LANG=C.UTF-8 \
-              python3 -I -B "tests/$koe.py" 2>&1 | tee -a "$RUNNER_TEMP/m.log"
+            # Oma verkkonimiavaruus estää ulkoverkon. Loopback nostetaan, koska CLI-testin
+            # R9R10R11 valepalvelin käyttää osoitetta 127.0.0.1 (diagnoosi 49661633485).
+            sudo -n /usr/bin/unshare --net -- /bin/sh -ec '
+              /usr/sbin/ip link set lo up
+              exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups -- \
+                /usr/bin/env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 python3 -I -B "tests/$4.py"
+            ' sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/m-home" "$koe" 2>&1 | tee -a "$RUNNER_TEMP/m.log"
           done
           git diff --exit-code HEAD
           grep -F 'Ran 24 tests' "$RUNNER_TEMP/m.log"
