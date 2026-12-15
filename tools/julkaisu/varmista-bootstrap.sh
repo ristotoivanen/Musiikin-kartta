@@ -2,8 +2,7 @@
 # #225: tarkistaa kiinnitetyn PR:n ensimmäisen beta-käyttöönoton ennen omistajan yhdistämiskomentoa.
 #
 # Luotettu käynnistysketju (KOR2, docs/julkaisu/kayttoonotto-l15.md "Luotettu käynnistysketju"):
-#   /usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin KMK_GH=<gh:n kanoninen polku> \
-#     /bin/bash --noprofile --norc tools/julkaisu/varmista-bootstrap.sh BETA HEAD TESTIMERGE PUU ...
+#   Vain hallittu-julkaisu.md:n h9_ajo bootstrap-vaiheessa, ei suoraa tiedostoajoa.
 # Tämä tiedosto EI voi yksin suojautua jo vihamieliseltä käynnistysympäristöltä: bash ajaa BASH_ENV-tiedoston,
 # tuo viedyt funktiot ja hakee komennot ennen tämän tiedoston ensimmäistä tarkistusta. Suoja syntyy siitä, että
 # omistaja käynnistää tiedoston yllä olevalla absoluuttisin polun ketjulla tyhjästä ympäristöstä. Alla olevat
@@ -64,8 +63,9 @@ g() {
 }
 
 [[ $# == 10 ]] || pysayta 'anna BETA HEAD TESTIMERGE PUU PR_JSON PR_SHA256 KOE_JSON KOE_SHA256 PR LAHDEHAARA'
+[[ -z ${BASH_SOURCE[0]:-} && $0 == bootstrap ]] || pysayta 'käynnistä varmennetun Git-blobin kautta'
 beta=$1 head=$2 testimerge=$3 puu=$4 pr_json=$5 pr_sha=$6 koe_json=$7 koe_sha=$8 numero=$9 lahde=${10}
-[[ $numero =~ ^[1-9][0-9]*$ && $lahde == qa/225-h8-portti ]] || pysayta 'virheellinen PR tai lähdehaara'
+[[ $numero =~ ^[1-9][0-9]*$ && $lahde == qa/225-h9-portti ]] || pysayta 'virheellinen PR tai lähdehaara'
 repo=ristotoivanen/Musiikin-kartta
 url="https://github.com/$repo.git"
 for sha in "$beta" "$head" "$testimerge" "$puu"; do
