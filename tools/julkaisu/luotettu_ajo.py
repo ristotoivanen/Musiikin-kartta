@@ -119,7 +119,7 @@ def python_ymparisto(environ=None, poista=()):
 
 def python_komento(script, *args):
     """R3: aliprosessi eristettynä. Skriptit, jotka tuovat sisarmoduuleja, lisäävät hakemistonsa itse."""
-    return [sys.executable, '-I', '-B', '-X', f'pycache_prefix={valimuisti()}', str(script), *map(str, args)]
+    return [sys.executable, '-I', '-B', '-X', f'pycache_prefix={valimuisti()}', '-S', str(script), *map(str, args)]
 
 
 def aja_git(repo, *args, check=True):
@@ -542,7 +542,7 @@ def varmista_wrangler(asennus, node, kiinnitys, paketti, lukko):
 
 def ennakkotarkistus(luotettu):
     """Suorita kiinnitetystä blobista ennen kuin työpuusta tuodaan mitään."""
-    if not HEX40.fullmatch(luotettu) or not sys.flags.isolated or not sys.flags.no_site:
+    if not HEX40.fullmatch(luotettu) or not sys.flags.isolated or not sys.flags.no_site or not sys.dont_write_bytecode:
         raise Keskeytys('anna täysi luotettu SHA ja käytä python -I -S -B')
     repo = Path.cwd()
     tarkista_git_asetukset(repo)
@@ -550,8 +550,53 @@ def ennakkotarkistus(luotettu):
             or Path(aja_git(repo, 'rev-parse', '--show-toplevel').stdout.decode().strip()).resolve() != repo):
         raise Keskeytys('luotettu HEAD tai työhakemisto ei täsmää')
     tarkista_puhdas(repo)
-    print(tarkista_tyokalut(repo, luotettu))
+    return tarkista_tyokalut(repo, luotettu)
+
+
+def valvottu(luotettu, odotettu, loki, vaihe, *args):
+    """Kirjaa ennakkotarkistus ennen kuin käynnistät yhtäkään työpuun tiedostoa."""
+    import datetime
+    import runpy
+    if vaihe not in ('bootstrap', 'A', 'B', 'P', 'H') or not HEX64.fullmatch(odotettu):
+        raise Keskeytys('virheellinen vaihe tai työkalukiinnitys')
+    kansio = yksityinen_hakemisto(Path(loki).parent)
+    if kansio.is_relative_to(Path.cwd()):
+        raise Keskeytys('lokin on oltava kloonin ulkopuolella')
+    with (kansio / Path(loki).name).open('x', encoding='utf-8') as out:
+        rivi = dict(aika=datetime.datetime.now(datetime.timezone.utc).isoformat(), vaihe=vaihe,
+                    commit=luotettu, odotettu=odotettu, ennakko='STOP', pelkka_tarkistus=not args)
+        try:
+            tarkista_ymparisto()
+            rivi['tyokalut_sha256'] = ennakkotarkistus(luotettu)
+            if rivi['tyokalut_sha256'] != odotettu:
+                raise Keskeytys('työkalutiiviste poikkeaa päätöksestä')
+            if args and vaihe == 'bootstrap':
+                if len(args) != 10 or args[1] != luotettu:
+                    raise Keskeytys('bootstrapin HEAD tai parametrimäärä poikkeaa')
+            elif args:
+                paatos = aja_git(Path.cwd(), 'show', luotettu + ':tools/julkaisu/julkaisupaatos.json')
+                if (args[0] not in ('tarkista', 'julkaise')
+                        or json.loads(paatos.stdout)['ajoymparisto']['tyokalut_sha256'] != odotettu):
+                    raise Keskeytys('julkaisupäätös ei vastaa työkalukiinnitystä')
+            rivi['ennakko'] = 'OK'
+        finally:
+            print(json.dumps(rivi, sort_keys=True), file=out, flush=True)
+            os.fsync(out.fileno())
+    print(odotettu, flush=True)
+    if not args:
+        return
+    if vaihe == 'bootstrap':
+        koodi = aja_git(Path.cwd(), 'show', luotettu + ':tools/julkaisu/varmista-bootstrap.sh').stdout
+        env = dict(PATH='/usr/bin:/bin:/usr/sbin:/sbin', HOME=os.environ['HOME'], KMK_GH=os.environ['KMK_GH'])
+        subprocess.run(['/bin/bash', '--noprofile', '--norc', '-c', koodi, 'bootstrap', *args],
+                       env=env, check=True)
+        return
+    sys.argv = ['tools/julkaisu/julkaise-hallitusti.py', *args]
+    runpy.run_path(sys.argv[0], run_name='__main__', init_globals={'_ENNAKKO': (luotettu, vaihe)})
 
 
 if __name__ == '__main__':
-    ennakkotarkistus(sys.argv[1])
+    if len(sys.argv) == 2:  # Vain CI:n tarkistus, ei käynnistystä.
+        print(ennakkotarkistus(sys.argv[1]))
+    else:
+        valvottu(*sys.argv[1:])

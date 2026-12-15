@@ -1,3 +1,5 @@
+> **H9** · #234:n käskyt ovat historiallisia. Älä suorita niitä. Vain [kirjattu käynnistys](hallittu-julkaisu.md#pakollinen-ennakkotarkistus-ja-johdettu-palautus-225-h9) ja uusi PR kelpaavat.
+
 # Julkaisuportin käyttöönotto ja lopullinen B-koe (#225 L1.5–L1.6)
 
 **Historiallinen L1.5–L1.6-suunnitelma.** H8:ssa tämän tiedoston vanhaa #234:n siirto- tai
