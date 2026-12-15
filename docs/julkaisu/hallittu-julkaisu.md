@@ -310,24 +310,44 @@ Toteutus on tiedostossa `tools/julkaisu/luotettu_ajo.py`.
    vaatii uuden kertaluvan, uuden raportin ja uuden luvan. Wranglerin commit-viesti sisältää kertaluvan
    ja raportin SHA-256:n, joten deploymentin metatiedoista näkee, mikä lupa sen tuotti.
 
-## Työkalujen varmistus ja johdettu palautus (#225 H8)
+## Pakollinen ennakkotarkistus ja johdettu palautus (#225 H9)
 
-Kaikki tuotantoajot ovat estettyjä, kunnes omistaja on hyväksynyt työkalut, ajokoneen,
-kohteen ja luvan. Käytä yksityistä täyttä kertakloonia ilman muita kirjoittajia.
-Varmenna tulkki, Git ja hyväksytty luotettu commit erillisestä omistajan päätöksestä.
-Käynnistä tyhjästä ympäristöstä. Ennen työpuun ensimmäistä skriptiä aja repon juuressa
-alla oleva tarkistus. Sama vaatimus koskee bootstrapin ennakkotarkistusta.
-Keskeytä virheestä ja vertaa työkalulistan tiiviste päätökseen. Älä aja muuttuneesta kloonista.
+Ennen jokaista bootstrapia ja vaiheiden A, B, P ja H kumpaakin tuotantokomentoa
+(`tarkista` ja `julkaise`) käytä seuraavaa käynnistintä luotettavasta ulkoisesta
+kopiosta. Älä lataa komentoa tarkistettavasta työpuusta. Käytä yksityistä puhdasta
+kertakloonia, ei muita kirjoittajia, varmennettua Gitiä, tulkkia ja puhdasta
+komentotulkkia ilman käynnistystiedostoja. Salli vain vakio-PATH, HOME ja tarvittavat
+tunnisteet tai bootstrapin KMK_GH. Tarkista erillisestä omistajan päätöksestä
+LUOTETTU (40 heksamerkkiä), BLOBI_SHA256 (luotettu_ajo.py), TYOKALUT_SHA256
+(ajoymparisto.tyokalut_sha256, bootstrapissa hyväksytyn portin vastaava arvo)
+ja VAIHE (bootstrap/A/B/P/H). LOKI on uusi absoluuttinen polku kloonin ulkopuolella
+0700-hakemistossa. Arkistoi myös käynnistimen paluukoodi ja blobin kiinnitys ilman
+tunnuksia. Lokin puute, poikkeama tai virhe pysäyttää. OK koskee vain ennakkotarkistusta.
 
 ```bash
 set -euo pipefail
-/usr/bin/env -i PATH=/usr/bin:/bin GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
-  /usr/bin/git --no-replace-objects cat-file blob "$LUOTETTU:tools/julkaisu/luotettu_ajo.py" |
-  /opt/homebrew/bin/python3.13 -I -S -B - "$LUOTETTU"
+umask 077
+h9_ajo() {
+  /usr/bin/env -i PATH=/usr/bin:/bin GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    /usr/bin/git --no-replace-objects cat-file blob "${LUOTETTU}:tools/julkaisu/luotettu_ajo.py" |
+    /opt/homebrew/bin/python3.13 -I -S -B -c '
+import hashlib, sys
+data = sys.stdin.buffer.read()
+expected = sys.argv.pop(1)
+if not data or hashlib.sha256(data).hexdigest() != expected:
+    raise SystemExit("Väärä ennakkotarkistimen SHA-256")
+exec(compile(data, "<luotettu Git-blob>", "exec"))
+' "$BLOBI_SHA256" "$LUOTETTU" "$TYOKALUT_SHA256" "$LOKI" "$VAIHE" "$@"
+}
 ```
 
+Kutsu `h9_ajo` ilman argumentteja vain tarkistuskokeessa. Varsinaisessa ajossa anna
+samassa kutsussa bootstrapin kymmenen argumenttia tai tuotannon toiminto ja kaikki
+CLI-argumentit. Älä käynnistä työpuun tiedostoa erikseen. Kokeen loki ei kelpaa ajoon.
+Tuotanto, bootstrap ja yhdistäminen vaativat omat erilliset luvat.
+
 Bootstrapin ennakkotarkistin tarvitsee kahdeksan aikaisemman parametrin lisäksi hyväksytyn
-PR-numeron ja lähdehaaran `qa/225-h8-portti`. Vanha #234:n tulos ei kelpaa. Varmenna uusi
+PR-numeron ja lähdehaaran `qa/225-h9-portti`. Vanha #234:n tulos ei kelpaa. Varmenna uusi
 testimerge, molemmat vanhemmat ja laskettu puu vielä juuri ennen päätöstä. Perustan muutos
 mitätöi tuloksen. H1 vaatii koko listauksen ja vähintään yhden ehdokkaan ohitetun pushin.
 

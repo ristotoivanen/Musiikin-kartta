@@ -612,6 +612,8 @@ def main():
     parser.add_argument('--h-arkisto', type=Path, help='H-palautus: kiinnitetty H-arkisto (tar)')
     parser.add_argument('--h-koeraportti', type=Path, help='H-palautus: hyväksytyn koejulkaisun raportti')
     args = parser.parse_args()
+    if args.ymparisto == 'tuotanto' and globals().get('_ENNAKKO') != (args.luotettu, args.vaihe):
+        parser.error('tuotanto vaatii kiinnitetyn Git-blobin kautta kirjatun ennakkotarkistuksen')
     if any((args.vaihe == 'P') != (p is not None) for p in (args.kiinnitys, args.rekisteri)):
         parser.error('--kiinnitys ja --rekisteri kuuluvat vain ja aina vaiheeseen P')
     if any((args.vaihe == 'H') != (p is not None) for p in (args.h_arkisto, args.h_koeraportti)):
