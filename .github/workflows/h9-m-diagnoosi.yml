@@ -1,0 +1,84 @@
+name: H9 M-diagnoosi (unshare --net ja loopback, ei ehdokas)
+
+# #225 H9: portin PR #253 M-työ kaatui ("PERUSAJO EPÄONNISTUI ilman mutaatioita: julkaisuluottamus-cli-225").
+# Hypoteesi: unshare --net jättää loopbackin alas, joten R9R10R11:n 127.0.0.1-valepalvelin ei käynnisty.
+# Tämä haara ei ole julkaisuehdokas eikä PR. Ajetaan vain pushissa tähän haaraan.
+on:
+  push:
+    branches: [qa/225-h9-m-diag]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Ympäristö
+        run: |
+          git log -1 --format='%H %T'
+          python3 --version; /usr/bin/unshare --version; /usr/bin/setpriv --version; ls -l /usr/sbin/ip
+      - name: Nykyinen M-tapa – loopback ja 127.0.0.1-sidonta
+        run: |
+          set +e
+          sudo -n /usr/bin/unshare --net -- /usr/sbin/ip -o link show lo
+          sudo -n /usr/bin/unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- /usr/bin/env -i PATH=/usr/bin:/bin \
+            python3 -I -c "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0)); print('BIND OK', s.getsockname())"
+          echo "sidonta exit $?"
+      - name: Nykyinen M-tapa – R9R10R11 näkyvällä tulosteella
+        run: |
+          set +e
+          mkdir -m 700 "$RUNNER_TEMP/h1"
+          sudo -n /usr/bin/unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            /usr/bin/env -i HOME="$RUNNER_TEMP/h1" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            python3 -I -B tests/julkaisuluottamus-cli-225.py R9R10R11 > "$RUNNER_TEMP/nykyinen-r9.log" 2>&1
+          echo "R9R10R11 exit $?"
+          tail -40 "$RUNNER_TEMP/nykyinen-r9.log"
+      - name: Korjattu M-tapa – loopback ylös, ulkoverkko yhä estetty
+        run: |
+          set +e
+          sudo -n /usr/bin/unshare --net -- /bin/sh -ec '
+            /usr/sbin/ip link set lo up
+            exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups -- /usr/bin/env -i PATH=/usr/bin:/bin python3 -I -c "
+          import socket
+          s = socket.socket(); s.bind((\"127.0.0.1\", 0)); print(\"BIND OK\", s.getsockname())
+          try:
+              socket.create_connection((\"140.82.112.3\", 443), timeout=3); print(\"ULKOVERKKO AUKI\")
+          except OSError as e:
+              print(\"ULKOVERKKO ESTETTY\", e)
+          "' sh "$(id -u)" "$(id -g)"
+          echo "exit $?"
+      - name: Korjattu M-tapa – koko M (h-palautus + mutaatiot)
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/m-home"
+          : > "$RUNNER_TEMP/m.log"
+          for koe in julkaisu-h-palautus-225 julkaisuluottamus-mutaatiot-225; do
+            sudo -n /usr/bin/unshare --net -- /bin/sh -ec '
+              /usr/sbin/ip link set lo up
+              exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups -- \
+                /usr/bin/env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 python3 -I -B "tests/$4.py"
+            ' sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/m-home" "$koe" 2>&1 | tee -a "$RUNNER_TEMP/m.log"
+          done
+          git diff --exit-code HEAD
+          grep -F 'Ran 24 tests' "$RUNNER_TEMP/m.log"
+          grep -Fx 'OK' "$RUNNER_TEMP/m.log"
+          grep -Fx '47/47 käsitelty, elossa: ei yhtään' "$RUNNER_TEMP/m.log"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m-diagnoosi-${{ github.run_id }}-yritys-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/m.log
+            ${{ runner.temp }}/nykyinen-r9.log
