@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mountBetaGuide } from './helpers/otelautaopas-beta';
 
 // Työpaketti B (#225): tuotantojulkaisua edeltävän vakautuksen regressiot. Tiedosto ajetaan Chromiumissa,
 // WebKitissä ja Firefoxissa, joten testit eivät tarvitse ääntä, mikrofonia eikä CDP-yhteyttä.
@@ -59,6 +60,7 @@ test.describe('Osoitteen päivitysraja (#222, havainto 2)', () => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await blockUrlUpdates(page);
+    await mountBetaGuide(page);
     await page.goto('/otelautaopas-beta.html');
     const root = (pc: number) => page.locator(`#beta-roots [data-root="${pc}"]`);
     await setBlocked(page, true);
@@ -81,6 +83,7 @@ test.describe('Osoitteen päivitysraja (#222, havainto 2)', () => {
   for (const view of ['asteikot', 'oktaavit', 'soinnut']) {
     test(`Perus-tasolle siirtyminen tallentaa näkyvän valinnan kerran (${view})`, async ({ page }) => {
       await blockUrlUpdates(page);
+      await mountBetaGuide(page);
       await page.goto(`/otelautaopas-beta.html?toonikka=A%E2%99%AD&asteikko=dorian&taso=laaja#${view}`);
       const basic = page.getByRole('button', { name: 'Perus', exact: true });
       const advanced = page.getByRole('button', { name: 'Laaja', exact: true });
@@ -176,6 +179,56 @@ test.describe('Historia ja suorat osoitteet (#222, havainnot 1 ja 4)', () => {
     }
     expect(await page.evaluate(() => localStorage.getItem('musiikin-kartta:ensikeikka'))).toBe('{"version":1,"completed":[1,2,3,4,5]}');
   });
+
+  test('L4: Ensikeikan nollaus näkyy auki olevassa välilehdessä', async ({ page, context }) => {
+    const path = '/pelit/ensikeikka/#keikkalista';
+    const key = 'musiikin-kartta:ensikeikka';
+    await page.goto(path);
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ version: 1, completed: [1, 2, 6] })), key);
+    await page.reload();
+    const second = await context.newPage();
+    try {
+      await second.goto(path);
+      await expect(second.getByText('1 / 4 kappaletta suoritettu')).toBeVisible();
+      page.once('dialog', dialog => dialog.accept());
+      await page.getByRole('button', { name: 'Aloita alusta' }).click();
+      await expect(second.getByText('0 / 4 kappaletta suoritettu')).toBeVisible();
+      await second.reload();
+      await expect(second.getByText('0 / 5 kappaletta suoritettu')).toBeVisible();
+      expect(await second.evaluate(k => localStorage.getItem(k), key)).toBeNull();
+    } finally {
+      await second.close();
+    }
+  });
+});
+
+test('L4.2: kaksi auki olevaa välilehteä säilyttää lukumerkinnät ja poiston', async ({ page, context }) => {
+  const key = 'musiikin-kartta:luvut';
+  const other = await context.newPage();
+  const url = '/book/osa-1.html';
+  await Promise.all([page.goto(url), other.goto(url)]);
+  const first = page.locator('#pulssi-ja-komppi .done-toggle');
+  const second = other.locator('#sointukierrot .done-toggle');
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(second).toHaveAttribute('aria-pressed', 'false');
+
+  // Käynnistä molemmat DOM-tapahtumat myös silloin, kun testiselaimessa on vain yksi aktiivinen ikkuna.
+  await Promise.all([first.dispatchEvent('click'), second.dispatchEvent('click')]);
+  const status = (tab: typeof page, id: string) => tab.evaluate(k => localStorage.getItem(k), key + ':v1:' + id);
+  await expect.poll(() => status(page, 'pulssi-ja-komppi')).toBe('1');
+  await expect.poll(() => status(other, 'sointukierrot')).toBe('1');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sointukierrot .done-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(other.locator('#pulssi-ja-komppi .done-toggle')).toHaveAttribute('aria-pressed', 'true');
+
+  await first.click();
+  await expect(other.locator('#pulssi-ja-komppi .done-toggle')).toHaveAttribute('aria-pressed', 'false');
+  // Historiallinen välilehti kirjoittaa vanhan listan uudelleen omasta muististaan.
+  await other.evaluate(k => localStorage.setItem(k, JSON.stringify(['pulssi-ja-komppi'])), key);
+  await page.reload();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#sointukierrot .done-toggle')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test.describe('Kaksoisnapautuszoom (#210)', () => {
@@ -188,6 +241,7 @@ test.describe('Kaksoisnapautuszoom (#210)', () => {
   ];
   for (const path of pages) {
     test(`${path}: ohjaimet eivät zoomaa, sivu ja nipistys säilyvät`, async ({ page }) => {
+      if (path === '/otelautaopas-beta.html') await mountBetaGuide(page);
       await page.goto(path);
       await expect(page.locator('h1').first()).toBeVisible();
       await page.evaluate(() => document.querySelectorAll('details').forEach(details => { details.open = true; }));

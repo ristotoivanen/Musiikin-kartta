@@ -10,7 +10,7 @@ Aja repon juuresta:
 python3 tools/pdf/rakenna-pdf.py
 ```
 
-PDF tallentuu tiedostoon `pdf/musiikin-kartta.pdf`. Skripti tarvitsee Pythonin (3.9 tai uudempi) ja Chromen tai Chromiumin. Jos Chrome ei löydy automaattisesti, anna sen polku `CHROME`-ympäristömuuttujalla. Valitsimella `--html polku.html` saat talteen myös kootun HTML:n, jos haluat tutkia sitä selaimessa.
+PDF tallentuu sisältötiivisteelliseen osoitteeseen `pdf/musiikin-kartta-<sha256:10>.pdf`, ja `index.html`:n, `book/index.html`:n, README:n ja julkaisualueen linkit päivitetään samalla (`tools/pdf/versioi-pdf.py`). Pysyvä osoite `pdf/musiikin-kartta.pdf` on jäädytetty, eikä sitä kirjoiteta. Aiempia tiiviste-PDF:iä ei poisteta. Tarkista tila komennolla `python3 tools/pdf/versioi-pdf.py --tarkista`. Valitsin `--out polku` kirjoittaa vain annettuun polkuun (CI). Skripti tarvitsee Pythonin (3.9 tai uudempi) ja Chromen tai Chromiumin. Jos Chrome ei löydy automaattisesti, anna sen polku `CHROME`-ympäristömuuttujalla. Valitsimella `--html polku.html` saat talteen myös kootun HTML:n, jos haluat tutkia sitä selaimessa.
 
 ## Mitä skripti tekee
 

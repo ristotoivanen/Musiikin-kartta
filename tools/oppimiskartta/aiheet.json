@@ -296,7 +296,7 @@
         },
         {
           "title": "Tutki otelautakarttaa",
-          "href": "otelautaopas-beta.html#oktaavit"
+          "href": "otelautaharjoittelija.html#oktaavit"
         }
       ],
       "related": [
@@ -447,7 +447,7 @@
         },
         {
           "title": "Tutki sointukarttaa",
-          "href": "otelautaopas-beta.html#soinnut"
+          "href": "otelautaharjoittelija.html#soinnut"
         }
       ],
       "related": [
@@ -494,7 +494,7 @@
         },
         {
           "title": "Näytä asteikot otelaudalla",
-          "href": "otelautaopas-beta.html#asteikot"
+          "href": "otelautaharjoittelija.html"
         }
       ],
       "related": [

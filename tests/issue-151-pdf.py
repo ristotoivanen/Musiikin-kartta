@@ -68,6 +68,7 @@ def source_test():
 
 def pdf_test(pdf_path, html_path, docs, chapters, appendices):
     import fitz
+    from html import unescape
     assert pdf_path.is_file() and pdf_path.stat().st_size > 20000, 'PDF puuttuu tai on tyhjä'
     doc = fitz.open(pdf_path)
     assert doc.is_pdf and not doc.is_encrypted and doc.page_count > 13
@@ -88,6 +89,14 @@ def pdf_test(pdf_path, html_path, docs, chapters, appendices):
     missing = [t for t in targets if not isinstance(found.get(t), int)]
     assert not missing, f'PDF:n sisäiset nimetyt kohteet puuttuvat: {missing}'
     assert all(1 <= found[t] <= doc.page_count for t in targets)
+    parts = [(norm(title), n) for depth, title, n in doc.get_toc() if depth == 1][2:]
+    assert parts == [(norm(unescape(d['title'])), found[d['slug']]) for d in docs], parts
+    last = found['osa-9'] - 2
+    assert last >= found['osa-8'] - 1
+    assert all(t in texts[last] for t in ('Siirry eteenpäin', 'Sivun harjoitusäänitteet',
+                                         'ei ole tarkistettu äänitteiltä korvalla.')), 'Osa 8 päättyy irtosivuun'
+    fonts = {span['font'] for page in doc for span in page.get_texttrace()}
+    assert fonts and all(f.startswith(('LiberationSans', 'LiberationMono', 'NotoMusic-')) for f in fonts), fonts
     toc = html.split('<nav class="book-toc"', 1)[1].split('</nav>', 1)[0]
     rows = re.findall(r'<div class="toc-row"><a href="#([^"]+)">.*?</a><span class="dots"></span><span class="toc-page">(\d+)</span></div>', toc, re.S)
     assert len(rows) == len(targets), (len(rows), len(targets))

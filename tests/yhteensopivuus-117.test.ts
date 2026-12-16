@@ -33,6 +33,7 @@ function boot(data: Map<string, string>, id: string, kind: Page['kind'] = 'luku'
     textContent: '', disabled: true,
     // PR #141: Ydinopintojen painike etsii data-study-mark-esivanhempaa; vanhalla sivulla sitä ei ole.
     closest() { return null; },
+    getAttribute(name: string) { return attributes.get(name) ?? null; },
     setAttribute(name: string, value: string) { attributes.set(name, value); },
     addEventListener(name: string, fn: () => void) { handlers.set(name, fn); },
   };
@@ -45,6 +46,8 @@ function boot(data: Map<string, string>, id: string, kind: Page['kind'] = 'luku'
     getElementById() { return null; },
   };
   const localStorage = {
+    get length() { return data.size; },
+    key(index: number) { return [...data.keys()][index] ?? null; },
     getItem(name: string) { return data.get(name) ?? null; },
     setItem(name: string, value: string) { data.set(name, value); },
   };
@@ -126,7 +129,10 @@ describe('#117: 73 ennen uudistusta julkaistua sisältöosoitetta', () => {
       expect(existsSync(new URL(t.url.slice(1), root)), t.url).toBe(true);
     }
     expect(home).toContain('id="oppimisaiheet"');
-    expect(home).toContain('href="pdf/musiikin-kartta.pdf"');
+    const pdf = home.match(/href="(pdf\/musiikin-kartta-[0-9a-f]{10}\.pdf)"/)?.[1];
+    expect(pdf, 'tiiviste-PDF-linkki').toBeTruthy();
+    expect(existsSync(new URL(pdf!, root)), pdf).toBe(true);
+    expect(existsSync(new URL('pdf/musiikin-kartta.pdf', root)), 'vanha PDF-osoite säilyy').toBe(true);
     expect(existsSync(new URL('book/index.html', root))).toBe(true);
     expect(existsSync(new URL('book/sanasto.html', root))).toBe(true);
     expect(existsSync(new URL('book/h-savelnimen-alkupera.html', root))).toBe(true);

@@ -130,8 +130,8 @@ test.describe('Etusivu', () => {
     expect(await recommendation.evaluate(link => Boolean(link.compareDocumentPosition(document.querySelector('.topic-card')!)
       & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 
-    for (const href of ['book/index.html', 'pdf/musiikin-kartta.pdf', 'book/sanasto.html']) {
-      const reference = page.locator('main a[href="' + href + '"]');
+    for (const href of ['book/index.html', 'pdf/musiikin-kartta-', 'book/sanasto.html']) {
+      const reference = page.locator('main a[href^="' + href + '"]');
       await expect(reference).toBeVisible();
       expect(await reference.evaluate(link => {
         const lastCard = [...document.querySelectorAll('.topic-card')].at(-1)!;
@@ -153,9 +153,9 @@ test.describe('Oppimiskartan navigointi ja paluu', () => {
     await page.locator('#aihe-soinnut').click();
     await expect(page).toHaveURL('/oppi/soinnut/index.html');
     const chordMap = page.getByRole('link', { name: 'Tutki sointukarttaa' });
-    await expect(chordMap).toHaveAttribute('href', '../../otelautaopas-beta.html?aihe=aihe-soinnut#soinnut');
+    await expect(chordMap).toHaveAttribute('href', '../../otelautaharjoittelija.html?aihe=aihe-soinnut#soinnut');
     await chordMap.click();
-    await expect(page).toHaveURL('/otelautaopas-beta.html?aihe=aihe-soinnut#soinnut');
+    await expect(page).toHaveURL('/otelautaharjoittelija.html?aihe=aihe-soinnut#soinnut');
     await expect(page.getByRole('button', { name: 'Soinnut', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('link', { name: 'Takaisin aiheeseen' }).click();
     await expect(page).toHaveURL('/oppi/soinnut/index.html');
@@ -478,7 +478,7 @@ test.describe('Musiikin teoria -aloitusnäkymä', () => {
     await page.goto('/book/index.html');
     const extras = page.locator('section.extras');
     await expect(extras.getByRole('heading', { name: 'Lisämateriaalit' })).toBeVisible();
-    await expect(extras.getByRole('link', { name: 'Koko opas tulostettavana PDF:nä' })).toHaveAttribute('href', '../pdf/musiikin-kartta.pdf');
+    await expect(extras.getByRole('link', { name: 'Koko opas tulostettavana PDF:nä' })).toHaveAttribute('href', /^\.\.\/pdf\/musiikin-kartta-[0-9a-f]{10}\.pdf$/);
     await expect(extras.getByRole('link', { name: 'Sanasto' })).toHaveAttribute('href', 'sanasto.html');
   });
 });
@@ -504,7 +504,7 @@ test.describe('Vanhat osoitteet ja osioiden välinen jatkuvuus', () => {
       await mainNav(page).getByRole('link', { name: LABELS.pakki }).click();
       await expect(page).toHaveURL(/\/soittopakki\.html$/);
       await page.getByRole('link', { name: 'Avaa Otelautaopas', exact: true }).click();
-      await expect(page).toHaveURL(/\/otelautaopas-beta\.html$/);
+      await expect(page).toHaveURL(/\/otelautaharjoittelija\.html$/);
       await expect(mainNav(page).getByRole('link', { name: LABELS.pakki })).toHaveAttribute('aria-current', 'true');
       await expect(page.getByRole('navigation', { name: 'Otelautaopas' })).toHaveCount(0);
       await expect(page.getByRole('heading', { name: 'Tutki otelautaa' })).toBeInViewport();

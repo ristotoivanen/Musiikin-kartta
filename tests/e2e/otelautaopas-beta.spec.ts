@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mountBetaGuide } from './helpers/otelautaopas-beta';
 
 // Otelautaopas BETA (issue #193): uudistettu Soinnut-näkymä rinnakkain nykyisen oppaan kanssa.
 const PAGE = '/otelautaopas-beta.html';
@@ -28,12 +29,16 @@ const advanced = (page: Page) => page.locator('#beta-level [data-level="advanced
 const OPEN = [64, 59, 55, 50, 45, 40];
 
 test.describe('Otelautaopas BETA', () => {
-  test('Soittopakin Otelautaopas on tämä sivu BETA-merkinnällä; vanha sivu ei ole Soittopakissa', async ({ page }) => {
+  test.beforeEach(async ({ page }) => { await mountBetaGuide(page); });
+
+  test('Soittopakki avaa vanhan oppaan, ja BETA-oppaan suorat näkymät toimivat testiaineistolla', async ({ page, request }) => {
     await page.goto('/soittopakki.html');
     const tool = page.locator('#otelautaopas');
-    await expect(tool.getByRole('heading', { level: 2 })).toHaveText('Otelautaopas BETA');
+    await expect(tool.getByRole('heading', { level: 2 })).toHaveText('Otelautaopas');
     await expect(page.locator('#otelautaopas-beta')).toHaveCount(0);
-    await expect(page.locator('a[href^="otelautaharjoittelija.html"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="otelautaopas-beta.html"]')).toHaveCount(0);
+    // APIRequestContext ei käytä selaimelle yllä asetettua fixture-reittiä.
+    expect((await request.get(PAGE)).status()).toBe(404);
     // Kortissa on vain päälinkki; päällekkäiset pikavalinnat poistettiin (PR #209).
     await expect(tool.getByRole('link')).toHaveCount(1);
     await expect(tool.getByRole('heading', { level: 3 })).toHaveCount(0);
@@ -41,11 +46,13 @@ test.describe('Otelautaopas BETA', () => {
       await expect(tool.getByRole('link', { name: removed })).toHaveCount(0);
     }
     const open = tool.getByRole('link', { name: 'Avaa Otelautaopas', exact: true });
-    await expect(open).toHaveAttribute('href', 'otelautaopas-beta.html');
+    await expect(open).toHaveAttribute('href', 'otelautaharjoittelija.html');
     await open.click();
-    await expect(page).toHaveURL(/otelautaopas-beta\.html$/);
-    await expect(page.locator('.beta-badge')).toHaveText('BETA');
+    await expect(page).toHaveURL(/otelautaharjoittelija\.html$/);
+    await expect(page.locator('#board svg')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Päävalikko' }).getByRole('link', { name: 'Soittopakki' })).toHaveAttribute('aria-current', 'true');
+    await page.goto(PAGE);
+    await expect(page.locator('.beta-badge')).toHaveText('BETA');
     await expect(page.getByRole('button', { name: 'Soinnut', exact: true })).toHaveAttribute('aria-pressed', 'true');
     // Poistettujen pikavalintojen rajatut näkymät toimivat yhä suorista osoitteista.
     for (const [query, view, title] of [

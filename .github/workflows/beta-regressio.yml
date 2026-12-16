@@ -206,6 +206,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # PDF:n koontipäivä luetaan lähteiden Git-historiasta; matala klooni pysäyttäisi koonnin (#225 J9).
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -223,6 +225,9 @@ jobs:
           CHROME_NO_SANDBOX: '1'
         run: |
           mkdir -p "$ULOS"
+          SOURCE_DATE_EPOCH="$(python3 tools/pdf/rakenna-pdf.py --lahteiden-epoch)"
+          export SOURCE_DATE_EPOCH
+          printf '%s\n' "$SOURCE_DATE_EPOCH" > "$ULOS/SOURCE_DATE_EPOCH.txt"
           CHROME="$(node -p "require('playwright').chromium.executablePath()")" \
             python3 tools/pdf/rakenna-pdf.py --out "$ULOS/musiikin-kartta.pdf" --html "$ULOS/musiikin-kartta.html"
           python3 tests/issue-151-pdf.py --pdf "$ULOS/musiikin-kartta.pdf" --html "$ULOS/musiikin-kartta.html"

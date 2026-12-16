@@ -167,12 +167,13 @@ test.describe('01 · Sama sävel toiselta kieleltä', () => {
     expect(prompts.size).toBeGreaterThanOrEqual(6);
   });
 
-  test('näppäimistö: yksi sarkainpysähdys laudalla, nuolet ja Enter', async ({ page }) => {
+  test('näppäimistö: yksi sarkainpysähdys laudalla, nuolet ja Enter', async ({ browserName, page }) => {
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await page.goto('/oppi/otelauta/sama-savel-toiselta-kielelta.html');
     const root = exercise(page, 'unisono');
     // Sarkainjärjestys: tehtävä → toiminnot (Vihje, Näytä vastaus) → lauta → Uusi tehtävä laudan alla.
     await root.getByRole('button', { name: 'Näytä vastaus' }).focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(cell(root, 'A', 0)).toBeFocused();
     await expect(root.locator('table[role="grid"] button[tabindex="0"]')).toHaveCount(1);
     await page.keyboard.press('ArrowLeft');
@@ -181,7 +182,7 @@ test.describe('01 · Sama sävel toiselta kieleltä', () => {
     await expect(cell(root, 'E', 5)).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(feedback(root)).toHaveText('Oikein. Molemmat ovat A2.');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(nextBottom(root)).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(prompt(root)).toBeFocused();

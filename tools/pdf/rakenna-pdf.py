@@ -5,7 +5,10 @@ Käyttö repon juuresta:
 
     python3 tools/pdf/rakenna-pdf.py
 
-PDF tallentuu tiedostoon pdf/musiikin-kartta.pdf. Skripti tarvitsee
+Ilman --out-valitsinta PDF versioidaan sisältötiivisteelliseen osoitteeseen
+pdf/musiikin-kartta-<sha256:10>.pdf ja linkit päivitetään (tools/pdf/versioi-pdf.py,
+#225 H5). Pysyvä osoite pdf/musiikin-kartta.pdf on jäädytetty, eikä sitä kirjoiteta.
+--out polku kirjoittaa vain annettuun polkuun (CI ja testit). Skripti tarvitsee
 Chromen tai Chromiumin. Polun voi antaa CHROME-ympäristömuuttujalla.
 Eristetyssä CI-ympäristössä CHROME_NO_SANDBOX=1 sallii tulostuksen ilman
 Chromiumin sandboxia, jos käyttöjärjestelmä estää sen käynnistymisen.
@@ -32,7 +35,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / 'book'
 HERE = Path(__file__).resolve().parent
-DEFAULT_OUT = ROOT / 'pdf' / 'musiikin-kartta.pdf'
+FONT_DIR = HERE / 'fonts'
+FONT_STYLES = (('Regular', 400, 'normal'), ('Bold', 700, 'normal'),
+               ('Italic', 400, 'italic'), ('BoldItalic', 700, 'italic'))
+JAADYTETTY = ROOT / 'pdf' / 'musiikin-kartta.pdf'
 SITE = 'https://rinnepelto.com'
 PARTS = [f'osa-{n}' for n in range(1, 12)]
 APPENDICES = ['sanasto', 'h-savelnimen-alkupera']
@@ -137,11 +143,81 @@ def toc_row(href, inner, page):
             f'<span class="dots"></span><span class="toc-page">{page}</span></div>')
 
 
-def build_html(docs, pages):
+def lahteiden_epoch(salli_matala=False):
+    """PDF:n lähteiden viimeisimmän commitin aika (Unix-sekunnit) täydestä Git-historiasta.
+
+    Matalassa kloonissa (esim. actions/checkout oletussyvyys 1) git log antaisi HEAD-commitin ajan, joka riippuu
+    kloonin syvyydestä eikä lähteistä. Siksi matala klooni hylätään: julkaisu-CI hakee täyden historian
+    (fetch-depth: 0) tai antaa SOURCE_DATE_EPOCH-arvon itse (#225 J9).
+    """
+    shallow = subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=HERE, capture_output=True, text=True)
+    if shallow.returncode != 0:
+        return None
+    if shallow.stdout.strip() == 'true' and not salli_matala:
+        sys.exit('Matala Git-klooni: koontipäivä riippuisi kloonin syvyydestä. Hae täysi historia (fetch-depth: 0) '
+                 'tai anna SOURCE_DATE_EPOCH.')
+    # Vain PDF:n lähteet: kootut sivut, niiden tyylit ja kokoaja. Ei book/index.html:ää eikä
+    # versioi-pdf.py:tä, joiden linkkimuutokset muuten muuttaisivat päivää (ja nimeä) kehänä.
+    # Git ajetaan lähteiden omasta hakemistosta absoluuttisin poluin, ei ROOT:sta: koonti on sama
+    # riippumatta työhakemistosta tai siitä, onko ROOT korvattu (esim. #151:n lähdetesti).
+    lahteet = [BOOK / f'{d}.html' for d in DOCS] + [BOOK / 'reader.css', HERE / 'kooste.css', HERE / 'rakenna-pdf.py']
+    lahteet += sorted(FONT_DIR.glob('*.ttf'))
+    r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', *map(str, lahteet)],
+                       cwd=HERE, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def koontipaiva(tiukka=True):
+    """Toistettava koontipäivä (#225 J3): SOURCE_DATE_EPOCH tai oppaan lähteiden viimeisimmän commitin päivä (UTC).
+
+    Sama sisältö tuottaa näin saman PDF:n ja saman sisältötiivisteellisen nimen koontipäivästä riippumatta.
+    tiukka=True (PDF-koonti): matala klooni ilman SOURCE_DATE_EPOCHia pysähtyy. tiukka=False vain pelkkään
+    lähde-HTML:ään (lähdetestit, ei julkaista): matalassa kloonissa päivä on silloin HEAD-commitin päivä.
+    """
+    epoch = os.environ.get('SOURCE_DATE_EPOCH')
+    if epoch is None:
+        epoch = lahteiden_epoch(salli_matala=not tiukka)
+    if epoch is None or not epoch.isdigit():
+        sys.exit('Koontipäivää ei voitu päätellä: PDF:n lähteet eivät ole Git-työpuussa. Anna SOURCE_DATE_EPOCH '
+                 '(esim. lähteiden viimeisimmän commitin aika); koontihetkeä ei käytetä.')
+    return datetime.datetime.fromtimestamp(int(epoch), datetime.timezone.utc).date()
+
+
+PDF_PAIVAYS = re.compile(rb"/(CreationDate|ModDate) \(D:\d{14}\+00'00'\)")
+
+
+def vakioi_paivaykset(data, paiva):
+    """Korvaa Chromen koontihetken saman pituisella koontipäivällä, jotta xref-siirtymät säilyvät."""
+    leima = paiva.strftime('%Y%m%d').encode() + b'000000'
+    uusi, maara = PDF_PAIVAYS.subn(lambda m: b'/' + m.group(1) + b" (D:" + leima + b"+00'00')", data)
+    if maara != 2 or len(uusi) != len(data):
+        sys.exit(f'PDF:n päiväyksiä ei voitu vakioida ({maara} osumaa); Chromen muoto on muuttunut.')
+    return uusi
+
+
+def font_css():
+    faces = []
+    for family in ('Sans', 'Mono'):
+        for name, weight, style in FONT_STYLES:
+            path = FONT_DIR / f'Liberation{family}-{name}.ttf'
+            if not path.is_file():
+                sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {path.name}')
+            faces.append(f'@font-face {{ font-family: "Liberation {family} PDF"; font-weight: {weight}; '
+                         f'font-style: {style}; src: url("{path.as_uri()}") format("truetype"); }}')
+    music = FONT_DIR / 'NotoMusic-Regular.ttf'
+    if not music.is_file():
+        sys.exit(f'Kiinnitetty PDF-fontti puuttuu: {music.name}')
+    faces.append(f'@font-face {{ font-family: "Noto Music PDF"; font-weight: 100 900; '
+                 f'src: url("{music.as_uri()}") format("truetype"); unicode-range: U+266D-266F; }}')
+    return '\n'.join(faces)
+
+
+def build_html(docs, pages, paiva=None):
     def page_of(target):
         return pages.get(target, '00')
 
-    today = datetime.date.today()
+    # PDF-koonti (main) antaa tiukasti kiinnitetyn päivän; lähdetesteissä päivällä ei ole julkaisuvaikutusta.
+    today = paiva or koontipaiva(tiukka=False)
 
     toc = []
     for d in docs:
@@ -155,7 +231,7 @@ def build_html(docs, pages):
         chapters = '<ol class="toc-chapters">%s</ol>' % rows if rows else ''
         toc.append('<li class="toc-part">%s%s</li>' % (part, chapters))
 
-    styles = [(BOOK / 'reader.css').read_text(encoding='utf-8')]
+    styles = [font_css(), (BOOK / 'reader.css').read_text(encoding='utf-8')]
     for d in docs:
         styles += d['styles']
     styles.append((HERE / 'kooste.css').read_text(encoding='utf-8'))
@@ -277,9 +353,25 @@ def destination_pages(pdf_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('-o', '--out', type=Path, default=DEFAULT_OUT, help='PDF-tiedoston polku')
+    parser.add_argument('-o', '--out', type=Path,
+                        help='PDF-tiedoston polku; oletus: versioi tiivisteosoitteeseen ja päivitä linkit')
     parser.add_argument('--html', type=Path, help='tallenna myös koottu HTML tähän tiedostoon')
+    parser.add_argument('--lahteiden-epoch', action='store_true',
+                        help='tulosta PDF:n lähteiden SOURCE_DATE_EPOCH täydestä historiasta ja lopeta (julkaisu-CI)')
     args = parser.parse_args()
+    if args.lahteiden_epoch:
+        epoch = lahteiden_epoch()
+        if not epoch:
+            sys.exit('PDF:n lähteet eivät ole Git-työpuussa: SOURCE_DATE_EPOCH on annettava.')
+        print(epoch)
+        return
+    if args.out is not None and args.out.resolve() == JAADYTETTY.resolve():
+        parser.error('pdf/musiikin-kartta.pdf on jäädytetty (#225 H5); jätä --out pois, jolloin PDF versioidaan')
+    paiva = koontipaiva()  # tiukka: kiinnitetään ennen Chromea, matala klooni ilman epochia pysähtyy
+    versioi = args.out is None
+    if versioi:
+        koonti = Path(tempfile.mkdtemp(prefix='musiikin-kartta-pdf-'))
+        args.out = koonti / 'musiikin-kartta.pdf'
 
     docs = [read_doc(slug) for slug in DOCS]
     chrome = find_chrome()
@@ -288,7 +380,7 @@ def main():
         html_path, pdf_path = tmp / 'musiikin-kartta.html', tmp / 'musiikin-kartta.pdf'
         pages = {}
         for _ in range(3):
-            html = build_html(docs, pages)
+            html = build_html(docs, pages, paiva)
             html_path.write_text(html, encoding='utf-8')
             print_pdf(chrome, html_path, pdf_path, tmp / 'profiili')
             found = destination_pages(pdf_path)
@@ -304,11 +396,17 @@ def main():
         if '?' in pages.values():
             print('Varoitus: osan kohteiden sivunumeroa ei löytynyt.', file=sys.stderr)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(pdf_path, args.out)
+        args.out.write_bytes(vakioi_paivaykset(pdf_path.read_bytes(), paiva))
         if args.html:
             args.html.write_text(html, encoding='utf-8')
 
     total = len(re.findall(rb'/Type\s*/Page[^s]', args.out.read_bytes()))
+    if versioi:
+        import runpy
+        tulos = runpy.run_path(str(HERE / 'versioi-pdf.py'), run_name='versioi_pdf')['versioi'](args.out, ROOT)
+        shutil.rmtree(args.out.parent, ignore_errors=True)
+        print(f'{tulos}: {total} sivua (linkit päivitetty)')
+        return
     print(f'{args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}: {total} sivua')
 
 

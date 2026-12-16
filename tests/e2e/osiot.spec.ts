@@ -188,15 +188,16 @@ test.describe('Kolme oppimistapaa ja Soittopakki', () => {
     await expect(page).toHaveURL(/kitaratreeni\.html#aihe-rytmi$/);
   });
 
-  test('pitkän sivun alareunassa on vain Edellinen/Seuraava ja yläreunan paluu löytyy näppäimistöllä', async ({ page, isMobile }) => {
+  test('pitkän sivun alareunassa on vain Edellinen/Seuraava ja yläreunan paluu löytyy näppäimistöllä', async ({ browserName, page, isMobile }) => {
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await page.goto('/oppi/soinnut/septimisoinnut.html');
     const bottom = page.locator('.study-steps--bottom');
     await expect(bottom.getByRole('link')).toHaveText([/^← Edellinen:/, /^Seuraava:/]);
     await expect(page.locator('.study-up .study-back')).toHaveText('← Sointuihin ja harmoniaan');
     test.skip(isMobile, 'Sarkainnäppäin testataan työpöytäkoossa.');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.locator('.study-up .study-back')).toBeFocused();
   });
 
@@ -235,7 +236,7 @@ test.describe('Kolme oppimistapaa ja Soittopakki', () => {
     await expect(topic).toHaveAttribute('open', '');
     await expect(topic.getByRole('link', { name: /Etsi sama sävel kaikilta kieliltä/ })).toHaveAttribute('href', 'oppi/otelauta/etsi-sama-savel.html?tapa=kitara');
     const helper = topic.getByRole('link', { name: 'Otelautaopas · Oktaavit' });
-    await expect(helper).toHaveAttribute('href', 'otelautaopas-beta.html?toonikka=A&aihe=aihe-otelauta&tapa=kitara#oktaavit');
+    await expect(helper).toHaveAttribute('href', 'otelautaharjoittelija.html?toonikka=A&aihe=aihe-otelauta&tapa=kitara#oktaavit');
     await helper.click();
     await expect(page.getByRole('button', { name: 'Oktaavit', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('link', { name: 'Takaisin: Kitaratreeni: Otelauta' }).click();
@@ -266,18 +267,18 @@ test.describe('Kolme oppimistapaa ja Soittopakki', () => {
 
   test('Soittopakki näyttää vain käytettävissä olevat työkalut', async ({ page }) => {
     await page.goto('/soittopakki.html');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Otelautaopas BETA', 'Viritin']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Otelautaopas', 'Viritin']);
     await expect(page.getByText('Metronomi')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Avaa Riffiharjoitus ja viritin' })).toHaveAttribute('href', 'riffikaiku.html?tila=harjoitus');
     const guide = page.locator('#otelautaopas');
     await expect(guide.getByRole('link')).toHaveCount(1);
     await expect(guide.getByRole('heading', { level: 3 })).toHaveCount(0);
     const openGuide = guide.getByRole('link', { name: 'Avaa Otelautaopas', exact: true });
-    await expect(openGuide).toHaveAttribute('href', 'otelautaopas-beta.html');
+    await expect(openGuide).toHaveAttribute('href', 'otelautaharjoittelija.html');
     await openGuide.click();
-    await expect(page).toHaveURL(/otelautaopas-beta\.html$/);
+    await expect(page).toHaveURL(/otelautaharjoittelija\.html$/);
     // Suora vanha osoite toimii yhä, vaikka pikavalintaa ei enää näytetä Soittopakissa.
-    await page.goto('/otelautaopas-beta.html#soinnut');
+    await page.goto('/otelautaharjoittelija.html#soinnut');
     await expect(page.getByRole('button', { name: 'Soinnut', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -382,27 +383,28 @@ test.describe('Pääosiot puhelimessa, näppäimistöllä, ilman JavaScriptiä j
     });
   }
 
-  test('G: Kitaratreeni näppäimistöllä: aiheen avaus, harjoituksen valinta, suljetut aiheet eivät ole sarkainjärjestyksessä', async ({ page, isMobile }) => {
+  test('G: Kitaratreeni näppäimistöllä: aiheen avaus, harjoituksen valinta, suljetut aiheet eivät ole sarkainjärjestyksessä', async ({ browserName, page, isMobile }) => {
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     test.skip(isMobile, 'Sarkainnäppäin testataan työpöytäkoossa.');
     await page.goto('/kitaratreeni.html');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.getByRole('link', { name: 'Siirry sisältöön' })).toBeFocused();
-    for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 5; i++) await page.keyboard.press(tab);
     await expect(mainNav(page).getByRole('link', { name: 'Soittopakki' })).toBeFocused();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.getByRole('link', { name: /^Kitaraharjoittelija/ })).toBeFocused();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
+    await page.keyboard.press(tab);
     const summary = page.locator('#aihe-rytmi > summary');
     await expect(summary).toBeFocused();
     expect(await summary.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
     // Suljetun aiheen linkit ohitetaan: seuraava sarkain menee seuraavaan aiheeseen.
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.locator('#aihe-nuotit > summary')).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+' + tab);
     await page.keyboard.press('Enter');
     await expect(page.locator('#aihe-rytmi')).toHaveAttribute('open', '');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.locator('#aihe-rytmi').getByRole('link', { name: 'Alas–ylös yhdellä soinnulla' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/alas-ylos-yhdella-soinnulla\.html\?tapa=kitara$/);
@@ -415,7 +417,8 @@ test.describe('Pääosiot puhelimessa, näppäimistöllä, ilman JavaScriptiä j
     await expect(page.locator('#aihe-asteikot')).not.toHaveAttribute('open', '');
   });
 
-  test('G: Musapelien aiherajaus ja pelin avaus näppäimistöllä', async ({ page, isMobile }) => {
+  test('G: Musapelien aiherajaus ja pelin avaus näppäimistöllä', async ({ browserName, page, isMobile }) => {
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     test.skip(isMobile, 'Sarkainnäppäin testataan työpöytäkoossa.');
     await page.goto('/musapelit.html');
     const chip = page.getByRole('navigation', { name: 'Rajaa pelit aiheen mukaan' }).getByRole('link', { name: /Otelauta/ });
@@ -425,7 +428,7 @@ test.describe('Pääosiot puhelimessa, näppäimistöllä, ilman JavaScriptiä j
     await expect(page).toHaveURL(/#aihe-otelauta$/);
     await expect(chip).toHaveAttribute('aria-current', 'true');
     // Fragmentti siirtää sarkainjärjestyksen aiheeseen: ensimmäinen kohde on aiheen linkki.
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(page.locator('#aihe-otelauta').getByRole('link').first()).toBeFocused();
   });
 

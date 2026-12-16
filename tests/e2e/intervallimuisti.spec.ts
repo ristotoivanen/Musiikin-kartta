@@ -668,7 +668,8 @@ test('vihje ei näytä vastausta ja monivalinnan voi tehdä alusta loppuun ja al
   await expect(status).toBeEmpty();
 });
 
-test('monivalinta toimii näppäimistöllä eikä pohjaan jäänyt Enter ohita palautetta', async ({ page }) => {
+test('monivalinta toimii näppäimistöllä eikä pohjaan jäänyt Enter ohita palautetta', async ({ browserName, page }) => {
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto(bookPage);
   const choice = page.locator('.intervallivalinta');
   const status = choice.getByRole('status');
@@ -686,13 +687,13 @@ test('monivalinta toimii näppäimistöllä eikä pohjaan jäänyt Enter ohita p
   await page.keyboard.press('Space');
   await expect(choice.getByRole('radio', { name: '0 pa' })).toBeChecked();
   await expect(status).toBeEmpty();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   const hintButton = choice.getByRole('button', { name: 'Näytä vihje' });
   await expect(hintButton).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(choice.locator('[data-vihje]')).toBeVisible();
   await expect(choice.getByRole('button', { name: 'Piilota vihje' })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(choice.getByRole('button', { name: 'Tarkista' })).toBeFocused();
   const next = choice.getByRole('button', { name: 'Seuraava kysymys' });
   const feedback = 'Oikein! Puhdas priimi on 0 pa. Esimerkki on A–A (sama korkeus).';
