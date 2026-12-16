@@ -31,7 +31,7 @@ jobs:
   d2:
     name: D2 ja varasoitin
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 45   # #225 B‴: 30 min ei riittänyt macos-15-intel-koneella (49923623116: 263/266 ja 249/266 ✓, 0 ✘)
     env:
       PLAYWRIGHT_JSON_OUTPUT_FILE: d2-raportti.json
     steps:
