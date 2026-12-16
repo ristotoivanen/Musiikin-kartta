@@ -1,0 +1,8 @@
+{
+  "name": "musiikin-kartta-julkaisu-wrangler",
+  "private": true,
+  "description": "#225: julkaisuportin kiinnitetty Wrangler-asennus",
+  "dependencies": {
+    "wrangler": "4.171.0"
+  }
+}

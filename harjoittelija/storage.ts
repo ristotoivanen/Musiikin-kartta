@@ -1,10 +1,11 @@
-import { forgetKept, readKept, recoverStored, replaceMirror, tagged, writeStored, type ShownEvidence, type StoreNotice,
+import { forgetKept, readKept, recoverStored, replaceMirror, ResetChanged, tagged, writeStored, type ShownEvidence, type StoreNotice,
   type StoreOptions, type StoreResult } from '../shared/storage-writes';
 import { defaults, sanitize, type Hints, type Settings } from './settings';
 export const STORAGE_KEY = 'musiikin-kartta:harjoittelu';
 export const STORAGE_VERSION = 3;
 /** Versiot, jotka decode lukee. Muut kelvolliset arvot ovat tuntemattomia eikä niitä korvata tavallisesti. */
 const VERSIONS = [1, 2, STORAGE_VERSION] as const;
+const STORE_OPTIONS = { versions: VERSIONS, observeReset: true };
 export type Result = {
   id: string; item: string; mode: string; input: string; check: string;
   expected: number; played: number; first: boolean; errors: number; ms: number;
@@ -86,7 +87,7 @@ export function weight(s?: Stat): number {
  * peili-odottaa = vahvistettu IndexedDB:hen, mutta yhteensopivuuskopio on yhä nollausta edeltävä,
  * ei-poistettu = mitään ei kirjoitettu, epavarma = epäonnistumisen jälkeen tilaa ei voitu lukea.
  */
-export type ClearOutcome = 'poistettu' | 'peili-odottaa' | 'ei-poistettu' | 'epavarma';
+export type ClearOutcome = 'poistettu' | 'peili-odottaa' | 'ei-poistettu' | 'epavarma' | 'muuttunut' | 'poistettu-tila-muuttui';
 export class ProgressStore {
   data = freshData();
   warning = '';
@@ -97,6 +98,7 @@ export class ProgressStore {
    * kopioiden tila voi olla vanhentunut, eikä niiden poistumista saa ilmoittaa.
    */
   evidenceRead = false;
+  resetSnapshot?: string;
   private cached: string | null = null;
   private stored: string | null = null;
   private listeners = new Set<() => void>();
@@ -119,6 +121,7 @@ export class ProgressStore {
   private notify() { this.listeners.forEach(listener => listener()); }
   private warn() {
     this.evidenceRead = false;
+    this.resetSnapshot = undefined;
     this.warning = 'Selaintallennusta ei voitu vahvistaa. Auki olevan kierroksen vahvistamattomat vastaukset voi ladata erikseen.';
   }
   subscribe(listener: () => void) {
@@ -139,6 +142,7 @@ export class ProgressStore {
     // Julkaisun epäonnistuessa talletettuja kopioita ei luettu. Aiempi tieto niistä jää näkyviin.
     this.evidence = result.unread ? { ...this.evidence, mirror } : { mirror, kept, ambiguous, unknown };
     this.evidenceRead = !result.unread;
+    this.resetSnapshot = result.resetSnapshot;
     this.stored = result.raw;
     try { this.show(result.raw); }
     catch {
@@ -155,7 +159,7 @@ export class ProgressStore {
   private async recovered() {
     if (!this.storage) return false;
     try {
-      this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks, { versions: VERSIONS }));
+      this.applyResult(await recoverStored(STORAGE_KEY, this.storage, this.locks, STORE_OPTIONS));
       return true;
     } catch {
       this.warn();
@@ -182,13 +186,13 @@ export class ProgressStore {
   }
   /** Käyttäjä poistaa ilmoituksessa näytetyt kopiot ja epäselvän aikeen. Myöhemmin talletetut säilyvät. */
   forgetEvidence(shown: ShownEvidence) {
-    return this.evidenceAction(storage => forgetKept(STORAGE_KEY, storage, shown, this.locks, { versions: VERSIONS }));
+    return this.evidenceAction(storage => forgetKept(STORAGE_KEY, storage, shown, this.locks, STORE_OPTIONS));
   }
   /** Erikseen vahvistettu korvaus: tuntematon yhteensopivuuskopio korvataan vahvistetulla sisällöllä. */
   replaceUnknownMirror() {
     const digest = this.evidence.unknown?.where === 'peili' ? this.evidence.unknown.digest : undefined;
     if (!digest) return Promise.resolve();
-    return this.evidenceAction(storage => replaceMirror(STORAGE_KEY, storage, digest, this.locks, { versions: VERSIONS }));
+    return this.evidenceAction(storage => replaceMirror(STORAGE_KEY, storage, digest, this.locks, STORE_OPTIONS));
   }
   /** Erikseen vahvistettu korvaus: tuntematon tallenne korvataan tyhjillä tuloksilla. Alkuperäinen jää talteen. */
   replaceUnknownStored() {
@@ -203,12 +207,12 @@ export class ProgressStore {
   }
 
   private edit(change: (data: Data) => Data | undefined, resultId?: string, replaceDamaged = false, options: StoreOptions = {},
-    failed?: () => void) {
-    const keepPending = () => {
+    failed?: (error: unknown) => void) {
+    const keepPending = (error?: unknown) => {
       const row = resultId && this.pending.get(resultId);
       if (row) row.failed = true;
       this.warn();
-      failed?.();
+      failed?.(error);
     };
     const prepare = (raw: string | null, revision?: number, id?: string) => {
       let previous: Data;
@@ -232,7 +236,7 @@ export class ProgressStore {
         } else if (raw !== undefined && typeof window === 'undefined') this.show(raw);
         else if (!this.storage && typeof window !== 'undefined') keepPending();
         if (resultId && (this.storage || typeof window === 'undefined')) this.pending.delete(resultId);
-      } catch { keepPending(); }
+      } catch (error) { keepPending(error); }
       this.notify();
       return;
     }
@@ -240,9 +244,9 @@ export class ProgressStore {
     this.queue = this.queue.then(async () => {
       await this.ready;
       try {
-        this.applyResult(await writeStored(STORAGE_KEY, storage, prepare, this.locks, { ...options, versions: VERSIONS }));
+        this.applyResult(await writeStored(STORAGE_KEY, storage, prepare, this.locks, { ...STORE_OPTIONS, ...options }));
         if (resultId) this.pending.delete(resultId);
-      } catch { keepPending(); }
+      } catch (error) { keepPending(error); }
       this.notify();
     });
     return this.queue;
@@ -293,14 +297,26 @@ export class ProgressStore {
    * Poistaa tulokset ja tilastot. Asetukset säilyvät. Epäonnistumisen jälkeen vahvistettu sisältö luetaan uudelleen,
    * jotta käyttäjälle ei kerrota tietojen säilyneen, jos nollaus ehti vahvistua (UUSI-01.6, Y1).
    */
-  async clearProgress(): Promise<ClearOutcome> {
+  async clearProgress(shown?: string): Promise<ClearOutcome> {
+    if (this.ordered && !shown) {
+      await this.retryStorage();
+      return 'muuttunut';
+    }
+    const reset = shown ? { snapshot: shown, id: crypto.randomUUID() } : undefined;
     const replacedAt = Date.now();
     let failed = false;
-    await this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { forget: true },
-      () => { failed = true; });
+    let changed = false;
+    await this.edit(data => ({ ...freshData(), settings: data.settings, replacedAt }), undefined, true, { forget: true, reset },
+      error => { failed = true; changed = error instanceof ResetChanged; });
     const mirrorPending = () => this.evidence.mirror === 'odottaa' || this.evidence.mirror === 'lukuvirhe';
-    if (!failed) return this.ordered && mirrorPending() ? 'peili-odottaa' : 'poistettu';
-    // Ilman järjestettyä tallennusta mitään ei kirjoitettu: luku, valmistelu tai setItem epäonnistui.
+    const isReset = () => {
+      try { return JSON.parse(this.stored ?? 'null')?.writeId === reset?.id; }
+      catch { return false; }
+    };
+    if (!failed) {
+      if (reset && !isReset()) return 'poistettu-tila-muuttui';
+      return this.ordered && mirrorPending() ? 'peili-odottaa' : 'poistettu';
+    }
     if (!this.ordered || !this.storage) return 'ei-poistettu';
     let read = false;
     this.queue = this.queue.then(async () => {
@@ -308,8 +324,9 @@ export class ProgressStore {
       this.notify();
     });
     await this.queue;
+    if (changed) return 'muuttunut';
     if (!read) return 'epavarma';
-    if (this.data.replacedAt !== replacedAt) return 'ei-poistettu';
+    if (!isReset()) return 'ei-poistettu';
     return mirrorPending() ? 'peili-odottaa' : 'poistettu';
   }
 }
