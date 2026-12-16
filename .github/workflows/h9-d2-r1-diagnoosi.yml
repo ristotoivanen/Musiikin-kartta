@@ -1,0 +1,64 @@
+name: H9 D2 R1 -diagnoosi (macOS-WebKit, ei ehdokas)
+
+# #225 H9: B″:n (c1014291) d2-macos-webkit-ajossa 49725647482 yksi R1-testi hylkäsi renderöidyn äänen
+# (A1/A2-perheen allekirjoitus). Tämä työnkulku mittaa saman R1-joukon toistuvuuden samalla
+# runner-tyypillä. Alkuperäinen tulos jää B″:n tulokseksi; tämä ajo ei korvaa eikä uusi sitä.
+# Sovelluskoodi, testit ja asetukset ovat B″:n omat. Ei PR:ää, ei yhdistetä eikä julkaista.
+
+on:
+  push:
+    branches: [qa/225-h9-d2-diag]
+
+permissions:
+  contents: read
+
+jobs:
+  r1:
+    name: R1-toisto ${{ matrix.kierros }}
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kierros: [1, 2, 3]
+    env:
+      PLAYWRIGHT_JSON_OUTPUT_FILE: d2-raportti.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: '22.23.5', cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - name: Kirjaa testattu versio
+        run: |
+          {
+            echo "### H9 D2 R1 -diagnoosi, kierros ${{ matrix.kierros }}"
+            echo "- HEAD: $(git rev-parse HEAD)"
+            echo "- Git-puu: $(git rev-parse HEAD^{tree})"
+            echo "- chunkPlayer.ts: $(git rev-parse HEAD:harjoittelija/chunkPlayer.ts)"
+            echo "- macOS: $(sw_vers -productVersion), $(uname -m)"
+            echo "- Runner-kuva: ${ImageOS:-} ${ImageVersion:-}"
+            echo "- Playwright: $(node -p "require('@playwright/test/package.json').version")"
+            node -p "JSON.stringify(require('./node_modules/playwright-core/browsers.json').browsers.find(b => b.name === 'webkit'))"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: R1-joukko kahdesti
+        run: |
+          if lsof -nP -iTCP:8765 -sTCP:LISTEN; then
+            echo '::error::D2-testipalvelimen portti 8765 on jo käytössä.'
+            exit 1
+          fi
+          npx playwright test -c playwright.regressio-d2-macos.config.ts tests/e2e/song-d2-r1.spec.ts --repeat-each=2 --forbid-only --reporter=list,json,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          no_proxy: 127.0.0.1
+      - name: Säilytä raportti ja epäonnistumisten tracet
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: d2-r1-diagnoosi-${{ matrix.kierros }}
+          path: |
+            d2-raportti.json
+            playwright-report/
+            test-results/
+          retention-days: 14
