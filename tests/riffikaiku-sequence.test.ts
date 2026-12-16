@@ -394,8 +394,9 @@ describe('RiffStore 0.4: harjoituksen kuittaukset ja pelin ennätykset', () => {
     storage.setItem(KEY, JSON.stringify({ version: 1, structure: 'kotitreenit', practice: {
       marked: { 'b-kaari': 10, 'ei-ole': 3, 'g-nousu': -1 }, heard: { 'b-kaari': 2, 'g-toisto': 'x' }, last: { riff: 'g-hyppy', step: 'recall' } } }));
     expect(new RiffStore(storage).data.practice).toEqual({ marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: { riff: 'g-hyppy', step: 'recall' } });
-    storage.setItem(KEY, JSON.stringify({ version: 1, practice: { last: { riff: 'b-kaari', step: 'peli' } } }));
-    expect(new RiffStore(storage).data.practice.last).toBeNull();
+    const invalid = memoryStorage();
+    invalid.setItem(KEY, JSON.stringify({ version: 1, practice: { last: { riff: 'b-kaari', step: 'peli' } } }));
+    expect(new RiffStore(invalid).data.practice.last).toBeNull();
   });
   it('kuittaus ja kuultu kokonaan tallentuvat ja palautuvat; kuittauksen voi perua', () => {
     const storage = memoryStorage();

@@ -26,7 +26,8 @@ Simuloidut mikrofonitestit eivät ole oikean kitaran hyväksymistestejä.
    `http://127.0.0.1:8790/riffikaiku.html?tila=harjoitus`. (127.0.0.1 on selaimelle suojattu osoite, joten
    mikrofoni toimii ilman HTTPS:ää.) Käännös on valmiina; lähdemuutosten jälkeen `npm run build`.
 2. Puhelinkokeet vaativat HTTPS-osoitteen: käytä haaran Cloudflare Pages -esikatselua.
-3. Tyhjennä tarvittaessa edistyminen konsolissa: `localStorage.removeItem('musiikin-kartta:riffikaiku:v1')`.
+3. Tyhjennä tarvittaessa testiprofiilin Riffikaiku-edistyminen poistamalla molemmat avaimet samassa konsolikomennossa:
+   `localStorage.removeItem('musiikin-kartta:riffikaiku:v1'); localStorage.removeItem('musiikin-kartta:riffikaiku:harjoitus:v1');`.
    Kitaraharjoittelijan avain `musiikin-kartta:harjoittelu` ei saa muuttua.
 4. Kirjaa: laite, selain ja versio, äänitulo, kaiutin vai kuulokkeet, äänikortin gain, kitara
    (sähkö: vahvistin/suoraan äänikorttiin), etäisyys mikrofonista, huoneen melu.
@@ -90,3 +91,9 @@ tarkistukseen). Taustavälilehti: mikrofonin merkkivalo sammuu.
 | 10 viritin | | | | | | | |
 | 11 laitteen vaihto ja irrotus | | | | | | | |
 | 12 haamut /10 | | | | | | | |
+
+### Tallennusten yhteensopivuus (#225)
+
+Pelin tulokset, ennätykset ja laitevalinnat tallentuvat pelin V1-avaimeen. Harjoituskuittaukset, viimeisin vaihe ja mikrofonin kuulemien riffien laskurit tallentuvat omaan V1-avaimeen. Vanha upotettu harjoitus siirretään ja poistetaan pelitallenteesta vasta, kun erillinen tallenne on kirjoitettu. Kitaraharjoittelijan nollaus ja varmuuskopion palautus korvaavat sen tulokset ja siirtävät aiempien vastausten aikarajaa.
+
+[UUSI-01.2:n kirjoitusjärjestys, virhepolut ja rajat](../docs/qa/225-tallennuseheys.md).

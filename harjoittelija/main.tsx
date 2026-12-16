@@ -9,18 +9,18 @@ import { ChordJourney } from './ChordJourney';
 import { SongJourney } from './SongJourney';
 import { isSongLink } from './songChart';
 import { MicLive, MicPanel, type Heard, type MicUi } from './MicPanel';
-import { Progress } from './Progress';
+import { Progress, PendingResults } from './Progress';
 import { Microphone, ReferencePlayer, micError, noiseThreshold, releaseAudio } from './audio';
 import { PracticeEngine, boardArea, hintFor, practiceArea, summarize, validate, type AnswerInput, type Mark, type Phase } from './engine';
 import { candidateText, correctText, describeItem, instruction, wrongText } from './feedback';
 import { CHORDS, music, note, positionKey, type Position } from './music';
 import { PRACTICE, fromURL, sanitize, settingsURL, usesMic, type Settings } from './settings';
-import { ProgressStore } from './storage';
+import { ProgressStore, type Result } from './storage';
 import { listInputDevices } from './vendor/micInput';
 import { toDb, type AnalysisFrame, type StableNoteEvent } from './vendor/pitchDetector';
 import './style.css';
 
-function createStore() { try { return new ProgressStore(localStorage); } catch { return new ProgressStore(); } }
+function createStore() { try { return new ProgressStore(localStorage, navigator.locks); } catch { return new ProgressStore(); } }
 const detection = (s: Settings) => ({ minRms: s.minRms, minClarity: s.clarity, stabilityMs: s.stability, centsTolerance: s.cents });
 const seconds = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
@@ -37,6 +37,14 @@ function App() {
   const [store] = useState(createStore);
   const [s, setSettings] = useState(() => fromURL(location.search, store.data.settings));
   const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = store.subscribe(redraw);
+    void store.ready.then(() => {
+      if (active) setSettings(fromURL(location.search, store.data.settings));
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [store]);
   const engine = useRef<PracticeEngine | null>(null);
   const microphone = useRef(new Microphone()), player = useRef(new ReferencePlayer());
   /** Kasvaa aina, kun käynnissä oleva asynkroninen vaihe (avaus, toisto, ajastin) pitää mitätöidä. */
@@ -154,7 +162,8 @@ function App() {
 
   function change(next: Settings) {
     const clean = sanitize(next), deviceChanged = clean.device !== sRef.current.device;
-    sRef.current = clean; setSettings(clean); store.settings(clean); setError('');
+    void store.settings(clean, sRef.current);
+    sRef.current = clean; setSettings(clean); setError('');
     if (!microphone.current.active) return;
     if (deviceChanged && micRef.current.purpose === 'test') { closeMic(); void ensureMic('test'); }
     else microphone.current.setOptions(detection(clean));
@@ -180,11 +189,16 @@ function App() {
   }
 
   function cancelPending() { op.current++; clearTimeout(advanceTimer.current); player.current.stop(); }
-  function saveSession(current: PracticeEngine, complete: boolean) {
-    if (!current.results.length) return;
-    const sum = summarize(current.results);
-    store.session({ id: current.id, mode: current.settings.mode, count: sum.count, first: sum.first, ms: sum.ms,
-      solo: sum.solo, soloFirst: sum.soloFirst, hints: current.settings.hints, at: Date.now(), complete });
+  function sessionSummary(current: PracticeEngine, complete: boolean) {
+    const results = [...current.results], at = Date.now();
+    return (replacedAt?: number, confirmed?: Result[]) => {
+      const confirmedIds = confirmed && new Set(confirmed.map(answer => answer.id));
+      const answers = results.filter(answer => answer.at > (replacedAt ?? -1) && (!confirmedIds || confirmedIds.has(answer.id)));
+      if (!answers.length) return null;
+      const sum = summarize(answers);
+      return { id: current.id, mode: current.settings.mode, count: sum.count, first: sum.first, ms: sum.ms,
+        solo: sum.solo, soloFirst: sum.soloFirst, hints: current.settings.hints, at, complete };
+    };
   }
   async function playQuestion(current: PracticeEngine) {
     if (!current.question?.sound.length || current.phase !== 'active') return;
@@ -217,7 +231,8 @@ function App() {
       setBusy(false);
       if (!ok) { setError('Mikrofoni ei käynnistynyt, joten harjoitus ei alkanut. Katso ohje kohdasta Mikrofoni tai vaihda vastaustavaksi otelauta.'); return; }
     } else if (micRef.current.phase !== 'off') closeMic();
-    const current = new PracticeEngine(settings, () => store.data.stats, result => store.record(result));
+    const current: PracticeEngine = new PracticeEngine(settings, () => store.data.stats,
+      result => { void store.record(result, sessionSummary(current, false)); });
     try { current.start(); }
     catch (cause) { if (micRef.current.purpose === 'round') closeMic(); setError(cause instanceof Error ? cause.message : 'Harjoitusta ei voitu aloittaa.'); return; }
     engine.current = current;
@@ -236,7 +251,6 @@ function App() {
       setTone('bad'); setMessage(wrongText(current.settings, q, input, value, position));
     } else {
       setCandidate(null); setTone('good'); setMessage(correctText(current.settings, q, input, value, position));
-      saveSession(current, false);
       if (current.settings.advance) {
         const token = op.current;
         advanceTimer.current = setTimeout(() => { if (token === op.current) void next(); }, input === 'mic' ? 1800 : 1400);
@@ -256,10 +270,16 @@ function App() {
   function finish(complete = false) {
     cancelPending(); setPlaying(false); setBusy(false);
     if (micRef.current.purpose === 'round' || micRef.current.phase === 'requesting') closeMic();
-    const current = engine.current;
-    if (current) { current.stop(); saveSession(current, complete); }
+    const current = engine.current, token = op.current;
+    current?.stop();
     setCandidate(null); setHintShown(0); setWrong([]); setWrongValues([]); setError('');
-    setFinished(complete ? 'complete' : 'stopped'); setTone('info'); setMessage(''); redraw();
+    const show = () => {
+      if (token !== op.current) return;
+      setFinished(complete ? 'complete' : 'stopped'); setTone('info'); setMessage(''); redraw();
+    };
+    const storage = current && store.session(sessionSummary(current, complete));
+    if (storage) void storage.then(show);
+    else show();
   }
   function pause() {
     const current = engine.current;
@@ -339,7 +359,7 @@ function App() {
   const onBreak = inRound && e.phase === 'paused' && !playing && !answered;
   const canAnswer = inRound && e.phase === 'active' && !playing;
   const problem = inRound ? null : validate(s);
-  const locked = inRound || busy;
+  const locked = inRound || busy || store.loading;
   const area = practiceArea(view), board = boardArea(view);
   const level = q && !answered ? hintShown : 0;
   const hint = q ? hintFor(view, q, answered ? 2 : level) : { marks: [], text: '' };
@@ -386,7 +406,7 @@ function App() {
           <Controls s={s} change={change} locked={locked} problem={problem} />
         </details>}
     {!inRound && (track === 'legacy' || usesMic(s)) && <MicPanel mic={mic} frame={frame} heard={heard} accepted={accepted} now={now} s={s} change={change} devices={devices}
-      locked={busy} calibrating={calibrating} calibration={calibration} onTest={testMic} onStop={closeMic} onCalibrate={calibrate} />}
+      locked={busy || store.loading} calibrating={calibrating} calibration={calibration} onTest={testMic} onStop={closeMic} onCalibrate={calibrate} />}
     {/* Kaksoispainalluksen toinen napautus ei ole vastaus: Aloita- ja Seuraava kysymys -painallus vierittää
         näkymää, ja sama sormi voi osua juuri ilmestyneeseen vastauspainikkeeseen (detail > 1). */}
     <section className="session-panel" aria-labelledby="session-title" ref={panel} onClickCapture={event => {
@@ -407,7 +427,7 @@ function App() {
         </div> : <p className="question idle">{settingsSummary(s)}</p>}
         <div className="action-row">
           {busy ? <><button type="button" className="primary" disabled>Avataan mikrofonia…</button><button type="button" onClick={cancelStart}>Peru</button></>
-            : <button type="button" className="primary" disabled={!!problem} onClick={() => void start()}>{e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
+            : <button type="button" className="primary" disabled={store.loading || !!problem} onClick={() => void start()}>{store.loading ? 'Tarkistetaan selaintallennus…' : e?.results.length ? 'Aloita uusi kierros' : 'Aloita harjoitus'}</button>}
         </div>
         {!e && <p className="tools-note">Harjoitus ei näytä oikeaa vastausta, ellet valitse tapaa Opettele tai pyydä vihjettä.</p>}
       </>}
@@ -442,6 +462,7 @@ function App() {
           <button type="button" onClick={() => finish()}>Lopeta harjoitus</button>
         </div>
         {e.phase === 'feedback' && view.advance && <p className="tools-note">Seuraava kysymys tulee hetken kuluttua itsestään.</p>}
+        <PendingResults store={store} warning />
         <p className="tools-note" data-testid="tally">{tally?.count ? `Vastattu ${tally.count} · itsenäisesti heti oikein ${tally.soloFirst}/${tally.solo}${tally.guided ? ` · vihjeen kanssa ${tally.guided}` : ''}` : 'Ei vielä vastattuja kysymyksiä.'}</p>
       </>}
       {!inRound && error && <p className="error" role="alert">{error}</p>}
@@ -454,7 +475,7 @@ function App() {
       <details className="privacy"><summary>Miten tunnistus ja tallennus toimivat?</summary>
         <p>Mikrofoni käynnistyy vain, kun painat Testaa mikrofoni tai aloitat harjoituksen, jossa vastaat soittamalla. Ääntä ei tallenneta eikä lähetetä palvelimelle. Mikrofoni on auki kierroksen ajan ja sulkeutuu tauolla, kierroksen lopussa, testin lopettamisessa, välilehden piilottamisessa ja sivulta poistuttaessa.</p>
         <p>Mikrofoni tunnistaa sävelkorkeuden, ei kieltä, nauhaa tai kokonaista sointuotetta. Sävel hyväksytään vastaukseksi, kun sen voimakkuus, selkeys, vire ja vakaus ylittävät asetetut rajat. Uusi vastaus vaatii uuden näppäyksen tai kielten vaimentamisen. Tehtävästä eriävää havaintoa ei kirjata virheeksi ilman omaa vahvistustasi, koska se voi olla ylä-ääni tai toisen kielen resonanssi.</p>
-        <p>Tulokset ja asetukset ovat vain tämän selaimen localStorage-tallennuksessa. Selaintietojen tyhjentäminen poistaa ne. Oppaan lukumerkinnät säilyvät erillisinä. Mikrofoni tarvitsee HTTPS-yhteyden tai paikallisen localhost-osoitteen.</p>
+        <p>Tulokset ja asetukset tallennetaan tämän selaimen tietokantaan (IndexedDB) ja yhteensopivuuskopioksi LocalStorageen. Tietoihin voi kuulua valitun äänitulon selaintunniste. Sivustotietojen tyhjentäminen poistaa molemmat tallenteet. Oppaan lukumerkinnät säilyvät erillisinä. Mikrofoni tarvitsee HTTPS-yhteyden tai paikallisen localhost-osoitteen.</p>
         <p>Tunnistus on sovitettu <a href="https://github.com/dmb1107/fretecho">FretEchosta</a> (MIT) ja käyttää Pitchyä. <a href="harjoittelija/vendor/FretEcho-LICENSE.txt">FretEchon lisenssi</a> · <a href="assets/harjoittelija/THIRD-PARTY-NOTICES.txt">Riippuvuuksien lisenssit</a>.</p>
       </details>
     </>}

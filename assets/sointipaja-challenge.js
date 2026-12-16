@@ -49,19 +49,47 @@
   function recordKey(ids,duration,penalty){
     return 'musiikin-kartta:sointuhaaste:v1:'+JSON.stringify([[...new Set(ids)].sort(),duration,penalty]);
   }
-  function readRecord(storage,key){
+  function numericRecord(storage,key){
+    const raw=storage.getItem(key);
+    if(raw===null)return null;
     try{
-      const raw=storage.getItem(key);
-      if(raw===null)return null;
-      const n=JSON.parse(raw);
-      return Number.isSafeInteger(n)&&n>=0?n:null;
+      const value=JSON.parse(raw);
+      return Number.isSafeInteger(value)&&value>=0?value:null;
+    }catch{return null;}
+  }
+  function scoreKeys(storage,prefix){
+    const scores=[];
+    for(let i=0;i<storage.length;i++){
+      const entry=storage.key(i);
+      if(!entry?.startsWith(prefix))continue;
+      const suffix=entry.slice(prefix.length),score=Number(suffix);
+      if(Number.isSafeInteger(score)&&score>=0&&String(score)===suffix)scores.push([entry,score]);
+    }
+    return scores;
+  }
+  function readRecord(storage,key){
+    if(!storage)return null;
+    try{
+      let best=numericRecord(storage,key);
+      for(const [,score] of scoreKeys(storage,key+':pisteet:'))if(best===null||score>best)best=score;
+      return best;
     }catch{return null;}
   }
   function saveRecord(storage,key,score){
     const previous=readRecord(storage,key);
-    const best=Math.max(previous??0,score);
-    try{storage.setItem(key,JSON.stringify(best));return {best,previous,saved:true,newRecord:previous===null||score>previous};}
-    catch{return {best,previous,saved:false,newRecord:false};}
+    const best=Math.max(previous??0,score),newRecord=previous===null||score>previous;
+    const prefix=key+':pisteet:';
+    try{
+      // Eri pistemäärät eivät kirjoita samaa avainta. Vanha kopio palvelee historiallista lukijaa.
+      storage.setItem(prefix+best,'1');
+    }catch{return {best,previous,saved:false,newRecord:false};}
+    try{
+      const current=readRecord(storage,key)??best;
+      if(numericRecord(storage,key)!==current)storage.setItem(key,JSON.stringify(current));
+      // Poista vain omalla onnistuneella kirjoituksella varmasti ohitetut arvot.
+      for(const [entry,saved] of scoreKeys(storage,prefix))if(saved<best)storage.removeItem(entry);
+    }catch{/* Pisteluku on jo tallessa, vaikka vanhan kopion päivitys ei onnistu. */}
+    return {best:readRecord(storage,key)??best,previous,saved:true,newRecord};
   }
   globalThis.SointipajaChallenge={times,penaltySeconds,cohorts,poolFor,createGame,recordKey,readRecord,saveRecord};
 })();

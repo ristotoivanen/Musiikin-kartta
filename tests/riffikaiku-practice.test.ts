@@ -106,6 +106,20 @@ describe('harjoitusvalikko ja vaiheet ilman mikrofonia', () => {
 });
 
 describe('mikrofonin valmistelu', () => {
+  it('taustalle siirtyminen kesken lupakyselyn sulkee myös odottavan avauksen (#225 V4)', async () => {
+    const t = setup();
+    t.practice.openRiff(FIRST.id);
+    t.audio.hold = () => {};
+    t.practice.openPanel('mic');
+    expect(t.m().status).toBe('permission');
+    t.practice.hidden();
+    expect(t.m()).toMatchObject({ status: 'off', closed: 'background' });
+    // Sovitin sulkee odottavan avauksen, jolloin myöhemmin myönnetty lupa ei avaa mikrofonia.
+    expect(t.audio.calls.filter(c => c === 'open' || c === 'close')).toEqual(['open', 'close']);
+    t.audio.hold?.(); await flush();
+    expect(t.m().status).toBe('off');
+  });
+
   it('lupa vasta valinnasta → kohinan mittaus → B-kielen testi; testi on vapaaehtoinen', async () => {
     const t = setup();
     t.practice.openRiff(FIRST.id);
@@ -387,7 +401,9 @@ describe('tallennus: harjoitus ja peli erillään', () => {
     expect(t.practice.legacyMicPasses()).toBe(3);
     t.practice.openRiff(FIRST.id); t.practice.toggleMarked();
     const saved = JSON.parse(storage.map.get('musiikin-kartta:riffikaiku:v1')!);
-    expect(saved).toMatchObject({ version: 1, structure: 'kotitreenit', levels: { mic: [1], board: [] }, practice: { marked: { [FIRST.id]: expect.any(Number) } } });
+    expect(saved).toMatchObject({ version: 1, structure: 'kotitreenit', levels: { mic: [1], board: [] } });
+    const savedPractice = JSON.parse(storage.map.get('musiikin-kartta:riffikaiku:harjoitus:v1')!);
+    expect(savedPractice.marked).toEqual({ [FIRST.id]: expect.any(Number) });
     expect(saved.stats.mic[FIRST.id]).toMatchObject({ done: 1, passed: 1 });
   });
 });

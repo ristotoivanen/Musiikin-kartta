@@ -19,16 +19,36 @@ const midiOf = (f: number) => Math.round(69 + 12 * Math.log2(f / 440));
 type Audio = { opens: number; stops: number; frequency: number; amplitude: number; noise: number; fail: string;
   ended: null | (() => void); tones: number[]; outputConnections: number; requested: string[];
   /** Selain estää automaattisen toiston: äänikonteksti pysyy keskeytettynä. */
-  suspended: boolean };
-async function mockAudio(page: Page, options: { fail?: string } = {}) {
-  await page.addInitScript(({ fail }) => {
-    const state = { opens: 0, stops: 0, frequency: 0, amplitude: .1, noise: 0, fail, ended: null as null | (() => void), tones: [] as number[], outputConnections: 0, requested: [] as string[], suspended: false };
+  suspended: boolean;
+  /** WebKitin äänisession malli (#225 V4): prosessin ohitus, sivun asettamat tyypit ja ohitus pyynnön hetkellä. */
+  sessionOverride: string; sessionSets: string[]; typeAtRequest: string[] };
+/**
+ * session: WebKitin malli. Sivu lukee tyypiksi 'auto', mutta edellisen sivun ohitus (inherited) on voimassa,
+ * ja getUserMedia hylätään ennen lupaa, ellei ohitus ole sallittu kaappaukselle (captureAllowed).
+ */
+async function mockAudio(page: Page, options: { fail?: string; session?: { inherited: string; captureAllowed?: string[] } } = {}) {
+  await page.addInitScript(({ fail, session }) => {
+    const state = { opens: 0, stops: 0, frequency: 0, amplitude: .1, noise: 0, fail, ended: null as null | (() => void), tones: [] as number[], outputConnections: 0, requested: [] as string[], suspended: false,
+      sessionOverride: session?.inherited ?? '', sessionSets: [] as string[], typeAtRequest: [] as string[] };
     Object.assign(window, { riffTest: state });
+    if (session) {
+      let pageType = 'auto';
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: {
+        get type() { return pageType; },
+        set type(value: string) { pageType = value; state.sessionOverride = value; state.sessionSets.push(value); },
+      } });
+    }
     const devices: Record<string, { label: string; channels: number }> = {
       builtin: { label: 'MacBook Pron mikrofoni', channels: 1 }, 'usb-1': { label: 'Scarlett Solo 4th Gen', channels: 2 } };
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async (constraints: { audio: { deviceId?: { exact: string } } }) => {
       const id = constraints.audio.deviceId?.exact ?? 'builtin';
       state.opens++; state.requested.push(constraints.audio.deviceId?.exact ?? '');
+      if (session) {
+        state.typeAtRequest.push(state.sessionOverride);
+        if (!(session.captureAllowed ?? ['auto', 'play-and-record']).includes(state.sessionOverride)) {
+          throw new DOMException('AudioSession category is not compatible with audio capture.', 'InvalidStateError');
+        }
+      }
       if (state.fail) throw new DOMException('mock', state.fail);
       if (!devices[id]) throw new DOMException('mock', 'OverconstrainedError');
       const track = { label: devices[id].label, stop: () => state.stops++, getSettings: () => ({ deviceId: id, channelCount: devices[id].channels }),
@@ -75,7 +95,7 @@ async function mockAudio(page: Page, options: { fail?: string } = {}) {
         } };
       }
     } });
-  }, { fail: options.fail ?? '' });
+  }, { fail: options.fail ?? '', session: options.session ?? null });
 }
 const audio = (page: Page) => page.evaluate(() => { const s = (window as unknown as { riffTest: Audio }).riffTest; return { ...s, ended: null }; });
 const setMic = (page: Page, patch: Partial<Audio>) => page.evaluate(p => { Object.assign((window as unknown as { riffTest: Audio }).riffTest, p); }, patch);
@@ -93,6 +113,7 @@ const count = (page: Page) => page.getByTestId('count');
 const feedback = (page: Page) => page.getByTestId('feedback');
 const cell = (page: Page, string: number, fret: number) => page.locator(`.riff-board .practice-board button[data-string="${string}"][data-fret="${fret}"]`);
 const stored = (page: Page, key = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
+const storedPractice = (page: Page) => stored(page, 'musiikin-kartta:riffikaiku:harjoitus:v1');
 async function press(target: Locator, touch: boolean) { if (touch) await target.tap(); else await target.click(); }
 const turn = (page: Page) => expect(status(page)).toContainText('Sinun vuorosi', { timeout: 8000 });
 const calibrated = (page: Page) => expect(page.getByTestId('calibrating')).toHaveCount(0, { timeout: 5000 });
@@ -426,7 +447,7 @@ test.describe('Riffikaiku-peli – virtuaalikitara', () => {
     expect(await stored(page)).toMatchObject({ levels: { board: [1] } });
   });
 
-  test('kaikki kotitreenit suoritettu: loppunäkymä ilman olematonta seuraavaa; 0.2-tallennus ei avaa tasoja numerolla', async ({ page }) => {
+  test('kaikki kotitreenit suoritettu: loppunäkymä ilman olematonta seuraavaa', async ({ page }) => {
     await mockAudio(page);
     await seedRiff(page, { level: 2, passed: ['g-nousu', 'g-toisto', 'g-hyppy'] }, { levels: { mic: [], board: [1, 2] } });
     await page.goto('/riffikaiku.html?tila=peli');
@@ -437,17 +458,62 @@ test.describe('Riffikaiku-peli – virtuaalikitara', () => {
     await page.getByRole('button', { name: 'Pelin valikko' }).click();
     await page.getByTestId('levels').locator('li').nth(0).getByRole('button', { name: 'Pelaa uudelleen' }).click();
     await expect(heading(page)).toHaveText('Kotitreeni 1 · Riffi 1/3');
+  });
 
-    const fresh = await page.context().newPage();
-    await mockAudio(fresh);
-    await fresh.addInitScript(k => localStorage.setItem(k, JSON.stringify({ version: 1, tutorialDone: true, input: 'board',
+  test('0.2-tallennus ei avaa tasoja numerolla', async ({ page }) => {
+    await mockAudio(page);
+    await page.addInitScript(k => localStorage.setItem(k, JSON.stringify({ version: 1, tutorialDone: true, input: 'board',
       stats: { mic: {}, board: { 'b-kaari': { done: 1, solo: 1, passed: 1, lastAt: 1 } } }, results: [],
       run: { mic: { level: 1, passed: [] }, board: { level: 3, passed: [] } }, levels: { mic: [], board: [1, 2] } })), KEY);
-    await fresh.goto('/riffikaiku.html?tila=peli');
-    await expect(fresh.getByTestId('levels').locator('li').nth(1)).toContainText('lukittu');
-    await fresh.locator('.riff-play-button').click();
-    await expect(fresh.getByTestId('level-heading')).toHaveText('Kotitreeni 1 · Riffi 1/3');
+    await page.goto('/riffikaiku.html?tila=peli');
+    await expect(page.getByTestId('levels').locator('li').nth(1)).toContainText('lukittu');
+    await page.locator('.riff-play-button').click();
+    await expect(page.getByTestId('level-heading')).toHaveText('Kotitreeni 1 · Riffi 1/3');
   });
+});
+
+test('L4.2: Riffiharjoitus säilyttää kuittauksen vanhan kirjoituksen ja rinnakkaisen kuittauksen yli', async ({ page, context }) => {
+  const path = '/riffikaiku.html?tila=harjoitus';
+  const practiceKey = 'musiikin-kartta:riffikaiku:harjoitus:v1';
+  const legacy = { version: 1, practice: { marked: { 'b-kaari': 10 }, heard: { 'b-kaari': 2 }, last: { riff: 'b-kaari', step: 'recall' } } };
+  await page.goto(path);
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [KEY, JSON.stringify(legacy)]);
+  await page.reload();
+  await expect.poll(() => storedPractice(page)).toMatchObject(legacy.practice);
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ version: 1, input: 'board' })), KEY);
+  await page.reload();
+  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
+  await expect(page.getByTestId('continue-practice')).toContainText('Ensimmäinen kaiku (Kokeile muistista)');
+
+  const other = await context.newPage();
+  await other.goto(path);
+  await page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' }).click();
+  await other.locator('.riff-set-item').filter({ hasText: 'Kaksi samaa' }).click();
+  await page.evaluate(k => new Promise<void>(ready => {
+    void navigator.locks.request(k, () => new Promise<void>(release => {
+      Object.assign(window, { releasePractice: release });
+      ready();
+    }));
+  }), practiceKey);
+  try {
+    await Promise.all([
+      page.getByTestId('mark-practiced').click(), other.getByTestId('mark-practiced').click(),
+    ]);
+    await expect.poll(() => page.evaluate(async k =>
+      ((await navigator.locks.query()).pending ?? []).filter(lock => lock.name === k).length, practiceKey)).toBe(2);
+  } finally {
+    await page.evaluate(() => (window as unknown as { releasePractice: () => void }).releasePractice());
+  }
+  await expect.poll(() => storedPractice(page).then(data => data.marked)).toMatchObject({ 'g-toisto': expect.any(Number) });
+  await expect.poll(() => storedPractice(page).then(data => Object.keys(data.marked))).toEqual(['g-toisto']);
+  await expect.poll(() => storedPractice(page).then(data => data.heard)).toEqual({ 'b-kaari': 2 });
+  // Vanhan JSON-kentän uudelleenkirjoittaminen ei herätä peruttua kuittausta.
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [KEY, JSON.stringify(legacy)]);
+  await page.reload();
+  await expect(page.locator('.riff-set-item').filter({ hasText: 'Ensimmäinen kaiku' })).not.toContainText('harjoiteltu (itse kuitattu)');
+  await other.evaluate(() => localStorage.clear());
+  await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
+  await expect.poll(() => storedPractice(page)).toMatchObject({ marked: { 'g-toisto': expect.any(Number) } });
 });
 
 test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
@@ -509,9 +575,8 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(page.getByTestId('practice-summary')).toContainText('Harjoiteltu 1/6 riffiä');
     await expect(page.getByRole('button', { name: /Kaksi samaa/ })).toContainText('harjoiteltu (itse kuitattu)');
     await expect(page.getByTestId('continue-practice')).toContainText('Hyppy alas (Kuuntele)');
-    const data = await stored(page);
-    expect(Object.keys(data.practice.marked)).toEqual(['g-toisto']);
-    expect(data.results).toEqual([]); expect(data.run.board.passed).toEqual([]);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['g-toisto']);
+    expect(await stored(page)).toBeNull();
     expect((await audio(page)).opens).toBe(0);
   });
 
@@ -554,8 +619,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(feedback(page)).toContainText('Mikrofoni kuuli koko riffin oikeassa järjestyksessä: B3 – C4 – D4 – C4');
     expect(await marksOf(page)).toEqual(['found', 'found', 'found', 'found']);
     const data = await stored(page);
-    expect(data.practice.heard).toEqual({ 'b-kaari': 1 });
-    expect(data.practice.marked).toEqual({});
+    await expect.poll(() => storedPractice(page)).toMatchObject({ heard: { 'b-kaari': 1 }, marked: {} });
     expect(data.stats.mic).toEqual({}); expect(data.results).toEqual([]);
     await page.getByRole('button', { name: 'Soita uudelleen' }).click();
     await expect(count(page)).toHaveText('Tunnistettu 0/4');
@@ -662,6 +726,43 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     await expect(page.getByTestId('learn-notes')).toContainText('B3 – B-kieli, vapaa kieli');
   });
 
+  test('iOS: edellisen sivun toistotyyppi ei estä mikrofonia; sulkeminen ja uusi avaus toimivat (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback' } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 1, typeAtRequest: ['auto'], sessionSets: ['auto'] });
+    await page.getByRole('button', { name: 'Sulje mikrofoni' }).click();
+    await expect(page.getByTestId('mic-bar')).toContainText('Mikrofoni ei ole käytössä.');
+    expect(await audio(page)).toMatchObject({ stops: 1, sessionOverride: 'auto' });
+    await page.getByRole('button', { name: 'Ota mikrofoni uudelleen käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 2, typeAtRequest: ['auto', 'auto'] });
+  });
+
+  test('iOS: jos auto ei kelpaa, toinen yritys play-and-record ei jää voimaan mikrofonin jälkeen (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback', captureAllowed: ['play-and-record'] } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('mic-device')).toContainText('Käytössä: MacBook Pron mikrofoni');
+    expect(await audio(page)).toMatchObject({ opens: 2, typeAtRequest: ['auto', 'play-and-record'] });
+    await page.getByRole('button', { name: 'Sulje mikrofoni' }).click();
+    await expect(page.getByTestId('mic-bar')).toContainText('Mikrofoni ei ole käytössä.');
+    expect((await audio(page)).sessionOverride).toBe('auto');
+  });
+
+  test('iOS: pysyvä äänisession ristiriita neuvoo uuden välilehden eikä uudelleenlatausta (#225 V4)', async ({ page }) => {
+    await mockAudio(page, { session: { inherited: 'playback', captureAllowed: [] } });
+    await page.goto('/riffikaiku.html?tila=harjoitus');
+    await openRiff(page, 'Ensimmäinen kaiku');
+    await page.getByRole('button', { name: 'Ota mikrofoni käyttöön' }).click();
+    await expect(page.getByTestId('riff-error')).toContainText('Avaa sivu uudessa välilehdessä');
+    await expect(page.getByTestId('riff-error')).not.toContainText('Lataa sivu uudelleen');
+    expect((await audio(page)).sessionOverride).toBe('auto');
+  });
+
   test('mikrofonin irtoaminen ja taustavälilehti: mikrofoni suljetaan, syy näkyy, eteneminen säilyy', async ({ page }) => {
     await mockAudio(page);
     await page.goto('/riffikaiku.html?tila=harjoitus');
@@ -683,7 +784,7 @@ test.describe('Riffiharjoitus – oikea kitara (simuloitu mikrofoni)', () => {
     expect(await audio(page)).toMatchObject({ opens: 2, stops: 2 });
     await hideTab(page, false);
     await page.getByTestId('mark-practiced').click();
-    expect(Object.keys((await stored(page)).practice.marked)).toEqual(['b-kaari']);
+    await expect.poll(async () => Object.keys((await storedPractice(page))?.marked ?? {})).toEqual(['b-kaari']);
   });
 
   test('vanhat tulokset: mikrofonipelin läpäisyt säilyvät, mutta eivät ole kuittauksia; v3-data ennallaan', async ({ page }) => {
