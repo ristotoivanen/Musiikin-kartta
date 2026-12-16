@@ -313,7 +313,7 @@ describe('RiffStore: kotitreenit ja oma tallennus', () => {
     store.record(result({ input: 'mic', hint: true }));
     expect(store.completedLevels('board')).toEqual([1]); expect(store.completedLevels('mic')).toEqual([]);
     expect(store.run('mic')).toEqual({ level: 1, passed: ['b-kaari'] });
-    expect(store.data.stats.mic['b-kaari']).toEqual({ done: 1, passed: 1, solo: 0, lastAt: 1 });
+    expect(store.data.stats.mic['b-kaari']).toEqual({ done: 1, passed: 1, solo: 0, lastAt: 1, best: 0 });
     expect(store.data.results.map(r => r.input)).toEqual(['board', 'board', 'board', 'mic']);
     expect(store.data.results.map(r => r.level)).toEqual([1, 1, 1, 1]);
   });

@@ -12,6 +12,7 @@
 (() => {
   const KEY = 'musiikin-kartta:luvut';
   const OLD_KEY = 'musiikin-kartta:tehdyt';
+  const MARK_PREFIX = KEY + ':v1:';
   const PARTS = [
     { slug: 'osa-1', name: 'Osa 1', chapters: [['pulssi-ja-komppi', 1, 'Pulssi ja komppi'], ['sointukierrot', 2, 'Neljä otetta ja ensimmäinen kappale']],
       anchors: ['pulssi-aanite', 'kahdeksasosat', 'kitaran-merkinnat', 'alas-ylos-komppi', 'vaihto-kolmosella', 'kolme-cowboyta'] },
@@ -50,22 +51,61 @@
   };
 
   let memory = new Set();
-  function load() {
+  let memoryOnly = false;
+  function storedList(raw) {
     try {
-      const saved = localStorage.getItem(KEY);
-      if (saved !== null) {
-        memory = new Set(JSON.parse(saved));
-      } else {
-        const old = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
-        memory = new Set(old.flatMap(key => MOVED[key] ?? []));
-        if (memory.size) localStorage.setItem(KEY, JSON.stringify([...memory]));
+      const list = JSON.parse(raw);
+      return Array.isArray(list) ? list.filter(value => typeof value === 'string') : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function load() {
+    if (memoryOnly) return memory;
+    try {
+      const raw = localStorage.getItem(KEY);
+      const old = storedList(localStorage.getItem(OLD_KEY)) ?? [];
+      const recent = storedList(raw);
+      const done = new Set(recent ?? old.flatMap(key => Object.hasOwn(MOVED, key) ? MOVED[key] : []));
+      if (raw === null && done.size) saveLegacyList(done);
+      // Ainekohtainen arvo on ensisijainen, myös silloin kun merkintä on poistettu.
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(MARK_PREFIX)) continue;
+        const id = key.slice(MARK_PREFIX.length);
+        const value = localStorage.getItem(key);
+        if (value === '1') done.add(id);
+        if (value === '0') done.delete(id);
       }
+      memory = done;
     } catch { /* tallennus ei käytössä */ }
     return memory;
   }
-  function save(done) {
+
+  function saveLegacyList(done) {
+    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch { /* Yhteensopivuuskopio on valinnainen. */ }
+  }
+
+  function saveMark(id, on) {
+    const done = load();
+    if (on) done.add(id); else done.delete(id);
     memory = done;
-    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch { /* tallennus ei käytössä */ }
+    if (memoryOnly) return;
+    try {
+      // Eri sisältöjen merkinnät eivät kirjoita samaa avainta.
+      localStorage.setItem(MARK_PREFIX + id, on ? '1' : '0');
+      saveLegacyList(done);
+    } catch {
+      memoryOnly = true;
+    }
+  }
+
+  function onReadingChange(refresh) {
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    window.addEventListener('storage', event => {
+      if (event.key === KEY || event.key === OLD_KEY || event.key === null || event.key.startsWith(MARK_PREFIX)) refresh();
+    });
   }
 
   const ALL = PARTS.flatMap(part => part.chapters.map(([id, num, title]) => ({ part, id, num, title })));
@@ -113,17 +153,23 @@
   }
 
   function setupPart(part) {
-    const done = load();
     const nav = document.querySelector('.contents');
     const summary = document.createElement('p');
     summary.className = 'progress-note';
     nav?.append(summary);
+    const buttons = new Map();
 
     function refresh() {
+      const done = load();
       const count = part.chapters.filter(([id]) => done.has(id)).length;
       summary.textContent = count ? count + '/' + part.chapters.length + ' lukua tehty' : '';
       nav?.querySelectorAll('ol a').forEach(link => {
         link.parentElement.classList.toggle('is-done', done.has(link.getAttribute('href').slice(1)));
+      });
+      buttons.forEach((button, id) => {
+        const on = done.has(id);
+        button.setAttribute('aria-pressed', on);
+        button.textContent = on ? '✓ Luku tehty' : 'Merkitse luku tehdyksi';
       });
     }
 
@@ -135,22 +181,16 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'done-toggle';
-      const draw = () => {
-        const on = done.has(id);
-        button.setAttribute('aria-pressed', on);
-        button.textContent = on ? '✓ Luku tehty' : 'Merkitse luku tehdyksi';
-      };
+      buttons.set(id, button);
       button.addEventListener('click', () => {
-        if (done.has(id)) done.delete(id); else done.add(id);
-        save(done);
-        draw();
+        saveMark(id, button.getAttribute('aria-pressed') !== 'true');
         refresh();
       });
-      draw();
       row.append(button);
       section.append(row);
     });
     refresh();
+    onReadingChange(refresh);
   }
 
   // Musiikin kartan etusivu: vain lyhyt jatkamislinkki, osien lista on Musiikin teoria -sivulla.

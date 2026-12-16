@@ -1,0 +1,23 @@
+{
+  "versio": 1,
+  "kuvaus": "Historiallisen main-pohjaisen A-version julkiset juurisivut ja lisenssit.",
+  "juuritiedostot": [
+    "LICENSE",
+    "index.html",
+    "harjoitustaustat.html",
+    "kitaraharjoittelija.html",
+    "otelautaharjoittelija.html",
+    "riffikaiku.html",
+    "pdf/musiikin-kartta.pdf"
+  ],
+  "lisenssit": [
+    "assets/audio/AANITTEET-LISENSSI.md",
+    "assets/audio/harjoittelija/README.md",
+    "assets/audio/kappaleet/yksi-sointu-kaksi-askelta-akustinen/README.md",
+    "assets/audio/kappaleet/yksi-sointu-kaksi-askelta-normaali/README.md",
+    "assets/harjoittelija/THIRD-PARTY-NOTICES.txt",
+    "assets/riffikaiku/THIRD-PARTY-NOTICES.txt",
+    "pelit/ensikeikka/THIRD-PARTY-NOTICES.txt"
+  ],
+  "vain_esikatselu": []
+}
