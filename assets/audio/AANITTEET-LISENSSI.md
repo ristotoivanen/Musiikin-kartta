@@ -31,6 +31,13 @@ käyttö.
 Sunon ehdot eivät takaa, että tekoälyllä luotuun äänitteeseen syntyy
 tekijänoikeus.
 
-Pääsivuston muut ääniesimerkit (`assets/audio/osa-*`) eivät kuulu tähän
-rajaukseen. Hakemiston `assets/audio/soinnut/` kitaranäytteet ovat Meta Open
-Soundin CC0 1.0 -aineistoa; lähteet ja muunnokset: `soinnut/LAHTEET.md`.
+Pääsivuston muut ääniesimerkit eivät kuulu tähän rajaukseen:
+
+- `assets/audio/osa-*/` ja `assets/audio/kitara/` ovat Musiikin kartan omia,
+  ohjelmallisesti tuotettuja ääniesimerkkejä. Niihin sovelletaan repon
+  [Unlicense-lisenssiä](../../LICENSE). Kirjan esimerkit renderöidään
+  generaattorilla `tools/aanet/` ja Kitaran perusteiden äänet syntetisoidaan
+  komennolla `python3 tools/aanet/kitara.py`; `--tarkista` vertaa
+  julkaistuja tiedostoja generaattorin tulokseen.
+- Hakemiston `assets/audio/soinnut/` kitaranäytteet ovat Meta Open Soundin
+  CC0 1.0 -aineistoa; lähteet ja muunnokset: `soinnut/LAHTEET.md`.
