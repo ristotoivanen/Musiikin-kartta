@@ -219,9 +219,12 @@ def check_pdf(client, expected, commit, failures):
             failures.append(f'{path}: virheellinen 416-vastaus')
 
     status, headers, _ = client.get('')
-    tag = headers.get('etag')
-    if status != 200 or not tag:
-        raise Keskeytys('etusivun ETag puuttuu PDF-varavastauksen kokeesta')
+    if status != 200:
+        raise Keskeytys(f'etusivu antoi {status} PDF-varavastauksen kokeessa')
+    # F3 (#225 H9, H7-03): Cloudflare poistaa ETagin HTML:stä, jota se muokkaa (Pages Analytics, vyöhykkeen lisäykset),
+    # sekä pages.dev- että omassa osoitteessa. Ilman etusivun ETagia varavastaus ei voi vastata If-None-Matchiin 304:llä,
+    # joten koe ajetaan kiinteällä tunnisteella yhtä tiukkana: puuttuvan PDF:n on silti annettava 404 no-store.
+    tag = headers.get('etag') or '"etusivulla-ei-etagia"'
     for path in ('pdf/painokset.json', 'pdf/musiikin-kartta-771cdc070e.pdf', 'pdf/musiikin-kartta-0000000000.pdf'):
         for method, extra in [('GET', {}), ('HEAD', {}), ('GET', {'Range': 'bytes=0-4'}),
                               ('GET', {'If-None-Match': tag}), ('GET', {'Range': 'bytes=999999999-'})]:

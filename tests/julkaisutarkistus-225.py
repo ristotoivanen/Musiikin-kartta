@@ -116,8 +116,12 @@ class PagesHandler(BaseHTTPRequestHandler):
                     body = self.server.opas
                 if 'peukaloi' in faults and candidate.name == 'sivu.html':
                     body = body.replace(b'koti', b'KOTI')
-                return 200, {'Content-Type': 'text/html' if candidate.suffix == '.html' else 'application/octet-stream',
-                             'ETag': '"' + hashlib.sha1(body).hexdigest() + '"'}, body
+                headers = {'Content-Type': 'text/html' if candidate.suffix == '.html' else 'application/octet-stream',
+                           'ETag': '"' + hashlib.sha1(body).hexdigest() + '"'}
+                if 'html-ilman-etagia' in faults and candidate.suffix == '.html':
+                    # F3: oikea Cloudflare poistaa ETagin HTML:stä, johon se lisää Pages Analyticsin (H7-03, 16.12.2026).
+                    del headers['ETag']
+                return 200, headers, body
         return 200, {'Content-Type': 'text/html'}, (dist / 'index.html').read_bytes()  # SPA-paluu
 
     def do_HEAD(self):
@@ -238,6 +242,19 @@ class Tarkistin(unittest.TestCase):
                 code, report = self.check(fault)
                 self.assertEqual((code, report.get('tulos')), (1, 'HYLÄTTY'), report)
                 self.assertTrue(any(text in v for v in report['virheet']), report['virheet'])
+
+    def test_html_ilman_etagia_hyvaksytaan(self):
+        """F3: Cloudflare ei anna ETagia muokatulle HTML:lle. Ehjä julkaisu hyväksytään eikä koe keskeydy."""
+        code, report = self.check('html-ilman-etagia')
+        self.assertEqual((code, report.get('tulos')), (0, 'HYVÄKSYTTY'), report)
+
+    def test_html_ilman_etagia_pdf_varavastaus_hylataan(self):
+        """F3: ilman etusivun ETagia PDF-varavastauksen koe pysyy yhtä tiukkana: HTML-paluu puuttuvalle PDF:lle hylätään."""
+        code, report = self.check('html-ilman-etagia', 'pdf-html')
+        self.assertEqual((code, report.get('tulos')), (1, 'HYLÄTTY'), report)
+        for path in ('pdf/painokset.json', 'pdf/musiikin-kartta-0000000000.pdf'):
+            self.assertTrue(any(v.startswith(f'{path}: GET') and 'vaaditaan 404 no-store' in v for v in report['virheet']),
+                            report['virheet'])
 
     def test_cf_lohkot_tunnistetaan_tiukasti(self):
         """KOR3: PA + haaste + RUM + piilolinkki hyväksytään ja kirjataan; väärennetty RUM hylätään."""
