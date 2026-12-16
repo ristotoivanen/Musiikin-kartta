@@ -59,6 +59,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Kontti ajaa rootina, ja työtilan omistaa ajurin käyttäjä. actions/checkout asettaa safe.directoryn vain
+      # väliaikaiseen HOMEen, joten myöhemmät git-kutsut (lahteiden-epoch, fetch, show) hylkäisivät työtilan.
+      - name: Kontin Git saa lukea työtilan
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: '3.12.12'
