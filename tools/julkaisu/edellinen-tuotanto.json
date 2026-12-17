@@ -1,0 +1,11 @@
+{
+ "versio": 1,
+ "kuvaus": "Varmennettu A-deployment 7752d2a7-484f-4412-9f14-877a4c2adc83 (A-tiedote, kertalupa A-20261216-1, julkaistu 2026-12-16T21:59:34Z)",
+ "lahdecommit": "d36c1d4db3033e82fac2cfa4e09cab8b92483f3b",
+ "asetus_commit": null,
+ "profiili": "tuotanto",
+ "manifesti_sha256": "36b1df72a2d7b3381435c63c5ebb8c940eab7d0ba17388adce9131f404e2f02b",
+ "tuotanto_url": "https://rinnepelto.com",
+ "hyvaksyja": "ristotoivanen",
+ "hyvaksytty": "2026-12-17"
+}
