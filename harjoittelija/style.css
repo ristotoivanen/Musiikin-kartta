@@ -82,15 +82,22 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .practice-board .string-label { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 7px; }
 .practice-board .string-label strong { color: var(--text); font-weight: 750; }
 .practice-board .string-label small { font-size: 10px; color: var(--muted); }
-/* Kieli kulkee solun läpi vaakaviivana ja nauha solun oikeassa reunassa. */
-.practice-board td { padding: 0; height: 46px; border-right: 2px solid #6f5b47;
-  background: linear-gradient(#b9b9c4, #b9b9c4) center / 100% var(--string-thickness, 1.5px) no-repeat, #231a12; }
-.practice-board td.open-fret { border-right: 5px solid #d8cbb6; background-color: #2a2338; }
+/* Pinnan nauhat ja kielet piirtää sama funktio kuin Sävelverkossa. Taulukon
+   omat painikkeet käsittelevät edelleen vastaukset ja mallisoiton seurannan. */
+.practice-board.note-board { --head: 52px; }
+.note-board tbody { background: var(--neck-surface) right center / calc(100% - var(--head)) 100% no-repeat; }
+.note-board td, .note-board th.open-fret { height: 46px; padding: 0; }
+.note-board th.open-fret { text-align: center; border-right: 3px solid #e2d1ad; }
+.note-board .string-label { justify-content: center; }
+.note-board .string-label { flex-direction: column; gap: 0; line-height: 1.1; }
+.note-board .open-fret:has(.dot) .string-label small { display: none; }
 .practice-board tr.unused td { opacity: .35; }
-.practice-board td button { display: grid; place-items: center; width: 100%; height: 46px; min-height: 46px; padding: 0; background: transparent; border: 0; border-radius: 0; color: inherit; font-size: 13px; }
-.practice-board td button:not(:disabled):hover { background: rgba(181,163,255,.22); }
-.practice-board td button:focus-visible { outline-offset: -3px; }
-.practice-board td button:disabled { opacity: 1; }
+.note-board tr.unused td { background-color: rgba(15,25,31,.6); }
+.note-board button { display: grid; align-content: center; justify-items: center; width: 100%; height: 46px; min-height: 46px; padding: 0; background: transparent; border: 0; border-radius: 0; color: inherit; font-size: 13px; touch-action: manipulation; }
+.note-board button:not(:disabled):hover { background: rgba(181,163,255,.22); }
+.note-board button:focus-visible { outline-offset: -3px; }
+.note-board button:disabled { opacity: 1; }
+.note-board .open-fret:has(.dot) .open-string-name { font-size: 10px; line-height: 12px; }
 .practice-board .dot { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 15px; font-weight: 750; line-height: 1; }
 .practice-board .target .dot { background: var(--good); color: #16121f; }
 .practice-board .anchor .dot { background: var(--purple-dark); color: #fff; border: 2px solid #fff; }
@@ -132,19 +139,20 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .mic-live .meter { flex: 2 1 160px; }
 .privacy { border-top: 1px solid var(--line); padding-top: 12px; }
 
-@media (prefers-color-scheme: light) {
-  :root { color-scheme: light; --bg: #faf8ff; --panel: #f0ebfa; --text: #241b38; --muted: #605574; --lavender: #5533c3; --box: #1c7f66; --line: #b9aed0; --wrong: #a35a00; --good: #1c7f66; --gold: #a35a00; }
-  .primary { color: white; }
-  button:hover { background: #e4dcf3; }
-  .primary:hover { background: #38209f; }
-  .practice-board .target .dot, .answer-choices button.right { background: #83ddc3; color: #16121f; border-color: #1c7f66; }
-  .practice-board td { color: #efeaff; }
-  .practice-board.mastery td { color: var(--muted); }
-  .practice-board.mastery td.few { color: var(--text); }
-  .meter, .cents { background-color: #fff; }
-  .meter.over .meter-fill { background: #1c7f66; }
-  .mic-accepted { color: #1c7f66; }
-}
+/* Vaalea paletti odottaa koko sivuston hallittua teemanvalintaa (#124). Sitä ei oteta käyttöön laitteen
+ * järjestelmäteemasta, jotta Kitaraharjoittelija, Riffikaiku ja Ensikeikka ovat aina samaa tummaa perusilmettä.
+ * Käyttöönotto myöhemmin: <html data-theme="light">. */
+:root[data-theme="light"] { color-scheme: light; --bg: #faf8ff; --panel: #f0ebfa; --text: #241b38; --muted: #605574; --lavender: #5533c3; --box: #1c7f66; --line: #b9aed0; --wrong: #a35a00; --good: #1c7f66; --gold: #a35a00; }
+:root[data-theme="light"] .primary { color: white; }
+:root[data-theme="light"] button:hover { background: #e4dcf3; }
+:root[data-theme="light"] .primary:hover { background: #38209f; }
+:root[data-theme="light"] .practice-board .target .dot, :root[data-theme="light"] .answer-choices button.right { background: #83ddc3; color: #16121f; border-color: #1c7f66; }
+:root[data-theme="light"] .practice-board td { color: #efeaff; }
+:root[data-theme="light"] .practice-board.mastery td { color: var(--muted); }
+:root[data-theme="light"] .practice-board.mastery td.few { color: var(--text); }
+:root[data-theme="light"] .meter, :root[data-theme="light"] .cents { background-color: #fff; }
+:root[data-theme="light"] .meter.over .meter-fill { background: #1c7f66; }
+:root[data-theme="light"] .mic-accepted { color: #1c7f66; }
 @media (max-width: 600px) {
   .settings, .session-panel, .progress-panel, .mic-panel { padding: 12px; }
   .practice-main { padding: 22px 12px 0; }
@@ -320,6 +328,20 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 }
 .song-toggles input { width: 19px; height: 19px; margin: 0; }
 .song-player .tools-note { margin: 4px 0; }
+/* D2-kokeilu: MP3-raitojen taustalatauksen eteneminen (hillitty, ei animaatiota). */
+.song-load {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; min-width: 0;
+  font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.song-load span { flex: none; }
+.song-load progress {
+  flex: 1 1 auto; min-width: 60px; max-width: 320px; height: 4px; margin: 0;
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px;
+  background: var(--line); color: var(--lavender); overflow: hidden;
+}
+.song-load progress::-webkit-progress-bar { background: var(--line); border-radius: 2px; }
+.song-load progress::-webkit-progress-value { background: var(--lavender); border-radius: 2px; }
+.song-load progress::-moz-progress-bar { background: var(--lavender); border-radius: 2px; }
 /* Lataa MP3: valitun version valmis kokonainen tiedosto. */
 .song-download { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 6px 0 2px; font-size: 14px; color: var(--muted); }
 .song-download a {
@@ -404,6 +426,8 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .song-measure:hover, .song-measure:focus-visible { border-color: var(--lavender); }
 .song-measure.active { border: 2px solid var(--good); padding: 10px 9px; }
 .song-measure-number { font-size: 12px; color: var(--muted); }
+/* Nykyisen tahdin violetilla taustalla himmeä teksti jäisi alle WCAG AA:n 4,5:1 (#225). */
+.song-measure.active :is(.song-measure-number, small) { color: var(--text); }
 .song-measure-chords {
   display: flex; justify-content: space-around; flex-wrap: wrap; gap: 9px;
   font-size: clamp(17px, 2.6vw, 23px);

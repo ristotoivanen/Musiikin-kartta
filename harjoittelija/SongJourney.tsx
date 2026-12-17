@@ -2,9 +2,56 @@ import { useEffect, useRef, useState } from 'react';
 import { SongChordChart } from './SongChordChart';
 import { SongScales } from './SongScales';
 import {
-  SongGainMixer, StemAligner, loadSongVolume, saveSongVolume, songVolumeMode, trackLevel, type SongTrack,
+  START_ALIGN_TOLERANCE_SECONDS, START_READY_TIMEOUT_MS, STARTUP_SETTLE_MS, SongGainMixer, StemAligner, loadSongVolume, saveSongVolume, songVolumeMode,
+  startLoading, trackLevel, tracksReady, waitForTracksReady, type SongTrack,
 } from './songAudio';
-import { DEFAULT_SONG_VERSION, isSongLink, songLink, versionFromSongLink, type SongVersion } from './songChart';
+import { DEFAULT_SONG_VERSION, chordAt, isSongLink, songLink, versionFromSongLink, type SongVersion } from './songChart';
+import { createPlaybackContext, type BufferPlayerState } from './bufferPlayer';
+import { ChunkSongPlayer } from './chunkPlayer';
+import { CLOCK_PLAYING_WINDOW_MS, ContextClockWatch, clockAdvances, recoverContext, resumeContext } from './contextClock';
+import { DownloadProgressLine } from './DownloadProgressLine';
+
+/**
+ * Issue #9: kappalesoitin soittaa raidat D2:lla (chunkPlayer.ts). 10 s:n palat puretaan kiinteään AudioBuffer-altaaseen
+ * ja soitetaan yhteisellä Web Audio -kellolla, joten raidat pysyvät näytetarkasti tahdissa. Raidat luetaan virtana
+ * (progressiveLoad.ts), joten soitto alkaa ennen koko latausta.
+ * Palautusvaihtoehdot: ?soitin=vanha = aiempi mediaelementtisoitin (PR #155:n kylmäkäynnistyksellä), ?lataus=koko = D2
+ * lataa koko version ennen soittoa.
+ */
+const PARAMS = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+const LEGACY_PLAYER = PARAMS.get('soitin') === 'vanha';
+const D2_MODE = !LEGACY_PLAYER;
+/** Mittausvaljas ja selaintestit lukevat soittimen tilan (window.__kappaleD1); tavalliselle käyttäjälle sitä ei anneta. */
+const EXPOSE_PLAYER_HOOK = D2_MODE && typeof navigator !== 'undefined' && navigator.webdriver === true;
+/**
+ * D2: raitojen MP3:t ovat 48 kHz; sama kontekstin taajuus pitää palat näytetarkkoina ilman uudelleennäytteistystä.
+ * Testausta varten ?naytetaajuus=44100 pyytää toisen taajuuden (soitin kohdistaa palat silloin ruudukkoon).
+ */
+const D2_SAMPLE_RATE = EXPOSE_PLAYER_HOOK && PARAMS.get('naytetaajuus') === '44100' ? 44100 : 48000;
+/**
+ * #225 / L5.3 (omistajan päätös): yksittäisestä lyhyestä alivuodosta ei näytetä ilmoitusta (soitin kirjaa kaikki
+ * diagnostiikkaan). Merkittävästä (vähintään UNDERRUN_NOTICE_MS myöhässä) tai toistuvasta (UNDERRUN_REPEAT kertaa
+ * UNDERRUN_WINDOW_MS:n aikana) katkoksesta näytetään hillitty, syytä vastaava tilailmoitus. Verkko-odotuksesta kerrotaan
+ * jo odotuksen aikana, joten yksittäinen verkon aiheuttama katkos ei tuota toista ilmoitusta.
+ */
+const UNDERRUN_NOTICE_MS = 250;
+const UNDERRUN_REPEAT = 3;
+const UNDERRUN_WINDOW_MS = 20000;
+const UNDERRUN_NOTICE_SHOW_MS = 6000;
+/** D2 lukee raidat virtana ja aloittaa ennen koko latausta; ?lataus=koko lataa koko version ensin. */
+const D2_PROGRESSIVE = D2_MODE && PARAMS.get('lataus') !== 'koko';
+
+/** Sama osoite vanhalla soittimella (tarjotaan, jos D2 ei voi soittaa tässä selaimessa). */
+function legacyPlayerHref(): string {
+  const url = new URL(location.href);
+  url.searchParams.set('soitin', 'vanha');
+  return url.pathname + url.search + url.hash;
+}
+
+type AudioSessionLike = { state?: string; addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void };
+const audioSession = (): AudioSessionLike | undefined =>
+  (typeof navigator !== 'undefined' ? (navigator as unknown as { audioSession?: AudioSessionLike }).audioSession : undefined);
 
 // Käyttäjän itse valitsema versio säilyy, vaikka hän käy välillä oppimispoluissa.
 let chosenVersion: SongVersion | null = null;
@@ -64,8 +111,27 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
   // Pitää kitaran ja laulun taustan tahdissa ja oppii laitteen kelausviiveen.
   const aligner = useRef(new StemAligner());
   const pendingSeek = useRef<number | null>(null);
+  // D2: paloittain puretut raidat ja oma AudioContext. Pyyntötunniste ohittaa vanhentuneen latauksen.
+  const d1 = useRef<{ context: AudioContext; player: ChunkSongPlayer } | null>(null);
+  const d1Request = useRef(0);
+  // Lukituksen jälkeinen kellon pysähdys (PR #92, D6): kellon seuranta, todettu pysähdys ja kesken oleva palautus.
+  const clockWatch = useRef(new ContextClockWatch());
+  const clockStalled = useRef(false);
+  const recovering = useRef(false);
+  // Sovellusvaihto, lukitus tai äänisession keskeytys (PR #181 B7): iOS voi palauttaa kontekstin tilaan, jossa kello
+  // etenee mutta ääntä ei kuulu. Seuraava Soita luo kontekstin uudelleen samaan kohtaan.
+  const freshContextNeeded = useRef(false);
+  const [recoveryNote, setRecoveryNote] = useState('');
+  const [legacyOffer, setLegacyOffer] = useState(false);
+  const [d1State, setD1State] = useState<BufferPlayerState>('tyhja');
+  const [d2Waiting, setD2Waiting] = useState(false);
+  const [interruption, setInterruption] = useState('');
+  const underruns = useRef<number[]>([]);
+  const interruptionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (interruptionTimer.current !== null) clearTimeout(interruptionTimer.current); }, []);
   const [version, setVersion] = useState<SongVersion>(initialVersion);
   const song = VERSIONS[version];
+  const backingMissing = song.label + ': säestysraita puuttuu. Pura kyseisen version ZIP-paketti projektin juureen.';
   const [playing, setPlaying] = useState(false);
   const [guitarOn, setGuitarOn] = useState(true);
   const [vocalsOn, setVocalsOn] = useState(true);
@@ -84,12 +150,12 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState('');
 
-  function syncStems(force = false, only?: HTMLAudioElement) {
+  function syncStems(force = false, only?: HTMLAudioElement, tolerance?: number) {
     const backing = backingRef.current;
     if (!backing) return;
     // Pois kytketty raita on pysäytettynä, joten tahdistin ohittaa sen jatkuvassa toistossa.
     for (const stem of [guitarRef.current, vocalsRef.current]) {
-      if (stem && (!only || stem === only)) aligner.current.align(backing, stem, force);
+      if (stem && (!only || stem === only)) aligner.current.align(backing, stem, force, undefined, tolerance);
     }
   }
 
@@ -100,6 +166,12 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
 
   /** Asettaa kaikkien raitojen tason. Ei koske toistoon, kelaukseen eikä synkronointiin. */
   function applyLevels(level = volume, audible?: Partial<Record<SongTrack, boolean>>) {
+    if (D2_MODE) {
+      // D2: taso ja raidan kytkentä ovat GainNode-tasoja. Soitto ei katkea.
+      const player = d1.current?.player;
+      if (player) for (const [track, , on] of tracks()) player.setLevel(track, trackLevel(track, level, audible?.[track] ?? on));
+      return;
+    }
     for (const [track, element, on] of tracks()) {
       if (!element) continue;
       const value = trackLevel(track, level, audible?.[track] ?? on);
@@ -119,6 +191,10 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
   }
 
   function pause() {
+    if (D2_MODE) {
+      const player = d1.current?.player;
+      if (player?.playing) setPosition(player.pause());
+    }
     playbackRequest.current++;
     backingRef.current?.pause();
     guitarRef.current?.pause();
@@ -128,6 +204,11 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
 
   function changeVersion(next: SongVersion) {
     if (next === version) return;
+    if (D2_MODE) {
+      // Edellisen version puskurit ja lähteet vapautetaan ennen kuin uusi versio puretaan seuraavasta Soita-painalluksesta.
+      d1Request.current++;
+      d1.current?.player.release();
+    }
     // Toisto pysäytetään ja kelataan alkuun. Uuden version käynnistäminen
     // edellyttää aina käyttäjältä erillistä Soita-painallusta.
     pendingSeek.current = null;
@@ -139,11 +220,22 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     setPosition(0);
     setDuration(0);
     setError('');
+    setLegacyOffer(false);
+    setRecoveryNote('');
     setVersion(next);
     rememberVersion(next);
   }
 
   function seek(seconds: number) {
+    if (D2_MODE) {
+      const player = d1.current?.player;
+      const at = Math.max(0, Math.min(seconds, duration > 0 ? duration : seconds));
+      setPosition(at);
+      // Uusin kelaus voittaa: valmiissa soittimessa aiempi odottava kelaus ei saa enää siirtää kohtaa.
+      if (player?.state === 'valmis') { pendingSeek.current = null; player.seek(at); }
+      else pendingSeek.current = at;
+      return;
+    }
     const backing = backingRef.current;
     if (!backing || !Number.isFinite(seconds)) return;
     const at = Math.max(0, Math.min(seconds, Number.isFinite(backing.duration) ? backing.duration : seconds));
@@ -185,7 +277,183 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     if (!backing.paused) syncStems();
   }
 
+  /** D2: AudioContext ja soitin luodaan ensimmäisestä Soita-painalluksesta (iOS vaatii käyttäjän eleen). */
+  function ensureD1() {
+    if (d1.current) return d1.current;
+    try {
+      const context = createPlaybackContext({ sampleRate: D2_SAMPLE_RATE });
+      const player = new ChunkSongPlayer(context, { progressive: D2_PROGRESSIVE });
+      player.onStateChange = setD1State;
+      player.onWaitingChange = setD2Waiting;
+      player.onUnderrun = ({ myohassa, verkko }) => {
+        const now = performance.now();
+        underruns.current = [...underruns.current.filter(at => now - at < UNDERRUN_WINDOW_MS), now];
+        const repeated = underruns.current.length >= UNDERRUN_REPEAT;
+        if (!repeated && (verkko || myohassa < UNDERRUN_NOTICE_MS)) return;
+        setInterruption(verkko ? 'Yhteys on hidas: toisto pysähtyy hetkittäin, kun kappaletta ladataan.'
+          : 'Toisto katkesi hetkeksi, koska laite ei ehtinyt valmistella ääntä ajoissa.');
+        if (interruptionTimer.current !== null) clearTimeout(interruptionTimer.current);
+        interruptionTimer.current = setTimeout(() => { interruptionTimer.current = null; setInterruption(''); }, UNDERRUN_NOTICE_SHOW_MS);
+      };
+      player.onError = message => {
+        // Uusi yritys lataa version uudelleen ja jatkaa katkenneesta kohdasta.
+        const at = player.position();
+        pendingSeek.current = at;
+        setPlaying(false);
+        setPosition(at);
+        setError(`Toisto keskeytyi (${message}). Paina Soita uudelleen.`);
+      };
+      player.onEnded = () => { setPlaying(false); setPosition(player.duration); };
+      // Lukitus tai muu keskeytys pysäyttää kontekstin: lähteet pysäytetään ja kohta tallennetaan, jotta jatko alkaa
+      // samasta kohdasta uusilla lähteillä (PR #92:n palautus kytkeytyy tähän).
+      context.onstatechange = () => {
+        // iOS:n keskeytys (puhelu, Siri, toinen sovellus): uusi konteksti seuraavasta painalluksesta.
+        if ((context.state as string) === 'interrupted') freshContextNeeded.current = true;
+        if (context.state !== 'running' && player.playing) { setPosition(player.pause()); setPlaying(false); }
+      };
+      clockWatch.current.reset();
+      clockStalled.current = false;
+      d1.current = { context, player };
+      freshContextNeeded.current = false;
+      applyLevels();
+      player.setLoop(loopOn);
+      if (EXPOSE_PLAYER_HOOK) (window as unknown as { __kappaleD1?: unknown }).__kappaleD1 = { context, player };
+      return d1.current;
+    } catch (cause) {
+      setError('Web Audio ei ole käytettävissä tässä selaimessa. ' + (cause instanceof Error ? cause.message : ''));
+      setLegacyOffer(true);
+      return null;
+    }
+  }
+
+  /** Vapauttaa D2:n soittimen ja kontekstin (poistuminen tai epäonnistunut palautus). Seuraava Soita luo uudet. */
+  function teardownD2() {
+    d1Request.current++;
+    const current = d1.current;
+    d1.current = null;
+    if (current) {
+      current.context.onstatechange = null;
+      current.player.dispose();
+      void current.context.close().catch(() => {});
+    }
+    clockWatch.current.reset();
+    clockStalled.current = false;
+    delete (window as unknown as { __kappaleD1?: unknown }).__kappaleD1;
+  }
+
+  /**
+   * Palauttaa pysähtyneen kellon Soita-painalluksesta: suspend() → resume() ja varmistus, että kello etenee.
+   * Jos palautus ei onnistu, soitin ja konteksti luodaan seuraavasta painalluksesta uudelleen samaan kohtaan.
+   */
+  async function recoverClock(context: AudioContext, request: number): Promise<boolean> {
+    recovering.current = true;
+    setRecoveryNote('Palautetaan ääntä…');
+    try {
+      const result = await recoverContext(context);
+      const advancing = result.ok && await clockAdvances(() => context.currentTime);
+      if (request !== d1Request.current) return false;
+      clockWatch.current.reset();
+      if (advancing) { clockStalled.current = false; return true; }
+      if (result.reason?.startsWith('NotAllowedError')) {
+        // iOS vaatii uuden eleen: seuraava painallus yrittää uudelleen.
+        setError('Ääni ei käynnistynyt. Paina Soita uudelleen.');
+        return false;
+      }
+      const at = pendingSeek.current ?? d1.current?.player.position() ?? 0;
+      teardownD2();
+      pendingSeek.current = at;
+      setPosition(at);
+      setD1State('tyhja');
+      setError('Ääntä ei saatu palautettua. Paina Soita, niin soitin käynnistetään uudelleen samasta kohdasta.');
+      return false;
+    } finally {
+      recovering.current = false;
+      setRecoveryNote('');
+    }
+  }
+
+  /**
+   * Sovellusvaihdon tai keskeytyksen jälkeen (PR #181 B7) vanha konteksti voi soittaa äänettömästi, eikä sitä voi
+   * havaita sivulta. Se suljetaan ja uusi luodaan tästä painalluksesta (iOS:n ele). Kohta, mykistykset, äänenvoimakkuus
+   * ja looppi säilyvät; raidat haetaan selaimen välimuistista ja vanhan kontekstin puskurit vapautuvat.
+   */
+  function rebuildContext() {
+    const player = d1.current?.player;
+    const at = pendingSeek.current ?? (player?.state === 'valmis' ? player.position() : position);
+    teardownD2();
+    pendingSeek.current = at > 0 ? at : null;
+    setPosition(at);
+    setD1State('tyhja');
+  }
+
+  async function toggleD1() {
+    // Palautus kesken: lisäpainallukset eivät käynnistä mitään rinnakkain.
+    if (recovering.current) return;
+    setRecoveryNote('');
+    const loading = d1.current?.player;
+    if (loading && (loading.state === 'ladataan' || loading.state === 'puretaan')) {
+      // Toinen painallus latauksen aikana peruu sen (myös taustakäynnin jälkeen). Mitään ei jää soimaan.
+      d1Request.current++;
+      loading.cancel();
+      return;
+    }
+    if (freshContextNeeded.current && d1.current && !playing) rebuildContext();
+    const created = ensureD1();
+    if (!created) return;
+    const { context, player } = created;
+    if (playing) { setPosition(player.pause()); setPlaying(false); return; }
+    // resume() kutsutaan heti painalluksesta, ennen yhtään odotusta.
+    const resumed = context.state === 'running' ? Promise.resolve() : resumeContext(context);
+    setError('');
+    setLegacyOffer(false);
+    const request = ++d1Request.current;
+    if (player.state !== 'valmis') {
+      const result = await player.load({ backing: song.backing, guitar: song.guitar, vocals: song.vocals });
+      if (request !== d1Request.current) return;
+      if (result === 'virhe') {
+        const kind = player instanceof ChunkSongPlayer ? player.errorKind : 'lataus';
+        // Kalibrointi- ja taajuusvirhe eivät korjaannu uudella yrityksellä: kerrotaan syy eikä neuvota yhteydestä.
+        const unsupported = kind === 'kalibrointi' || kind === 'naytetaajuus';
+        setError(unsupported
+          ? `Soitin ei voi purkaa kappaleen ääntä tässä selaimessa (${player.error}).`
+          : 'Kappaleen lataus epäonnistui. Tarkista yhteys ja paina Soita uudelleen.');
+        setLegacyOffer(unsupported);
+        return;
+      }
+      if (result !== 'valmis') return;
+      setDuration(player.duration);
+    }
+    await resumed;
+    if (request !== d1Request.current) return;
+    // Sivu kävi taustalla latauksen aikana: vanhaan kontekstiin ei soiteta (voi olla äänetön). Seuraava Soita uusii sen.
+    if (freshContextNeeded.current) {
+      setRecoveryNote('Soitin oli taustalla latauksen aikana. Paina Soita aloittaaksesi.');
+      return;
+    }
+    if (context.state !== 'running') {
+      setError(`Ääni ei käynnistynyt (Web Audio: ${context.state}). Paina Soita uudelleen.`);
+      return;
+    }
+    // Näytön lukituksen jälkeen kello voi jäädä paikalleen tilassa running (PR #92, D6): palautetaan ennen soittoa.
+    if (clockStalled.current || clockWatch.current.status() === 'stalled') {
+      if (!await recoverClock(context, request)) return;
+      if (request !== d1Request.current) return;
+      // Sivu piiloutui palautuksen aikana: toisto ei saa alkaa itsestään taustalla.
+      if (freshContextNeeded.current) {
+        setRecoveryNote('Soitin oli taustalla. Paina Soita jatkaaksesi samasta kohdasta.');
+        return;
+      }
+    }
+    if (pendingSeek.current !== null) { player.seek(pendingSeek.current); pendingSeek.current = null; }
+    let at = player.position();
+    if (at >= player.duration - 0.05) at = 0;
+    if (!player.play(at)) { setError('Toisto epäonnistui. Paina Soita uudelleen.'); return; }
+    setPosition(at);
+    setPlaying(true);
+  }
+
   async function togglePlayback() {
+    if (D2_MODE) { await toggleD1(); return; }
     const backing = backingRef.current;
     const guitar = guitarRef.current;
     const vocals = vocalsRef.current;
@@ -204,17 +472,37 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
     applyLevels();
     guitar.muted = !guitarOn;
     vocals.muted = !vocalsOn;
-    syncStems(true);
+    // Raitaa kelataan Soita-painalluksesta vain, jos se on selvästi eri kohdassa (ks. START_ALIGN_TOLERANCE_SECONDS):
+    // iPhonen WebKitissä kelattu raita pysähtelee toiston alussa, joten pieni korjaus tauon jälkeen loi suuren eron.
+    syncStems(true, undefined, START_ALIGN_TOLERANCE_SECONDS);
     const request = ++playbackRequest.current;
+    // Pois kytkettyä raitaa ei soiteta mykistettynä: iPhonen Safari ei vie mykistettyä raitaa eteenpäin,
+    // eikä se ala kuulua, kun mykistys poistetaan. Se käynnistetään vasta, kun raita kytketään päälle.
+    if (!guitarOn) guitar.pause();
+    if (!vocalsOn) vocals.pause();
+    const active = [backing, ...(guitarOn ? [guitar] : []), ...(vocalsOn ? [vocals] : [])];
+    if (!tracksReady(active)) {
+      // Kylmäkäynnistys (issue #9): preload="metadata"-raidat lataavat dataa vasta play()-kutsusta, ja
+      // ensin dataa saanut raita lähti muita aiemmin. Lataus käynnistetään kaikille samasta painalluksesta,
+      // ja toisto aloitetaan vasta, kun jokaisella raidalla on dataa. Tauon jälkeen sama koskee raitoja,
+      // joiden tahdistuskelaus (syncStems yllä) on vielä kesken.
+      startLoading(active);
+      const ready = await waitForTracksReady(active, START_READY_TIMEOUT_MS, () => request !== playbackRequest.current);
+      if (ready === 'ohitettu' || request !== playbackRequest.current) return;
+      if (ready === 'virhe') {
+        pause();
+        setError('Toisto epäonnistui. Tarkista, että valitun version kaikki kolme MP3-raitaa ovat paikallaan.');
+        return;
+      }
+      // Aikakatkaisussa toisto aloitetaan silti kuten ennen korjausta, ja tahdistin korjaa eron vakiintumisen jälkeen.
+    }
     try {
-      // Kaikki käynnistyvät samalla käyttäjän painalluksella. Pois kytkettyä raitaa ei soiteta
-      // mykistettynä: iPhonen Safari ei vie mykistettyä raitaa eteenpäin, eikä se ala kuulua,
-      // kun mykistys poistetaan. Se käynnistetään vasta, kun raita kytketään päälle.
-      if (!guitarOn) guitar.pause();
-      if (!vocalsOn) vocals.pause();
-      const starters = [backing.play(), ...(guitarOn ? [guitar.play()] : []), ...(vocalsOn ? [vocals.play()] : [])];
-      await Promise.all(starters);
+      // Raidat käynnistetään peräkkäisillä kutsuilla. Korjauskelaukset pidätetään toiston alun ajan, jotta
+      // vakiintumaton kello ei laukaise yksittäistä kelausta, joka siirtäisi raidan kuuluvaa kohtaa.
+      aligner.current.hold(performance.now() + STARTUP_SETTLE_MS);
+      await Promise.all(active.map(element => element.play()));
       if (request !== playbackRequest.current) return;
+      aligner.current.hold(performance.now() + STARTUP_SETTLE_MS);
       syncStems();
       setPlaying(true);
       // Reititetty raita kuuluu vain, kun Web Audio on käynnissä. Jos se jää pysähdyksiin, kerrotaan siitä.
@@ -268,11 +556,64 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       guitarRef.current?.pause();
       vocalsRef.current?.pause();
       mixer.current?.close();
+      // D2: lataus perutaan, lähteet pysäytetään, puskurit ja konteksti vapautetaan.
+      teardownD2();
     };
+  }, []);
+
+  // D2: lukituksen jälkeen kello voi jäädä paikalleen tilassa running (PR #92, D6). Kelloa seurataan näkyvältä sivulta.
+  // Soiton aikana pysähdys pysäyttää toiston kuuluvaan kohtaan (kohta lasketaan pysähtyneestä kellosta) ja pyytää
+  // painamaan Soita: palautus tehdään painalluksesta, koska iOS voi vaatia eleen. Piilossa kello saa pysähtyä.
+  useEffect(() => {
+    if (!D2_MODE) return;
+    const watch = clockWatch.current;
+    const visibility = () => {
+      watch.reset();
+      // Piilossa (sovellusvaihto, lukitus) iOS voi deaktivoida äänen: seuraava Soita luo kontekstin uudelleen.
+      if (document.hidden && d1.current) freshContextNeeded.current = true;
+    };
+    document.addEventListener('visibilitychange', visibility);
+    const session = audioSession();
+    const sessionChange = () => {
+      // Vain keskeytys: tavallinen tauko voi jättää session tilaan inactive, eikä se saa johtaa uudelleenluontiin.
+      if (session?.state === 'interrupted' && d1.current) freshContextNeeded.current = true;
+    };
+    session?.addEventListener?.('statechange', sessionChange);
+    const id = setInterval(() => {
+      const current = d1.current;
+      if (!current || document.hidden || current.context.state !== 'running' || recovering.current) { watch.reset(); return; }
+      watch.sample(current.context.currentTime, performance.now());
+      if (!current.player.playing || watch.status(CLOCK_PLAYING_WINDOW_MS) !== 'stalled') return;
+      clockStalled.current = true;
+      setPosition(current.player.pause());
+      setPlaying(false);
+      setError('Ääni pysähtyi (esimerkiksi näytön lukituksen jälkeen). Paina Soita jatkaaksesi samasta kohdasta.');
+    }, 250);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', visibility); session?.removeEventListener?.('statechange', sessionChange); };
   }, []);
 
   // Versionvaihdossa syntyvät uudet audioelementit saavat saman tason heti.
   useEffect(() => { applyLevels(); }, [version]);
+  useEffect(() => { d1.current?.player.setLoop(loopOn); }, [loopOn]);
+  // D2: sointunäyttö seuraa kuuluvaa kohtaa ruudunpäivityksen tarkkuudella. Tila päivitetään iskun vaihtuessa
+  // (ja vähintään 4 kertaa sekunnissa ajan ja liukusäätimen vuoksi), ei jokaisella ruudulla.
+  useEffect(() => {
+    if (!D2_MODE || !playing) return;
+    let frame = 0, lastKey = '', lastSet = 0;
+    const tick = () => {
+      const player = d1.current?.player;
+      if (player?.playing) {
+        const at = player.audiblePosition();
+        const current = chordAt(at, version);
+        const key = `${current.sectionIndex}:${current.barIndex}:${current.beat}`;
+        const now = performance.now();
+        if (key !== lastKey || now - lastSet > 250) { lastKey = key; lastSet = now; setPosition(at); }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, version]);
 
   return <section className="song-journey" aria-labelledby="song-journey-title">
     <button type="button" className="back-link" onClick={onBack}>← Oppimispolut</button>
@@ -292,7 +633,7 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
       <div className="session-top"><h3>Kappaleen soitin</h3><span>{song.label} · {song.length} · kolme ääniraitaa</span></div>
       <div className="song-player-controls" role="group" aria-label="Kappaleen soitin">
         <button type="button" className="primary song-play" onClick={() => void togglePlayback()}>
-          {playing ? '■ Tauko' : '▶ Soita kappale'}
+          {playing ? '■ Tauko' : d1State === 'ladataan' || d1State === 'puretaan' ? '■ Peruuta lataus' : '▶ Soita kappale'}
         </button>
         <input type="range" aria-label="Siirry kappaleessa" min={0}
           max={duration > 0 ? duration : 1} step={0.1}
@@ -329,7 +670,23 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         </a>
         <span>{song.label}, koko kappale · {song.downloadSize}</span>
       </p>
-      {error && <p className="backing-error" role="alert">{error}</p>}
+      {/* Metadatan virhe voi saapua kesken sointukartan painalluksen. Varaa vanhan
+          soittimen pisimmän latausvirheen tila myös kapeassa näkymässä. */}
+      {LEGACY_PLAYER && <div style={{ display: 'grid', fontSize: 14 }}>
+        <span aria-hidden="true" style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{backingMissing}</span>
+        {error && <span className="backing-error" role="alert" style={{ gridArea: '1 / 1' }}>{error}</span>}
+      </div>}
+      {D2_MODE && error && <p className="backing-error" role="alert">{error}{legacyOffer && <> <a href={legacyPlayerHref()}>Käytä
+        vanhaa soitinta</a>.</>}</p>}
+      {recoveryNote && <p className="tools-note" role="status">{recoveryNote}</p>}
+      {D2_MODE && d2Waiting && <p className="tools-note song-load-wait" role="status">Ladataan valittua kohtaa…</p>}
+      {D2_MODE && interruption && <p className="tools-note song-interruption" role="status">{interruption}</p>}
+      {D2_MODE && <DownloadProgressLine state={d1State} read={() => {
+        // D2: taustalatauksen eteneminen soittimen todellisista tavuista (ei soittoajasta).
+        const player = d1.current?.player;
+        return player instanceof ChunkSongPlayer ? { status: player.downloadStatus, state: player.state } : null;
+      }} />}
+      {!D2_MODE && <>
       <audio key={version + '-backing'} ref={backingRef} src={song.backing} preload="metadata" loop={loopOn}
         onLoadedMetadata={event => {
           if (event.currentTarget !== backingRef.current) return;
@@ -348,13 +705,14 @@ export function SongJourney({ onBack }: { onBack: () => void }) {
         onPause={event => {
           if (event.currentTarget === backingRef.current) setPlaying(false);
         }}
-        onError={() => setError(song.label + ': säestysraita puuttuu. Pura kyseisen version ZIP-paketti projektin juureen.')} />
+        onError={() => setError(backingMissing)} />
       <audio key={version + '-guitar'} ref={guitarRef} src={song.guitar} preload="metadata" muted={!guitarOn} loop={loopOn}
         onLoadedMetadata={() => { if (backingRef.current?.paused) syncStems(true); }}
         onError={() => setError(song.label + ': kitararaita puuttuu tai ei lataudu.')} />
       <audio key={version + '-vocals'} ref={vocalsRef} src={song.vocals} preload="metadata" muted={!vocalsOn} loop={loopOn}
         onLoadedMetadata={() => { if (backingRef.current?.paused) syncStems(true); }}
         onError={() => setError(song.label + ': lauluraita puuttuu tai ei lataudu.')} />
+      </>}
     </div>
 
     <details className="song-chart-collapse" open={chordPanelOpen}>

@@ -1,0 +1,10 @@
+// Jokaisen näkyvän elementin sijainti ja koko 100 %:n tekstillä, tuore lataus joka leveydellä: betan puu (8931) ja tämä puu (8765).
+// Tarkista ensin, että portit palvelevat eri puita: curl -s localhost:8931/index.html | md5
+import { chromium, webkit } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+const root=process.cwd();
+const dirs=['','book',...readdirSync(root+'/oppi',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>'oppi/'+d.name)];
+const files=dirs.flatMap(d=>readdirSync(root+'/'+d).filter(f=>f.endsWith('.html')).map(f=>(d?d+'/':'')+f));
+const b=await ({ chromium, webkit })[process.argv[2] ?? 'webkit'].launch(); const q=files.flatMap(f=>[[320,640],[390,844],[844,390],[1280,800]].map(v=>[f,v])); let n=0; const bad=[];
+await Promise.all(Array.from({length:4},async()=>{ while(q.length){ const [f,[w,h]]=q.shift(); const s=[]; for(const port of [8931,8765]){ const p=await b.newPage({viewport:{width:w,height:h}}); await p.addInitScript(()=>{Math.random=()=>0.42}); await p.emulateMedia({reducedMotion:'reduce'}); await p.goto('http://127.0.0.1:'+port+'/'+f); await p.waitForTimeout(180); await p.evaluate(()=>{document.querySelectorAll('details').forEach(d=>d.open=true); const t=document.getElementById('topic-toggle'); if(t&&!t.hidden&&t.getAttribute('aria-expanded')!=='true')t.click()}); await p.waitForTimeout(80); s.push(await p.evaluate(()=>[...document.body.querySelectorAll('*')].filter(e=>e.checkVisibility()).map(e=>{const r=e.getBoundingClientRect();return [e.tagName+'.'+String(e.className.baseVal??e.className).split(' ')[0],Math.round(r.left*2)/2,Math.round((r.top+scrollY)*2)/2,Math.round(r.width*2)/2,Math.round(r.height*2)/2]}))); await p.close(); } n++; const [a,c]=s; if(a.length!==c.length) bad.push(`${f} ${w}: ${a.length}→${c.length}`); else { const d=a.map((x,i)=>[x,c[i]]).filter(([x,y])=>x.some((v,k)=>k&&Math.abs(v-y[k])>.5)); if(d.length) bad.push(`${f} ${w}: ${d.length} ${d[0][0]} → ${d[0][1].slice(1)}`); } } }));
+console.log(process.argv[2] ?? 'webkit',n,'vertailua',bad.length,'eroa'); bad.sort().forEach(x=>console.log('  ',x)); await b.close();

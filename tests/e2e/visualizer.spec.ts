@@ -78,9 +78,15 @@ async function expectBoardGrip(page: Page, frets: readonly Fret[], degrees: read
 }
 
 test.describe('Otelautakartta, vain visualisointi', () => {
-  test('etusivulla on yksi otelautakartan linkki vanhan kahden sijaan', async ({ page }) => {
+  test('Otelautaopas löytyy etusivun päävalikosta Soittopakin kautta ilman vanhaa taustaraitalinkkiä', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.getByRole('link', { name: 'Tutki otelautaa' })).toBeVisible();
+    const toolkit = page.getByRole('navigation', { name: 'Päävalikko' })
+      .getByRole('link', { name: 'Soittopakki', exact: true });
+    await expect(toolkit).toBeVisible();
+    await expect(toolkit).toHaveAttribute('href', 'soittopakki.html');
+    await toolkit.click();
+    await expect(page.getByRole('link', { name: 'Avaa Otelautaopas', exact: true })).toHaveAttribute('href', 'otelautaharjoittelija.html');
+    await page.goto('/index.html');
     await expect(page.getByRole('link', { name: 'Soita taustan mukana' })).toHaveCount(0);
   });
 
@@ -189,7 +195,7 @@ test.describe('Otelautakartta, vain visualisointi', () => {
     await expect(notes).toHaveCount(3);
     await expect(page.locator('#board .muted-mark')).toHaveCount(3);
     // Kolmisointujen × pysyy satulan vasemmalla puolella ja mykistetyt kielet himmennetään kuten ennen.
-    await expect(page.locator('#board text.muted-mark[x="49"]')).toHaveCount(3);
+    await expect(page.locator('#board text.muted-mark[x="23"]')).toHaveCount(3);
     await expect(page.locator('#board .grip-mute')).toHaveCount(0);
     await expect(page.locator('#board [opacity=".35"]')).toHaveCount(3);
     await expect(page.getByRole('group', { name: 'Ote', exact: true })).toBeHidden();
@@ -505,8 +511,7 @@ test.describe('Otelautaoppaan ulkoasu', () => {
       .map(sel => el.querySelector(sel)!.getBoundingClientRect().top));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     await expect(page.locator('#box-details')).not.toHaveAttribute('open');
-    // Alavalikko ja päävalikko säilyvät.
-    await expect(page.getByRole('navigation', { name: 'Otelautaopas' }).getByRole('link', { name: 'Otelautakartta' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('navigation', { name: 'Päävalikko' }).getByRole('link', { name: 'Soittopakki' })).toHaveAttribute('aria-current', 'true');
   });
 
   test('otelauta ei kapene: työpöydällä 1064 px, mobiilissa vähintään entinen näkyvä leveys', async ({ page }) => {

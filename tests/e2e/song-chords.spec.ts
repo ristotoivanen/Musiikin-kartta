@@ -1,6 +1,8 @@
+// Issue #9: kappaleharjoittelijan oletussoitin on D2 (tests/e2e/song-d2*.spec.ts). Tämä tiedosto on vanhan
+// mediaelementtisoittimen (?soitin=vanha, palautusvaihtoehto) regressiotesti.
 import { test, expect, type Page } from '@playwright/test';
 
-const ACOUSTIC_LINK = '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-akustinen';
+const ACOUSTIC_LINK = '/kitaraharjoittelija.html?soitin=vanha&kappale=yksi-sointu-kaksi-askelta-akustinen';
 
 /** Soinnut ja sanat on oletuksena suljettu. */
 async function openChart(page: Page) {
@@ -17,7 +19,9 @@ async function setSongTime(page: Page, seconds: number) {
 }
 
 test('akustisen kappaleen soinnut seuraavat aikajanaa ja tahtiin voi hypätä', async ({page}) => {
-  await page.goto(ACOUSTIC_LINK);
+  // Testi ohjaa aikajanaa itse. MP3-metadatan haku ei kuulu sointukartan kokeeseen.
+  await page.route('**/*.mp3', route => route.abort());
+  await page.goto(ACOUSTIC_LINK, { waitUntil: 'domcontentloaded' });
   await openChart(page);
   const panel=page.locator('.song-chord-panel');
   await expect(panel.getByRole('heading',{name:'Harjoituskartta'})).toBeVisible();
@@ -275,6 +279,13 @@ test('koko sanoitus avautuu sointuasetuksista ja toimii molemmilla versioilla', 
 
 test('Soinnut ja sanat on aluksi suljettu, ja sen saa auki ja kiinni pysäyttämättä soitinta', async ({page}) => {
   await page.addInitScript(() => {
+    // Raidoilla on dataa kuten song-download- ja song-volume-scales-testeissä. Ilman tätä korvattu play() ei
+    // käynnistä latausta, ja soitin odottaa valmiutta START_READY_TIMEOUT_MS (4 s) ennen Taukoa, jolloin
+    // testin 5 s odotukseen jäi vain noin 0,6 s marginaali (#244 macOS-WebKit, CI 48127770329).
+    // Kylmäkäynnistyksen valmiusodotuksen testaa song-start-readiness.
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true, get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+    });
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
     HTMLMediaElement.prototype.pause = function () { /* Selaintesti ei vaadi äänilaitetta. */ };
   });
@@ -338,7 +349,7 @@ test.describe('Seuraavan kappaleenosan sointuennakko', () => {
   // Säkeistö 1:n 7. ja viimeinen tahti sekä kertosäkeen alku (songChart.ts:n tahtirajat).
   const versions = [
     { version: 'acoustic', link: ACOUSTIC_LINK, bar7: 36, lastBar: 39.4, beforeChorus: 42.9, chorus: 43 },
-    { version: 'normal', link: '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaali',
+    { version: 'normal', link: '/kitaraharjoittelija.html?soitin=vanha&kappale=yksi-sointu-kaksi-askelta-normaali',
       bar7: 35.2, lastBar: 38.6, beforeChorus: 41.9, chorus: 42 },
   ] as const;
 
@@ -435,7 +446,7 @@ test.describe('Sointumerkintöjen esitystapa', () => {
   const jump = (page: Page) => panel(page).getByRole('combobox', { name: 'Harjoiteltava osa' });
 
   for (const [version, link] of [['acoustic', ACOUSTIC_LINK],
-    ['normal', '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaali']] as const) {
+    ['normal', '/kitaraharjoittelija.html?soitin=vanha&kappale=yksi-sointu-kaksi-askelta-normaali']] as const) {
     test(`${version}: power-soinnut näkyvät tahtikartassa, soivassa soinnussa ja ennakossa ajoituksen muuttumatta`, async ({ page }, testInfo) => {
       await page.goto(link);
       await openChart(page);
@@ -521,4 +532,25 @@ test.describe('Sointumerkintöjen esitystapa', () => {
     await level.selectOption('0');
     await expect(bars(page)).toHaveText(['G5', 'F5', 'G5', 'B♭5', 'F5', 'G5']);
   });
+});
+
+test('raidan latausvirhe ei siirrä sointukarttaa kesken painalluksen', async ({ page }) => {
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/*.mp3', async route => { await wait; await route.abort(); });
+  await page.goto(ACOUSTIC_LINK, { waitUntil: 'domcontentloaded' });
+  const summary = page.locator('details.song-chart-collapse > summary');
+  await summary.scrollIntoViewIfNeeded();
+  const box = await summary.boundingBox();
+  if (!box) throw new Error('Sointukartan otsikko puuttuu');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  release();
+  try {
+    await expect(page.locator('.song-player .backing-error')).toBeVisible();
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(page.locator('.song-chord-panel')).toBeVisible();
+  await expect(page.locator('.song-player .backing-error')).toBeVisible();
 });
