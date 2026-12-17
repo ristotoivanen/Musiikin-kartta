@@ -1,7 +1,7 @@
 // Edistymisen merkintä ja vanhojen lukulinkkien ohjaus.
 //
-// Lukija voi merkitä luvun tehdyksi. Musiikin teoria -sivu (book/index.html) näyttää osien ja
-// kokonaisuuksien edistymisen sekä seuraavan luvun, ja etusivu lyhyen jatkamislinkin.
+// Lukija voi merkitä luvun, harjoituksen tai oppitunnin tehdyksi. Musiikin teoria -sivu
+// (book/index.html) laskee vain teoriaoppaan luvut ja näyttää seuraavan luvun.
 // Tieto tallentuu vain tämän selaimen localStorageen; jos tallennus ei ole käytössä (esimerkiksi
 // yksityinen ikkuna), painikkeet toimivat sivun ajan mutta merkinnät eivät säily.
 //
@@ -13,6 +13,7 @@
   const KEY = 'musiikin-kartta:luvut';
   const OLD_KEY = 'musiikin-kartta:tehdyt';
   const MARK_PREFIX = KEY + ':v1:';
+  const TOPIC_VIEW_KEY = 'musiikin-kartta:aihenakyma';
   const PARTS = [
     { slug: 'osa-1', name: 'Osa 1', chapters: [['pulssi-ja-komppi', 1, 'Pulssi ja komppi'], ['sointukierrot', 2, 'Neljä otetta ja ensimmäinen kappale']],
       anchors: ['pulssi-aanite', 'kahdeksasosat', 'kitaran-merkinnat', 'alas-ylos-komppi', 'vaihto-kolmosella', 'kolme-cowboyta'] },
@@ -23,7 +24,7 @@
     { slug: 'osa-4', name: 'Osa 4', chapters: [['savellajin-tunnistaminen', 10, 'Sävellajin tunnistaminen'], ['kvinttiympyra', 11, 'Kvinttiympyrä'], ['transponointi', 12, 'Transponointi']],
       anchors: ['ympyra-otsikko'] },
     { slug: 'osa-5', name: 'Osa 5', chapters: [['otelauta', 13, 'Otelauta ja oktaavimuodot'], ['perussavel', 14, 'Sävelet E- ja A-kielellä']],
-      anchors: ['oktaaviharjoitus', 'oktaavimuodot'] },
+      anchors: ['oktaaviharjoitus', 'oktaavimuodot', 'e-ja-a-kielen-nauhat'] },
     { slug: 'osa-6', name: 'Osa 6', chapters: [['barre', 15, 'Barré-soinnut ja numerokartta'], ['caged', 16, 'CAGED']],
       anchors: ['numerokartta'] },
     { slug: 'osa-7', name: 'Osa 7', chapters: [['intervallit', 17, 'Asteet ja intervallit korvalla'], ['basso', 18, 'Bassolinjan kuuleminen'], ['soinnut', 19, 'Sointujen tunnistaminen'], ['kappale', 20, 'Kappaleen purkaminen ilman nuotteja']],
@@ -33,7 +34,7 @@
     { slug: 'osa-9', name: 'Osa 9', chapters: [['sovittaminen', 23, 'Sovittaminen'], ['oma-kappale', 24, 'Oman kappaleen tekeminen ja oma ilmaisu']],
       anchors: ['kokoa-yhteen', 'esimerkkikappale', 'kappale-1-luonnos', 'kappale-2-b-osa', 'kappale-3-septimit', 'kappale-4-sovitus'] },
     { slug: 'osa-10', name: 'Osa 10', advanced: true, chapters: [['septimisoinnut', 25, 'Septimisoinnut'], ['septimi-korvalla', 26, 'Kuule septimi'], ['ii-v-i', 27, 'ii–V–I ja äänenkuljetus']],
-      anchors: [] },
+      anchors: ['c-duurin-septimisoinnut'] },
     { slug: 'osa-11', name: 'Osa 11', advanced: true, chapters: [['moodit', 28, 'Moodit käytännössä']],
       anchors: [] }
   ];
@@ -108,21 +109,48 @@
     });
   }
 
+  window.musiikinKartanLukumerkinnat = { load, onReadingChange };
+
   const ALL = PARTS.flatMap(part => part.chapters.map(([id, num, title]) => ({ part, id, num, title })));
   const nextChapter = done => ALL.find(({ id }) => !done.has(id));
   const partCount = (part, done) => part.chapters.filter(([id]) => done.has(id)).length;
 
   const page = location.pathname.match(/(osa-\d+)(?:\.html)?\/?$/);
   const current = page && PARTS.find(part => part.slug === page[1]);
+  const study = document.querySelector('main[data-study-item]');
+  const studyTopic = document.querySelector('main[data-study-topic]');
+  const resume = document.querySelector('#teoria-aloitus #jatka');
+  const originalResume = resume && {
+    label: resume.querySelector('.resume-label').textContent,
+    title: resume.querySelector('.resume-title').textContent,
+    note: resume.querySelector('.resume-note').textContent,
+    action: resume.querySelector('.resume-action').textContent,
+    href: resume.querySelector('.resume-action').getAttribute('href')
+  };
   if (current) {
     followMovedAnchor();
     window.addEventListener('hashchange', followMovedAnchor);
     setupPart(current);
+  } else if (study) {
+    const { studyItem: id, studyKind: kind } = study.dataset;
+    setupCompletion([{ id, kind, button: study.querySelector('.done-toggle') }], studyBoundary(study));
   } else if (document.getElementById('teoria-aloitus')) {
     setupTheoryHome();
-  } else if (document.querySelector('.hero-actions')) {
-    setupPracticeSummary();
-    setupFrontPage();
+    setupTheoryAnchors();
+    onReadingChange(setupTheoryHome);
+  } else if (studyTopic) {
+    setupStudyTopic(studyTopic);
+  } else if (document.getElementById('home-continue')) {
+    const home = document.getElementById('home-continue');
+    const refresh = () => {
+      const content = document.createDocumentFragment();
+      setupFrontPage(content);
+      setupPracticeSummary(content);
+      home.replaceChildren(content);
+    };
+    setupTopicList();
+    refresh();
+    onReadingChange(refresh);
   }
 
   function followMovedAnchor() {
@@ -135,41 +163,35 @@
 
   // Harjoittelija on itsenäinen: etusivu lukee vain pienen yhteenvedon.
   // Lukumerkinnät ja harjoitustulokset tallennetaan eri avaimiin.
-  function setupPracticeSummary() {
+  function setupPracticeSummary(container) {
     try {
       const data = JSON.parse(localStorage.getItem('musiikin-kartta:harjoittelu') || 'null');
-      // Harjoittelijan tallennusversiot 2 ja 3 sisältävät saman sessions-taulukon.
-      if (![2, 3].includes(data?.version) || !Array.isArray(data.sessions) || !data.sessions.length) return;
+      // Vanhoissa harjoitustallenteissa sessions-taulukko voi puuttua.
+      if (![1, 2, 3].includes(data?.version) || !Array.isArray(data.sessions) || !data.sessions.length) return;
       const last = data.sessions.at(-1);
-      if (!Number.isFinite(last.count) || last.count < 0) return;
+      if (!Number.isFinite(last?.count) || last.count < 0) return;
       const p = document.createElement('p');
       p.className = 'continue';
       const link = document.createElement('a');
       link.href = 'kitaraharjoittelija.html';
-      link.textContent = 'Jatka kitaraharjoittelua · viimeksi ' + last.count + ' vastattua kysymystä';
+      link.textContent = 'Jatka kitaraharjoittelua · viimeksi ' + last.count + (last.count === 1 ? ' vastattu kysymys' : ' vastattua kysymystä');
       p.append(link);
-      document.querySelector('.hero-actions')?.after(p);
+      container.append(p);
     } catch { /* Harjoitustallennuksen puute ei estä lukemista. */ }
   }
 
   function setupPart(part) {
+    const entries = [];
     const nav = document.querySelector('.contents');
     const summary = document.createElement('p');
     summary.className = 'progress-note';
     nav?.append(summary);
-    const buttons = new Map();
 
-    function refresh() {
-      const done = load();
-      const count = part.chapters.filter(([id]) => done.has(id)).length;
+    function refresh(done) {
+      const count = partCount(part, done);
       summary.textContent = count ? count + '/' + part.chapters.length + ' lukua tehty' : '';
       nav?.querySelectorAll('ol a').forEach(link => {
         link.parentElement.classList.toggle('is-done', done.has(link.getAttribute('href').slice(1)));
-      });
-      buttons.forEach((button, id) => {
-        const on = done.has(id);
-        button.setAttribute('aria-pressed', on);
-        button.textContent = on ? '✓ Luku tehty' : 'Merkitse luku tehdyksi';
       });
     }
 
@@ -181,35 +203,225 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'done-toggle';
-      buttons.set(id, button);
+      row.append(button);
+      section.append(row);
+      entries.push({ id, kind: 'luku', button });
+    });
+    setupCompletion(entries, refresh);
+  }
+
+  // Ydinopintojen oma kuittaus on sanamuodoltaan "kokeiltu" (data-study-mark).
+  // Merkintä tallentuu samaan joukkoon omalla tunnisteellaan; se ei muuta vanhojen merkintöjen
+  // merkitystä eikä ole osaamistesti.
+  function setupCompletion(entries, afterRefresh) {
+    function refresh() {
+      const done = load();
+      for (const { id, kind, button } of entries) {
+        const on = done.has(id);
+        button.setAttribute('aria-pressed', String(on));
+        if (button.closest('[data-study-mark]')?.dataset.studyMark === 'kokeiltu') button.textContent = on ? '✓ Kokeiltu' : 'Merkitse kokeilluksi';
+        else button.textContent = on ? '✓ ' + kind[0].toUpperCase() + kind.slice(1) + ' tehty' : 'Merkitse ' + kind + ' tehdyksi';
+      }
+      afterRefresh?.(done);
+    }
+    for (const { id, button } of entries) {
       button.addEventListener('click', () => {
         saveMark(id, button.getAttribute('aria-pressed') !== 'true');
         refresh();
       });
-      row.append(button);
-      section.append(row);
-    });
+      button.disabled = false;
+    }
     refresh();
     onReadingChange(refresh);
   }
 
+  function showTopicProgress(status, count, total) {
+    const complete = count === total;
+    // Aihe voi antaa laskurille oman tekstin (data-progress-*, rakenna.py), muuten oletus.
+    const text = status.dataset;
+    status.textContent = complete ? text.progressDone ?? '✓ Aihe käyty läpi' : count + '/' + total + ' ' + (text.progressCount ?? 'sisältöä tehty');
+    status.classList.toggle('is-done', complete);
+    status.hidden = false;
+    return complete;
+  }
+
+  function studyBoundary(main) {
+    if (!main.dataset.topicItems) return;
+    const topicItems = main.dataset.topicItems.split(' ');
+    const pathItems = main.dataset.pathItems?.split(' ');
+    const topicStatuses = main.querySelectorAll('[data-boundary-progress]');
+    const pathStatuses = main.querySelectorAll('[data-path-progress]');
+    return done => {
+      const count = topicItems.filter(id => done.has(id)).length;
+      for (const status of topicStatuses) showTopicProgress(status, count, topicItems.length);
+      if (pathItems) {
+        const complete = pathItems.every(id => done.has(id));
+        for (const status of pathStatuses) status.hidden = !complete;
+      }
+    };
+  }
+
+  function setupStudyTopic(main) {
+    const topic = main.dataset.studyTopic;
+    if (new URLSearchParams(location.search).get('polku') === topic) {
+      const state = readTopicView();
+      if (!state.shown.includes(topic)) {
+        state.shown.push(topic);
+        saveTopicView(state);
+      }
+    }
+
+    const total = main.querySelector('[data-study-total]');
+    const rows = [...main.querySelectorAll('[data-study-status]')];
+    const attempts = [...main.querySelectorAll('[data-unit-attempts]')].map(counter => ({
+      counter,
+      rows: [...counter.closest('details').querySelectorAll('[data-study-attempt-status]')],
+    }));
+    const exercises = [...main.querySelectorAll('details[data-study-item]')].map(exercise => ({
+      id: exercise.dataset.studyItem,
+      kind: exercise.dataset.studyKind,
+      button: exercise.querySelector('.done-toggle'),
+    }));
+    if (!rows.length && !attempts.length) return;
+
+    function refresh(done = load()) {
+      let count = 0;
+      for (const row of rows) {
+        const marked = done.has(row.dataset.studyStatus);
+        if (marked) count++;
+        row.textContent = marked ? '✓ Tehty' : 'Tekemättä';
+        row.classList.toggle('is-done', marked);
+        row.hidden = false;
+      }
+      if (rows.length) showTopicProgress(total, count, rows.length);
+
+      for (const unit of attempts) {
+        let tried = 0;
+        for (const row of unit.rows) {
+          const marked = done.has(row.dataset.studyAttemptStatus);
+          if (marked) tried++;
+          row.textContent = marked ? '✓ Kokeiltu' : 'Kokeilematta';
+          row.classList.toggle('is-done', marked);
+          row.hidden = false;
+        }
+        unit.counter.textContent = `${tried}/${unit.rows.length} kokeiltu`;
+        unit.counter.classList.toggle('is-done', tried === unit.rows.length);
+        unit.counter.hidden = false;
+      }
+    }
+
+    if (exercises.length) setupCompletion(exercises, refresh);
+    else {
+      refresh();
+      onReadingChange(refresh);
+    }
+  }
+
+  function readTopicView(fallback = { expanded: false, shown: [], openedBy: [] }) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TOPIC_VIEW_KEY) ?? 'null');
+      return {
+        expanded: saved?.expanded === true,
+        shown: Array.isArray(saved?.shown) ? saved.shown : [],
+        openedBy: Array.isArray(saved?.openedBy) ? saved.openedBy : []
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveTopicView(state) {
+    const raw = JSON.stringify(state);
+    try {
+      if (localStorage.getItem(TOPIC_VIEW_KEY) !== raw) localStorage.setItem(TOPIC_VIEW_KEY, raw);
+    } catch { /* Näkymä toimii myös ilman tallennusta. */ }
+  }
+
+  function setupTopicList() {
+    const button = document.getElementById('topic-toggle');
+    const topics = [...document.querySelectorAll('.topic-card')].map(card => ({
+      card, items: card.dataset.studyItems?.split(' ') ?? [], status: card.querySelector('.topic-status')
+    }));
+    if (!button || !topics.length) return;
+
+    const initial = 3;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    let state = readTopicView();
+    let returningTo = navigation?.type === 'back_forward' ? history.state?.returnTopic : null;
+
+    function refresh() {
+      const done = load();
+      const shown = new Set(state.shown);
+      const completed = [];
+      for (const [index, { card, items, status }] of topics.entries()) {
+        const count = items.filter(id => done.has(id)).length;
+        if (index < initial || count) shown.add(card.id);
+        if (status && items.length && showTopicProgress(status, count, items.length)) completed.push(card.id);
+      }
+      // Muista vain, mitkä aiheet ovat jo avanneet uuden kortin. Lukumerkinnät tulevat load()-funktiosta.
+      const openedBy = new Set(state.openedBy);
+      for (const id of completed) {
+        if (openedBy.has(id)) continue;
+        const next = topics.find(({card}) => !shown.has(card.id));
+        if (!next) break;
+        shown.add(next.card.id);
+        openedBy.add(id);
+      }
+      const ids = topics.map(({card}) => card.id);
+      state = { expanded: state.expanded, shown: ids.filter(id => shown.has(id)), openedBy: ids.filter(id => openedBy.has(id)) };
+      saveTopicView(state);
+
+      const anchor = location.hash.slice(1);
+      let extra = 0;
+      for (const {card} of topics) {
+        const collapsible = !shown.has(card.id) && card.id !== anchor && card.id !== returningTo;
+        card.hidden = collapsible && !state.expanded;
+        if (collapsible) extra++;
+      }
+      button.hidden = extra === 0;
+      button.setAttribute('aria-expanded', String(state.expanded || extra === 0));
+      button.textContent = state.expanded ? 'Näytä vähemmän' : 'Näytä kaikki aiheet (' + extra + ' lisää)';
+    }
+
+    button.addEventListener('click', () => {
+      state.expanded = !state.expanded;
+      refresh();
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      returningTo = history.state?.returnTopic;
+      state = readTopicView(state);
+      refresh();
+    });
+    window.addEventListener('hashchange', () => {
+      returningTo = null;
+      refresh();
+    });
+    window.addEventListener('storage', event => {
+      if (![KEY, OLD_KEY, TOPIC_VIEW_KEY, null].includes(event.key)) return;
+      state = readTopicView(state);
+      refresh();
+    });
+    refresh();
+  }
+
   // Musiikin kartan etusivu: vain lyhyt jatkamislinkki, osien lista on Musiikin teoria -sivulla.
-  function setupFrontPage() {
+  function setupFrontPage(container) {
     const done = load();
-    const actions = document.querySelector('.hero-actions');
-    if (!done.size || !actions) return;
+    if (!ALL.some(({ id }) => done.has(id))) return;
     const next = nextChapter(done);
     const p = document.createElement('p');
     p.className = 'continue';
     if (next) {
       const link = document.createElement('a');
-      link.href = 'book/' + next.part.slug + '.html#' + next.id;
-      link.textContent = (next.part.advanced ? 'Peruspolku on tehty. Syventävä luku ' : 'Jatka: luku ') + next.num + ' · ' + next.title;
+      const routes = JSON.parse(document.getElementById('oppimisreitit')?.textContent ?? '{}');
+      link.href = routes[next.id] ?? 'book/' + next.part.slug + '.html#' + next.id;
+      link.textContent = (next.part.advanced ? 'Jatka syventäviin aiheisiin' : 'Jatka oppimista') + ' · ' + next.title;
       p.append(link);
     } else {
       p.textContent = 'Olet merkinnyt kaikki ' + ALL.length + ' lukua tehdyiksi.';
     }
-    actions.after(p);
+    container.append(p);
   }
 
   // Musiikin teoria -aloitusnäkymä (book/index.html): jatkamiskortti sekä osien ja
@@ -221,9 +433,9 @@
     PARTS.forEach(part => {
       const status = document.querySelector('[data-part="' + part.slug + '"] .part-status');
       const count = partCount(part, done);
-      if (!status || !count) return;
+      if (!status) return;
       const all = count === part.chapters.length;
-      status.textContent = all ? '✓ Valmis' : count + '/' + part.chapters.length + ' lukua tehty';
+      status.textContent = all ? '✓ Valmis' : count ? count + '/' + part.chapters.length + ' lukua tehty' : '';
       status.classList.toggle('is-done', all);
     });
     document.querySelectorAll('details.group').forEach(group => {
@@ -231,17 +443,28 @@
       const total = parts.reduce((sum, part) => sum + part.chapters.length, 0);
       const count = parts.reduce((sum, part) => sum + partCount(part, done), 0);
       const note = group.querySelector('.group-progress');
-      if (note && count) note.textContent = count === total ? '✓ Kaikki ' + total + ' lukua tehty' : count + '/' + total + ' lukua tehty';
+      if (note) note.textContent = count === total ? '✓ Kaikki ' + total + ' lukua tehty' : count ? count + '/' + total + ' lukua tehty' : '';
     });
 
     const card = document.getElementById('jatka');
-    if (card && done.size) {
+    const original = originalResume;
+    if (card && original) {
       const next = nextChapter(done);
       const count = ALL.filter(({ id }) => done.has(id)).length;
       const label = card.querySelector('.resume-label');
       const title = card.querySelector('.resume-title');
       const note = card.querySelector('.resume-note');
       const action = card.querySelector('.resume-action');
+      card.querySelector('.resume-chapter')?.remove();
+      card.querySelector('.resume-bar')?.remove();
+      if (!count) {
+        label.textContent = original.label;
+        title.textContent = original.title;
+        note.textContent = original.note;
+        action.textContent = original.action;
+        action.href = original.href;
+        return;
+      }
       if (next) {
         label.textContent = next.part.advanced ? 'Peruspolku on tehty · jatka syventäviin osiin' : 'Jatka siitä, mihin jäit';
         title.textContent = next.part.name + ' · ' + titleOf(next.part.slug);
@@ -266,7 +489,9 @@
       bar.append(fill);
       note.after(bar);
     }
+  }
 
+  function setupTheoryAnchors() {
     // Suora linkki kokonaisuuteen (#kokonaisuus-2) tai lähtötason valintaan avaa sen.
     function openTarget() {
       let id = location.hash.slice(1);

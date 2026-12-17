@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Musiikin kartan toinen osa. Kuule kotisävel, mittaa sävelten välit ja rakenna niistä duuri- ja molliasteikko.">
   <title>Sävelet ja kotisävel – Musiikin kartta</title>
-  <link rel="stylesheet" href="reader.css?v=65711fca9c">
-  <link rel="stylesheet" href="../assets/paavalikko.css?v=3138d3e5e8">
+  <link rel="stylesheet" href="reader.css?v=98447af8fb">
+  <link rel="stylesheet" href="../assets/paavalikko.css?v=08e3425c1c">
+  <link rel="stylesheet" href="../assets/intervallimuisti.css?v=4a52c55e57">
+<script defer src="../assets/oppimiskartta.js?v=31610c3b46"></script>
 </head>
 <body>
   <header class="site-top">
     <nav class="main-nav" aria-label="Päävalikko">
       <a class="brand" href="../index.html">Musiikin <span>kartta</span></a>
       <ul>
-        <li><a href="index.html" aria-current="true"><span class="nav-long">Musiikin teoria</span><span class="nav-short">Teoria</span></a></li>
-        <li><a href="../otelautaharjoittelija.html">Otelautaopas</a></li>
-        <li><a href="../kitaraharjoittelija.html">Kitaraharjoittelu</a></li>
+        <li><a href="../index.html" aria-current="true">Opi &amp; oivalla</a></li>
+        <li><a href="../musapelit.html">Musapelit</a></li>
+        <li><a href="../kitaratreeni.html">Kitaratreeni</a></li>
+        <li><a href="../soittopakki.html">Soittopakki</a></li>
       </ul>
     </nav>
     <nav class="section-nav" aria-label="Musiikin teoria">
@@ -68,7 +71,7 @@
 
           <h3>Kuule kotisävel</h3>
           <p>Sävellajin keskussäveltä kutsutaan <strong>toonikaksi</strong>. Voit ajatella sitä kotisävelenä, johon melodia voi palata. C-duurissa kotisävel on C. Kun säestys pitää C-duurisoinnun taustalla, päättyminen C:hen voi tuntua vahvemmalta paluulta kuin pysähtyminen G:hen, vaikka G kuuluu samaan sointuun. Luvun alun esimerkissä ensimmäinen melodia pysähtyy G:hen ja toinen palaa C:hen.</p>
-          <aside class="practice">
+          <aside class="practice" data-oppisisalto="taydenna-fraasi">
             <h3>Harjoitus · Täydennä fraasi</h3>
             <p>Pysäytä luvun alun ääniesimerkki ensimmäisen fraasin jälkeen. Hyräile sävel, johon haluaisit palata, ja vertaa sitä toisen fraasin viimeiseen säveleen. Kitaralla löydät C–D–E–G:n A-kielen nauhoilta 3, 5, 7 ja 10. Hyräile G:n jälkeen C ja tarkista se A-kielen 3. nauhalta.</p>
           </aside>
@@ -87,6 +90,7 @@
               <li><strong>Mollin maisemat.</strong> Kuuntele, miten melodia ja bändi päättävät mollikappaleen yhdessä.</li>
               <li><strong>Ensimmäinen finaali.</strong> Vertaa vakaan kuuloisia lopetuksia ja etsi niistä kotisävel.</li>
             </ol>
+            <p><strong>Kotikulmien toinen ilta</strong> jatkaa samoilla taidoilla. Vertaat vakaan kuuloisia lopetuksia, kuuntelet bassoa ja tunnistat, milloin kappale päättyy pisteeseen ja milloin se jää kysymykseksi.</p>
             <p><a class="primary-link" href="../pelit/ensikeikka/">Harjoittele Ensikeikassa</a></p>
             <p>Syvennä kuuntelua osassa 4 (<a href="osa-4.html#savellajin-tunnistaminen">Sävellajin tunnistaminen</a>) ja osassa 7 (<a href="osa-7.html#aste-korvalla">Kuule aste suhteessa kotiin</a>).</p>
           </section>
@@ -106,32 +110,114 @@
               </audio>
             </figure>
           </div>
-          <p>Yksi nauhaväli kitaralla on <strong>puolisävelaskel</strong>. Kun siirrät sormea kaksi nauhaa samalla kielellä, kuljet kokosävelaskeleen. A-kielen 3. nauhalla soi C. Neljännellä soi C♯ eli D♭ ja viidennellä D. C♯ ja D♭ ovat tällä otelaudalla sama sävelkorkeus kahdella nimellä. Asteikko kertoo, kumpi nimi sopii yhteyteen.</p>
+          <p>Yksi nauhaväli kitaralla on <strong>puolisävelaskel</strong>. Kun siirrät sormea kaksi nauhaa samalla kielellä, kuljet <strong>kokosävelaskeleen</strong>. Merkki ♯ ylentää säveltä puoliaskelen ja ♭ alentaa sen puoliaskelen. A-kielen 3. nauhalla soi C. Neljännellä soi C♯ eli D♭ ja viidennellä D. C♯ ja D♭ ovat tällä otelaudalla sama sävelkorkeus kahdella nimellä. Asteikko kertoo, kumpi nimi sopii yhteyteen.</p>
           <div class="note" id="h-savelnimi">
             <p><strong>Sävelnimet tässä oppaassa.</strong> Käytämme samoja nimiä kuin otelautaharjoittelija ja englanninkieliset sointuohjeet. B on luonnollinen sävel ja B♭ sen alennus. Merkki ♭ kertoo suoraan, että sävel on alennettu. Perinteisissä suomalaisissa ja saksalaisissa nuoteissa näiden sävelten nimet ovat H ja B. <a href="h-savelnimen-alkupera.html">Lue, mistä H-nimi tuli</a>.</p>
           </div>
 
-          <p><strong>Intervalli</strong> on kahden sävelen välinen etäisyys. Kuuntele sävelet ensin peräkkäin ja sitten yhdessä. Intervallin numero saadaan laskemalla sävelnimet lähtösävel mukaan lukien. C:stä E:hen on terssi, koska C–D–E sisältää kolme sävelnimeä. C–E♭ on myös terssi, mutta siinä on yksi puolisävelaskel vähemmän.</p>
-          <table>
-            <caption>Intervalliesimerkkejä C:stä ylöspäin</caption>
-            <thead><tr><th scope="col">Intervalli</th><th scope="col">Puolisävelaskelia</th><th scope="col">Sävelet</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Suuri sekunti</th><td>2</td><td>C–D</td></tr>
-              <tr><th scope="row">Pieni terssi</th><td>3</td><td>C–E♭</td></tr>
-              <tr><th scope="row">Suuri terssi</th><td>4</td><td>C–E</td></tr>
-              <tr><th scope="row">Puhdas kvartti</th><td>5</td><td>C–F</td></tr>
-              <tr><th scope="row">Puhdas kvintti</th><td>7</td><td>C–G</td></tr>
-              <tr><th scope="row">Puhdas oktaavi</th><td>12</td><td>C–C</td></tr>
-            </tbody>
-          </table>
-          <p>Oktaavin päässä sävelen nimi toistuu. Kitaralla löydät saman kielen oktaavin 12 nauhaa ylempää. C:n yläpuolinen C soi siis A-kielen 15. nauhalla, kun lähtö-C on 3. nauhalla.</p>
+          <h3>Kromaattinen asteikko</h3>
+          <p>Soita A-kielen 3. nauhalta 15. nauhalle kaikki nauhat järjestyksessä. Kuulet <strong>kromaattisen asteikon</strong>, joka etenee aina puoliaskelen kerrallaan. Sävelet ovat C, C♯, D, D♯, E, F, F♯, G, G♯, A, A♯, B ja seuraava C. E–F ja B–C ovat puoliaskelia jo ilman ylennysmerkkiä.</p>
 
-          <h3>Terssi muuttaa soinnun</h3>
-          <p><strong>Kolmisoinnun</strong> sävelet voi järjestää perussäveleksi, terssiksi ja kvintiksi. C-duurisoinnussa ne ovat C, E ja G. C-mollisoinnussa C ja G pysyvät, mutta terssi laskee E♭:hen. Juuri tämä puolisävelaskel erottaa nämä kaksi sointua, ja sen kuulit luvun alun esimerkissä. Kitaralla sama sävel voi soida useammalla kielellä tai eri oktaaveissa, joten otteessa voi soida useampi kuin kolme kieltä.</p>
-          <aside class="practice">
-            <h3>Harjoitus · Siirrä yhtä sormea</h3>
-            <p>Soita A-kielen 3. nauha (C), D-kielen 2. nauha (E) ja vapaa G-kieli. Toista, mutta vaihda D-kielellä 1. nauhalle (E♭). Kuuntele ero ensin sävel kerrallaan ja sitten antamalla kolmen kielen soida yhdessä.</p>
-          </aside>
+          <p><strong>Intervalli</strong> on kahden sävelen välinen etäisyys. Kuuntele sävelet ensin peräkkäin ja sitten yhdessä. Intervallin numero saadaan laskemalla sävelnimet lähtösävel mukaan lukien. C:stä E:hen on terssi, koska C–D–E sisältää kolme sävelnimeä. C–E♭ on myös terssi, mutta siinä on yksi puolisävelaskel vähemmän.</p>
+          <div data-intervallimuisti>
+            <h3>Intervallin nimi ja puolisävelaskeleet</h3>
+            <p>Opettele ensin viisi ankkuria. <strong>0 pa</strong> on puhdas priimi, <strong>3 pa</strong> pieni terssi, <strong>4 pa</strong> suuri terssi, <strong>7 pa</strong> puhdas kvintti ja <strong>12 pa</strong> puhdas oktaavi. Lyhenne <strong>pa</strong> tarkoittaa puolisävelaskelta.</p>
+            <p>Priimin, kvartin, kvintin ja oktaavin peruslaatu on <strong>puhdas</strong>. Sekunnin, terssin, sekstin ja septimin peruslaadut ovat <strong>pieni</strong> ja <strong>suuri</strong>. Pieni on yhden puolisävelaskeleen vastaavaa suurta kapeampi. Näitä välejä voi myös muuttaa ylinouseviksi tai vähennetyiksi sävelkirjoituksen mukaan.</p>
+            <p><strong>Sama etäisyys, eri nimi.</strong> A–A♯ on ylinouseva priimi, koska molemmissa sävelissä on A. A–B♭ on pieni sekunti, koska A:sta B:hen lasketaan kaksi sävelkirjainta. Molemmat ovat yhden puolisävelaskeleen päässä A:sta ja soivat kitaralla samasta nauhasta. Pelkästä etäisyydestä kysyttäessä käytämme taulukon tavallista nimeä.</p>
+            <div class="note intervallikortit">
+              <h3>Opettele välit kortti kerrallaan</h3>
+              <p>Kortit esittelevät ensin viisi ankkuria ja sitten loput kahdeksan väliä pareittain. Voit selata kortteja eteen- ja taaksepäin. Muistittelutilassa kortti näyttää vain välin nimen. Puolisävelaskeleet, sävelet ja etäisyyden kuva tulevat esiin, kun painat Näytä vastaus.</p>
+              <noscript><p>Opettelukortit tarvitsevat JavaScriptin. Voit opetella välit alla olevasta taulukosta.</p></noscript>
+              <div data-kortit hidden>
+                <div class="intervallikortti" data-korttisisalto aria-atomic="true">
+                  <p class="intervallikortti-numero" data-korttinumero></p>
+                  <p class="intervallikortti-nimi"><strong data-korttinimi></strong> <span data-korttilyhenne></span></p>
+                  <p data-korttimuutnimet hidden></p>
+                  <div data-korttivastaus>
+                    <p class="intervallikortti-etaisyys" data-korttietaisyys></p>
+                    <p data-korttisavelet></p>
+                    <div class="intervallimatka" role="img" data-korttimatka></div>
+                    <p data-korttiselitys></p>
+                  </div>
+                </div>
+                <button type="button" data-korttinayta hidden>Näytä vastaus</button>
+                <div class="intervallikortit-selaus">
+                  <button type="button" data-korttiedellinen>Edellinen kortti</button>
+                  <button type="button" data-korttiseuraava>Seuraava kortti</button>
+                </div>
+                <p><button type="button" aria-pressed="false" data-muistittelu>Muistittelutila</button></p>
+              </div>
+            </div>
+            <div class="note intervallivalinta">
+              <h3>Harjoittele valitsemalla</h3>
+              <p>Tunnista välin nimi tai puolisävelaskelten määrä neljästä vaihtoehdosta. Ensin kysytään viisi ankkuria ja sitten loput välit. Valitse vastaus ja paina Tarkista. Vihjeen saat halutessasi, eikä tulosta tallenneta.</p>
+              <noscript><p>Monivalintaharjoitus tarvitsee JavaScriptin. Voit kerrata välit alla olevasta taulukosta.</p></noscript>
+              <button type="button" data-valinta-aloita hidden>Aloita monivalinta</button>
+              <form data-valinta hidden>
+                <fieldset>
+                  <legend><span data-valinta-numero></span> <span data-valinta-kysymys></span></legend>
+                  <div class="intervallivalinta-vaihtoehdot" data-vaihtoehdot></div>
+                </fieldset>
+                <p class="intervallivalinta-vihje" aria-live="polite" data-vihje hidden></p>
+                <div class="intervallivalinta-painikkeet">
+                  <button type="button" aria-expanded="false" data-vihjenappi>Näytä vihje</button>
+                  <button type="submit">Tarkista</button>
+                </div>
+              </form>
+              <p role="status" aria-atomic="true" data-valinta-palaute></p>
+              <button type="button" data-valinta-seuraava hidden>Seuraava kysymys</button>
+            </div>
+            <details>
+              <summary>Kaikki 13 väliä priimistä oktaaviin</summary>
+              <div class="intervallitaulukon-vieritys" role="region" aria-label="Intervallitaulukon vieritys" tabindex="0">
+                <table class="intervallitaulukko">
+                  <caption>Intervallit A:sta ylöspäin</caption>
+                  <thead><tr><th scope="col">Pa</th><th scope="col">Nimi</th><th scope="col">Sävelet</th></tr></thead>
+                  <tbody>
+                    <tr data-pa="0" data-lyhenteet="priimi|P1"><th scope="row">0</th><td>puhdas priimi</td><td>A–A (sama korkeus)</td></tr>
+                    <tr data-pa="1" data-lyhenteet="m2"><th scope="row">1</th><td>pieni sekunti</td><td>A–B♭</td></tr>
+                    <tr data-pa="2" data-lyhenteet="M2"><th scope="row">2</th><td>suuri sekunti</td><td>A–B</td></tr>
+                    <tr data-pa="3" data-lyhenteet="m3"><th scope="row">3</th><td>pieni terssi</td><td>A–C</td></tr>
+                    <tr data-pa="4" data-lyhenteet="M3"><th scope="row">4</th><td>suuri terssi</td><td>A–C♯</td></tr>
+                    <tr data-pa="5" data-lyhenteet="kvartti|P4"><th scope="row">5</th><td>puhdas kvartti</td><td>A–D</td></tr>
+                    <tr data-pa="6" data-lyhenteet="ylinouseva kvartti|vähennetty kvintti|A4|d5"><th scope="row">6</th><td>tritonus<br>ylinouseva kvartti tai vähennetty kvintti</td><td>A–D♯ tai A–E♭</td></tr>
+                    <tr data-pa="7" data-lyhenteet="kvintti|P5"><th scope="row">7</th><td>puhdas kvintti</td><td>A–E</td></tr>
+                    <tr data-pa="8" data-lyhenteet="m6"><th scope="row">8</th><td>pieni seksti</td><td>A–F</td></tr>
+                    <tr data-pa="9" data-lyhenteet="M6"><th scope="row">9</th><td>suuri seksti</td><td>A–F♯</td></tr>
+                    <tr data-pa="10" data-lyhenteet="m7"><th scope="row">10</th><td>pieni septimi</td><td>A–G</td></tr>
+                    <tr data-pa="11" data-lyhenteet="M7"><th scope="row">11</th><td>suuri septimi</td><td>A–G♯</td></tr>
+                    <tr data-pa="12" data-lyhenteet="oktaavi|P8"><th scope="row">12</th><td>puhdas oktaavi</td><td>A–A (ylempi A)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+            <h3>Kromaattinen harjoitus A:sta A:han</h3>
+            <p>Soita kromaattinen asteikko A:sta seuraavaan A:han. Aloita paksun E-kielen (6.) nauhoilta 5–8, jatka A-kielen (5.) nauhoille 4–7 ja lopuksi D-kielen (4.) nauhoille 3–7. Vertaa soittamalla sama asteikko A-kielellä vapaasta kielestä (0) nauhalle 12.</p>
+            <p>Sama väli toimii muualtakin. A–C ja C–E♭ ovat pieniä terssejä. Kummassakin on kolme sävelkirjainta ja kolme puolisävelaskelta.</p>
+
+            <h3>Terssi muuttaa soinnun</h3>
+            <p><strong>Kolmisoinnun</strong> sävelet voi järjestää perussäveleksi, terssiksi ja kvintiksi. C-duurisoinnussa ne ovat C, E ja G. C-mollisoinnussa C ja G pysyvät, mutta terssi laskee E♭:hen. Juuri tämä puolisävelaskel erottaa nämä kaksi sointua, ja sen kuulit luvun alun esimerkissä. Kitaralla sama sävel voi soida useammalla kielellä tai eri oktaaveissa, joten otteessa voi soida useampi kuin kolme kieltä.</p>
+            <aside class="practice" data-oppisisalto="siirra-yhta-sormea">
+              <h3>Harjoitus · Siirrä yhtä sormea</h3>
+              <p>Soita A-kielen 3. nauha (C), D-kielen 2. nauha (E) ja vapaa G-kieli. Toista, mutta vaihda D-kielellä 1. nauhalle (E♭). Kuuntele ero ensin sävel kerrallaan ja sitten antamalla kolmen kielen soida yhdessä.</p>
+            </aside>
+            <div class="note intervallikysely">
+              <h3>Palauta intervallit mieleen</h3>
+              <p>Tämä on oppitunnin viimeinen harjoitus. Vastaa muistista ilman vaihtoehtoja ja vihjeitä. Aloita ankkureista ja jatka koko nimistöön. Nimikysymyksiin käy myös lyhenne, kuten P1, m3 tai M3. Pieni m tarkoittaa pientä ja iso M suurta.</p>
+              <noscript><p>Muistiharjoitus tarvitsee JavaScriptin. Voit kerrata nimet yllä olevasta taulukosta.</p></noscript>
+              <button type="button" data-aloita hidden>Aloita muistiharjoitus</button>
+              <form data-kysymys hidden>
+                <p data-kysymysnumero></p>
+                <label>
+                  <span data-kehote></span>
+                  <input type="text" name="vastaus" required maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </label>
+                <button type="submit">Tarkista vastaus</button>
+              </form>
+              <p role="status" aria-atomic="true" data-palaute></p>
+              <button type="button" data-seuraava hidden>Seuraava kysymys</button>
+            </div>
+          </div>
         </section>
 
         <section class="chapter" id="asteikot">
@@ -161,7 +247,7 @@
           </table>
           <p>Luonnollisen mollin askelkuvio on <span class="sequence">koko, puoli, koko, koko, puoli, koko, koko</span>. Sen 3., 6. ja 7. aste ovat puoliaskelta alempana kuin saman toonikan duurissa. Luvun alun esimerkissä ero kuului jo kolmannessa sävelessä: duurissa soi E ja mollissa E♭. C-duurilla ja c-mollilla on sama kotisävel ja eri säveljoukko. C-duurilla ja luonnollisella a-mollilla puolestaan on sama säveljoukko ja eri kotisävel. C-duuria ja a-mollia kutsutaan <strong>rinnakkaissävellajeiksi</strong>. Kuuntelussa kotisävelen paljastavat yhdessä melodian painotukset, basso ja sointujen liike.</p>
           <p><strong>Pentatoninen asteikko</strong> sisältää viisi eri säveltä. C-duuripentatonisen sävelet ovat C, D, E, G ja A. Kun lisäät F:n ja B:n, saat C-duuriasteikon. Samat lisäsävelet näkyvät kultaisina <a href="../otelautaharjoittelija.html">otelautaharjoittelijassa</a>, kun valitset C:n ja joonisen moodin. <a href="osa-8.html#pentatoniikka">Kokeile pentatoniikkaa osassa 8</a>. Moodeihin palataan <a href="osa-11.html#moodit">syventävässä osassa 11</a>.</p>
-          <aside class="practice">
+          <aside class="practice" data-oppisisalto="etsi-puoliaskeleet">
             <h3>Harjoitus · Etsi puoliaskelten paikat</h3>
             <p>Soita C-duuri A-kielen nauhoilta 3, 5, 7, 8, 10, 12, 14 ja 15. Soita sen jälkeen c-molli nauhoilta 3, 5, 6, 8, 10, 11, 13 ja 15. Millä asteilla puoliaskeleet ovat kummassakin?</p>
             <details>
@@ -202,6 +288,7 @@
     <a href="osa-1.html">Edellinen osa · Rytmi, komppi ja ensimmäinen kappale</a>
     <a href="osa-3.html">Seuraava osa · Soinnut ja niiden tehtävät</a>
   </footer>
-  <script src="../assets/edistyminen.js?v=65190ee463"></script>
+  <script src="../assets/edistyminen.js?v=055475a762"></script>
+  <script type="module" src="../assets/intervallimuisti.js?v=9483c2629b"></script>
 </body>
 </html>

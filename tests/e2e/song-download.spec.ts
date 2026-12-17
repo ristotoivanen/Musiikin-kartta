@@ -1,17 +1,24 @@
+// Issue #9: kappaleharjoittelijan oletussoitin on D2 (tests/e2e/song-d2*.spec.ts). Tämä tiedosto on vanhan
+// mediaelementtisoittimen (?soitin=vanha, palautusvaihtoehto) regressiotesti.
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const SONG = '/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta';
+const SONG = '/kitaraharjoittelija.html?soitin=vanha&kappale=yksi-sointu-kaksi-askelta';
 const ROOT = 'assets/audio/kappaleet/';
 const FULL = {
   normal: ROOT + 'yksi-sointu-kaksi-askelta-normaali/yksi-sointu-kaksi-askelta-normaali-kokonainen.mp3',
   acoustic: ROOT + 'yksi-sointu-kaksi-askelta-akustinen/yksi-sointu-kaksi-askelta-akustinen-kokonainen.mp3',
 };
 
-/** Ei oikeaa äänentoistoa: play- ja pause-kutsut lasketaan raidoittain. */
+/** Valmiit testiraidat: play- ja pause-kutsut lasketaan ilman oikeaa äänentoistoa. */
 async function mockPlayback(page: Page) {
   await page.addInitScript(() => {
+    // Oikea play() käynnistäisi datan haun. Valetoisto tarvitsee valmiin raidan
+    // myös kylmällä välimuistilla. Kylmäkäynnistyksen testaa song-start-readiness.
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true, get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+    });
     HTMLMediaElement.prototype.play = function () {
       this.dataset.playCount = String(Number(this.dataset.playCount ?? '0') + 1);
       return Promise.resolve();
