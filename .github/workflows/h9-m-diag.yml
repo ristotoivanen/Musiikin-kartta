@@ -1,0 +1,49 @@
+name: H9-M-diag (#225, B‴ MB-malli, ei julkaisuportti)
+# Kattaa #254:n H9-palautus ja mutaatiot -työn näytön B‴:lle: samat eristetyt kokeet ja hyväksyntäehdot,
+# H9-sidos (vanha beta 334d3a84) korvattu MB-mallin kiinnityksellä. Ei sovellus- eikä ehdokasmuutosta.
+on:
+  push:
+    branches: [qa/225-h9-m-b3]
+permissions:
+  contents: read
+jobs:
+  m:
+    name: H9-palautus ja mutaatiot (MB-malli)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: MB-kiinnitys, luotettu itsetarkistus ja eristetyt paikalliskokeet
+        run: |
+          set -euo pipefail
+          X=e3d07fb5cb50fa9d10d0978ab19fea03601c0034; M1=72a33cb1ebafff53f729eed89c42dcc79e0e0921; B3=9a947bb637349363c7f208627ad1743f76c7f0a0; PUU=19165f413f47068e7d505daf67a7e483a5c77b15
+          { test "$(git rev-parse HEAD^)" = "$X"
+            test "$(git show -s --format=%P "$X")" = "$M1 $B3"
+            test "$(git rev-parse "$X^{tree}")" = "$PUU"
+            test "$(git merge-tree --write-tree "$M1" "$B3")" = "$PUU"
+            test "$(git diff --name-only "$X" HEAD)" = ".github/workflows/h9-m-diag.yml"
+            git checkout --quiet --detach "$X"; test -z "$(git status --porcelain --ignored)"
+            git --no-replace-objects cat-file blob "$X:tools/julkaisu/luotettu_ajo.py" | env -i PATH=/usr/bin:/bin python3 -I -S -B - "$X"
+            echo "MB-malli $X = [$M1, $B3], puu $PUU"; } | tee "$RUNNER_TEMP/m.log"
+          mkdir -m 700 "$RUNNER_TEMP/m-home"
+          for koe in julkaisu-h-palautus-225 julkaisuluottamus-mutaatiot-225; do
+            sudo -n /usr/bin/unshare --net -- /bin/sh -ec '
+              /usr/sbin/ip link set lo up
+              exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups -- \
+                /usr/bin/env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 python3 -I -B "tests/$4.py"
+            ' sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/m-home" "$koe" 2>&1 | tee -a "$RUNNER_TEMP/m.log"
+          done
+          git diff --exit-code HEAD
+          grep -F 'Ran 24 tests' "$RUNNER_TEMP/m.log"
+          grep -Fx 'OK' "$RUNNER_TEMP/m.log"
+          grep -Fx '47/47 käsitelty, elossa: ei yhtään' "$RUNNER_TEMP/m.log"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m-diag-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: error
+          path: ${{ runner.temp }}/m.log
