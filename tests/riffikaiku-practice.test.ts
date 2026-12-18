@@ -106,6 +106,20 @@ describe('harjoitusvalikko ja vaiheet ilman mikrofonia', () => {
 });
 
 describe('mikrofonin valmistelu', () => {
+  it('taustalle siirtyminen kesken lupakyselyn sulkee myös odottavan avauksen (#225 V4)', async () => {
+    const t = setup();
+    t.practice.openRiff(FIRST.id);
+    t.audio.hold = () => {};
+    t.practice.openPanel('mic');
+    expect(t.m().status).toBe('permission');
+    t.practice.hidden();
+    expect(t.m()).toMatchObject({ status: 'off', closed: 'background' });
+    // Sovitin sulkee odottavan avauksen, jolloin myöhemmin myönnetty lupa ei avaa mikrofonia.
+    expect(t.audio.calls.filter(c => c === 'open' || c === 'close')).toEqual(['open', 'close']);
+    t.audio.hold?.(); await flush();
+    expect(t.m().status).toBe('off');
+  });
+
   it('lupa vasta valinnasta → kohinan mittaus → B-kielen testi; testi on vapaaehtoinen', async () => {
     const t = setup();
     t.practice.openRiff(FIRST.id);

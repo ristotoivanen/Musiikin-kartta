@@ -297,10 +297,13 @@ versionvaihdossa. Mykistys hoidetaan edelleen `muted`-ominaisuudella.
   yhteydessä asetetaan `navigator.audioSession.type = 'playback'` (iOS 17+),
   jotta kappale soi äänettömässäkin tilassa kuten ennen. Asetus koskee koko
   sivua, joten myös skaalojen mallisoitto soi sen jälkeen äänettömässä tilassa.
-  WebKit hylkää silloin saman sivulatauksen mikrofonin (`getUserMedia` →
-  `InvalidStateError`). Nyt mikrofoni avautuu vain `?tila=`-linkeistä eli eri
-  sivulatauksessa. Jos se tuodaan kappalesoittimen kanssa samaan sivuun,
-  tyyppi on palautettava arvoon `auto` soittimesta poistuttaessa.
+- WebKit pitää asetuksen myös koko välilehden prosessissa: seuraavat sivut ja
+  uudelleenlataus lukevat tyypiksi `auto`, mutta `getUserMedia` hylätään yhä
+  (`InvalidStateError`) ilman lupakyselyä (#225 V4, todennettu iOS 27.2
+  -simulaattorin Safarissa 5.12.2026). Siksi `vendor/micInput.ts` asettaa
+  tyypin ennen mikrofonia ehdoitta arvoon `auto` (tarvittaessa toisella
+  yrityksellä `play-and-record`) ja palauttaa sivun oman aiemman tyypin
+  mikrofonin mukana (`audioSession.ts`). Vertailu luettuun arvoon ei riitä.
 - Jos reititys epäonnistuu, säätimen alla kerrotaan, ettei äänenvoimakkuutta
   voi säätää, ja syy. Jos Web Audio ei käynnisty, näytetään virhe.
 - **Vahvistettu fyysisellä iPhonella** (iOS 18.7, Safari, 13.11.2026):
