@@ -33,6 +33,7 @@ function boot(data: Map<string, string>, id: string, kind: Page['kind'] = 'luku'
     textContent: '', disabled: true,
     // PR #141: Ydinopintojen painike etsii data-study-mark-esivanhempaa; vanhalla sivulla sitä ei ole.
     closest() { return null; },
+    getAttribute(name: string) { return attributes.get(name) ?? null; },
     setAttribute(name: string, value: string) { attributes.set(name, value); },
     addEventListener(name: string, fn: () => void) { handlers.set(name, fn); },
   };
@@ -45,6 +46,8 @@ function boot(data: Map<string, string>, id: string, kind: Page['kind'] = 'luku'
     getElementById() { return null; },
   };
   const localStorage = {
+    get length() { return data.size; },
+    key(index: number) { return [...data.keys()][index] ?? null; },
     getItem(name: string) { return data.get(name) ?? null; },
     setItem(name: string, value: string) { data.set(name, value); },
   };
