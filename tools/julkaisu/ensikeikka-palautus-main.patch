@@ -1,0 +1,30 @@
+diff --git a/ensikeikka/main.tsx b/ensikeikka/main.tsx
+index 2cdc942b..0b05efc4 100644
+--- a/ensikeikka/main.tsx
++++ b/ensikeikka/main.tsx
+@@ -6 +6 @@ import { followingSong, setlistProgress } from './setlist';
+-import { clearProgress, loadProgress, saveProgress } from './progress';
++import { completedPrefix, createProgressStore } from './progress';
+@@ -22,2 +22,5 @@ function Ensikeikka() {
+-  const [completedSongs, setCompletedSongs] = useState(() => loadProgress(show.songs));
+-  const [saveFailed, setSaveFailed] = useState(false);
++  const [store] = useState(() => createProgressStore(show.songs));
++  const [progress, setProgress] = useState(() => store.read());
++  const completedSongs = completedPrefix(progress.completed, show.songs);
++  const saveFailed = !progress.saved;
++  useEffect(() => store.subscribe(setProgress), [store]);
+@@ -65,5 +68,2 @@ function Ensikeikka() {
+-  function recordSong(song: SongId) {
+-    const saved = loadProgress(show.songs);
+-    const completed = show.songs.filter(id => id === song || completedSongs.includes(id) || saved.includes(id));
+-    setCompletedSongs(completed);
+-    setSaveFailed(!saveProgress(completed));
++  async function recordSong(song: SongId) {
++    setProgress(await store.complete(song, saved => setlistProgress(show.songs, completedPrefix(saved, show.songs)).next === song));
+@@ -72 +72 @@ function Ensikeikka() {
+-  function resetProgress() {
++  async function resetProgress() {
+@@ -74,2 +74 @@ function Ensikeikka() {
+-    setSaveFailed(!clearProgress());
+-    setCompletedSongs([]);
++    setProgress(await store.reset());
