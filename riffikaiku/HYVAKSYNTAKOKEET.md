@@ -26,7 +26,8 @@ Simuloidut mikrofonitestit eivät ole oikean kitaran hyväksymistestejä.
    `http://127.0.0.1:8790/riffikaiku.html?tila=harjoitus`. (127.0.0.1 on selaimelle suojattu osoite, joten
    mikrofoni toimii ilman HTTPS:ää.) Käännös on valmiina; lähdemuutosten jälkeen `npm run build`.
 2. Puhelinkokeet vaativat HTTPS-osoitteen: käytä haaran Cloudflare Pages -esikatselua.
-3. Tyhjennä tarvittaessa edistyminen konsolissa: `localStorage.removeItem('musiikin-kartta:riffikaiku:v1')`.
+3. Tyhjennä tarvittaessa testiprofiilin Riffikaiku-edistyminen poistamalla molemmat avaimet samassa konsolikomennossa:
+   `localStorage.removeItem('musiikin-kartta:riffikaiku:v1'); localStorage.removeItem('musiikin-kartta:riffikaiku:harjoitus:v1');`.
    Kitaraharjoittelijan avain `musiikin-kartta:harjoittelu` ei saa muuttua.
 4. Kirjaa: laite, selain ja versio, äänitulo, kaiutin vai kuulokkeet, äänikortin gain, kitara
    (sähkö: vahvistin/suoraan äänikorttiin), etäisyys mikrofonista, huoneen melu.
@@ -90,3 +91,11 @@ tarkistukseen). Taustavälilehti: mikrofonin merkkivalo sammuu.
 | 10 viritin | | | | | | | |
 | 11 laitteen vaihto ja irrotus | | | | | | | |
 | 12 haamut /10 | | | | | | | |
+
+### Tallennusten yhteensopivuus (#225)
+
+Pelin tulokset, ennätykset ja laitevalinnat tallentuvat pelin V1-avaimeen. Harjoituskuittaukset, viimeisin vaihe ja mikrofonin kuulemien riffien laskurit tallentuvat omaan V1-avaimeen. Vanha upotettu harjoitus siirretään ja poistetaan pelitallenteesta vasta, kun erillinen tallenne on kirjoitettu. Kitaraharjoittelijan nollaus ja varmuuskopion palautus korvaavat sen tulokset ja siirtävät aiempien vastausten aikarajaa.
+
+Kirjoitusjärjestyksen IndexedDB (`musiikin-kartta:tallennusjarjestys`, `writes`) säilyttää selaimessa lyhytaikaisen kopion viimeksi kirjoitetusta tallenteesta ja tarvittaessa sen leimaamattomasta edeltäjästä. Kitaraharjoittelijan tiedot ja Riffikaiun peli- ja harjoitustiedot voivat siis olla kahdessa selaintallennuksessa, myös asetukset ja äänitulon tunniste. Ääntä ei tallenneta. Kuittausta käytetään enintään kahden sekunnin ajan, ja sivu ajoittaa sen poiston vastaavan ajan jälkeen. Jos sivu suljetaan ennen poistoa, kuittaus voi jäädä selaimeen, mutta vanhentunutta kuittausta ei käytetä lähtötilana. Kaikkien sivustotietojen tyhjennys poistaa molemmat tallennukset. Pelkän LocalStoragen tyhjennyksessä tyhjä arvo on ensisijainen, joten kuittaus ei voi täyttää sitä uudelleen.
+
+Kun Web Locks toimii, myös IndexedDB-polku on saman Web Locks -operaation sisällä. Pelkkä IndexedDB sarjallistaa IndexedDB:hen osallistuvia välilehtiä. Kahden eri varapolun keskinäistä järjestystä ei voi taata, jos rajapintojen saatavuus vaihtelee välilehdittäin. Puuttuva LocalStorage-arvo voi tarkoittaa myös ensimmäistä vielä näkymätöntä kirjoitusta. Tällöin poiston säilyminen on ensisijaista. Auki jäänyt historiallinen H-koodi voi yhä kirjoittaa jaetun avaimen protokollan ohi. H:n kirjoittajien vaikutus todennetaan erillisenä negatiivisena kontrollina.
