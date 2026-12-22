@@ -1,0 +1,617 @@
+{
+ "versio": 2,
+ "tunniste": "C3-V1-u15-omaksu-r",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "C3",
+ "skenaario": "C3-V1 H-välilehden kirjoitus vahvistetun peilin päälle",
+ "protokolla": "U15!omaksu",
+ "tila": "perusteellinen",
+ "vaatimus": "R",
+ "havainto": "H:n tulokset [104] omaksuttiin vahvistettuun tilaan",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50
+   ],
+   "writeRevision": 1,
+   "writeId": "a1",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "confirmed": {
+    "revision": 1,
+    "id": "a1",
+    "raw": {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": 1,
+     "writeId": "a1",
+     "replacedAt": null
+    },
+    "predecessor": {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": null,
+     "writeId": null,
+     "replacedAt": null
+    },
+    "mirrored": true
+   },
+   "known": [
+    {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": null,
+     "writeId": null,
+     "replacedAt": null
+    }
+   ]
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "U15!omaksu",
+   "operaatiot": [
+    "rec",
+    "rec"
+   ]
+  },
+  {
+   "tunnus": "T1",
+   "protokolla": "H",
+   "operaatiot": [
+    "hrec"
+   ]
+  }
+ ],
+ "vikabudjetti": {},
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: avaa välilehden (U15!omaksu)",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "kuvaus": "T0: julkaisu: peili ajantasainen",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "kuvaus": "T0: käyttäjä kirjaa tuloksen 101",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "kuvaus": "T1: H: avaa välilehden ja lataa muistitilan",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "kuvaus": "T1: H: tallentaa tuloksen 104 koko muistitilan päälle",
+   "tiivis": "LS {50,104} | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "kuvaus": "T0: vahvistustransaktio: rec vahvistuu IndexedDB:hen (rev 2)",
+   "tiivis": "LS {50,104} | IDB conf={50,101,104}@2/102* kept=[{50,104}]",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     104
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 2,
+     "id": 102,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       101,
+       104
+      ],
+      "writeRevision": 2,
+      "writeId": 102,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        104
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ]
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "C3-V1",
+ "lisaviat": false
+}

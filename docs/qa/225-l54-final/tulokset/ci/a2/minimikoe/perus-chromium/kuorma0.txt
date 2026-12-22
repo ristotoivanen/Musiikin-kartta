@@ -1,0 +1,107 @@
+{"r":0,"rate":48000,"mode":"laukaisu","addMs":40.6,"slips":[[0,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"jumps":[[1,1920]],"pilotAt":33.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333}
+{"r":1,"rate":44100,"mode":"laukaisu","addMs":40.9,"slips":[[0,24674]],"cfChecked":192,"cfOff":0,"cfJumps":1,"jumps":[[1,1792]],"pilotAt":31.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034}
+{"r":1,"rate":48000,"mode":"laukaisu","addMs":40.7,"slips":[[0,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"jumps":[[1,1920]],"pilotAt":33.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333}
+{"r":3,"rate":48000,"mode":"laukaisu","addMs":41.3,"slips":[[0,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"jumps":[[1,1920]],"pilotAt":33.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5333333333333333}
+{"r":4,"rate":48000,"mode":"laukaisu","addMs":2.2,"slips":[[0,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"jumps":[[1,512]],"pilotAt":22.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.552}
+{"r":5,"rate":48000,"mode":"keskeytys","addMs":0,"slips":[[0,26527]],"cfChecked":207,"cfOff":0,"cfJumps":1,"jumps":[[1,512]],"pilotAt":22.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.592}
+{"r":10,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[0,24290]],"cfChecked":189,"cfOff":0,"cfJumps":1,"jumps":[[1,128]],"pilotAt":18.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5514739229024943}
+{"r":10,"rate":48000,"mode":"keskeytys","addMs":0,"slips":[[0,26015]],"cfChecked":203,"cfOff":0,"cfJumps":1,"jumps":[[1,512]],"pilotAt":22.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.5493333333333333}
+{"r":13,"rate":48000,"mode":"keskeytys","addMs":0,"slips":[[0,26015]],"cfChecked":203,"cfOff":0,"cfJumps":1,"jumps":[[1,384]],"pilotAt":21.75,"firstStep":128,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.552}
+{"r":14,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[0,24289]],"cfChecked":189,"cfOff":0,"cfJumps":1,"jumps":[[1,256]],"pilotAt":19.234375,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5514739229024943}
+{"r":17,"rate":44100,"mode":"keskeytys","addMs":0,"slips":[[0,24289]],"cfChecked":189,"cfOff":0,"cfJumps":1,"jumps":[[1,384]],"pilotAt":20.234375,"firstStep":127.99874267578124,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.5514739229024943}
+{
+ "selain": "chromium",
+ "versio": "141.0.7390.37",
+ "jank": true,
+ "raskas": 0,
+ "summary": {
+  "44100 laukaisu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 1,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 kontrolli": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 korjattu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 20,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "44100 keskeytys": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 3,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   }
+  },
+  "48000 laukaisu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 4,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 kontrolli": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 korjattu": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 20,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  },
+  "48000 keskeytys": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 3,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   }
+  }
+ }
+}

@@ -1,0 +1,68 @@
+# Ehdokkaan rajaus (paikallinen git-tarkistus 2026-12-08T04:39:00Z)
+## git diff --name-status bdffcc50 4505bedd
+M	docs/qa/225-a-aanentoisto/laitetesti.md
+A	docs/qa/225-l54-valjas/README.md
+M	tests/e2e/fixtures/d2-saumat.ts
+M	tests/e2e/song-d2-r1.spec.ts
+M	tests/e2e/song-d2-saumat.spec.ts
+## Muutokset docs/- ja tests/-polkujen ulkopuolella (tyhjä = ei yhtään)
+## Ylätason puut bdffcc50 vs 4505bedd (muut kuin docs ja tests)
+.github sama 7cd0f859ae2c
+.gitignore sama 2a997f7af99b
+AGENTS.md sama dba4799d94b5
+CLAUDE.md sama 6cc657de55e8
+LICENSE sama fdddb29aa445
+README.md sama 03efe9672377
+assets sama d6230f92037c
+auditoinnit sama e36b40f42b4e
+book sama 1be3548e52b3
+ensikeikka sama cf21b5413c19
+eslint.config.js sama 9c187b1368c3
+functions sama c435543385f3
+harjoittelija sama a20b9bd4d87e
+harjoitustaustat.html sama 9169f2544de9
+images sama 5b623791b1e3
+index.html sama 5e41ba0b5706
+kitaraharjoittelija.html sama 463df0c3c0ed
+kitaratreeni.html sama 2d0af48a40bb
+musapelit.html sama a4a2bc36fec5
+oppi sama f0aae12ef6e4
+otelautaharjoittelija.html sama e846877a90a4
+otelautaopas-beta.html sama 0bcf5cbde890
+package-lock.json sama e98f6e5dd749
+package.json sama 37c85cdf5dc6
+pdf sama 1b5bc369f0e7
+pelit sama d17411bab7a0
+playwright.config.ts sama 6e22d9d2eeaf
+playwright.intervallimuisti-143.config.ts sama c2f01b256c5c
+playwright.issue-163-webkit.config.ts sama edcdd2767e14
+playwright.musapelit-142-webkit.config.ts sama 2bb777ece1a0
+playwright.otelauta-ydinopinnot-webkit.config.ts sama bc982b4b0a7f
+playwright.regressio-d2-firefox.config.ts sama 943606130770
+playwright.regressio-d2-macos.config.ts sama 7c8d25f66b8d
+playwright.regressio-firefox.config.ts sama 26ce05a48a88
+playwright.regressio-webkit.config.ts sama c4ea90fae454
+playwright.ydinopinnot-webkit.config.ts sama 3f6f9f0add27
+reviews sama 094225573c78
+riffikaiku.html sama e95765059d8f
+riffikaiku sama 3e290d601e61
+savelverkko.html sama be9d8357380b
+sointipaja-prototyyppi.html sama 4e52d2f7c106
+soittopakki.html sama d53ee6b78bb5
+tools sama 9d345cc3bf43
+tsconfig.json sama 585b60f41d11
+vite.config.ts sama 78c55d082d29
+vite.ensikeikka.config.ts sama a3030c534bc6
+vite.riffikaiku.config.ts sama e18c658f8271
+vitest.config.ts sama 01b16abd9570
+## A3-valjas: git diff fcc47f0a 4505bedd -- tests/e2e/fixtures/d2-saumat.ts (tyhjä = ennallaan)
+## git diff --stat fcc47f0a 4505bedd
+ docs/qa/225-a-aanentoisto/laitetesti.md |  31 +++++++-
+ docs/qa/225-l54-valjas/README.md        | 131 ++++++++++++++++++++++++++++++++
+ tests/e2e/song-d2-r1.spec.ts            |   4 +
+ tests/e2e/song-d2-saumat.spec.ts        |  74 +++++++++++++++++-
+ 4 files changed, 237 insertions(+), 3 deletions(-)
+## Esivanhemmat
+bdffcc50 (#248) on ehdokkaan esivanhempi: #248:n haara voidaan siirtää eteenpäin (fast-forward)
+fcc47f0a (L5.4-ehdokas) on ehdokkaan esivanhempi
+beta 334d3a84 on #248:n esivanhempi

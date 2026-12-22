@@ -1,0 +1,1764 @@
+== 21:49:02
+Processes: 445 total, 9 running, 1 stuck, 435 sleeping, 1514 threads 
+2026/12/07 21:49:04
+Load Avg: 8.90, 22.57, 14.13 
+CPU usage: 55.38% user, 44.61% sys, 0.0% idle 
+SharedLibs: 831M resident, 116M data, 70M linkedit.
+MemRegions: 39058 total, 1171M resident, 364M private, 647M shared.
+PhysMem: 8034M used (1316M wired, 0B compressor), 6296M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 334425/471M in, 13695/1700K out.
+Disks: 90271/3845M read, 90520/3973M written.
+
+PID   COMMAND         %CPU MEM  
+3705  bash            0.0  656K 
+3704  sed             0.0  480K 
+3703  top             0.0  2160K
+3700  bash            0.0  544K 
+3696  mdworker_shared 0.0  1364K
+3695  mdworker_shared 0.0  1376K
+3694  mdworker_shared 0.0  1360K
+3693  mdworker_shared 0.0  1344K
+== 21:49:24
+Processes: 449 total, 6 running, 443 sleeping, 1460 threads 
+2026/12/07 21:49:25
+Load Avg: 9.01, 21.72, 14.02 
+CPU usage: 55.55% user, 44.44% sys, 0.0% idle 
+SharedLibs: 832M resident, 117M data, 70M linkedit.
+MemRegions: 40156 total, 1217M resident, 368M private, 725M shared.
+PhysMem: 8071M used (1339M wired, 0B compressor), 6258M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 334500/471M in, 13758/1714K out.
+Disks: 92156/3865M read, 91771/4144M written.
+
+PID   COMMAND         %CPU MEM  
+4032  sed             0.0  480K 
+4031  top             0.0  2220K
+4010  mdworker_shared 0.0  1436K
+4009  mdworker_shared 0.0  1404K
+4008  mdworker_shared 0.0  1284K
+4007  mdworker_shared 0.0  1308K
+4002  mdworker_shared 0.0  1288K
+3942  mdworker_shared 0.0  1372K
+== 21:49:45
+Processes: 452 total, 26 running, 1 stuck, 425 sleeping, 1438 threads 
+2026/12/07 21:49:48
+Load Avg: 8.75, 20.83, 13.88 
+CPU usage: 45.5% user, 54.94% sys, 0.0% idle 
+SharedLibs: 834M resident, 117M data, 70M linkedit.
+MemRegions: 41056 total, 1402M resident, 370M private, 837M shared.
+PhysMem: 8328M used (1347M wired, 0B compressor), 6003M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 334523/471M in, 13777/1716K out.
+Disks: 92457/3868M read, 93013/4201M written.
+
+PID   COMMAND         %CPU MEM  
+4313  sed             0.0  480K 
+4312  top             0.0  2160K
+4309  Playwright      0.0  4504K
+4301  bash            0.0  720K 
+4290  node            0.0  82M  
+4010  mdworker_shared 0.0  2128K
+4009  mdworker_shared 0.0  1316K
+4008  mdworker_shared 0.0  1292K
+== 21:50:08
+Processes: 467 total, 14 running, 1 stuck, 452 sleeping, 1582 threads 
+2026/12/07 21:50:09
+Load Avg: 14.24, 21.19, 14.21 
+CPU usage: 50.71% user, 49.28% sys, 0.0% idle 
+SharedLibs: 863M resident, 118M data, 84M linkedit.
+MemRegions: 43250 total, 2076M resident, 383M private, 973M shared.
+PhysMem: 8550M used (1420M wired, 0B compressor), 5782M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 337259/501M in, 16517/32M out.
+Disks: 94407/3884M read, 94440/4283M written.
+
+PID   COMMAND         %CPU MEM  
+4680  sed             0.0  480K 
+4679  top             0.0  2228K
+4650  bash            0.0  568K 
+4604  mdworker_shared 0.0  1352K
+4603  mdworker_shared 0.0  1372K
+4553  mdworker_shared 0.0  1352K
+4551  mdworker_shared 0.0  1364K
+4549  mdworker_shared 0.0  1352K
+== 21:50:29
+Processes: 467 total, 12 running, 455 sleeping, 1593 threads 
+2026/12/07 21:50:30
+Load Avg: 13.05, 20.49, 14.12 
+CPU usage: 54.28% user, 45.71% sys, 0.0% idle 
+SharedLibs: 863M resident, 118M data, 88M linkedit.
+MemRegions: 43361 total, 1960M resident, 384M private, 982M shared.
+PhysMem: 9664M used (1480M wired, 0B compressor), 4667M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 342548/561M in, 21811/91M out.
+Disks: 94470/3887M read, 95740/4363M written.
+
+PID   COMMAND         %CPU MEM  
+5056  sed             0.0  508K 
+5054  top             0.0  2240K
+4980  mdworker_shared 0.0  4284K
+4979  mdworker_shared 0.0  1548K
+4978  mdworker_shared 0.0  4284K
+4977  mdworker_shared 0.0  1408K
+4963  mdworker_shared 0.0  1540K
+4954  mdworker_shared 0.0  1388K
+== 21:50:50
+Processes: 464 total, 7 running, 457 sleeping, 1579 threads 
+2026/12/07 21:50:51
+Load Avg: 11.84, 19.74, 14.00 
+CPU usage: 63.79% user, 35.63% sys, 0.57% idle 
+SharedLibs: 864M resident, 118M data, 88M linkedit.
+MemRegions: 43147 total, 1842M resident, 382M private, 978M shared.
+PhysMem: 9536M used (1474M wired, 0B compressor), 4795M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 347757/621M in, 27018/151M out.
+Disks: 94760/3888M read, 97126/4543M written.
+
+PID   COMMAND         %CPU MEM  
+5377  sed             0.0  488K 
+5376  top             0.0  2224K
+5373  mdworker_shared 0.0  1452K
+5359  mdworker_shared 0.0  1468K
+5358  mdworker_shared 0.0  1452K
+5357  mdworker_shared 0.0  1380K
+5351  mdworker_shared 0.0  1488K
+5350  mdworker_shared 0.0  1416K
+== 21:51:11
+Processes: 460 total, 10 running, 450 sleeping, 1498 threads 
+2026/12/07 21:51:12
+Load Avg: 9.64, 18.72, 13.77 
+CPU usage: 56.36% user, 43.63% sys, 0.0% idle 
+SharedLibs: 865M resident, 118M data, 88M linkedit.
+MemRegions: 41030 total, 1266M resident, 378M private, 748M shared.
+PhysMem: 8573M used (1348M wired, 0B compressor), 5757M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 349730/624M in, 27750/151M out.
+Disks: 94861/3890M read, 98069/4554M written.
+
+PID   COMMAND         %CPU MEM  
+5747  sed             0.0  492K 
+5746  top             0.0  2192K
+5744  mdworker_shared 0.0  1424K
+5742  mdworker_shared 0.0  1524K
+5737  mdworker_shared 0.0  1412K
+5736  mdworker_shared 0.0  1420K
+5735  mdworker_shared 0.0  1508K
+5730  homeenergyd     0.0  3000K
+== 21:51:32
+Processes: 468 total, 12 running, 456 sleeping, 1624 threads 
+2026/12/07 21:51:33
+Load Avg: 8.90, 17.96, 13.61 
+CPU usage: 54.34% user, 45.65% sys, 0.0% idle 
+SharedLibs: 865M resident, 118M data, 91M linkedit.
+MemRegions: 43528 total, 1400M resident, 386M private, 948M shared.
+PhysMem: 8867M used (1422M wired, 0B compressor), 5465M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 352403/628M in, 28506/152M out.
+Disks: 95756/3898M read, 99350/4630M written.
+
+PID   COMMAND          %CPU MEM  
+6191  sed              0.0  528K 
+6190  top              0.0  2268K
+6183  mdworker_shared  0.0  6700K
+6182  com.apple.WebKit 0.0  35M  
+6181  com.apple.WebKit 0.0  61M  
+6180  mdworker_shared  0.0  1400K
+6179  mdworker_shared  0.0  1524K
+6178  com.apple.WebKit 0.0  5524K
+== 21:51:53
+Processes: 468 total, 12 running, 456 sleeping, 1619 threads 
+2026/12/07 21:51:54
+Load Avg: 9.70, 17.42, 13.54 
+CPU usage: 50.93% user, 49.6% sys, 0.0% idle 
+SharedLibs: 865M resident, 118M data, 103M linkedit.
+MemRegions: 43779 total, 1486M resident, 386M private, 936M shared.
+PhysMem: 9048M used (1424M wired, 0B compressor), 5285M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 357683/688M in, 33787/212M out.
+Disks: 95843/3908M read, 100377/4712M written.
+
+PID   COMMAND          %CPU MEM  
+6574  sed              0.0  524K 
+6573  top              0.0  2304K
+6566  com.apple.WebKit 0.0  36M  
+6565  com.apple.WebKit 0.0  55M  
+6564  com.apple.WebKit 0.0  5232K
+6563  Playwright       0.0  26M  
+6557  bash             0.0  696K 
+6548  node             0.0  96M  
+== 21:52:14
+Processes: 472 total, 10 running, 462 sleeping, 1601 threads 
+2026/12/07 21:52:15
+Load Avg: 9.47, 16.88, 13.44 
+CPU usage: 52.45% user, 44.26% sys, 3.27% idle 
+SharedLibs: 865M resident, 118M data, 103M linkedit.
+MemRegions: 42752 total, 1364M resident, 386M private, 863M shared.
+PhysMem: 8960M used (1406M wired, 0B compressor), 5372M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 362946/747M in, 39052/271M out.
+Disks: 96194/3914M read, 102159/4773M written.
+
+PID   COMMAND         %CPU MEM  
+6969  sed             0.0  480K 
+6968  top             0.0  2208K
+6961  Playwright      0.0  17M  
+6955  bash            0.0  732K 
+6950  node            0.0  83M  
+6886  mdworker_shared 0.0  1308K
+6867  mdworker_shared 0.0  1504K
+6856  mdworker_shared 0.0  4412K
+== 21:52:35
+Processes: 472 total, 4 running, 468 sleeping, 1463 threads 
+2026/12/07 21:52:36
+Load Avg: 7.38, 15.92, 13.17 
+CPU usage: 35.93% user, 42.18% sys, 21.87% idle 
+SharedLibs: 865M resident, 118M data, 103M linkedit.
+MemRegions: 41466 total, 1204M resident, 385M private, 833M shared.
+PhysMem: 9354M used (1355M wired, 0B compressor), 4977M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 365499/777M in, 41603/301M out.
+Disks: 97703/4324M read, 106497/5835M written.
+
+PID   COMMAND  %CPU MEM  
+7427  sed      0.0  524K 
+7426  top      0.0  2196K
+7421  spindump 0.0  6320K
+7276  sleep    0.0  356K 
+7196  bash     0.0  612K 
+7173  Python   0.0  10M  
+7120  node     0.0  69M  
+7007  node     0.0  29M  
+== 21:52:56
+Processes: 451 total, 3 running, 448 sleeping, 1377 threads 
+2026/12/07 21:52:56
+Load Avg: 5.63, 14.97, 12.90 
+CPU usage: 27.10% user, 54.20% sys, 18.69% idle 
+SharedLibs: 867M resident, 118M data, 103M linkedit.
+MemRegions: 40445 total, 1245M resident, 373M private, 731M shared.
+PhysMem: 9036M used (1348M wired, 0B compressor), 5294M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 365537/777M in, 41642/301M out.
+Disks: 98125/4462M read, 109067/6663M written.
+
+PID   COMMAND         %CPU MEM  
+7704  sed             0.0  480K 
+7703  top             0.0  2168K
+7435  modelmanagerd   0.0  2308K
+7421  spindump        0.0  7080K
+7173  Python          0.0  10M  
+7120  node            0.0  67M  
+7007  node            0.0  29M  
+6886  mdworker_shared 0.0  1248K
+== 21:53:16
+Processes: 458 total, 2 running, 1 stuck, 455 sleeping, 1585 threads 
+2026/12/07 21:53:17
+Load Avg: 5.19, 14.26, 12.69 
+CPU usage: 16.21% user, 31.8% sys, 52.70% idle 
+SharedLibs: 866M resident, 118M data, 107M linkedit.
+MemRegions: 43080 total, 1675M resident, 381M private, 960M shared.
+PhysMem: 9923M used (1454M wired, 0B compressor), 4410M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 369565/822M in, 45673/346M out.
+Disks: 98222/4517M read, 111449/7054M written.
+
+PID   COMMAND          %CPU MEM  
+7974  sed              0.0  488K 
+7973  top              0.0  2240K
+7962  com.apple.audio. 0.0  3552K
+7959  com.apple.WebKit 0.0  214M 
+7958  com.apple.WebKit 0.0  89M  
+7957  com.apple.WebKit 0.0  14M  
+7951  Playwright       0.0  66M  
+7945  bash             0.0  680K 
+== 21:53:37
+Processes: 451 total, 4 running, 447 sleeping, 1423 threads 
+2026/12/07 21:53:38
+Load Avg: 4.43, 13.50, 12.45 
+CPU usage: 39.62% user, 59.74% sys, 0.62% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 40611 total, 1374M resident, 373M private, 818M shared.
+PhysMem: 9302M used (1352M wired, 0B compressor), 5029M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 376129/896M in, 52238/420M out.
+Disks: 98425/4583M read, 114397/7383M written.
+
+PID   COMMAND         %CPU MEM  
+8304  sed             0.0  480K 
+8303  top             0.0  2268K
+7787  mdworker_shared 0.0  1248K
+7435  modelmanagerd   0.0  2308K
+7421  spindump        0.0  7080K
+7173  Python          0.0  12M  
+7120  node            0.0  74M  
+7007  node            0.0  29M  
+== 21:53:58
+Processes: 450 total, 2 running, 448 sleeping, 1377 threads 
+2026/12/07 21:53:58
+Load Avg: 4.39, 12.92, 12.27 
+CPU usage: 3.70% user, 22.22% sys, 74.7% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 40377 total, 1116M resident, 373M private, 735M shared.
+PhysMem: 9121M used (1349M wired, 0B compressor), 5210M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 378812/926M in, 54920/450M out.
+Disks: 99230/4616M read, 115325/7418M written.
+
+PID   COMMAND         %CPU MEM  
+8702  sed             0.0  480K 
+8701  top             0.0  2108K
+8566  Python          0.0  10M  
+8557  node            0.0  66M  
+8533  node            0.0  29M  
+7787  mdworker_shared 0.0  1248K
+7435  modelmanagerd   0.0  2308K
+7421  spindump        0.0  7080K
+== 21:54:18
+Processes: 450 total, 2 running, 448 sleeping, 1360 threads 
+2026/12/07 21:54:18
+Load Avg: 3.36, 12.13, 12.00 
+CPU usage: 5.76% user, 19.23% sys, 75.0% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 40384 total, 1116M resident, 373M private, 735M shared.
+PhysMem: 9122M used (1338M wired, 0B compressor), 5209M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 378853/926M in, 54962/450M out.
+Disks: 99238/4616M read, 115333/7418M written.
+
+PID   COMMAND         %CPU MEM  
+8968  sed             0.0  480K 
+8967  top             0.0  2108K
+8566  Python          0.0  10M  
+8557  node            0.0  66M  
+8533  node            0.0  29M  
+7787  mdworker_shared 0.0  1248K
+7435  modelmanagerd   0.0  2308K
+7421  spindump        0.0  7080K
+== 21:54:39
+Processes: 457 total, 2 running, 1 stuck, 454 sleeping, 1552 threads 
+2026/12/07 21:54:39
+Load Avg: 3.30, 11.54, 11.79 
+CPU usage: 19.14% user, 34.4% sys, 46.80% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 43039 total, 1511M resident, 380M private, 990M shared.
+PhysMem: 9918M used (1470M wired, 0B compressor), 4413M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 382923/971M in, 59032/495M out.
+Disks: 99259/4618M read, 115799/7452M written.
+
+PID   COMMAND          %CPU MEM  
+9265  sed              0.0  516K 
+9264  top              0.0  2180K
+9248  com.apple.audio. 0.0  3500K
+9243  com.apple.WebKit 0.0  144M 
+9242  com.apple.WebKit 0.0  115M 
+9241  com.apple.WebKit 0.0  8532K
+9236  Playwright       0.0  19M  
+9230  bash             0.0  684K 
+== 21:54:59
+Processes: 459 total, 3 running, 456 sleeping, 1520 threads 
+2026/12/07 21:55:00
+Load Avg: 3.22, 10.99, 11.59 
+CPU usage: 16.10% user, 45.76% sys, 38.13% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 43101 total, 1523M resident, 380M private, 969M shared.
+PhysMem: 9869M used (1453M wired, 0B compressor), 4464M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 388266/1031M in, 64365/555M out.
+Disks: 99907/4619M read, 116457/7489M written.
+
+PID   COMMAND          %CPU MEM  
+9629  sed              0.0  524K 
+9628  top              0.0  2224K
+9609  com.apple.audio. 0.0  3616K
+9603  sleep            0.0  336K 
+9588  com.apple.WebKit 0.0  146M 
+9587  com.apple.WebKit 0.0  104M 
+9580  com.apple.WebKit 0.0  14M  
+9566  Playwright       0.0  19M  
+== 21:55:20
+Processes: 450 total, 2 running, 448 sleeping, 1366 threads 
+2026/12/07 21:55:20
+Load Avg: 2.95, 10.31, 11.32 
+CPU usage: 12.50% user, 23.43% sys, 64.6% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 40601 total, 1160M resident, 373M private, 811M shared.
+PhysMem: 9246M used (1425M wired, 0B compressor), 5084M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 392255/1076M in, 68347/600M out.
+Disks: 99913/4619M read, 116845/7507M written.
+
+PID   COMMAND         %CPU MEM  
+9951  sed             0.0  480K 
+9950  top             0.0  2108K
+9830  Python          0.0  10M  
+9822  node            0.0  105M 
+9798  node            0.0  30M  
+9094  mdworker_shared 0.0  1252K
+7435  modelmanagerd   0.0  2308K
+7421  spindump        0.0  7080K
+== 21:55:40
+Processes: 452 total, 2 running, 450 sleeping, 1368 threads 
+2026/12/07 21:55:41
+Load Avg: 2.45, 9.72, 11.09 
+CPU usage: 3.10% user, 21.70% sys, 75.19% idle 
+SharedLibs: 867M resident, 118M data, 107M linkedit.
+MemRegions: 40600 total, 1125M resident, 374M private, 811M shared.
+PhysMem: 9216M used (1423M wired, 0B compressor), 5116M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 392342/1076M in, 68421/600M out.
+Disks: 99922/4619M read, 116909/7508M written.
+
+PID    COMMAND          %CPU MEM  
+10223  sed              0.0  480K 
+10222  top              0.0  2112K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+9830   Python           0.0  10M  
+9822   node             0.0  69M  
+9798   node             0.0  29M  
+9094   mdworker_shared  0.0  1252K
+== 21:56:01
+Processes: 459 total, 4 running, 455 sleeping, 1442 threads 
+2026/12/07 21:56:03
+Load Avg: 2.39, 9.24, 10.88 
+CPU usage: 38.66% user, 46.0% sys, 15.33% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43059 total, 1880M resident, 381M private, 972M shared.
+PhysMem: 10G used (1462M wired, 0B compressor), 3957M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 395032/1106M in, 71115/630M out.
+Disks: 99971/4622M read, 117215/7527M written.
+
+PID    COMMAND          %CPU MEM  
+10521  sed              0.0  480K 
+10520  top              0.0  2248K
+10379  com.apple.audio. 0.0  3580K
+10374  mdworker_shared  0.0  1276K
+10373  com.apple.WebKit 0.0  457M 
+10372  com.apple.WebKit 0.0  103M 
+10371  com.apple.WebKit 0.0  10M  
+10366  Playwright       0.0  19M  
+== 21:56:23
+Processes: 459 total, 3 running, 456 sleeping, 1499 threads 
+2026/12/07 21:56:23
+Load Avg: 3.00, 8.93, 10.73 
+CPU usage: 15.95% user, 29.78% sys, 54.25% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43138 total, 1601M resident, 381M private, 978M shared.
+PhysMem: 9961M used (1467M wired, 0B compressor), 4372M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 399063/1151M in, 75146/675M out.
+Disks: 100620/4623M read, 117686/7561M written.
+
+PID    COMMAND          %CPU MEM  
+10925  sed              0.0  524K 
+10924  top              0.0  2224K
+10792  com.apple.audio. 0.0  3560K
+10787  com.apple.WebKit 0.0  201M 
+10786  com.apple.WebKit 0.0  110M 
+10785  com.apple.WebKit 0.0  9288K
+10784  Playwright       0.0  19M  
+10778  bash             0.0  616K 
+== 21:56:44
+Processes: 452 total, 2 running, 450 sleeping, 1489 threads 
+2026/12/07 21:56:44
+Load Avg: 2.93, 8.53, 10.55 
+CPU usage: 3.63% user, 20.0% sys, 76.36% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 41000 total, 1163M resident, 374M private, 726M shared.
+PhysMem: 9173M used (1338M wired, 0B compressor), 5160M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 405608/1225M in, 81691/749M out.
+Disks: 100622/4623M read, 118255/7596M written.
+
+PID    COMMAND          %CPU MEM  
+11267  sed              0.0  480K 
+11266  top              0.0  2132K
+11192  Python           0.0  10M  
+11158  node             0.0  102M 
+11130  node             0.0  36M  
+10374  mdworker_shared  0.0  1284K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 21:57:04
+Processes: 452 total, 2 running, 450 sleeping, 1355 threads 
+2026/12/07 21:57:04
+Load Avg: 2.50, 8.07, 10.34 
+CPU usage: 5.66% user, 20.75% sys, 73.58% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40553 total, 1123M resident, 374M private, 726M shared.
+PhysMem: 9135M used (1336M wired, 0B compressor), 5195M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 405677/1225M in, 81764/749M out.
+Disks: 100622/4623M read, 118362/7598M written.
+
+PID    COMMAND          %CPU MEM  
+11558  sed              0.0  480K 
+11557  top              0.0  2116K
+11192  Python           0.0  10M  
+11158  node             0.0  72M  
+11130  node             0.0  29M  
+10374  mdworker_shared  0.0  1284K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 21:57:24
+Processes: 459 total, 6 running, 453 sleeping, 1509 threads 
+2026/12/07 21:57:25
+Load Avg: 1.87, 7.56, 10.10 
+CPU usage: 45.9% user, 50.98% sys, 3.92% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43123 total, 1743M resident, 381M private, 986M shared.
+PhysMem: 10G used (1454M wired, 0B compressor), 4101M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 408427/1255M in, 84500/779M out.
+Disks: 101272/4624M read, 118549/7614M written.
+
+PID    COMMAND          %CPU MEM  
+11893  sed              0.0  480K 
+11892  top              0.0  2232K
+11812  com.apple.audio. 0.0  3568K
+11806  mdworker_shared  0.0  1236K
+11805  com.apple.WebKit 0.0  327M 
+11804  com.apple.WebKit 0.0  109M 
+11803  com.apple.WebKit 0.0  8612K
+11802  Playwright       0.0  32M  
+== 21:57:45
+Processes: 459 total, 5 running, 454 sleeping, 1576 threads 
+2026/12/07 21:57:46
+Load Avg: 2.15, 7.27, 9.93 
+CPU usage: 52.63% user, 37.89% sys, 9.47% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43289 total, 1542M resident, 381M private, 924M shared.
+PhysMem: 9672M used (1421M wired, 0B compressor), 4658M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 415085/1330M in, 91157/854M out.
+Disks: 101275/4624M read, 119160/7664M written.
+
+PID    COMMAND          %CPU MEM  
+12184  sed              0.0  516K 
+12183  top              0.0  2264K
+12180  com.apple.audio. 0.0  3516K
+12174  com.apple.WebKit 0.0  192M 
+12173  com.apple.WebKit 0.0  62M  
+12172  com.apple.WebKit 0.0  14M  
+12167  Playwright       0.0  85M  
+12160  bash             0.0  684K 
+== 21:58:06
+Processes: 452 total, 2 running, 450 sleeping, 1378 threads 
+2026/12/07 21:58:06
+Load Avg: 2.92, 7.14, 9.83 
+CPU usage: 4.54% user, 19.69% sys, 75.75% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40854 total, 1166M resident, 374M private, 726M shared.
+PhysMem: 9178M used (1346M wired, 0B compressor), 5154M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 419019/1375M in, 95092/899M out.
+Disks: 101277/4624M read, 119588/7684M written.
+
+PID    COMMAND          %CPU MEM  
+12537  sed              0.0  480K 
+12536  top              0.0  2120K
+12507  Python           0.0  10M  
+12499  node             0.0  104M 
+12475  node             0.0  38M  
+11806  mdworker_shared  0.0  1236K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 21:58:26
+Processes: 454 total, 2 running, 452 sleeping, 1377 threads 
+2026/12/07 21:58:27
+Load Avg: 2.34, 6.66, 9.58 
+CPU usage: 4.10% user, 20.54% sys, 75.34% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40691 total, 1122M resident, 374M private, 726M shared.
+PhysMem: 9138M used (1344M wired, 0B compressor), 5192M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 419121/1375M in, 95160/899M out.
+Disks: 101921/4625M read, 119588/7684M written.
+
+PID    COMMAND         %CPU MEM  
+12880  sed             0.0  480K 
+12879  top             0.0  2120K
+12876  sleep           0.0  336K 
+12799  bash            0.0  632K 
+12507  Python          0.0  10M  
+12499  node            0.0  67M  
+12475  node            0.0  30M  
+11806  mdworker_shared 0.0  1236K
+== 21:58:47
+Processes: 458 total, 5 running, 453 sleeping, 1538 threads 
+2026/12/07 21:58:47
+Load Avg: 2.90, 6.50, 9.45 
+CPU usage: 48.25% user, 42.65% sys, 9.9% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 42974 total, 1264M resident, 380M private, 898M shared.
+PhysMem: 9384M used (1405M wired, 0B compressor), 4947M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 422026/1405M in, 98031/929M out.
+Disks: 101922/4625M read, 119891/7702M written.
+
+PID    COMMAND          %CPU MEM  
+13200  sed              0.0  556K 
+13199  top              0.0  2296K
+13196  com.apple.WebKit 0.0  28M  
+13195  com.apple.WebKit 0.0  36M  
+13194  com.apple.WebKit 0.0  5332K
+13193  Playwright       0.0  26M  
+13187  bash             0.0  640K 
+13182  node             0.0  90M  
+== 21:59:08
+Processes: 459 total, 3 running, 456 sleeping, 1581 threads 
+2026/12/07 21:59:08
+Load Avg: 2.62, 6.19, 9.27 
+CPU usage: 20.68% user, 33.33% sys, 45.97% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43341 total, 1488M resident, 381M private, 975M shared.
+PhysMem: 9828M used (1462M wired, 0B compressor), 4506M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 428752/1480M in, 104607/1004M out.
+Disks: 101936/4626M read, 120647/7755M written.
+
+PID    COMMAND          %CPU MEM  
+13520  sed              0.0  480K 
+13519  top              0.0  2192K
+13508  com.apple.audio. 0.0  3560K
+13503  com.apple.WebKit 0.0  156M 
+13502  com.apple.WebKit 0.0  109M 
+13501  com.apple.WebKit 0.0  9100K
+13496  Playwright       0.0  21M  
+13490  bash             0.0  636K 
+== 21:59:28
+Processes: 452 total, 2 running, 1 stuck, 449 sleeping, 1361 threads 
+2026/12/07 21:59:28
+Load Avg: 2.21, 5.87, 9.08 
+CPU usage: 5.26% user, 21.5% sys, 73.68% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40855 total, 1149M resident, 374M private, 735M shared.
+PhysMem: 9170M used (1346M wired, 0B compressor), 5161M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 432688/1524M in, 108538/1048M out.
+Disks: 101937/4626M read, 121059/7775M written.
+
+PID    COMMAND          %CPU MEM  
+13843  sed              0.0  480K 
+13842  top              0.0  2116K
+13716  Python           0.0  10M  
+13708  node             0.0  98M  
+13678  node             0.0  37M  
+13033  mdworker_shared  0.0  1288K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 21:59:48
+Processes: 452 total, 2 running, 450 sleeping, 1379 threads 
+2026/12/07 21:59:49
+Load Avg: 1.65, 5.50, 8.88 
+CPU usage: 4.68% user, 20.31% sys, 75.0% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40654 total, 1106M resident, 374M private, 735M shared.
+PhysMem: 9129M used (1335M wired, 0B compressor), 5202M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 432741/1524M in, 108587/1048M out.
+Disks: 102581/4627M read, 121066/7775M written.
+
+PID    COMMAND          %CPU MEM  
+14206  sed              0.0  480K 
+14205  top              0.0  2116K
+13716  Python           0.0  10M  
+13708  node             0.0  63M  
+13678  node             0.0  28M  
+13033  mdworker_shared  0.0  1288K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 22:00:09
+Processes: 458 total, 6 running, 452 sleeping, 1531 threads 
+2026/12/07 22:00:09
+Load Avg: 1.84, 5.29, 8.72 
+CPU usage: 37.73% user, 50.94% sys, 11.32% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 42964 total, 1231M resident, 380M private, 897M shared.
+PhysMem: 9373M used (1406M wired, 0B compressor), 4958M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 435607/1555M in, 111446/1079M out.
+Disks: 102591/4627M read, 121399/7793M written.
+
+PID    COMMAND          %CPU MEM  
+14527  sed              0.0  480K 
+14526  top              0.0  2284K
+14523  com.apple.WebKit 0.0  18M  
+14522  com.apple.WebKit 0.0  37M  
+14521  com.apple.WebKit 0.0  5832K
+14515  Playwright       0.0  19M  
+14509  bash             0.0  644K 
+14505  node             0.0  86M  
+== 22:00:30
+Processes: 459 total, 6 running, 453 sleeping, 1561 threads 
+2026/12/07 22:00:30
+Load Avg: 2.16, 5.14, 8.59 
+CPU usage: 36.99% user, 48.55% sys, 14.45% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43343 total, 1513M resident, 381M private, 973M shared.
+PhysMem: 9863M used (1458M wired, 0B compressor), 4469M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 442088/1629M in, 117925/1153M out.
+Disks: 102595/4627M read, 122039/7844M written.
+
+PID    COMMAND          %CPU MEM  
+14856  sed              0.0  524K 
+14855  top              0.0  2272K
+14846  com.apple.audio. 0.0  3540K
+14838  com.apple.WebKit 0.0  176M 
+14837  com.apple.WebKit 0.0  104M 
+14827  com.apple.WebKit 0.0  8148K
+14775  Playwright       0.0  37M  
+14765  bash             0.0  680K 
+== 22:00:50
+Processes: 453 total, 3 running, 450 sleeping, 1464 threads 
+2026/12/07 22:00:51
+Load Avg: 3.22, 5.18, 8.52 
+CPU usage: 32.97% user, 28.72% sys, 38.29% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40848 total, 1148M resident, 374M private, 717M shared.
+PhysMem: 9173M used (1337M wired, 0B compressor), 5160M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 445974/1674M in, 121803/1198M out.
+Disks: 103240/4628M read, 122311/7861M written.
+
+PID    COMMAND         %CPU MEM  
+15275  sed             0.0  488K 
+15274  top             0.0  2132K
+15267  sleep           0.0  336K 
+15262  node            0.0  94M  
+15143  node            0.0  37M  
+15069  bash            0.0  600K 
+14362  mdworker_shared 0.0  1248K
+10093  betaenrollmentd 0.0  820K 
+== 22:01:11
+Processes: 452 total, 2 running, 450 sleeping, 1349 threads 
+2026/12/07 22:01:12
+Load Avg: 2.73, 4.94, 8.36 
+CPU usage: 5.30% user, 23.89% sys, 70.79% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40642 total, 1116M resident, 374M private, 726M shared.
+PhysMem: 9134M used (1333M wired, 0B compressor), 5197M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 446069/1674M in, 121901/1198M out.
+Disks: 103240/4628M read, 122422/7863M written.
+
+PID    COMMAND          %CPU MEM  
+15554  sed              0.0  480K 
+15553  top              0.0  2116K
+15286  Python           0.0  10M  
+15262  node             0.0  66M  
+15143  node             0.0  29M  
+14362  mdworker_shared  0.0  1248K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 22:01:32
+Processes: 459 total, 4 running, 455 sleeping, 1545 threads 
+2026/12/07 22:01:33
+Load Avg: 2.66, 4.77, 8.21 
+CPU usage: 20.42% user, 54.22% sys, 25.35% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43281 total, 1475M resident, 381M private, 973M shared.
+PhysMem: 9848M used (1449M wired, 0B compressor), 4483M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 447499/1689M in, 123333/1213M out.
+Disks: 103241/4628M read, 122618/7879M written.
+
+PID    COMMAND          %CPU MEM  
+15832  sed              0.0  480K 
+15831  top              0.0  2248K
+15733  com.apple.audio. 0.0  3572K
+15728  mdworker_shared  0.0  1260K
+15726  com.apple.WebKit 0.0  140M 
+15721  com.apple.WebKit 0.0  103M 
+15720  com.apple.WebKit 0.0  10M  
+15719  Playwright       0.0  19M  
+== 22:01:53
+Processes: 459 total, 2 running, 457 sleeping, 1558 threads 
+2026/12/07 22:01:54
+Load Avg: 2.34, 4.56, 8.06 
+CPU usage: 19.14% user, 28.72% sys, 52.12% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43336 total, 1561M resident, 381M private, 973M shared.
+PhysMem: 9943M used (1457M wired, 0B compressor), 4390M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 452717/1749M in, 128552/1273M out.
+Disks: 103241/4628M read, 123032/7913M written.
+
+PID    COMMAND          %CPU MEM  
+16076  sed              0.0  512K 
+16075  top              0.0  2216K
+16058  com.apple.audio. 0.0  3560K
+16053  com.apple.WebKit 0.0  204M 
+16052  com.apple.WebKit 0.0  104M 
+16051  com.apple.WebKit 0.0  8416K
+16046  Playwright       0.0  20M  
+16040  bash             0.0  696K 
+== 22:02:14
+Processes: 459 total, 5 running, 454 sleeping, 1555 threads 
+2026/12/07 22:02:15
+Load Avg: 3.62, 4.65, 7.98 
+CPU usage: 35.43% user, 45.61% sys, 18.94% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43333 total, 1452M resident, 381M private, 981M shared.
+PhysMem: 9843M used (1468M wired, 0B compressor), 4489M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 458060/1809M in, 133898/1333M out.
+Disks: 103885/4629M read, 123532/7948M written.
+
+PID    COMMAND          %CPU MEM  
+16466  sed              0.0  488K 
+16465  top              0.0  2236K
+16452  com.apple.audio. 0.0  3548K
+16443  com.apple.WebKit 0.0  138M 
+16442  com.apple.WebKit 0.0  115M 
+16441  com.apple.WebKit 0.0  7688K
+16439  Playwright       0.0  19M  
+16430  bash             0.0  668K 
+== 22:02:36
+Processes: 454 total, 2 running, 452 sleeping, 1369 threads 
+2026/12/07 22:02:36
+Load Avg: 2.80, 4.39, 7.82 
+CPU usage: 7.22% user, 20.48% sys, 72.28% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40922 total, 1147M resident, 375M private, 811M shared.
+PhysMem: 9252M used (1409M wired, 0B compressor), 5081M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 458099/1809M in, 133936/1333M out.
+Disks: 103890/4629M read, 123699/7979M written.
+
+PID    COMMAND         %CPU MEM  
+16810  sed             0.0  480K 
+16809  top             0.0  2120K
+16769  Python          0.0  10M  
+16659  node            0.0  105M 
+16635  mdworker_shared 0.0  1444K
+16633  node            0.0  28M  
+16630  mdworker_shared 0.0  1464K
+16626  mdworker_shared 0.0  1508K
+== 22:02:56
+Processes: 453 total, 2 running, 451 sleeping, 1358 threads 
+2026/12/07 22:02:56
+Load Avg: 2.50, 4.22, 7.67 
+CPU usage: 4.70% user, 25.88% sys, 69.41% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40719 total, 1120M resident, 375M private, 801M shared.
+PhysMem: 9215M used (1408M wired, 0B compressor), 5115M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 458156/1809M in, 133994/1333M out.
+Disks: 103890/4629M read, 123699/7979M written.
+
+PID    COMMAND         %CPU MEM  
+17104  sed             0.0  516K 
+17103  top             0.0  2116K
+16769  Python          0.0  10M  
+16659  node            0.0  69M  
+16635  mdworker_shared 0.0  1444K
+16633  node            0.0  28M  
+16630  mdworker_shared 0.0  1464K
+16626  mdworker_shared 0.0  1508K
+== 22:03:17
+Processes: 455 total, 3 running, 452 sleeping, 1446 threads 
+2026/12/07 22:03:17
+Load Avg: 3.11, 4.24, 7.60 
+CPU usage: 28.20% user, 26.28% sys, 45.51% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 41310 total, 1193M resident, 375M private, 798M shared.
+PhysMem: 9297M used (1410M wired, 0B compressor), 5037M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 460837/1839M in, 136677/1363M out.
+Disks: 104534/4630M read, 123957/7996M written.
+
+PID    COMMAND         %CPU MEM  
+17498  sed             0.0  488K 
+17497  top             0.0  2120K
+17490  node            0.0  60M  
+17464  sleep           0.0  336K 
+17273  bash            0.0  636K 
+17267  mdworker_shared 0.0  1216K
+16769  Python          0.0  11M  
+16659  node            0.0  76M  
+== 22:03:37
+Processes: 459 total, 2 running, 1 stuck, 456 sleeping, 1508 threads 
+2026/12/07 22:03:38
+Load Avg: 2.87, 4.11, 7.47 
+CPU usage: 19.29% user, 35.8% sys, 45.61% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 43302 total, 1576M resident, 381M private, 973M shared.
+PhysMem: 9948M used (1456M wired, 0B compressor), 4382M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 464905/1884M in, 140746/1408M out.
+Disks: 104537/4630M read, 124430/8030M written.
+
+PID    COMMAND          %CPU MEM  
+17842  sed              0.0  488K 
+17841  top              0.0  2196K
+17712  com.apple.audio. 0.0  3600K
+17699  com.apple.WebKit 0.0  187M 
+17698  com.apple.WebKit 0.0  103M 
+17697  com.apple.WebKit 0.0  10M  
+17691  Playwright       0.0  19M  
+17685  bash             0.0  628K 
+== 22:03:58
+Processes: 452 total, 3 running, 449 sleeping, 1433 threads 
+2026/12/07 22:03:59
+Load Avg: 3.63, 4.21, 7.43 
+CPU usage: 30.55% user, 51.38% sys, 18.5% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40936 total, 1132M resident, 374M private, 801M shared.
+PhysMem: 9265M used (1412M wired, 0B compressor), 5067M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 468805/1928M in, 144646/1452M out.
+Disks: 104537/4630M read, 124825/8050M written.
+
+PID    COMMAND         %CPU MEM  
+18153  sed             0.0  540K 
+18152  top             0.0  2260K
+17267  mdworker_shared 0.0  1224K
+16769  Python          0.0  12M  
+16659  node            0.0  77M  
+16635  mdworker_shared 0.0  1492K
+16633  node            0.0  28M  
+10093  betaenrollmentd 0.0  820K 
+== 22:04:19
+Processes: 453 total, 3 running, 450 sleeping, 1372 threads 
+2026/12/07 22:04:20
+Load Avg: 2.98, 4.03, 7.29 
+CPU usage: 22.1% user, 65.13% sys, 12.84% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40872 total, 1125M resident, 374M private, 726M shared.
+PhysMem: 9143M used (1345M wired, 0B compressor), 5188M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 471516/1958M in, 147359/1482M out.
+Disks: 104884/4631M read, 125029/8066M written.
+
+PID    COMMAND         %CPU MEM  
+18428  sed             0.0  480K 
+18426  top             0.0  2164K
+18390  bash            0.0  508K 
+18331  Python          0.0  10M  
+18236  node            0.0  72M  
+18212  node            0.0  29M  
+17267  mdworker_shared 0.0  1228K
+16635  mdworker_shared 0.0  1496K
+== 22:04:40
+Processes: 452 total, 2 running, 450 sleeping, 1351 threads 
+2026/12/07 22:04:40
+Load Avg: 2.67, 3.90, 7.17 
+CPU usage: 4.0% user, 21.33% sys, 74.66% idle 
+SharedLibs: 867M resident, 118M data, 110M linkedit.
+MemRegions: 40793 total, 1124M resident, 374M private, 726M shared.
+PhysMem: 9136M used (1333M wired, 0B compressor), 5196M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 471569/1958M in, 147413/1482M out.
+Disks: 105183/4631M read, 125126/8068M written.
+
+PID    COMMAND         %CPU MEM  
+18754  sed             0.0  480K 
+18753  top             0.0  2116K
+18331  Python          0.0  10M  
+18236  node            0.0  72M  
+18212  node            0.0  29M  
+17267  mdworker_shared 0.0  1228K
+16635  mdworker_shared 0.0  1496K
+10093  betaenrollmentd 0.0  820K 
+== 22:05:00
+Processes: 459 total, 2 running, 457 sleeping, 1530 threads 
+2026/12/07 22:05:01
+Load Avg: 2.36, 3.75, 7.04 
+CPU usage: 15.21% user, 28.26% sys, 56.52% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43445 total, 1536M resident, 381M private, 975M shared.
+PhysMem: 9918M used (1458M wired, 0B compressor), 4413M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 475609/2003M in, 151455/1527M out.
+Disks: 105202/4632M read, 125619/8104M written.
+
+PID    COMMAND          %CPU MEM  
+19081  sed              0.0  480K 
+19080  top              0.0  2252K
+19056  com.apple.audio. 0.0  3560K
+19050  com.apple.WebKit 0.0  178M 
+19049  com.apple.WebKit 0.0  110M 
+19048  com.apple.WebKit 0.0  12M  
+19042  Playwright       0.0  19M  
+19036  bash             0.0  696K 
+== 22:05:21
+Processes: 453 total, 3 running, 450 sleeping, 1439 threads 
+2026/12/07 22:05:21
+Load Avg: 2.47, 3.67, 6.91 
+CPU usage: 32.87% user, 21.91% sys, 45.20% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41534 total, 1204M resident, 374M private, 726M shared.
+PhysMem: 9240M used (1345M wired, 0B compressor), 5091M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 482149/2078M in, 157996/1602M out.
+Disks: 105203/4632M read, 126187/8139M written.
+
+PID    COMMAND         %CPU MEM  
+19408  sed             0.0  480K 
+19407  top             0.0  2164K
+19404  node            0.0  68M  
+18889  mdworker_shared 0.0  1216K
+18331  Python          0.0  12M  
+18236  node            0.0  81M  
+18212  node            0.0  29M  
+16635  mdworker_shared 0.0  1500K
+== 22:05:41
+Processes: 452 total, 2 running, 450 sleeping, 1358 threads 
+2026/12/07 22:05:42
+Load Avg: 2.10, 3.51, 6.78 
+CPU usage: 5.0% user, 20.0% sys, 75.0% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40851 total, 1119M resident, 374M private, 726M shared.
+PhysMem: 9144M used (1341M wired, 0B compressor), 5188M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 484863/2108M in, 160698/1632M out.
+Disks: 105848/4634M read, 126511/8158M written.
+
+PID    COMMAND         %CPU MEM  
+19818  sed             0.0  480K 
+19817  top             0.0  2116K
+19657  Python          0.0  10M  
+19612  node            0.0  66M  
+19572  node            0.0  29M  
+18889  mdworker_shared 0.0  1216K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:06:02
+Processes: 452 total, 2 running, 450 sleeping, 1347 threads 
+2026/12/07 22:06:02
+Load Avg: 1.71, 3.33, 6.64 
+CPU usage: 5.26% user, 21.5% sys, 73.68% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40819 total, 1119M resident, 374M private, 726M shared.
+PhysMem: 9143M used (1330M wired, 0B compressor), 5191M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 484927/2108M in, 160760/1632M out.
+Disks: 105848/4634M read, 126576/8159M written.
+
+PID    COMMAND         %CPU MEM  
+20091  sed             0.0  480K 
+20090  top             0.0  2116K
+19657  Python          0.0  10M  
+19612  node            0.0  66M  
+19572  node            0.0  29M  
+18889  mdworker_shared 0.0  1216K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:06:22
+Processes: 459 total, 6 running, 453 sleeping, 1489 threads 
+2026/12/07 22:06:23
+Load Avg: 1.57, 3.19, 6.51 
+CPU usage: 42.30% user, 38.46% sys, 19.23% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43500 total, 1924M resident, 381M private, 975M shared.
+PhysMem: 10G used (1458M wired, 0B compressor), 3978M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 490263/2168M in, 166095/1692M out.
+Disks: 105848/4634M read, 126971/8192M written.
+
+PID    COMMAND          %CPU MEM  
+20409  sed              0.0  480K 
+20408  top              0.0  2264K
+20267  com.apple.audio. 0.0  3568K
+20266  com.apple.WebKit 0.0  489M 
+20265  com.apple.WebKit 0.0  110M 
+20264  com.apple.WebKit 0.0  9512K
+20259  Playwright       0.0  30M  
+20253  bash             0.0  636K 
+== 22:06:43
+Processes: 460 total, 2 running, 458 sleeping, 1562 threads 
+2026/12/07 22:06:43
+Load Avg: 1.75, 3.12, 6.41 
+CPU usage: 29.92% user, 47.44% sys, 22.62% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43526 total, 1473M resident, 381M private, 965M shared.
+PhysMem: 9834M used (1458M wired, 0B compressor), 4496M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 496889/2243M in, 172722/1767M out.
+Disks: 106492/4635M read, 127838/8245M written.
+
+PID    COMMAND          %CPU MEM  
+20771  sed              0.0  524K 
+20770  top              0.0  2224K
+20725  bash             0.0  556K 
+20724  com.apple.audio. 0.0  3524K
+20718  com.apple.WebKit 0.0  167M 
+20717  com.apple.WebKit 0.0  99M  
+20716  com.apple.WebKit 0.0  8328K
+20710  Playwright       0.0  20M  
+== 22:07:03
+Processes: 452 total, 4 running, 448 sleeping, 1358 threads 
+2026/12/07 22:07:04
+Load Avg: 1.53, 2.98, 6.28 
+CPU usage: 9.9% user, 25.75% sys, 65.15% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40828 total, 1119M resident, 374M private, 726M shared.
+PhysMem: 9141M used (1331M wired, 0B compressor), 5193M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 498178/2257M in, 174011/1781M out.
+Disks: 106492/4635M read, 127993/8247M written.
+
+PID    COMMAND         %CPU MEM  
+21114  sed             0.0  480K 
+21113  top             0.0  2180K
+20864  Python          0.0  10M  
+20856  node            0.0  67M  
+20831  node            0.0  29M  
+20219  mdworker_shared 0.0  1268K
+16635  mdworker_shared 0.0  1508K
+10093  betaenrollmentd 0.0  820K 
+== 22:07:24
+Processes: 452 total, 3 running, 449 sleeping, 1378 threads 
+2026/12/07 22:07:24
+Load Avg: 1.25, 2.82, 6.15 
+CPU usage: 26.78% user, 26.78% sys, 46.42% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41065 total, 1163M resident, 374M private, 726M shared.
+PhysMem: 9205M used (1331M wired, 0B compressor), 5126M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 498231/2257M in, 174065/1781M out.
+Disks: 106492/4635M read, 127994/8247M written.
+
+PID    COMMAND         %CPU MEM  
+21388  sed             0.0  488K 
+21387  top             0.0  2124K
+21384  node            0.0  38M  
+20864  Python          0.0  10M  
+20856  node            0.0  73M  
+20831  node            0.0  29M  
+16635  mdworker_shared 0.0  1508K
+10093  betaenrollmentd 0.0  820K 
+== 22:07:44
+Processes: 459 total, 3 running, 456 sleeping, 1555 threads 
+2026/12/07 22:07:45
+Load Avg: 1.71, 2.81, 6.07 
+CPU usage: 24.24% user, 31.31% sys, 44.44% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43502 total, 1530M resident, 381M private, 975M shared.
+PhysMem: 9904M used (1460M wired, 0B compressor), 4425M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 504914/2332M in, 180746/1856M out.
+Disks: 106492/4635M read, 128623/8297M written.
+
+PID    COMMAND          %CPU MEM  
+21724  sed              0.0  488K 
+21723  top              0.0  2192K
+21598  com.apple.audio. 0.0  3508K
+21593  com.apple.WebKit 0.0  199M 
+21592  com.apple.WebKit 0.0  109M 
+21591  com.apple.WebKit 0.0  7956K
+21590  Playwright       0.0  19M  
+21584  bash             0.0  632K 
+== 22:08:05
+Processes: 459 total, 6 running, 453 sleeping, 1497 threads 
+2026/12/07 22:08:05
+Load Avg: 1.69, 2.74, 5.96 
+CPU usage: 46.89% user, 47.58% sys, 5.51% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43433 total, 1760M resident, 381M private, 986M shared.
+PhysMem: 10G used (1447M wired, 0B compressor), 4111M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 511468/2407M in, 187267/1931M out.
+Disks: 107137/4636M read, 129193/8333M written.
+
+PID    COMMAND          %CPU MEM  
+22091  sed              0.0  480K 
+22090  top              0.0  2184K
+21993  com.apple.audio. 0.0  3468K
+21987  com.apple.WebKit 0.0  360M 
+21986  com.apple.WebKit 0.0  109M 
+21985  com.apple.WebKit 0.0  8172K
+21984  Playwright       0.0  19M  
+21978  bash             0.0  676K 
+== 22:08:26
+Processes: 452 total, 2 running, 450 sleeping, 1354 threads 
+2026/12/07 22:08:26
+Load Avg: 1.35, 2.60, 5.84 
+CPU usage: 6.94% user, 26.38% sys, 66.66% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40860 total, 1121M resident, 374M private, 726M shared.
+PhysMem: 9145M used (1330M wired, 0B compressor), 5188M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 511544/2407M in, 187326/1931M out.
+Disks: 107137/4636M read, 129207/8333M written.
+
+PID    COMMAND         %CPU MEM  
+22334  sed             0.0  480K 
+22333  top             0.0  2116K
+22165  Python          0.0  10M  
+22157  node            0.0  68M  
+22133  node            0.0  29M  
+21404  mdworker_shared 0.0  1304K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:08:46
+Processes: 459 total, 7 running, 2 stuck, 450 sleeping, 1532 threads 
+2026/12/07 22:08:47
+Load Avg: 1.19, 2.48, 5.72 
+CPU usage: 51.82% user, 43.90% sys, 4.26% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43432 total, 1556M resident, 381M private, 934M shared.
+PhysMem: 9716M used (1405M wired, 0B compressor), 4616M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 513002/2422M in, 188756/1946M out.
+Disks: 107137/4636M read, 129390/8350M written.
+
+PID    COMMAND          %CPU MEM  
+22619  sed              0.0  524K 
+22618  top              0.0  2240K
+22615  com.apple.audio. 0.0  3560K
+22610  mdworker_shared  0.0  1248K
+22609  com.apple.WebKit 0.0  203M 
+22608  com.apple.WebKit 0.0  69M  
+22607  com.apple.WebKit 0.0  13M  
+22606  Playwright       0.0  85M  
+== 22:09:07
+Processes: 461 total, 2 running, 459 sleeping, 1549 threads 
+2026/12/07 22:09:07
+Load Avg: 1.54, 2.48, 5.64 
+CPU usage: 13.88% user, 33.33% sys, 52.77% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43583 total, 1574M resident, 381M private, 989M shared.
+PhysMem: 9967M used (1469M wired, 0B compressor), 4366M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 518272/2482M in, 194030/2006M out.
+Disks: 107781/4637M read, 129985/8385M written.
+
+PID    COMMAND          %CPU MEM  
+23014  sed              0.0  488K 
+23013  top              0.0  2252K
+23010  sleep            0.0  336K 
+22928  bash             0.0  584K 
+22927  com.apple.audio. 0.0  3592K
+22921  com.apple.WebKit 0.0  201M 
+22920  com.apple.WebKit 0.0  123M 
+22919  com.apple.WebKit 0.0  9992K
+== 22:09:27
+Processes: 450 total, 2 running, 448 sleeping, 1438 threads 
+2026/12/07 22:09:28
+Load Avg: 1.46, 2.40, 5.54 
+CPU usage: 32.35% user, 30.88% sys, 36.76% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40523 total, 1055M resident, 373M private, 779M shared.
+PhysMem: 9091M used (1338M wired, 0B compressor), 5244M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 524829/2556M in, 200586/2080M out.
+Disks: 107782/4637M read, 130480/8419M written.
+
+PID    COMMAND          %CPU MEM  
+23343  sed              0.0  488K 
+23342  top              0.0  2152K
+23339  node             0.0  37M  
+22610  mdworker_shared  0.0  1240K
+16635  mdworker_shared  0.0  1504K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+7435   modelmanagerd    0.0  2300K
+== 22:09:48
+Processes: 452 total, 2 running, 450 sleeping, 1341 threads 
+2026/12/07 22:09:48
+Load Avg: 1.45, 2.34, 5.44 
+CPU usage: 5.17% user, 20.68% sys, 74.13% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40831 total, 1120M resident, 374M private, 726M shared.
+PhysMem: 9145M used (1328M wired, 0B compressor), 5188M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 524883/2556M in, 200639/2080M out.
+Disks: 107782/4637M read, 130585/8421M written.
+
+PID    COMMAND         %CPU MEM  
+23644  sed             0.0  480K 
+23643  top             0.0  2116K
+23376  Python          0.0  10M  
+23367  node            0.0  67M  
+23339  node            0.0  29M  
+22610  mdworker_shared 0.0  1240K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:10:08
+Processes: 459 total, 2 running, 457 sleeping, 1537 threads 
+2026/12/07 22:10:09
+Load Avg: 1.10, 2.20, 5.32 
+CPU usage: 13.23% user, 27.94% sys, 58.82% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43494 total, 1498M resident, 381M private, 964M shared.
+PhysMem: 9869M used (1435M wired, 0B compressor), 4463M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 526321/2571M in, 202078/2096M out.
+Disks: 107786/4637M read, 130753/8437M written.
+
+PID    COMMAND          %CPU MEM  
+23928  sed              0.0  480K 
+23927  top              0.0  2260K
+23916  com.apple.audio. 0.0  3492K
+23915  mdworker_shared  0.0  1312K
+23910  com.apple.WebKit 0.0  177M 
+23909  com.apple.WebKit 0.0  99M  
+23908  com.apple.WebKit 0.0  11M  
+23907  Playwright       0.0  20M  
+== 22:10:29
+Processes: 459 total, 2 running, 457 sleeping, 1521 threads 
+2026/12/07 22:10:30
+Load Avg: 1.96, 2.31, 5.27 
+CPU usage: 22.30% user, 30.76% sys, 46.92% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43493 total, 1516M resident, 381M private, 973M shared.
+PhysMem: 9892M used (1451M wired, 0B compressor), 4441M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 531607/2631M in, 207366/2155M out.
+Disks: 108431/4638M read, 131319/8473M written.
+
+PID    COMMAND          %CPU MEM  
+24321  sed              0.0  516K 
+24320  top              0.0  2236K
+24305  com.apple.audio. 0.0  3600K
+24183  com.apple.WebKit 0.0  190M 
+24182  com.apple.WebKit 0.0  104M 
+24181  com.apple.WebKit 0.0  9852K
+24175  Playwright       0.0  19M  
+24169  bash             0.0  580K 
+== 22:10:50
+Processes: 459 total, 2 running, 457 sleeping, 1544 threads 
+2026/12/07 22:10:50
+Load Avg: 3.49, 2.60, 5.30 
+CPU usage: 12.24% user, 29.59% sys, 58.16% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43540 total, 1513M resident, 381M private, 975M shared.
+PhysMem: 9863M used (1452M wired, 0B compressor), 4468M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 536858/2691M in, 212605/2215M out.
+Disks: 108431/4638M read, 131822/8508M written.
+
+PID    COMMAND          %CPU MEM  
+24665  sed              0.0  480K 
+24664  top              0.0  2216K
+24540  com.apple.audio. 0.0  3592K
+24535  com.apple.WebKit 0.0  154M 
+24534  com.apple.WebKit 0.0  109M 
+24533  com.apple.WebKit 0.0  8292K
+24528  Playwright       0.0  19M  
+24522  bash             0.0  628K 
+== 22:11:10
+Processes: 452 total, 2 running, 450 sleeping, 1343 threads 
+2026/12/07 22:11:11
+Load Avg: 3.12, 2.58, 5.23 
+CPU usage: 5.47% user, 20.54% sys, 73.97% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40856 total, 1122M resident, 374M private, 726M shared.
+PhysMem: 9148M used (1327M wired, 0B compressor), 5185M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 538168/2706M in, 213918/2230M out.
+Disks: 108432/4638M read, 132049/8511M written.
+
+PID    COMMAND         %CPU MEM  
+24978  sed             0.0  480K 
+24977  top             0.0  2116K
+24736  Python          0.0  9972K
+24728  node            0.0  68M  
+24700  node            0.0  29M  
+23915  mdworker_shared 0.0  1304K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:11:31
+Processes: 453 total, 3 running, 450 sleeping, 1359 threads 
+2026/12/07 22:11:31
+Load Avg: 2.31, 2.43, 5.12 
+CPU usage: 6.41% user, 21.79% sys, 71.79% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40922 total, 1122M resident, 374M private, 726M shared.
+PhysMem: 9147M used (1327M wired, 0B compressor), 5184M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 538235/2706M in, 213978/2230M out.
+Disks: 109076/4639M read, 132088/8512M written.
+
+PID    COMMAND         %CPU MEM  
+25321  sed             0.0  480K 
+25320  top             0.0  2116K
+25213  sleep           0.0  336K 
+25136  bash            0.0  636K 
+24736  Python          0.0  9972K
+24728  node            0.0  68M  
+24700  node            0.0  29M  
+16635  mdworker_shared 0.0  1504K
+== 22:11:51
+Processes: 453 total, 4 running, 449 sleeping, 1435 threads 
+2026/12/07 22:11:52
+Load Avg: 4.14, 2.89, 5.22 
+CPU usage: 33.78% user, 44.59% sys, 21.62% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41199 total, 1155M resident, 374M private, 726M shared.
+PhysMem: 9200M used (1339M wired, 0B compressor), 5132M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 543538/2765M in, 219281/2290M out.
+Disks: 109076/4639M read, 132483/8545M written.
+
+PID    COMMAND         %CPU MEM  
+25537  sed             0.0  488K 
+25536  top             0.0  2164K
+25533  node            0.0  22M  
+25348  mdworker_shared 0.0  1192K
+24736  Python          0.0  11M  
+24728  node            0.0  76M  
+24700  node            0.0  29M  
+16635  mdworker_shared 0.0  1504K
+== 22:12:12
+Processes: 459 total, 2 running, 457 sleeping, 1561 threads 
+2026/12/07 22:12:12
+Load Avg: 3.67, 2.86, 5.16 
+CPU usage: 36.58% user, 37.39% sys, 26.1% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43582 total, 1615M resident, 381M private, 979M shared.
+PhysMem: 9851M used (1456M wired, 0B compressor), 4482M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 550434/2841M in, 226106/2365M out.
+Disks: 109091/4640M read, 133197/8597M written.
+
+PID    COMMAND          %CPU MEM  
+25872  sed              0.0  480K 
+25871  top              0.0  2232K
+25864  com.apple.audio. 0.0  3544K
+25854  com.apple.WebKit 0.0  231M 
+25853  com.apple.WebKit 0.0  114M 
+25852  com.apple.WebKit 0.0  10M  
+25851  Playwright       0.0  85M  
+25845  bash             0.0  704K 
+== 22:12:32
+Processes: 452 total, 2 running, 450 sleeping, 1357 threads 
+2026/12/07 22:12:33
+Load Avg: 2.71, 2.69, 5.04 
+CPU usage: 4.22% user, 19.71% sys, 76.5% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40903 total, 1111M resident, 374M private, 735M shared.
+PhysMem: 9149M used (1334M wired, 0B compressor), 5183M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 551762/2855M in, 227437/2379M out.
+Disks: 109091/4640M read, 133377/8600M written.
+
+PID    COMMAND         %CPU MEM  
+26191  sed             0.0  480K 
+26190  top             0.0  2116K
+26040  Python          0.0  10M  
+26032  node            0.0  66M  
+26004  node            0.0  29M  
+25348  mdworker_shared 0.0  1192K
+16635  mdworker_shared 0.0  1504K
+10093  betaenrollmentd 0.0  820K 
+== 22:12:53
+Processes: 451 total, 2 running, 449 sleeping, 1363 threads 
+2026/12/07 22:12:53
+Load Avg: 2.13, 2.56, 4.94 
+CPU usage: 5.88% user, 23.52% sys, 70.58% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40898 total, 1111M resident, 373M private, 735M shared.
+PhysMem: 9147M used (1333M wired, 0B compressor), 5185M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 551800/2855M in, 227474/2379M out.
+Disks: 109735/4641M read, 133377/8600M written.
+
+PID    COMMAND          %CPU MEM  
+26533  sed              0.0  480K 
+26532  top              0.0  2184K
+26040  Python           0.0  10M  
+26032  node             0.0  66M  
+26004  node             0.0  29M  
+16635  mdworker_shared  0.0  1504K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 22:13:13
+Processes: 453 total, 3 running, 450 sleeping, 1440 threads 
+2026/12/07 22:13:14
+Load Avg: 2.10, 2.53, 4.87 
+CPU usage: 31.57% user, 26.31% sys, 42.10% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41295 total, 1162M resident, 374M private, 726M shared.
+PhysMem: 9204M used (1338M wired, 0B compressor), 5128M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 557116/2915M in, 232792/2439M out.
+Disks: 109736/4641M read, 133898/8634M written.
+
+PID    COMMAND         %CPU MEM  
+26881  sed             0.0  540K 
+26880  top             0.0  2268K
+26876  node            0.0  28M  
+26576  mdworker_shared 0.0  1264K
+26040  Python          0.0  11M  
+26032  node            0.0  75M  
+26004  node            0.0  29M  
+16635  mdworker_shared 0.0  1504K
+== 22:13:34
+Processes: 459 total, 4 running, 455 sleeping, 1557 threads 
+2026/12/07 22:13:35
+Load Avg: 2.26, 2.53, 4.82 
+CPU usage: 30.76% user, 35.16% sys, 34.6% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43569 total, 1553M resident, 381M private, 934M shared.
+PhysMem: 9800M used (1409M wired, 0B compressor), 4530M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 563808/2990M in, 239483/2514M out.
+Disks: 109736/4641M read, 134660/8686M written.
+
+PID    COMMAND          %CPU MEM  
+27207  sed              0.0  528K 
+27206  top              0.0  2248K
+27202  com.apple.audio. 0.0  3556K
+27197  com.apple.WebKit 0.0  189M 
+27196  com.apple.WebKit 0.0  69M  
+27191  com.apple.WebKit 0.0  13M  
+27190  Playwright       0.0  91M  
+27184  bash             0.0  636K 
+== 22:13:55
+Processes: 454 total, 2 running, 452 sleeping, 1364 threads 
+2026/12/07 22:13:55
+Load Avg: 2.16, 2.49, 4.75 
+CPU usage: 4.91% user, 19.67% sys, 75.40% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41067 total, 1128M resident, 374M private, 726M shared.
+PhysMem: 9153M used (1324M wired, 0B compressor), 5178M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 565104/3005M in, 240780/2529M out.
+Disks: 110380/4642M read, 134736/8687M written.
+
+PID    COMMAND         %CPU MEM  
+27594  sed             0.0  480K 
+27593  top             0.0  2120K
+27477  sleep           0.0  336K 
+27397  bash            0.0  608K 
+27359  Python          0.0  10M  
+27295  node            0.0  63M  
+27235  node            0.0  38M  
+26576  mdworker_shared 0.0  1272K
+== 22:14:15
+Processes: 451 total, 2 running, 449 sleeping, 1355 threads 
+2026/12/07 22:14:15
+Load Avg: 1.68, 2.36, 4.65 
+CPU usage: 6.34% user, 23.80% sys, 69.84% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 40877 total, 1117M resident, 373M private, 726M shared.
+PhysMem: 9140M used (1322M wired, 0B compressor), 5192M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 565153/3005M in, 240828/2529M out.
+Disks: 110380/4642M read, 134903/8690M written.
+
+PID    COMMAND          %CPU MEM  
+27885  sed              0.0  480K 
+27884  top              0.0  2196K
+27359  Python           0.0  10M  
+27295  node             0.0  63M  
+27235  node             0.0  30M  
+16635  mdworker_shared  0.0  1504K
+10093  betaenrollmentd  0.0  820K 
+10088  betaenrollmentag 0.0  1220K
+== 22:14:36
+Processes: 459 total, 5 running, 454 sleeping, 1463 threads 
+2026/12/07 22:14:36
+Load Avg: 2.45, 2.49, 4.63 
+CPU usage: 45.5% user, 34.6% sys, 20.87% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43432 total, 1991M resident, 381M private, 966M shared.
+PhysMem: 9237M used (1417M wired, 0B compressor), 5095M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 570501/3065M in, 246179/2589M out.
+Disks: 110396/4642M read, 135403/8724M written.
+
+PID    COMMAND          %CPU MEM  
+28225  sed              0.0  520K 
+28224  top              0.0  2244K
+28093  com.apple.audio. 0.0  3536K
+28086  com.apple.WebKit 0.0  595M 
+28085  com.apple.WebKit 0.0  100M 
+28084  com.apple.WebKit 0.0  10M  
+28083  Playwright       0.0  19M  
+28074  bash             0.0  652K 
+== 22:14:56
+Processes: 464 total, 4 running, 460 sleeping, 1581 threads 
+2026/12/07 22:14:57
+Load Avg: 3.39, 2.73, 4.67 
+CPU usage: 33.1% user, 34.90% sys, 32.7% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43879 total, 1548M resident, 385M private, 969M shared.
+PhysMem: 9853M used (1447M wired, 0B compressor), 4476M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 573284/3095M in, 248962/2619M out.
+Disks: 110432/4642M read, 135806/8785M written.
+
+PID    COMMAND          %CPU MEM  
+28583  sed              0.0  480K 
+28582  top              0.0  2252K
+28528  com.apple.audio. 0.0  3524K
+28455  com.apple.WebKit 0.0  197M 
+28454  com.apple.WebKit 0.0  103M 
+28453  com.apple.WebKit 0.0  8612K
+28447  mdworker_shared  0.0  1460K
+28446  Playwright       0.0  64M  
+== 22:15:17
+Processes: 456 total, 2 running, 454 sleeping, 1398 threads 
+2026/12/07 22:15:17
+Load Avg: 3.20, 2.73, 4.62 
+CPU usage: 4.34% user, 20.28% sys, 75.36% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41434 total, 1161M resident, 376M private, 736M shared.
+PhysMem: 9204M used (1339M wired, 0B compressor), 5128M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 577175/3140M in, 252855/2664M out.
+Disks: 111077/4643M read, 136514/8808M written.
+
+PID    COMMAND         %CPU MEM  
+28920  sed             0.0  480K 
+28919  top             0.0  2128K
+28898  Python          0.0  10M  
+28890  node            0.0  104M 
+28866  node            0.0  37M  
+28447  mdworker_shared 0.0  1436K
+28432  mdworker_shared 0.0  1460K
+28410  mdworker_shared 0.0  1524K
+== 22:15:37
+Processes: 453 total, 2 running, 451 sleeping, 1369 threads 
+2026/12/07 22:15:38
+Load Avg: 2.37, 2.57, 4.52 
+CPU usage: 5.0% user, 20.0% sys, 75.0% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41034 total, 1112M resident, 374M private, 736M shared.
+PhysMem: 9151M used (1325M wired, 0B compressor), 5180M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 577215/3140M in, 252897/2664M out.
+Disks: 111077/4643M read, 136606/8809M written.
+
+PID    COMMAND          %CPU MEM  
+29208  sed              0.0  480K 
+29207  top              0.0  2120K
+28898  Python           0.0  10M  
+28890  node             0.0  67M  
+28866  node             0.0  29M  
+28265  liquiddetectiond 0.0  780K 
+27919  mdworker_shared  0.0  1268K
+16635  mdworker_shared  0.0  1500K
+== 22:15:58
+Processes: 454 total, 2 running, 452 sleeping, 1452 threads 
+2026/12/07 22:15:58
+Load Avg: 2.33, 2.53, 4.46 
+CPU usage: 31.64% user, 27.84% sys, 40.50% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41844 total, 1217M resident, 375M private, 726M shared.
+PhysMem: 9258M used (1331M wired, 0B compressor), 5076M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 579860/3170M in, 255546/2694M out.
+Disks: 111077/4643M read, 136926/8827M written.
+
+PID    COMMAND          %CPU MEM  
+29507  sed              0.0  488K 
+29506  top              0.0  2124K
+29499  node             0.0  83M  
+29459  mdworker_shared  0.0  1248K
+28898  Python           0.0  11M  
+28890  node             0.0  75M  
+28866  node             0.0  29M  
+28265  liquiddetectiond 0.0  780K 
+== 22:16:18
+Processes: 462 total, 4 running, 458 sleeping, 1563 threads 
+2026/12/07 22:16:19
+Load Avg: 2.46, 2.54, 4.42 
+CPU usage: 24.50% user, 35.29% sys, 40.19% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43699 total, 1507M resident, 382M private, 948M shared.
+PhysMem: 9863M used (1455M wired, 0B compressor), 4467M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 586514/3245M in, 262184/2769M out.
+Disks: 111721/4644M read, 137472/8876M written.
+
+PID    COMMAND          %CPU MEM  
+29920  sed              0.0  524K 
+29919  top              0.0  2236K
+29912  com.apple.audio. 0.0  3512K
+29907  com.apple.WebKit 0.0  207M 
+29906  com.apple.WebKit 0.0  82M  
+29905  com.apple.WebKit 0.0  11M  
+29904  Playwright       0.0  27M  
+29898  bash             0.0  636K 
+== 22:16:39
+Processes: 453 total, 2 running, 451 sleeping, 1365 threads 
+2026/12/07 22:16:39
+Load Avg: 2.51, 2.56, 4.38 
+CPU usage: 5.17% user, 22.41% sys, 72.41% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41238 total, 1157M resident, 374M private, 736M shared.
+PhysMem: 9195M used (1326M wired, 0B compressor), 5137M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 590394/3289M in, 266058/2813M out.
+Disks: 111721/4644M read, 137968/8897M written.
+
+PID    COMMAND          %CPU MEM  
+30258  sed              0.0  480K 
+30257  top              0.0  2120K
+30205  Python           0.0  10M  
+30125  node             0.0  103M 
+30097  node             0.0  37M  
+29459  mdworker_shared  0.0  1256K
+28265  liquiddetectiond 0.0  780K 
+16635  mdworker_shared  0.0  1500K
+== 22:16:59
+Processes: 453 total, 2 running, 451 sleeping, 1358 threads 
+2026/12/07 22:17:00
+Load Avg: 1.87, 2.41, 4.28 
+CPU usage: 4.68% user, 20.31% sys, 75.0% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 41011 total, 1122M resident, 374M private, 726M shared.
+PhysMem: 9153M used (1324M wired, 0B compressor), 5180M unused.
+VM: 14T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 590441/3289M in, 266103/2813M out.
+Disks: 111721/4644M read, 138042/8898M written.
+
+PID    COMMAND          %CPU MEM  
+30553  sed              0.0  480K 
+30552  top              0.0  2128K
+30205  Python           0.0  10M  
+30125  node             0.0  66M  
+30097  node             0.0  29M  
+29459  mdworker_shared  0.0  1256K
+28265  liquiddetectiond 0.0  780K 
+16635  mdworker_shared  0.0  1500K
+== 22:17:20
+Processes: 459 total, 6 running, 453 sleeping, 1530 threads 
+2026/12/07 22:17:20
+Load Avg: 2.02, 2.40, 4.23 
+CPU usage: 47.69% user, 39.23% sys, 13.7% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43517 total, 1272M resident, 381M private, 915M shared.
+PhysMem: 9416M used (1400M wired, 0B compressor), 4917M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 593298/3320M in, 268964/2844M out.
+Disks: 111721/4644M read, 138296/8915M written.
+
+PID    COMMAND          %CPU MEM  
+30878  sed              0.0  520K 
+30877  top              0.0  2240K
+30874  com.apple.WebKit 0.0  32M  
+30873  com.apple.WebKit 0.0  55M  
+30872  com.apple.WebKit 0.0  5392K
+30871  Playwright       0.0  26M  
+30865  bash             0.0  628K 
+30859  node             0.0  91M  
+== 22:17:40
+Processes: 460 total, 4 running, 456 sleeping, 1556 threads 
+2026/12/07 22:17:41
+Load Avg: 3.63, 2.70, 4.30 
+CPU usage: 13.95% user, 29.6% sys, 56.97% idle 
+SharedLibs: 867M resident, 118M data, 111M linkedit.
+MemRegions: 43777 total, 1577M resident, 382M private, 975M shared.
+PhysMem: 9933M used (1449M wired, 0B compressor), 4398M unused.
+VM: 15T vsize, 5225M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 599852/3394M in, 275518/2918M out.
+Disks: 112365/4646M read, 138989/8966M written.
+
+PID    COMMAND          %CPU MEM  
+31290  sed              0.0  480K 
+31289  top              0.0  2220K
+31159  com.apple.audio. 0.0  3616K
+31153  com.apple.WebKit 0.0  188M 
+31152  com.apple.WebKit 0.0  110M 
+31151  com.apple.WebKit 0.0  9836K
+31149  Playwright       0.0  24M  
+31143  bash             0.0  636K 

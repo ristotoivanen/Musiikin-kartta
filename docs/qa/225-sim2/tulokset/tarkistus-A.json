@@ -1,0 +1,24 @@
+{
+ "url": "http://localhost:8786",
+ "commit": "68b5baca8a9b3a4f0118419456e6453f8e0f1897",
+ "profiili": "tuotanto",
+ "tiedostoja": 112,
+ "functions": [
+  "functions/assets/audio/[[path]].ts"
+ ],
+ "virheet": [],
+ "huomiot": [
+  "README.md: 200, ei lähdetiedoston sisältöä",
+  "package.json: 200, ei lähdetiedoston sisältöä",
+  "package-lock.json: 200, ei lähdetiedoston sisältöä",
+  ".gitignore: 200, ei lähdetiedoston sisältöä",
+  "tests/site.test.ts: 200, ei lähdetiedoston sisältöä",
+  "tools/julkaisu/kokoa-julkaisu.py: 200, ei lähdetiedoston sisältöä",
+  "tools/julkaisu/julkaisualue.json: 200, ei lähdetiedoston sisältöä",
+  "functions/assets/audio/[[path]].ts: 200, ei lähdetiedoston sisältöä",
+  "assets/harjoittelija/app.js.map: 200, ei lähdetiedoston sisältöä",
+  "assets/riffikaiku/app.js.map: 200, ei lähdetiedoston sisältöä",
+  "harjoittelija/main.tsx: 200, ei lähdetiedoston sisältöä"
+ ],
+ "tulos": "HYVÄKSYTTY"
+}

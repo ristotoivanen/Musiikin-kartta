@@ -1,0 +1,4244 @@
+[
+ {
+  "tyo": "negatiivinen-chromium-M-L5-1-normaali",
+  "mutantti": "M-L5-1",
+  "testeja": 35,
+  "tilat": {
+   "failed": 28,
+   "passed": 7
+  },
+  "luokat": {
+   "aani": 26,
+   "muu": 16,
+   "ajoitus": 2
+  },
+  "havaitut": 28,
+  "aaniTaiAjoitus": 26,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g6": 2,
+   "g8": 2,
+   "g7": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e3": 2,
+   "f": 2,
+   "e2": 1
+  },
+  "havaitutTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g6": 2,
+   "g8": 2,
+   "g7": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e3": 2,
+   "f": 2,
+   "e2": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "5911422b911e800a",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g1: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g2: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g3 48 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g3: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "aani",
+     "muu",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g6: sauma 10.0000 s: aukko 1.000 kehystä",
+     "g6: sauma 20.0000 s: aukko 1.000 kehystä",
+     "g6: palan 2 alku ei jatka aikajanaa saumasta 20.0000 s (virhe 0.004516739398241043, erottelu 0.00003052130341529846)",
+     "g6: saumaa 20 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g8: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g1 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g1: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g2 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g2: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g3 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g3: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g4 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g4: sauma 0.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g6 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g6 pala 2: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g6: sauma 10.0000 s: aukko 1.000 kehystä",
+     "g6: sauma 20.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g7 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)"
+    ]
+   },
+   {
+    "testi": "g8 44,1 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g8 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g8: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "a-10: sauma 10.0000 s: aukko 1.000 kehystä",
+     "a-20: sauma 20.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "c-9.95: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "d 48 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "d-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "d-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "e1: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "e3 48 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "e3-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "f: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "a-10 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "a-10: sauma 10.0000 s: aukko 1.000 kehystä",
+     "a-20 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "a-20: sauma 20.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "c 44,1 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "c-9.95 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "c-9.95: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "d 44,1 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d-jatko pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d-jatko pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e1 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e1: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "e2 44,1 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "e2 pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)"
+    ]
+   },
+   {
+    "testi": "e3 44,1 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e3-jatko pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e3-jatko: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   },
+   {
+    "testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "f pala 1: soitettu sisältö 479998.9116 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "f: sauma 10.0000 s: aukko 1.000 kehystä"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-2b-normaali",
+  "mutantti": "M-L5-2b",
+  "testeja": 35,
+  "tilat": {
+   "failed": 29,
+   "passed": 6
+  },
+  "luokat": {
+   "muu": 29,
+   "aani": 12
+  },
+  "havaitut": 29,
+  "aaniTaiAjoitus": 12,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "g4": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "havaitutTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "g4": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "1986ce82eb83a6b3",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g1: saumaa 10 s ei soitettu tässä istunnossa",
+     "g1: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g2: saumaa 10 s ei soitettu tässä istunnossa",
+     "g2: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "g3 48 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g3: saumaa 10 s ei soitettu tässä istunnossa",
+     "g3: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g6: saumaa 10 s ei soitettu tässä istunnossa",
+     "g6: saumaa 20 s ei soitettu tässä istunnossa",
+     "g6: sauman 10 s renderöityä ääntä ei tarkistettu",
+     "g6: sauman 20 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "g7 48 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: kohta ei saa edetä sauman yli ilman ääntä /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g8: saumaa 10 s ei soitettu tässä istunnossa",
+     "g8: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g1 pala 0: soitettu sisältö 2784.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g1 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "g1 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g1 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g2 pala 0: soitettu sisältö 2784.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g2 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "g2 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g2 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g3 pala 0: soitettu sisältö 2784.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g3 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "g3 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g3 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "g4 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g4 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g6 pala 0: soitettu sisältö 1664.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g6 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "g6 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g6 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: kohta ei saa edetä sauman yli ilman ääntä /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "g8 44,1 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g8 pala 0: soitettu sisältö 2784.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g8 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "g8 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "g8 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "a-10: saumaa 10 s ei soitettu tässä istunnossa",
+     "a-10: sauman 10 s renderöityä ääntä ei tarkistettu",
+     "a-20: saumaa 20 s ei soitettu tässä istunnossa",
+     "a-20: sauman 20 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "c-9.95: saumaa 10 s ei soitettu tässä istunnossa",
+     "c-9.95: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "d 48 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "d-jatko: saumaa 10 s ei soitettu tässä istunnossa",
+     "d-jatko: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "d-jatko: saumaa 10 s ei soitettu tässä istunnossa",
+     "d-jatko: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "e1: saumaa 10 s ei soitettu tässä istunnossa",
+     "e1: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "e2 48 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: kohta ei saa edetä sauman yli ilman ääntä /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "e3 48 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "e3-jatko: saumaa 10 s ei soitettu tässä istunnossa",
+     "e3-jatko: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "f: saumaa 10 s ei soitettu tässä istunnossa",
+     "f: sauman 10 s renderöityä ääntä ei tarkistettu"
+    ]
+   },
+   {
+    "testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "a-10 pala 0: soitettu sisältö 48384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "a-10 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "a-10 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "a-10 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "c 44,1 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "c-9.95 pala 0: soitettu sisältö 2784.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "c-9.95 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "c-9.95 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "c-9.95 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "d 44,1 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d-alku pala 0: soitettu sisältö 24384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d-alku pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "d-jatko pala 0: soitettu sisältö 1344.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d-jatko pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d2-alku pala 0: soitettu sisältö 24384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d2-alku pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "d-jatko pala 0: soitettu sisältö 7104.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "d-jatko pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e1 pala 0: soitettu sisältö 96384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e1 pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "e1 pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e1 pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "e2 44,1 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: kohta ei saa edetä sauman yli ilman ääntä /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "e3 44,1 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e3-jatko pala 0: soitettu sisältö 81344.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e3-jatko pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "e3-jatko pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "e3-jatko pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   },
+   {
+    "testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "f pala 0: soitettu sisältö 48384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "f pala 0: pala soittaa puskurin lopun yli (480384.2 > 480384)",
+     "f pala 1: soitettu sisältö 480384.2177 MP3-näytettä ei ole kokonaisluku (pituus ei ole ruudukossa 160)",
+     "f pala 1: pala soittaa puskurin lopun yli (480384.2 > 480384)"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-3-normaali",
+  "mutantti": "M-L5-3",
+  "testeja": 35,
+  "tilat": {
+   "failed": 32,
+   "passed": 3
+  },
+  "luokat": {
+   "muu": 30,
+   "aani": 32,
+   "ajoitus": 14
+  },
+  "havaitut": 32,
+  "aaniTaiAjoitus": 32,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g5": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "havaitutTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g5": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "e5abb75fcf2a9f96",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g1 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g1: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "g1: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "g1: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g2 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g2: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "g2: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "g2: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "g3 48 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g3 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g3: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "g3: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "g3: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "muu",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: soitto alkoi aikajanan kohdasta 10181929 (212.123521 s), odotettu 10181928 (212.12349999999998 s, ruudukko 1)",
+     "g4: palan 0 loppu ei vastaa aikajanaa ennen saumaa 212.1735 s (virhe Infinity, erottelu 0.041229248046875)",
+     "g4: palan 1 alku ei jatka aikajanaa saumasta 212.1735 s (virhe Infinity, erottelu Infinity)",
+     "g4: saumaa 0 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "g5 48 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g5: soitto alkoi aikajanan kohdasta 10181929 (212.123521 s), odotettu 10181928 (212.12349999999998 s, ruudukko 1)",
+     "g5: viimeinen pala ei päättynyt kappaleen loppuun (10181929 + 2400 ≠ 10184328)"
+    ]
+   },
+   {
+    "testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g6 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g6: aloituksen sisältöä ei löytynyt ±5 näytteen päästä kohdasta 479071 (paras virhe Infinity, erottelu 0)",
+     "g6: saumaa 10 s ei soitettu tässä istunnossa",
+     "g6: saumaa 20 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "g7 48 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g7 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g7: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "g7: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "g7: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g8 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "g8: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "g8: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "g8: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g1 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g1: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "g1: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "g1: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g2 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g2: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "g2: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "g2: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g3 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g3: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "g3: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "g3: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "muu",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: soitto alkoi aikajanan kohdasta 10182080 (212.126667 s), odotettu 10181920 (212.12333333333333 s, ruudukko 160)",
+     "g4: palan 0 loppu ei vastaa aikajanaa ennen saumaa 212.1767 s (virhe Infinity, erottelu Infinity)",
+     "g4: palan 1 alku ei jatka aikajanaa saumasta 212.1767 s (virhe Infinity, erottelu Infinity)",
+     "g4: saumaa 0 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "g5 44,1 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g5: soitto alkoi aikajanan kohdasta 10182080 (212.126667 s), odotettu 10181920 (212.12333333333333 s, ruudukko 160)",
+     "g5: viimeinen pala ei päättynyt kappaleen loppuun (10182080 + 2400 ≠ 10184320)",
+     "g5: soittimen kohta poikkesi ajastetusta sisällöstä 147.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "g6 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g6: aloituksen sisältöä ei löytynyt ±482 näytteen päästä kohdasta 478720 (paras virhe Infinity, erottelu 0)",
+     "g6: saumaa 10 s ei soitettu tässä istunnossa",
+     "g6: saumaa 20 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g7 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g7: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "g7: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "g7: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "g8 44,1 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g8 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "g8: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "g8: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "g8: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "a-10 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "a-10: soitto alkoi aikajanan kohdasta 432001 (9.000021 s), odotettu 432000 (9 s, ruudukko 1)",
+     "a-10: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "a-10: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "c-9.95 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "c-9.95: soitto alkoi aikajanan kohdasta 477601 (9.950021 s), odotettu 477600 (9.95 s, ruudukko 1)",
+     "c-9.95: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "c-9.95: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "d 48 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d-alku pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "d-alku: soitto alkoi aikajanan kohdasta 456001 (9.500021 s), odotettu 456000 (9.5 s, ruudukko 1)",
+     "d-jatko pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "d-jatko: aloituksen sisältöä ei löytynyt ±5 näytteen päästä kohdasta 479040 (paras virhe Infinity, erottelu 0)"
+    ]
+   },
+   {
+    "testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d2-alku pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "d2-alku: soitto alkoi aikajanan kohdasta 456001 (9.500021 s), odotettu 456000 (9.5 s, ruudukko 1)"
+    ]
+   },
+   {
+    "testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e1 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "e1: soitto alkoi aikajanan kohdasta 384001 (8.000021 s), odotettu 384000 (8 s, ruudukko 1)",
+     "e1: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "e1: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "e2 48 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e2 pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "e2: soitto alkoi aikajanan kohdasta 384001 (8.000021 s), odotettu 384000 (8 s, ruudukko 1)",
+     "e2: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "e2: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "e3 48 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "e3-jatko pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "e3-jatko: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "e3-jatko: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)",
+     "e3-jatko: saumaa 10 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "f pala 0: pala soittaa puskurin lopun yli (480001.0 > 480000)",
+     "f: soitto alkoi aikajanan kohdasta 432001 (9.000021 s), odotettu 432000 (9 s, ruudukko 1)",
+     "f: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0000 s (virhe Infinity, erottelu Infinity)",
+     "f: palan 1 alku ei jatka aikajanaa saumasta 10.0000 s (virhe 0.0302734375, erottelu 0.00003053247928619385)"
+    ]
+   },
+   {
+    "testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "a-10 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "a-10: soitto alkoi aikajanan kohdasta 432160 (9.003333 s), odotettu 432000 (9 s, ruudukko 160)",
+     "a-10: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "a-10: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "c 44,1 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "c-9.95 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "c-9.95: soitto alkoi aikajanan kohdasta 477760 (9.953333 s), odotettu 477600 (9.95 s, ruudukko 160)",
+     "c-9.95: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "c-9.95: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "d 44,1 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d-alku pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "d-alku: soitto alkoi aikajanan kohdasta 456160 (9.503333 s), odotettu 456000 (9.5 s, ruudukko 160)",
+     "d-jatko pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "d-jatko: aloituksen sisältöä ei löytynyt ±482 näytteen päästä kohdasta 479040 (paras virhe Infinity, erottelu 0)"
+    ]
+   },
+   {
+    "testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "muu",
+     "aani"
+    ],
+    "perusteet": [
+     "d2-alku pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "d2-alku: soitto alkoi aikajanan kohdasta 456160 (9.503333 s), odotettu 456000 (9.5 s, ruudukko 160)"
+    ]
+   },
+   {
+    "testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "e1 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "e1: soitto alkoi aikajanan kohdasta 384160 (8.003333 s), odotettu 384000 (8 s, ruudukko 160)",
+     "e1: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "e1: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "e2 44,1 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "e2 pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "e2: soitto alkoi aikajanan kohdasta 384160 (8.003333 s), odotettu 384000 (8 s, ruudukko 160)",
+     "e2: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "e2: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   },
+   {
+    "testi": "e3 44,1 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "e3-jatko pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "e3-jatko: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "e3-jatko: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)",
+     "e3-jatko: saumaa 10 s ei soitettu tässä istunnossa"
+    ]
+   },
+   {
+    "testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "muu",
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "f pala 0: pala soittaa puskurin lopun yli (480160.0 > 480000)",
+     "f: soitto alkoi aikajanan kohdasta 432160 (9.003333 s), odotettu 432000 (9 s, ruudukko 160)",
+     "f: palan 0 loppu ei vastaa aikajanaa ennen saumaa 10.0033 s (virhe Infinity, erottelu Infinity)",
+     "f: palan 1 alku ei jatka aikajanaa saumasta 10.0033 s (virhe 0.20883627235889435, erottelu 0.2065478265285492)"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-4-normaali",
+  "mutantti": "M-L5-4",
+  "testeja": 35,
+  "tilat": {
+   "passed": 27,
+   "failed": 8
+  },
+  "luokat": {
+   "aani": 8,
+   "ajoitus": 8
+  },
+  "havaitut": 8,
+  "aaniTaiAjoitus": 8,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "a+b": 2,
+   "d2": 2,
+   "e1": 2,
+   "f": 2
+  },
+  "havaitutTesteittain": {
+   "a+b": 2,
+   "d2": 2,
+   "e1": 2,
+   "f": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "e4792468391eb8ca",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "a-10: sauma 10.0000 s: aukko 5859.000 kehystä",
+     "a-10: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)",
+     "a-20: sauma 20.0000 s: aukko 3394.000 kehystä",
+     "a-20: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "d-jatko: sauma 10.0000 s: aukko 3415.000 kehystä",
+     "d-jatko: toistokohdan nopeus poikkesi 8.417e-1 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "e1: sauma 10.0000 s: aukko 35800.000 kehystä",
+     "e1: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "f: sauma 10.0000 s: aukko 5247.000 kehystä",
+     "f: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "a-10: sauma 10.0000 s: aukko 5051.000 kehystä",
+     "a-10: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)",
+     "a-20: sauma 20.0000 s: aukko 3550.000 kehystä",
+     "a-20: toistokohdan nopeus poikkesi 9.710e-1 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "d-jatko: sauma 10.0000 s: aukko 3343.000 kehystä",
+     "d-jatko: toistokohdan nopeus poikkesi 8.166e-1 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "e1: sauma 10.0000 s: aukko 32121.000 kehystä",
+     "e1: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "f: sauma 10.0000 s: aukko 5125.000 kehystä",
+     "f: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-0-normaali",
+  "mutantti": "M-L5.2-0",
+  "testeja": 35,
+  "tilat": {
+   "failed": 9,
+   "passed": 26
+  },
+  "luokat": {
+   "aani": 8,
+   "ajoitus": 6,
+   "muu": 1
+  },
+  "havaitut": 9,
+  "aaniTaiAjoitus": 8,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2,
+   "g6": 2,
+   "g3": 1
+  },
+  "havaitutTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2,
+   "g6": 2,
+   "g3": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "1b9eddb84fd123d5",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g1: sauma 10.0000 s: aukko 8224.000 kehystä",
+     "g1: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g2: sauma 10.0000 s: aukko 14369.000 kehystä",
+     "g2: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 9249.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g6: sauma 10.0000 s: aukko 496.000 kehystä"
+    ]
+   },
+   {
+    "testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g1: sauma 10.0000 s: aukko 7395.000 kehystä",
+     "g1: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g2: sauma 10.0000 s: aukko 12771.000 kehystä",
+     "g2: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: alivuoto /  / expect(received).not.toContain(expected) // indexOf"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 8419.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g6: sauma 10.0000 s: aukko 782.000 kehystä"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-a-normaali",
+  "mutantti": "M-L5.2-a",
+  "testeja": 35,
+  "tilat": {
+   "passed": 33,
+   "failed": 2
+  },
+  "luokat": {
+   "aani": 2,
+   "ajoitus": 2
+  },
+  "havaitut": 2,
+  "aaniTaiAjoitus": 2,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g4": 2
+  },
+  "havaitutTesteittain": {
+   "g4": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "6bc388f96cbe9003",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 9672.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 8838.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-b-normaali",
+  "mutantti": "M-L5.2-b",
+  "testeja": 35,
+  "tilat": {
+   "failed": 6,
+   "passed": 29
+  },
+  "luokat": {
+   "aani": 6,
+   "ajoitus": 6
+  },
+  "havaitut": 6,
+  "aaniTaiAjoitus": 6,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2
+  },
+  "havaitutTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "c62aba1af0613a30",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g1: sauma 10.0000 s: aukko 2403.000 kehystä",
+     "g1: toistokohdan nopeus poikkesi 8.680e-1 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g2: sauma 10.0000 s: aukko 13984.000 kehystä",
+     "g2: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 8479.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g1: sauma 10.0000 s: aukko 2660.000 kehystä",
+     "g1: toistokohdan nopeus poikkesi 7.381e-1 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g2: sauma 10.0000 s: aukko 12793.000 kehystä",
+     "g2: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani",
+     "ajoitus"
+    ],
+    "perusteet": [
+     "g4: sauma 0.0000 s: aukko 7952.000 kehystä",
+     "g4: toistokohdan nopeus poikkesi 1.000e+0 (raja 1e-3)"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-d-normaali",
+  "mutantti": "M-L5.2-d",
+  "testeja": 35,
+  "tilat": {
+   "passed": 33,
+   "failed": 2
+  },
+  "luokat": {
+   "muu": 2
+  },
+  "havaitut": 2,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g7": 2
+  },
+  "havaitutTesteittain": {
+   "g7": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "6e84a713ca91998d",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g7 48 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: expect(received).toMatchObject(expected) /  / - Expected  - 1"
+    ]
+   },
+   {
+    "testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: expect(received).toMatchObject(expected) /  / - Expected  - 1"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-0-normaali",
+  "mutantti": "M-L5.3-0",
+  "testeja": 36,
+  "tilat": {
+   "passed": 21,
+   "failed": 15
+  },
+  "luokat": {
+   "alivuoto": 15
+  },
+  "havaitut": 15,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 6,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loppu": 1,
+   "r1-loop": 2,
+   "r1-kelaukset": 1
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 6,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loppu": 1,
+   "r1-loop": 2,
+   "r1-kelaukset": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "c206c337b583f8c7",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3606,\"myohassa\":12,\"kellonViive\":11,\"ennakko\":-569,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3458,\"myohassa\":14,\"kellonViive\":11,\"ennakko\":-656,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3599,\"myohassa\":11,\"kellonViive\":8,\"ennakko\":-544,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2594,\"myohassa\":15,\"kellonViive\":12,\"ennakko\":-736,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4250,\"myohassa\":11,\"kellonViive\":11,\"ennakko\":-530,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3975,\"myohassa\":13,\"kellonViive\":11,\"ennakko\":-608,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3462,\"myohassa\":7,\"kellonViive\":13,\"ennakko\":-290,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3626,\"myohassa\":8,\"kellonViive\":9,\"ennakko\":-346,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3597,\"myohassa\":14,\"kellonViive\":12,\"ennakko\":-603,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2595,\"myohassa\":9,\"kellonViive\":12,\"ennakko\":-381,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2768,\"myohassa\":12,\"kellonViive\":9,\"ennakko\":-509,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4047,\"myohassa\":7,\"kellonViive\":12,\"ennakko\":-288,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3388,\"myohassa\":12,\"kellonViive\":9,\"ennakko\":-519,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-c-normaali",
+  "mutantti": "M-L5.3-c",
+  "testeja": 36,
+  "tilat": {
+   "passed": 34,
+   "failed": 2
+  },
+  "luokat": {
+   "alivuoto": 2
+  },
+  "havaitut": 2,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "havaitutTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "e72493a51f0769ef",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-e-normaali",
+  "mutantti": "M-L5.3-e",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "havaitut": 36,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "bdd7de65dc77a4d4",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 48 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 44,1 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-f-normaali",
+  "mutantti": "M-L5.3-f",
+  "testeja": 36,
+  "tilat": {
+   "passed": 23,
+   "failed": 13
+  },
+  "luokat": {
+   "alivuoto": 13
+  },
+  "havaitut": 13,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 6,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loppu": 1,
+   "r1-loop": 1
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 6,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loppu": 1,
+   "r1-loop": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "d074dac8de141108",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3267,\"myohassa\":8,\"kellonViive\":8,\"ennakko\":-383,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3436,\"myohassa\":11,\"kellonViive\":12,\"ennakko\":-550,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3422,\"myohassa\":14,\"kellonViive\":11,\"ennakko\":-672,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2320,\"myohassa\":5,\"kellonViive\":13,\"ennakko\":-224,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3245,\"myohassa\":9,\"kellonViive\":12,\"ennakko\":-400,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3368,\"myohassa\":7,\"kellonViive\":12,\"ennakko\":-320,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3347,\"myohassa\":8,\"kellonViive\":9,\"ennakko\":-346,\"kello\":\"suora\",\"verkko\":true,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2309,\"myohassa\":7,\"kellonViive\":9,\"ennakko\":-311,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2408,\"myohassa\":16,\"kellonViive\":9,\"ennakko\":-686,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3901,\"myohassa\":10,\"kellonViive\":11,\"ennakko\":-429,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3649,\"myohassa\":6,\"kellonViive\":11,\"ennakko\":-252,\"kello\":\"suora\",\"verkko\":false,\"purske\":512,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-chromium-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "testeja": 71,
+  "tilat": {
+   "passed": 71
+  },
+  "luokat": {},
+  "havaitut": 0,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {},
+  "havaitutTesteittain": {},
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "9c483a59d330c4b0",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": []
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-0-jank",
+  "mutantti": "M-L5.3-0",
+  "testeja": 36,
+  "tilat": {
+   "passed": 15,
+   "failed": 19,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 19
+  },
+  "havaitut": 19,
+  "aaniTaiAjoitus": 19,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 8,
+   "r1-purku": 6,
+   "r1-loppu": 2,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 1
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 8,
+   "r1-purku": 6,
+   "r1-loppu": 2,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "c206c337b583f8c7",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 152611: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":55776,\\\"E\\\":151776,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":151776,\\\"E\\\":631776,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 170787: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":73952,\\\"E\\\":169952,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":169952,\\\"E\\\":649952,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 167219: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":70384,\\\"E\\\":166384,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":166384,\\\"E\\\":646384,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 167076: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":70241,\\\"E\\\":166241,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":166241,\\\"E\\\":646241,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 133092: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":60257,\\\"E\\\":132257,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":132257,\\\"E\\\":612257,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0]"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 142180: renderöity ääni poikkeaa ajastetusta 0.3144902437925339 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":-0.097991943359375,\\\"model\\\":0.21649830043315887,\\\"near\\\":[{\\\"F\\\":69344,\\\"E\\\":141344,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":141344,\\\"E\\\":621344,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"arou"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 144099: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":71264,\\\"E\\\":143264,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":143264,\\\"E\\\":623264,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0]"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: sauma kehyksessä 256152: renderöity ääni poikkeaa ajastetusta 0.030487533658742905 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.015503402799367905,\\\"model\\\":-0.014984130859375,\\\"near\\\":[{\\\"F\\\":183136,\\\"E\\\":255136,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":255136,\\\"E\\\":311464,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[",
+     "r1-loppu: loppu kehyksessä 311017: renderöity ääni poikkeaa ajastetusta 0.0823974609375 {\\\"track\\\":\\\"backing\\\",\\\"actual\\\":-0.001922607421875,\\\"model\\\":-0.084320068359375,\\\"near\\\":[{\\\"F\\\":255136,\\\"E\\\":311464,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[],\\\"around\\\":[-0.001922607421875,-0.000946044921875,-0.0008"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: sauma kehyksessä 249800: renderöity ääni poikkeaa ajastetusta 0.01641845703125 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":-0.01641845703125,\\\"near\\\":[{\\\"F\\\":176800,\\\"E\\\":248800,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":248800,\\\"E\\\":305128,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,",
+     "r1-loppu: loppu kehyksessä 304681: renderöity ääni poikkeaa ajastetusta 0.0845642164349556 {\\\"track\\\":\\\"backing\\\",\\\"actual\\\":0.0002441480755805969,\\\"model\\\":-0.084320068359375,\\\"near\\\":[{\\\"F\\\":248800,\\\"E\\\":305128,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[],\\\"around\\\":[0.00006103701889514923,0.00006103701889"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1k: sauma kehyksessä 150595: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":120960,\\\"E\\\":149760,\\\"o\\\":451200,\\\"L\\\":28800},{\\\"F\\\":149760,\\\"E\\\":629760,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 146724: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":57757,\\\"E\\\":145957,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":145957,\\\"E\\\":586957,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 142628: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":53661,\\\"E\\\":141861,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":141861,\\\"E\\\":582861,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 144420: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":55453,\\\"E\\\":143653,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":143653,\\\"E\\\":584653,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 157733: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":68766,\\\"E\\\":156966,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":156966,\\\"E\\\":597966,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 123214: renderöity ääni poikkeaa ajastetusta 0.2542261928319931 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":-0.13425175845623016,\\\"model\\\":0.11997443437576294,\\\"near\\\":[{\\\"F\\\":56468,\\\"E\\\":122618,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":122618,\\\"E\\\":563618,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"ar"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 135683: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":68766,\\\"E\\\":134916,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":134916,\\\"E\\\":575916,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 134658: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":67741,\\\"E\\\":133891,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":133891,\\\"E\\\":574891,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1k: sauma kehyksessä 140920: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":113693,\\\"E\\\":140153,\\\"o\\\":451200,\\\"L\\\":28800},{\\\"F\\\":140153,\\\"E\\\":581153,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1s: sauma kehyksessä 107903: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":33195,\\\"E\\\":107136,\\\"o\\\":399520,\\\"L\\\":80480},{\\\"F\\\":107136,\\\"E\\\":548136,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-0-normaali",
+  "mutantti": "M-L5.3-0",
+  "testeja": 36,
+  "tilat": {
+   "passed": 15,
+   "failed": 19,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 19
+  },
+  "havaitut": 19,
+  "aaniTaiAjoitus": 19,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 6,
+   "r1-purku": 5,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 6,
+   "r1-purku": 5,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "c206c337b583f8c7",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 142231: renderöity ääni poikkeaa ajastetusta 0.17953871190547943 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.12457655370235443,\\\"model\\\":-0.054962158203125,\\\"near\\\":[{\\\"F\\\":45792,\\\"E\\\":141792,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":141792,\\\"E\\\":621792,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"arou"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 156823: renderöity ääni poikkeaa ajastetusta 0.17953871190547943 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.12457655370235443,\\\"model\\\":-0.054962158203125,\\\"near\\\":[{\\\"F\\\":60384,\\\"E\\\":156384,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":156384,\\\"E\\\":636384,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"arou"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 151843: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":55008,\\\"E\\\":151008,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":151008,\\\"E\\\":631008,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 118624: renderöity ääni poikkeaa ajastetusta 0.3147341459989548 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":-0.106231689453125,\\\"model\\\":0.20850245654582977,\\\"near\\\":[{\\\"F\\\":45792,\\\"E\\\":117792,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":117792,\\\"E\\\":597792,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"arou"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 128611: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":55776,\\\"E\\\":127776,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":127776,\\\"E\\\":607776,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0]"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: sauma kehyksessä 214680: renderöity ääni poikkeaa ajastetusta 0.030487533658742905 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.015503402799367905,\\\"model\\\":-0.014984130859375,\\\"near\\\":[{\\\"F\\\":141664,\\\"E\\\":213664,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":213664,\\\"E\\\":269992,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[",
+     "r1-loppu: loppu kehyksessä 269545: renderöity ääni poikkeaa ajastetusta 0.0823974609375 {\\\"track\\\":\\\"backing\\\",\\\"actual\\\":-0.001922607421875,\\\"model\\\":-0.084320068359375,\\\"near\\\":[{\\\"F\\\":213664,\\\"E\\\":269992,\\\"o\\\":0,\\\"L\\\":56328}],\\\"others\\\":[],\\\"around\\\":[-0.001922607421875,-0.000946044921875,-0.0008"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loop: sauma kehyksessä 199568: renderöity ääni poikkeaa ajastetusta 0.00067138671875 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":-0.00067138671875,\\\"near\\\":[{\\\"F\\\":127216,\\\"E\\\":199216,\\\"o\\\":0,\\\"L\\\":72000},{\\\"F\\\":199216,\\\"E\\\":679216,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0],"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1k: sauma kehyksessä 142499: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":112864,\\\"E\\\":141664,\\\"o\\\":451200,\\\"L\\\":28800},{\\\"F\\\":141664,\\\"E\\\":621664,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1s: sauma kehyksessä 109971: renderöity ääni poikkeaa ajastetusta 0.221900075674057 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.221900075674057,\\\"near\\\":[{\\\"F\\\":28784,\\\"E\\\":109136,\\\"o\\\":399648,\\\"L\\\":80352},{\\\"F\\\":109136,\\\"E\\\":589136,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0,0]"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 130340: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":41373,\\\"E\\\":129573,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":129573,\\\"E\\\":570573,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 146980: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":58013,\\\"E\\\":146213,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":146213,\\\"E\\\":587213,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 145317: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":56350,\\\"E\\\":144550,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":144550,\\\"E\\\":585550,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 105604: renderöity ääni poikkeaa ajastetusta 0.1741333156824112 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.042957693338394165,\\\"model\\\":0.21709100902080536,\\\"near\\\":[{\\\"F\\\":38686,\\\"E\\\":104836,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":104836,\\\"E\\\":545836,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"ar"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 118914: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":51997,\\\"E\\\":118147,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":118147,\\\"E\\\":559147,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 119042: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":52125,\\\"E\\\":118275,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":118275,\\\"E\\\":559275,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: sauma kehyksessä 197135: renderöity ääni poikkeaa ajastetusta 0.015784509479999542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.015784509479999542,\\\"near\\\":[{\\\"F\\\":130845,\\\"E\\\":196995,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":196995,\\\"E\\\":248739,\\\"o\\\":0,\\\"L\\\":56320}],\\\"others\\\":[],\\\"around\\\":[0,0",
+     "r1-loppu: loppu kehyksessä 248336: renderöity ääni poikkeaa ajastetusta 0.08653077855706215 {\\\"track\\\":\\\"backing\\\",\\\"actual\\\":0.005421806126832962,\\\"model\\\":-0.08110897243022919,\\\"near\\\":[{\\\"F\\\":196995,\\\"E\\\":248739,\\\"o\\\":0,\\\"L\\\":56320}],\\\"others\\\":[],\\\"around\\\":[0.0032990253530442715,0.0053207436576"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loop: sauma kehyksessä 179910: renderöity ääni poikkeaa ajastetusta 0.0006711973110213876 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":-0.0006711973110213876,\\\"near\\\":[{\\\"F\\\":113437,\\\"E\\\":179587,\\\"o\\\":0,\\\"L\\\":72000},{\\\"F\\\":179587,\\\"E\\\":620587,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1k: sauma kehyksessä 130680: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":103453,\\\"E\\\":129913,\\\"o\\\":451200,\\\"L\\\":28800},{\\\"F\\\":129913,\\\"E\\\":570913,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1s: sauma kehyksessä 102002: renderöity ääni poikkeaa ajastetusta 0.22218875586986542 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0,\\\"model\\\":0.22218875586986542,\\\"near\\\":[{\\\"F\\\":27294,\\\"E\\\":101235,\\\"o\\\":399520,\\\"L\\\":80480},{\\\"F\\\":101235,\\\"E\\\":542235,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0,0,0,0,0,"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-a-normaali",
+  "mutantti": "M-L5.3-a",
+  "testeja": 36,
+  "tilat": {
+   "passed": 33,
+   "failed": 1,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 1
+  },
+  "havaitut": 1,
+  "aaniTaiAjoitus": 1,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 1
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "0df8932a7b45c5b7",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1: sauma kehyksessä 139973: renderöity ääni poikkeaa ajastetusta 0.2503419816493988 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.2061220109462738,\\\"model\\\":-0.044219970703125,\\\"near\\\":[{\\\"F\\\":43105,\\\"E\\\":139105,\\\"o\\\":384000,\\\"L\\\":96000},{\\\"F\\\":139105,\\\"E\\\":619105,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-b-jank",
+  "mutantti": "M-L5.3-b",
+  "testeja": 36,
+  "tilat": {
+   "passed": 33,
+   "skipped": 2,
+   "failed": 1
+  },
+  "luokat": {
+   "aani": 1
+  },
+  "havaitut": 1,
+  "aaniTaiAjoitus": 1,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-purku": 1
+  },
+  "havaitutTesteittain": {
+   "r1-purku": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "6a60627b0d05e154",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1p: sauma kehyksessä 127235: renderöity ääni poikkeaa ajastetusta 0.16548290848731995 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.05160810053348541,\\\"model\\\":0.21709100902080536,\\\"near\\\":[{\\\"F\\\":60317,\\\"E\\\":126467,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":126467,\\\"E\\\":567467,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"ar"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-d-normaali",
+  "mutantti": "M-L5.3-d",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "havaitut": 36,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "2221c2b13c1fe862",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 48 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 44,1 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-g-normaali",
+  "mutantti": "M-L5.3-g",
+  "testeja": 36,
+  "tilat": {
+   "passed": 30,
+   "skipped": 2,
+   "failed": 4
+  },
+  "luokat": {
+   "aani": 4
+  },
+  "havaitut": 4,
+  "aaniTaiAjoitus": 4,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-loppu": 2,
+   "r1-loop": 2
+  },
+  "havaitutTesteittain": {
+   "r1-loppu": 2,
+   "r1-loop": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "7536c6e2515dc033",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: loppu kehyksessä 249911: renderöity ääni poikkeaa ajastetusta 0.0007395441643893719 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":-0.004235686734318733,\\\"model\\\":-0.0034961425699293613,\\\"near\\\":[{\\\"F\\\":198168,\\\"E\\\":249912,\\\"o\\\":0,\\\"L\\\":56320}],\\\"others\\\":[],\\\"around\\\":[-0.00030880566919222474,-0.000896"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loppu: loppu kehyksessä 257340: renderöity ääni poikkeaa ajastetusta 0.0007395441643893719 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":-0.004235686734318733,\\\"model\\\":-0.0034961425699293613,\\\"near\\\":[{\\\"F\\\":205597,\\\"E\\\":257341,\\\"o\\\":0,\\\"L\\\":56320}],\\\"others\\\":[],\\\"around\\\":[-0.00030880566919222474,-0.000896"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loop: ennen aukkoa kehyksessä 192968: renderöity ääni poikkeaa ajastetusta 0.0010525058023631573 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":-0.0019376138225197792,\\\"model\\\":-0.0008851080201566219,\\\"near\\\":[{\\\"F\\\":126819,\\\"E\\\":192969,\\\"o\\\":0,\\\"L\\\":72000},{\\\"F\\\":195016,\\\"E\\\":636016,\\\"o\\\":0,\\\"L\\\":480000}],\\\"o"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "r1-loop: ennen aukkoa kehyksessä 193057: renderöity ääni poikkeaa ajastetusta 0.0010525058023631573 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":-0.0019376138225197792,\\\"model\\\":-0.0008851080201566219,\\\"near\\\":[{\\\"F\\\":126908,\\\"E\\\":193058,\\\"o\\\":0,\\\"L\\\":72000},{\\\"F\\\":196604,\\\"E\\\":637604,\\\"o\\\":0,\\\"L\\\":480000}],\\\"o"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-firefox-kontrolli-jank",
+  "mutantti": "kontrolli",
+  "testeja": 71,
+  "tilat": {
+   "passed": 69,
+   "skipped": 2
+  },
+  "luokat": {},
+  "havaitut": 0,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {},
+  "havaitutTesteittain": {},
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "9c483a59d330c4b0",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": []
+ },
+ {
+  "tyo": "negatiivinen-firefox-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "testeja": 71,
+  "tilat": {
+   "passed": 69,
+   "skipped": 2
+  },
+  "luokat": {},
+  "havaitut": 0,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {},
+  "havaitutTesteittain": {},
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "9c483a59d330c4b0",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": []
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-c-normaali",
+  "mutantti": "M-L5.3-c",
+  "testeja": 36,
+  "tilat": {
+   "passed": 34,
+   "failed": 2
+  },
+  "luokat": {
+   "alivuoto": 2
+  },
+  "havaitut": 2,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "havaitutTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "e72493a51f0769ef",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-e-normaali",
+  "mutantti": "M-L5.3-e",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "havaitut": 36,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "bdd7de65dc77a4d4",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 48 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-ilmoitus 44,1 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "kellon-laji"
+    ],
+    "perusteet": [
+     "Error: soittimen mittaama kellon laji vastaa testin mittausta /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-f-normaali",
+  "mutantti": "M-L5.3-f",
+  "testeja": 36,
+  "tilat": {
+   "passed": 22,
+   "failed": 14
+  },
+  "luokat": {
+   "alivuoto": 14
+  },
+  "havaitut": 14,
+  "aaniTaiAjoitus": 0,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "r1-verkko": 4,
+   "r1-kilpailu": 2,
+   "r1-purku": 2,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 1,
+   "r1-sovellusvaihto": 1
+  },
+  "havaitutTesteittain": {
+   "r1-verkko": 4,
+   "r1-kilpailu": 2,
+   "r1-purku": 2,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 1,
+   "r1-sovellusvaihto": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "d074dac8de141108",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3726,\"myohassa\":3,\"kellonViive\":3,\"ennakko\":-159,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4123,\"myohassa\":10,\"kellonViive\":3,\"ennakko\":-464,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2938,\"myohassa\":10,\"kellonViive\":5,\"ennakko\":-480,\"kello\":\"suora\",\"verkko\":false,\"purske\":256,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4670,\"myohassa\":2,\"kellonViive\":3,\"ennakko\":-97,\"kello\":\"suora\",\"verkko\":false,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4187,\"myohassa\":2,\"kellonViive\":7,\"ennakko\":-95,\"kello\":\"suora\",\"verkko\":false,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4575,\"myohassa\":1,\"kellonViive\":5,\"ennakko\":-32,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3432,\"myohassa\":-1,\"kellonViive\":3,\"ennakko\":37,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":3828,\"myohassa\":8,\"kellonViive\":4,\"ennakko\":-346,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: raitakohtainen tarkistus aloitti palan tuoreena /  / expect(received).toBeTruthy()"
+    ]
+   },
+   {
+    "testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":2798,\"myohassa\":3,\"kellonViive\":6,\"ennakko\":-125,\"kello\":\"suora\",\"verkko\":false,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4348,\"myohassa\":3,\"kellonViive\":4,\"ennakko\":-120,\"kello\":\"suora\",\"verkko\":false,\"purske\":256,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4210,\"myohassa\":3,\"kellonViive\":6,\"ennakko\":-112,\"kello\":\"suora\",\"verkko\":false,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   },
+   {
+    "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+    "luokat": [
+     "alivuoto"
+    ],
+    "perusteet": [
+     "Error: suoran kellon raja {\"kind\":\"alivuoto\",\"ms\":4764,\"myohassa\":3,\"kellonViive\":6,\"ennakko\":-124,\"kello\":\"suora\",\"verkko\":true,\"purske\":128,\"raja\":256} /  / expect(received).toBe(expected) // Object.is equality"
+    ]
+   }
+  ]
+ },
+ {
+  "tyo": "negatiivinen-webkit-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "testeja": 71,
+  "tilat": {
+   "passed": 69,
+   "failed": 2
+  },
+  "luokat": {
+   "muu": 1,
+   "aani": 1
+  },
+  "havaitut": 2,
+  "aaniTaiAjoitus": 1,
+  "vainEsiehto": 0,
+  "hylatytTesteittain": {
+   "g8": 1,
+   "g4": 1
+  },
+  "havaitutTesteittain": {
+   "g8": 1,
+   "g4": 1
+  },
+  "kellovahtiEsiehto": 0,
+  "l54Esiehto": 0,
+  "ckontrolli": [
+   {
+    "testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+    "tila": "passed",
+    "perusteet": []
+   },
+   {
+    "testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+    "tila": "passed",
+    "perusteet": []
+   }
+  ],
+  "ohitetut": {},
+  "head": "4505bedd2c3d2702a8f444cee3772428363c4291",
+  "bundle": "9c483a59d330c4b0",
+  "bundleHead": "9c483a59d330c4b0",
+  "build": 0,
+  "hylatyt": [
+   {
+    "testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+    "luokat": [
+     "muu"
+    ],
+    "perusteet": [
+     "Error: expect(locator).toHaveText(expected) failed /  / Locator: locator('.song-play')"
+    ]
+   },
+   {
+    "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+    "luokat": [
+     "aani"
+    ],
+    "perusteet": [
+     "g4: alku kehyksessä 181923: renderöity ääni poikkeaa ajastetusta 0.00881047972611014 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":-0.004594489932060242,\\\"model\\\":0.0042159897940498995,\\\"near\\\":[{\\\"F\\\":181022,\\\"E\\\":183227,\\\"o\\\":0,\\\"L\\\":2400},{\\\"F\\\":183227,\\\"E\\\":624227,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"aroun",
+     "g4: sauma kehyksessä 182824: renderöity ääni poikkeaa ajastetusta 0.07740576312161439 {\\\"track\\\":\\\"vocals\\\",\\\"actual\\\":0.004891087766736746,\\\"model\\\":-0.07251467535487764,\\\"near\\\":[{\\\"F\\\":181022,\\\"E\\\":183227,\\\"o\\\":0,\\\"L\\\":2400},{\\\"F\\\":183227,\\\"E\\\":624227,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around"
+    ]
+   }
+  ]
+ }
+]

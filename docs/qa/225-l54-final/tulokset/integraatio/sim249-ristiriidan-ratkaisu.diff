@@ -1,0 +1,36 @@
+a5b7fb8950031e075776e65703675d316f1634c2 harjoitus: SIM-225 #249 + L5.4-ehdokas (valjaan ristiriita ratkaistu: molemmat kentät)
+
+diff --git a/tests/e2e/fixtures/d2-saumat.ts b/tests/e2e/fixtures/d2-saumat.ts
+remerge CONFLICT (content): Merge conflict in tests/e2e/fixtures/d2-saumat.ts
+index ee45d05f..0117afea 100644
+--- a/tests/e2e/fixtures/d2-saumat.ts
++++ b/tests/e2e/fixtures/d2-saumat.ts
+@@ -65,13 +65,10 @@ export function installSeamProbe(options: SeamProbeOptions) {
+     stallLead: NaN, stallReached: false,
+     gate: null as null | { limit: number; release(): void; fail(): void; requests: number },
+     recorder: null as unknown,
+-<<<<<<< e262c60e ([CF-Pages-Skip] [skip ci] docs(#225 SIM-225): raportti, tulokset ja simulaattorikokeiden työkalut)
+     /** SIM-225: riippumattoman varmennuksen valinta ja tila (attachSeamRecorder). */
+     riippumaton: options.riippumaton === true, independent: null as unknown,
+-=======
+     /** L5.4: kontekstikohtainen AudioWorklet-esilataus. lahteitaEnnen = lähteet, jotka aloitettiin ennen valmistumista. */
+     esilataus: new WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }>(),
+->>>>>>> fcc47f0a ([CF-Pages-Skip] test(#225 L5.4): L5-integraatioehdokas – AudioWorkletin esilataus ja esiehto D2-valjaaseen)
+   };
+   w.__saumat = probe;
+ 
+@@ -240,13 +237,9 @@ export function installSeamProbe(options: SeamProbeOptions) {
+  * (128 kehystä) kanavan 0, ja dump() palauttaa pyydetyt kehysvälit, jos ne ovat vielä renkaassa.
+  */
+ export async function attachSeamRecorder(ringSeconds: number) {
+-<<<<<<< e262c60e ([CF-Pages-Skip] [skip ci] docs(#225 SIM-225): raportti, tulokset ja simulaattorikokeiden työkalut)
+-  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown }; __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+-=======
+-  const w = window as unknown as { __saumat: { recorder: unknown;
++  const w = window as unknown as { __saumat: { recorder: unknown; riippumaton?: boolean; independent?: unknown;
+     esilataus?: WeakMap<BaseAudioContext, { valmis: Promise<void>; lahteitaEnnen: number; virhe: string | null }> };
+     __kappaleD1: { context: AudioContext; player: { inputs: Record<string, AudioNode> } } };
+->>>>>>> fcc47f0a ([CF-Pages-Skip] test(#225 L5.4): L5-integraatioehdokas – AudioWorkletin esilataus ja esiehto D2-valjaaseen)
+   const { context, player } = w.__kappaleD1;
+   const existing = w.__saumat.recorder as { context?: AudioContext } | null;
+   if (existing?.context === context) return { rate: context.sampleRate, reused: true };

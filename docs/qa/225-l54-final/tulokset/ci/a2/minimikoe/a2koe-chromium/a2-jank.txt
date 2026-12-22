@@ -1,0 +1,129 @@
+{"r":4,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[0,113762]],"cfChecked":888,"cfOff":1,"cfJumps":2,"jumps":[[482,-128],[483,128]],"pilotAt":17.2265625,"firstStep":128.000537109375,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.531156462585034,"slipChanges":[],"measured":113762,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{
+ "selain": "chromium",
+ "versio": "141.0.7390.37",
+ "jank": true,
+ "raskas": 0,
+ "summary": {
+  "44100 pitka": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 108002,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 1,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 108002,
+   "kuormaKierroksetMin": 20
+  },
+  "44100 pitka-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 107361,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 108385,
+   "kuormaKierroksetMin": 20
+  },
+  "48000 pitka": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 117919,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 120351,
+   "kuormaKierroksetMin": 20
+  },
+  "48000 pitka-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 116383,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 117822,
+   "kuormaKierroksetMin": 20
+  }
+ }
+}

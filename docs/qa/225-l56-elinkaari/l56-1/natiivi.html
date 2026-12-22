@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#225 L5.6 / L56-1 – natiivin resurssin vapautuminen pysäytystavoittain</title>
+<style>body { font: 15px/1.45 system-ui, sans-serif; margin: 1rem; } pre { background: #f4f4f4; padding: .75rem; white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>L56-1: natiivin resurssin vapautuminen</h1>
+<p>Ei mittauskuuntelijoita eikä JS-viitteitä lähteisiin tai puskureihin vaiheen jälkeen. Jokaisella lähteellä on oma
+puskurinsa (vahvistin: lähde, jonka konteksti pitää natiivisti elossa, pitää myös puskurinsa). Ajuri (aja.mjs) mittaa
+sisältöprosessin muistijalanjäljen ennen vaihetta (M0), roskienkeruun jälkeen (M1) ja kontekstin sulkemisen jälkeen
+(M2). FinalizationRegistry kirjaa kerättyjen kääreiden määrän (ei pidä kääreitä elossa). Parametrit: <code>kuvio</code>,
+<code>k</code> (yksiköitä, oletus 100), <code>sek</code> (puskurin pituus, oletus 2 s, 2 kanavaa, 48 kHz).</p>
+<button id="aja">Aja</button>
+<pre id="out"></pre>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const PATTERN = params.get('kuvio') ?? 'N';
+const K = Number(params.get('k') ?? 100);
+const SECONDS = Number(params.get('sek') ?? 2);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const within = (promise, ms) => Promise.race([promise, sleep(ms).then(() => 'aikakatkaisu')]);
+const out = document.getElementById('out');
+const print = text => { out.textContent += text + '\n'; };
+
+// X0: puskurit ilman lähteitä (menetelmän kontrolli: vapautuminen näkyy mittarissa). Muut kuten paattyminen.html.
+const PATTERNS = {
+  X0: { nosrc: true },
+  N:  { early: null },
+  S:  { early: s => s.stop() },
+  B:  { early: s => { s.stop(); s.disconnect(); } },
+  BL: { early: s => { s.stop(); setTimeout(() => s.disconnect(), 100); } },
+  BE: { early: s => { s.onended = () => s.disconnect(); s.stop(); } },
+  E:  { late: true, early: s => s.stop() },
+  EB: { late: true, early: s => { s.stop(); s.disconnect(); } },
+  D:  { early: s => s.disconnect() },
+};
+const p = PATTERNS[PATTERN];
+let ctx = null, bus = null;
+const collected = { lahde: 0, puskuri: 0 };
+const registry = new FinalizationRegistry(kind => { collected[kind]++; });
+
+async function setup() {
+  ctx = new AudioContext({ sampleRate: 48000 });
+  if (ctx.state !== 'running' && await within(ctx.resume(), 5000) === 'aikakatkaisu') return { virhe: 'resume', tila: ctx.state };
+  const t = ctx.currentTime;
+  for (let i = 0; i < 250 && ctx.currentTime === t; i++) await sleep(20);
+  if (ctx.currentTime === t) return { virhe: 'kello ei etene', tila: ctx.state };
+  bus = ctx.createGain();
+  bus.gain.value = 0.001;
+  bus.connect(ctx.destination);
+  return { tila: ctx.state, kuvio: PATTERN };
+}
+
+// Luo ja ajaa yksiköt. Funktion paluun jälkeen yksiköihin ei jää JS-viitteitä.
+async function phaseRun() {
+  const rate = ctx.sampleRate, length = Math.round(SECONDS * rate);
+  const t0 = ctx.currentTime + 0.5, tStop = t0 + 1.5, tEarly = t0 + 0.5;
+  let units = [];
+  for (let i = 0; i < K; i++) {
+    const buffer = ctx.createBuffer(2, length, rate);
+    for (let c = 0; c < 2; c++) {
+      const data = buffer.getChannelData(c);
+      for (let j = 0; j < length; j++) data[j] = 0.5 * Math.sin(2 * Math.PI * (220 + i) * j / rate);
+    }
+    registry.register(buffer, 'puskuri');
+    if (p.nosrc) { units.push({ buffer }); continue; }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(bus);
+    registry.register(src, 'lahde');
+    src.start(p.late ? t0 + 1.0 : t0);
+    src.stop(tStop);
+    units.push({ src });
+  }
+  while (ctx.currentTime < tEarly) await sleep(10);
+  if (p.early) for (const u of units) p.early(u.src);
+  while (ctx.currentTime < tStop + 2.5) await sleep(50);
+  units = null;
+  return { k: K, tavutYksikko: length * 2 * 4 };
+}
+
+// Roskienkeruun kuorma: vain lyhytikäisiä pieniä olioita (ajo 2: ei ArrayBuffereita, ks. README), välissä
+// tehtävänvaihto (FinalizationRegistry). Lopuksi tasaantumisaika ennen ajurin mittausta.
+async function garbage(ms = 3000) {
+  const end = performance.now() + ms;
+  let junk = [], rounds = 0;
+  while (performance.now() < end) {
+    for (let i = 0; i < 40000; i++) junk.push({ i, s: 'x' + i, a: [i, i] });
+    junk = [];
+    rounds++;
+    await sleep(5);
+  }
+  await sleep(1500);
+  return { kierroksia: rounds, kerattyLahteita: collected.lahde, kerattyPuskureita: collected.puskuri };
+}
+
+async function close() {
+  const result = await within(ctx.close(), 5000);
+  ctx = null; bus = null;
+  return { suljettu: result !== 'aikakatkaisu' };
+}
+
+window.__koe = { setup, phaseRun, garbage, close };
+document.getElementById('aja').addEventListener('click', async () => {
+  window.__setup = await setup();
+  print(JSON.stringify(window.__setup));
+});
+</script>
+</body>
+</html>

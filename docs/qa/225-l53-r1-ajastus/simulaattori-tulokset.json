@@ -1,0 +1,272 @@
+[
+ {
+  "rate": 44100,
+  "tila": "purku",
+  "kohdeMs": 4,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": null,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 259,
+  "alivuodot": [],
+  "aukko": 0,
+  "renderPahin": 2.045094404934389e-08,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "aloitusviiveMs": 62.60997732426222,
+  "failures": []
+ },
+ {
+  "rate": 48000,
+  "tila": "purku",
+  "kohdeMs": 12,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": null,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 368,
+  "alivuodot": [],
+  "aukko": 0,
+  "renderPahin": 0,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "aloitusviiveMs": 69,
+  "failures": []
+ },
+ {
+  "rate": 44100,
+  "tila": "verkko",
+  "kohdeMs": 12,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 2717,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 8,
+    "kellonViive": 12,
+    "ennakko": -346,
+    "raja": 256,
+    "kello": "suora"
+   }
+  ],
+  "aukko": 3063,
+  "renderPahin": 2.7901524646267717e-08,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "aloitusviiveMs": -1609.3673469387759,
+  "failures": []
+ },
+ {
+  "rate": 44100,
+  "tila": "verkko",
+  "kohdeMs": 25,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 611,
+  "alivuodot": [],
+  "aukko": 0,
+  "renderPahin": 2.7901524646267717e-08,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "aloitusviiveMs": -1608.9841269841272,
+  "failures": []
+ },
+ {
+  "rate": 44100,
+  "tila": "verkko",
+  "kohdeMs": 40,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 1591,
+  "alivuodot": [],
+  "aukko": 0,
+  "renderPahin": 2.7901524646267717e-08,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "aloitusviiveMs": -1608.9818594104308,
+  "failures": []
+ },
+ {
+  "rate": 48000,
+  "tila": "verkko",
+  "kohdeMs": 12,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 2944,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 11,
+    "kellonViive": 11,
+    "ennakko": -528,
+    "raja": 256,
+    "kello": "suora"
+   }
+  ],
+  "aukko": 3472,
+  "renderPahin": 0,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "aloitusviiveMs": -1604,
+  "failures": []
+ },
+ {
+  "rate": 48000,
+  "tila": "verkko",
+  "kohdeMs": 2,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 3360,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 15,
+    "kellonViive": 20,
+    "ennakko": -720,
+    "raja": 256,
+    "kello": "suora"
+   }
+  ],
+  "aukko": 4080,
+  "renderPahin": 3.479855292809475e-15,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "aloitusviiveMs": -1616,
+  "failures": []
+ },
+ {
+  "rate": 48000,
+  "tila": "verkko",
+  "kohdeMs": 40,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 1648,
+  "alivuodot": [],
+  "aukko": 0,
+  "renderPahin": 0,
+  "luokka": "saumaton",
+  "invariantit": true,
+  "aloitusviiveMs": -1617,
+  "failures": []
+ },
+ {
+  "rate": 48000,
+  "tila": "verkko",
+  "kohdeMs": 6,
+  "mitattuKello": "suora",
+  "soittimenKello": "suora",
+  "kelloTapahtuma": [
+   {
+    "kind": "kello",
+    "laji": "suora",
+    "peruste": "koe"
+   }
+  ],
+  "odotti": true,
+  "ilmoitusPoistui": true,
+  "virheita": 0,
+  "pidatetyt": 3,
+  "ennakko": 2912,
+  "alivuodot": [
+   {
+    "kind": "alivuoto",
+    "myohassa": 6,
+    "kellonViive": 11,
+    "ennakko": -304,
+    "raja": 256,
+    "kello": "suora"
+   }
+  ],
+  "aukko": 3216,
+  "renderPahin": 3.892719480091955e-15,
+  "luokka": "ilmoitettu alivuoto",
+  "invariantit": true,
+  "aloitusviiveMs": -1605,
+  "failures": []
+ }
+]

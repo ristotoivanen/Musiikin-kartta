@@ -1,0 +1,36 @@
+[
+ {
+  "lahde": "ajo 47987931527, matriisi webkit normaali",
+  "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+  "ikkuna": "sauma",
+  "raita": "guitar",
+  "pahin": 0.2399684637784958,
+  "pahinKehys": 108118,
+  "from": 107808,
+  "to": 109856,
+  "leikkausE": 108832,
+  "EmodRenderjakso": 32,
+  "jattamanAlku": null,
+  "jattamanAlkuModRenderjakso": null,
+  "jattamaAlkoiEnnenIkkunaa": true,
+  "pudotusmalliJaannos": 0.0,
+  "segmentit": [
+   [
+    "128",
+    107808,
+    108831,
+    1024
+   ],
+   [
+    "0",
+    108832,
+    109855,
+    1024
+   ]
+  ],
+  "hiljaisetJaksot": [],
+  "puhdasSiirrosJaannos": 0.2898638698,
+  "leikkausmalliJaannos": 0.0,
+  "raitakohtainenJattama": null
+ }
+]

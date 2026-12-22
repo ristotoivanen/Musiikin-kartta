@@ -1,0 +1,72 @@
+{"r":1,"rate":44100,"mode":"laukaisu","addMs":11.8,"slips":[[256,24674]],"cfChecked":192,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.7314285714285714}
+{"r":2,"rate":48000,"mode":"laukaisu","addMs":5.3,"slips":[[384,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7333333333333333}
+{"r":4,"rate":48000,"mode":"laukaisu","addMs":5.3,"slips":[[128,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7333333333333333}
+{"r":7,"rate":48000,"mode":"laukaisu","addMs":5.9,"slips":[[384,27295]],"cfChecked":213,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7333333333333333}
+{"r":10,"rate":48000,"mode":"laukaisu","addMs":9.4,"slips":[[128,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7333333333333333}
+{"r":12,"rate":44100,"mode":"laukaisu","addMs":12.6,"slips":[[128,24674]],"cfChecked":192,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.7604535147392291}
+{"r":17,"rate":48000,"mode":"laukaisu","addMs":8.7,"slips":[[256,27423]],"cfChecked":214,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7626666666666667}
+{"r":18,"rate":48000,"mode":"laukaisu","addMs":10.3,"slips":[[384,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.8053333333333333}
+{"r":22,"rate":44100,"mode":"laukaisu","addMs":11,"slips":[[128,24674]],"cfChecked":192,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.7807709750566894}
+{"r":24,"rate":44100,"mode":"laukaisu","addMs":9.5,"slips":[[256,24802]],"cfChecked":193,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.7314285714285714}
+{"r":25,"rate":44100,"mode":"laukaisu","addMs":9.7,"slips":[[256,24674]],"cfChecked":192,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.01,"beforeAdd":0.7633560090702948}
+{"r":26,"rate":48000,"mode":"laukaisu","addMs":9.4,"slips":[[256,26911]],"cfChecked":210,"cfOff":0,"cfJumps":1,"preloadBeforeA":null,"baseLatency":0.010020833333333333,"beforeAdd":0.7706666666666667}
+{
+ "selain": "158.0.8127.88",
+ "jank": true,
+ "raskas": 160,
+ "summary": {
+  "44100 laukaisu": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 25,
+    "128": 2,
+    "256": 3
+   },
+   "nauhurinHypyt": 25,
+   "esilatausEnnenA": 0
+  },
+  "44100 kontrolli": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 30
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0
+  },
+  "44100 korjattu": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 30
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 30
+  },
+  "48000 laukaisu": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 23,
+    "128": 2,
+    "256": 2,
+    "384": 3
+   },
+   "nauhurinHypyt": 26,
+   "esilatausEnnenA": 0
+  },
+  "48000 kontrolli": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 30
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0
+  },
+  "48000 korjattu": {
+   "kokeet": 30,
+   "jattamat": {
+    "0": 30
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 30
+  }
+ }
+}

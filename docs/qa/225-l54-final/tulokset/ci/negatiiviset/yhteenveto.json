@@ -1,0 +1,636 @@
+[
+ {
+  "tyo": "negatiivinen-chromium-M-L5-1-normaali",
+  "mutantti": "M-L5-1",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "failed": 28,
+   "passed": 5
+  },
+  "luokat": {
+   "aani": 26,
+   "muu": 16,
+   "ajoitus": 2
+  },
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g6": 2,
+   "g8": 2,
+   "g7": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e3": 2,
+   "f": 2,
+   "e2": 1
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "5911422b911e800a",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-2b-normaali",
+  "mutantti": "M-L5-2b",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "failed": 29,
+   "passed": 4
+  },
+  "luokat": {
+   "muu": 29,
+   "aani": 12
+  },
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "g4": 1,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "1986ce82eb83a6b3",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-3-normaali",
+  "mutantti": "M-L5-3",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "failed": 32,
+   "passed": 1
+  },
+  "luokat": {
+   "muu": 30,
+   "aani": 32,
+   "ajoitus": 14
+  },
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g3": 2,
+   "g4": 2,
+   "g5": 2,
+   "g6": 2,
+   "g7": 2,
+   "g8": 2,
+   "a+b": 2,
+   "c": 2,
+   "d": 2,
+   "d2": 2,
+   "e1": 2,
+   "e2": 2,
+   "e3": 2,
+   "f": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "e5abb75fcf2a9f96",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5-4-normaali",
+  "mutantti": "M-L5-4",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "passed": 24,
+   "failed": 9
+  },
+  "luokat": {
+   "aani": 8,
+   "ajoitus": 8,
+   "muu": 1
+  },
+  "hylatytTesteittain": {
+   "a+b": 2,
+   "d2": 2,
+   "e1": 2,
+   "e3": 1,
+   "f": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "e4792468391eb8ca",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-0-normaali",
+  "mutantti": "M-L5.2-0",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "failed": 9,
+   "passed": 24
+  },
+  "luokat": {
+   "aani": 8,
+   "ajoitus": 6,
+   "muu": 1
+  },
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2,
+   "g6": 2,
+   "g3": 1
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "1b9eddb84fd123d5",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-a-normaali",
+  "mutantti": "M-L5.2-a",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "passed": 31,
+   "failed": 2
+  },
+  "luokat": {
+   "aani": 2,
+   "ajoitus": 2
+  },
+  "hylatytTesteittain": {
+   "g4": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "6bc388f96cbe9003",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-b-normaali",
+  "mutantti": "M-L5.2-b",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "failed": 6,
+   "passed": 27
+  },
+  "luokat": {
+   "aani": 6,
+   "ajoitus": 6
+  },
+  "hylatytTesteittain": {
+   "g1": 2,
+   "g2": 2,
+   "g4": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "c62aba1af0613a30",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.2-d-normaali",
+  "mutantti": "M-L5.2-d",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 33,
+  "tilat": {
+   "passed": 31,
+   "failed": 2
+  },
+  "luokat": {
+   "muu": 2
+  },
+  "hylatytTesteittain": {
+   "g7": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "6e84a713ca91998d",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-0-normaali",
+  "mutantti": "M-L5.3-0",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 25,
+   "failed": 11
+  },
+  "luokat": {
+   "alivuoto": 11
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 4,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loop": 1,
+   "r1-kelaukset": 1
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "c206c337b583f8c7",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-c-normaali",
+  "mutantti": "M-L5.3-c",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 34,
+   "failed": 2
+  },
+  "luokat": {
+   "alivuoto": 2
+  },
+  "hylatytTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "e72493a51f0769ef",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-e-normaali",
+  "mutantti": "M-L5.3-e",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "bdd7de65dc77a4d4",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-M-L5.3-f-normaali",
+  "mutantti": "M-L5.3-f",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 22,
+   "failed": 14
+  },
+  "luokat": {
+   "alivuoto": 14
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 5,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 1,
+   "r1-loop": 1
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "d074dac8de141108",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-chromium-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "selain": "chromium",
+  "kuorma": "normaali",
+  "testeja": 69,
+  "tilat": {
+   "passed": 69
+  },
+  "luokat": {},
+  "hylatytTesteittain": {},
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "9c483a59d330c4b0",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-0-jank",
+  "mutantti": "M-L5.3-0",
+  "selain": "firefox",
+  "kuorma": "jank",
+  "testeja": 36,
+  "tilat": {
+   "passed": 16,
+   "failed": 18,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 18
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 8,
+   "r1-purku": 4,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 2
+  },
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "c206c337b583f8c7",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-0-normaali",
+  "mutantti": "M-L5.3-0",
+  "selain": "firefox",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 17,
+   "failed": 17,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 17
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 5,
+   "r1-purku": 4,
+   "r1-loppu": 2,
+   "r1-loop": 2,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "c206c337b583f8c7",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-a-normaali",
+  "mutantti": "M-L5.3-a",
+  "selain": "firefox",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 33,
+   "failed": 1,
+   "skipped": 2
+  },
+  "luokat": {
+   "aani": 1
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 1
+  },
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "0df8932a7b45c5b7",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-b-jank",
+  "mutantti": "M-L5.3-b",
+  "selain": "firefox",
+  "kuorma": "jank",
+  "testeja": 36,
+  "tilat": {
+   "passed": 31,
+   "skipped": 2,
+   "failed": 3
+  },
+  "luokat": {
+   "aani": 3
+  },
+  "hylatytTesteittain": {
+   "r1-kelaukset": 1,
+   "r1-purku": 1,
+   "r1-loppu": 1
+  },
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "6a60627b0d05e154",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-d-normaali",
+  "mutantti": "M-L5.3-d",
+  "selain": "firefox",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "2221c2b13c1fe862",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-M-L5.3-g-normaali",
+  "mutantti": "M-L5.3-g",
+  "selain": "firefox",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 30,
+   "skipped": 2,
+   "failed": 4
+  },
+  "luokat": {
+   "aani": 4
+  },
+  "hylatytTesteittain": {
+   "r1-loppu": 2,
+   "r1-loop": 2
+  },
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "7536c6e2515dc033",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-kontrolli-jank",
+  "mutantti": "kontrolli",
+  "selain": "firefox",
+  "kuorma": "jank",
+  "testeja": 69,
+  "tilat": {
+   "passed": 67,
+   "skipped": 2
+  },
+  "luokat": {},
+  "hylatytTesteittain": {},
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "9c483a59d330c4b0",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-firefox-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "selain": "firefox",
+  "kuorma": "normaali",
+  "testeja": 69,
+  "tilat": {
+   "passed": 67,
+   "skipped": 2
+  },
+  "luokat": {},
+  "hylatytTesteittain": {},
+  "ohitetut": {
+   "r1-kilpailu": 2
+  },
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "9c483a59d330c4b0",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-c-normaali",
+  "mutantti": "M-L5.3-c",
+  "selain": "webkit",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 34,
+   "failed": 2
+  },
+  "luokat": {
+   "alivuoto": 2
+  },
+  "hylatytTesteittain": {
+   "r1-kilpailu": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "e72493a51f0769ef",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-e-normaali",
+  "mutantti": "M-L5.3-e",
+  "selain": "webkit",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "failed": 36
+  },
+  "luokat": {
+   "kellon-laji": 36
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 14,
+   "r1-kilpailu": 2,
+   "r1-ilmoitus": 2,
+   "r1-purku": 6,
+   "r1-loppu": 4,
+   "r1-loop": 4,
+   "r1-kelaukset": 2,
+   "r1-sovellusvaihto": 2
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "bdd7de65dc77a4d4",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-webkit-M-L5.3-f-normaali",
+  "mutantti": "M-L5.3-f",
+  "selain": "webkit",
+  "kuorma": "normaali",
+  "testeja": 36,
+  "tilat": {
+   "passed": 23,
+   "failed": 13
+  },
+  "luokat": {
+   "alivuoto": 13
+  },
+  "hylatytTesteittain": {
+   "r1-verkko": 4,
+   "r1-kilpailu": 2,
+   "r1-purku": 3,
+   "r1-loop": 2,
+   "r1-kelaukset": 1,
+   "r1-loppu": 1
+  },
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "d074dac8de141108",
+  "build": 0
+ },
+ {
+  "tyo": "negatiivinen-webkit-kontrolli-normaali",
+  "mutantti": "kontrolli",
+  "selain": "webkit",
+  "kuorma": "normaali",
+  "testeja": 69,
+  "tilat": {
+   "passed": 69
+  },
+  "luokat": {},
+  "hylatytTesteittain": {},
+  "ohitetut": {},
+  "head": "fcc47f0a687848b63d8a63869427d07cdb1d3407",
+  "bundle": "9c483a59d330c4b0",
+  "build": 0
+ }
+]

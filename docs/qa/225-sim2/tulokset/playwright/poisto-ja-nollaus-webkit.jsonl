@@ -1,0 +1,36 @@
+{"engine":"webkit","negative":false,"scenario":"ymparisto","version":"26.0","releases":{"H":"$HOME/src/Musiikin-kartta/git/auditoinnit/sim2-225-uusi016-2026-12-07/julkaisut/H","A":"$HOME/src/Musiikin-kartta/git/auditoinnit/sim2-225-uusi016-2026-12-07/julkaisut/A","B":"$HOME/src/Musiikin-kartta/git/auditoinnit/sim2-225-uusi016-2026-12-07/julkaisut/B"}}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"v-poisto-vanhentunut"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"A näyttää yhden kopion","confirmedCount":2,"mirrorIsConfirmed":true,"kept":[{"reason":"eriava","count":2}],"knownCount":3,"warning":false,"notice":"Kitaraharjoittelija: selaimessa oli tallennuksesta eriävä kopio, esimerkiksi vanhemman sivuversion kirjoittama. Sitä ei yhdistetty tietoihisi. Eriävä kopio on tallessa ja ladattavissa (1 kpl, enintään 3 uusinta säilyy).\n\nLataa eriävät kopiot\nPoista eriävät kopiot\n","uiTotal":2}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"B talletti H:n toisen arvon","confirmedCount":2,"mirrorIsConfirmed":true,"kept":[{"reason":"eriava","count":2},{"reason":"eriava","count":3}],"knownCount":3,"warning":false,"notice":"Kitaraharjoittelija: selaimessa oli tallennuksesta eriävä kopio, esimerkiksi vanhemman sivuversion kirjoittama. Sitä ei yhdistetty tietoihisi. Eriävä kopio on tallessa ja ladattavissa (2 kpl, enintään 3 uusinta säilyy).\n\nLataa eriävät kopiot\nPoista eriävät kopiot\n","uiTotal":2}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"A poisti näytetyt kopiot","confirmedCount":2,"mirrorIsConfirmed":true,"kept":[{"reason":"eriava","count":3}],"knownCount":3,"warning":false,"notice":"Kitaraharjoittelija: selaimessa oli tallennuksesta eriävä kopio, esimerkiksi vanhemman sivuversion kirjoittama. Sitä ei yhdistetty tietoihisi. Eriävä kopio on tallessa ja ladattavissa (1 kpl, enintään 3 uusinta säilyy).\n\nLataa eriävät kopiot\nPoista eriävät kopiot\n","uiTotal":2}
+{"engine":"webkit","negative":false,"scenario":"v-poisto-vanhentunut","removedUnseen":false,"dialog":"Kitaraharjoittelija: poistetaanko tallessa oleva eriävä kopio? Poisto koskee vain tässä ilmoituksessa näkyviä kopioita. Lataa ne ensin, jos haluat säilyttää ne. Tätä ei voi perua."}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"v-poisto-vanhentunut"}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"v-poisto-jonossa"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"A näyttää yhden kopion","confirmedCount":2,"mirrorIsConfirmed":true,"kept":[{"reason":"eriava","count":2}],"knownCount":3,"warning":false,"notice":"Kitaraharjoittelija: selaimessa oli tallennuksesta eriävä kopio, esimerkiksi vanhemman sivuversion kirjoittama. Sitä ei yhdistetty tietoihisi. Eriävä kopio on tallessa ja ladattavissa (1 kpl, enintään 3 uusinta säilyy).\n\nLataa eriävät kopiot\nPoista eriävät kopiot\n","uiTotal":2}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"jonossa ollut poisto valmis","confirmedCount":2,"mirrorIsConfirmed":true,"kept":[{"reason":"eriava","count":3}],"knownCount":3,"warning":false,"notice":"Kitaraharjoittelija: selaimessa oli tallennuksesta eriävä kopio, esimerkiksi vanhemman sivuversion kirjoittama. Sitä ei yhdistetty tietoihisi. Eriävä kopio on tallessa ja ladattavissa (1 kpl, enintään 3 uusinta säilyy).\n\nLataa eriävät kopiot\nPoista eriävät kopiot\n","uiTotal":2}
+{"engine":"webkit","negative":false,"scenario":"v-poisto-jonossa","removedUnseen":false,"queuedBefore":1}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"v-poisto-jonossa"}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"e3-k-sulje"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"nollaus vahvistui, julkaisu jäi kesken (sulje)","confirmedCount":0,"mirrorIsConfirmed":false,"kept":[],"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"seuraava välilehti julkaisi","confirmedCount":0,"mirrorIsConfirmed":true,"kept":[],"knownCount":5,"warning":false,"notice":"","uiTotal":0}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"tallennus nollauksen jälkeen","confirmedCount":1,"mirrorIsConfirmed":true,"kept":[],"knownCount":7,"warning":false,"notice":"","uiTotal":1}
+{"engine":"webkit","negative":false,"scenario":"e3-k","fault":"sulje","preResetCopy":false,"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"e3-k-sulje"}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"e3-k-keskeytys"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"nollaus vahvistui, julkaisu jäi kesken (keskeytys)","confirmedCount":0,"mirrorIsConfirmed":false,"kept":[],"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"seuraava välilehti julkaisi","confirmedCount":0,"mirrorIsConfirmed":true,"kept":[],"knownCount":5,"warning":false,"notice":"","uiTotal":0}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"tallennus nollauksen jälkeen","confirmedCount":1,"mirrorIsConfirmed":true,"kept":[],"knownCount":7,"warning":false,"notice":"","uiTotal":1}
+{"engine":"webkit","negative":false,"scenario":"e3-k","fault":"keskeytys","preResetCopy":false,"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"e3-k-keskeytys"}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"e3-k-kiintio"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"nollaus vahvistui, julkaisu jäi kesken (kiintio)","confirmedCount":0,"mirrorIsConfirmed":false,"kept":[],"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"seuraava välilehti julkaisi","confirmedCount":0,"mirrorIsConfirmed":true,"kept":[],"knownCount":5,"warning":false,"notice":"","uiTotal":0}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"tallennus nollauksen jälkeen","confirmedCount":1,"mirrorIsConfirmed":true,"kept":[],"knownCount":7,"warning":false,"notice":"","uiTotal":1}
+{"engine":"webkit","negative":false,"scenario":"e3-k","fault":"kiintio","preResetCopy":false,"knownCount":5}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"e3-k-kiintio"}
+{"engine":"webkit","negative":false,"scenario":"alkaa","name":"e3-k-lukuvirhe"}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"nollaus lukuvirheen aikana","confirmedCount":1,"mirrorIsConfirmed":false,"kept":[],"knownCount":1,"warning":false,"notice":"","uiTotal":1}
+{"engine":"webkit","negative":false,"scenario":"havainto","label":"nollaus uudelleen ilman vikaa","confirmedCount":0,"mirrorIsConfirmed":true,"kept":[],"knownCount":3,"warning":false,"notice":"","uiTotal":0}
+{"engine":"webkit","negative":false,"scenario":"e3-k-lukuvirhe","resetWithoutRead":false,"note":"Tuloksia ei poistettu, koska selaintallennusta ei voitu lukea tai vahvistaa. Aiemmat tiedot ovat ennallaan. Voit yrittää nollausta uudelleen. Jos virhe toistuu, lataa käytettävissä olevista tiedoista varmuuskopio ja eriävät kopiot ennen kuin poistat sivuston tiedot selaimesta."}
+{"engine":"webkit","negative":false,"scenario":"valmis","name":"e3-k-lukuvirhe"}
+{"engine":"webkit","negative":false,"scenario":"pass"}

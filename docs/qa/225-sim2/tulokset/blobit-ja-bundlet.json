@@ -1,0 +1,32 @@
+{
+ "H": {
+  "tiedostoja_puussa": 261,
+  "tiedostoja_hakemistossa": 261,
+  "poikkeavat": [],
+  "ylimaaraiset": []
+ },
+ "A": {
+  "assets/harjoittelija/app.js": {
+   "lahde_blob": "d110bc7b57c0b49712ed0617b3520fbb768069c6",
+   "julkaisussa": true,
+   "julkaisu_sama_kuin_git": true
+  },
+  "assets/riffikaiku/app.js": {
+   "lahde_blob": "d110bc7b57c0b49712ed0617b3520fbb768069c6",
+   "julkaisussa": true,
+   "julkaisu_sama_kuin_git": true
+  }
+ },
+ "B": {
+  "assets/harjoittelija/app.js": {
+   "lahde_blob": "d110bc7b57c0b49712ed0617b3520fbb768069c6",
+   "julkaisussa": true,
+   "julkaisu_sama_kuin_git": true
+  },
+  "assets/riffikaiku/app.js": {
+   "lahde_blob": "d110bc7b57c0b49712ed0617b3520fbb768069c6",
+   "julkaisussa": true,
+   "julkaisu_sama_kuin_git": true
+  }
+ }
+}

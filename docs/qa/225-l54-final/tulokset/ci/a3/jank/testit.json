@@ -1,0 +1,1806 @@
+{
+ "ennen": [
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.22
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.42
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.64
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.74
+  },
+  {
+   "tiedosto": "ennen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.89
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.78
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.31
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "ennen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.79
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.92
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.86
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "failed",
+   "kestoS": 8.6
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.42
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "ennen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.98
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.09
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.93
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.1
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.12
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.79
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.54
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.98
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.0
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.33
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.08
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.7
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.42
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "ennen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.88
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.13
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.13
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.03
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.37
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "ennen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.88
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.79
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.16
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "ennen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.65
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "ennen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.32
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.86
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.09
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.1
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "failed",
+   "kestoS": 16.14
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.62
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.54
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.19
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.88
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.84
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.52
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.54
+  },
+  {
+   "tiedosto": "ennen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.42
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.99
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.65
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.66
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "ennen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.91
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.0
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.03
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.71
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "ennen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.57
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.24
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.15
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.9
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.25
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.64
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "ennen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  }
+ ],
+ "jalkeen": [
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.84
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.12
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.79
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.08
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-1.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.16
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.18
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.88
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.07
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.62
+  },
+  {
+   "tiedosto": "jalkeen-10.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.52
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.14
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.9
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.24
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-11.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.16
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.75
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-12.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.65
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.45
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.91
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.89
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.73
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.54
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-13.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.84
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.07
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.96
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-14.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.35
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.26
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.24
+  },
+  {
+   "tiedosto": "jalkeen-15.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.78
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.41
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.47
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.36
+  },
+  {
+   "tiedosto": "jalkeen-2.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.8
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.14
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.03
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.26
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.42
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-3.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.94
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.76
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.26
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.78
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-4.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.34
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.97
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.21
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.07
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.99
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.95
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.62
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-5.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.03
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.99
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.05
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.53
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.33
+  },
+  {
+   "tiedosto": "jalkeen-6.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.14
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.75
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.26
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.26
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.87
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.43
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.41
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-7.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.46
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.07
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.89
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.06
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.04
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.08
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.54
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.55
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.45
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.66
+  },
+  {
+   "tiedosto": "jalkeen-8.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.36
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.89
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.16
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 8.01
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+   "tila": "passed",
+   "kestoS": 7.85
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.66
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.56
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.33
+  },
+  {
+   "tiedosto": "jalkeen-9.json",
+   "testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+   "tila": "passed",
+   "kestoS": 15.44
+  }
+ ]
+}

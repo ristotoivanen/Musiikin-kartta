@@ -1,0 +1,128 @@
+{
+ "selain": "webkit",
+ "versio": "26.0",
+ "jank": true,
+ "raskas": 0,
+ "summary": {
+  "44100 pitka": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 106466,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 99298,
+   "kuormaKierroksetMin": 17
+  },
+  "44100 pitka-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 104290,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 106466,
+   "kuormaKierroksetMin": 18
+  },
+  "48000 pitka": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 111007,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 118815,
+   "kuormaKierroksetMin": 19
+  },
+  "48000 pitka-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 113566,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus-sp": {
+   "kokeet": 10,
+   "jattamat": {
+    "0": 10
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 10
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 120479,
+   "kuormaKierroksetMin": 20
+  }
+ }
+}

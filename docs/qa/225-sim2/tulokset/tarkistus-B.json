@@ -1,0 +1,29 @@
+{
+ "url": "http://localhost:8786",
+ "commit": "90554611841b585c2f1be2ed62e5ddd060400ad0",
+ "profiili": "tuotanto",
+ "tiedostoja": 307,
+ "functions": [
+  "functions/assets/audio/[[path]].ts"
+ ],
+ "virheet": [],
+ "huomiot": [
+  "AGENTS.md: 200, ei lähdetiedoston sisältöä",
+  "CLAUDE.md: 200, ei lähdetiedoston sisältöä",
+  "README.md: 200, ei lähdetiedoston sisältöä",
+  "package.json: 200, ei lähdetiedoston sisältöä",
+  "package-lock.json: 200, ei lähdetiedoston sisältöä",
+  ".gitignore: 200, ei lähdetiedoston sisältöä",
+  "tests/site.test.ts: 200, ei lähdetiedoston sisältöä",
+  "tools/julkaisu/kokoa-julkaisu.py: 200, ei lähdetiedoston sisältöä",
+  "tools/julkaisu/julkaisualue.json: 200, ei lähdetiedoston sisältöä",
+  "functions/assets/audio/[[path]].ts: 200, ei lähdetiedoston sisältöä",
+  "assets/harjoittelija/app.js.map: 200, ei lähdetiedoston sisältöä",
+  "assets/riffikaiku/app.js.map: 200, ei lähdetiedoston sisältöä",
+  "harjoittelija/main.tsx: 200, ei lähdetiedoston sisältöä",
+  "docs/julkaisu/julkaisuprosessi.md: 200, ei lähdetiedoston sisältöä",
+  "tests/e2e/fixtures/otelautaopas-beta.fixture: 200, ei lähdetiedoston sisältöä",
+  ".github/workflows/beta-regressio.yml: 200, ei lähdetiedoston sisältöä"
+ ],
+ "tulos": "HYVÄKSYTTY"
+}

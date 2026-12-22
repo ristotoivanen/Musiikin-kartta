@@ -1,0 +1,40 @@
+[
+ {
+  "raportti": "/tmp/claude-0/s/665026201831/scratchpad/final/sim-yhteensopivuus/d2-sim.json",
+  "stats": {
+   "expected": 69,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 469079.841
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 8
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 6.9,
+  "virheet": []
+ }
+]

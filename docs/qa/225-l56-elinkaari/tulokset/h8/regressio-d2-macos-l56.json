@@ -1,0 +1,1599 @@
+{
+"konfiguraatio": "playwright.regressio-d2-macos.config.ts",
+"commit": "55bcb010",
+"selain": "WebKit 26.0 (Playwright 1.56.1)",
+"stats": {
+"startTime": "2026-12-08T21:07:21.068Z",
+"duration": 1013233.6020000001,
+"expected": 263,
+"skipped": 1,
+"unexpected": 0,
+"flaky": 0
+},
+"testit": [
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "akustisen kappaleen soinnut seuraavat aikajanaa ja tahtiin voi hypätä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "osio- ja tahtihyppy säilyvät, kun säestys ei vielä voi kelata",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "kertosäkeen ohimenevä basso ja outrossa epävarma Dm erotetaan soinnuista",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sähköisen version osiot, loppukertosäe ja tahtihypyt pysyvät omassa aikajanassa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sointuja voi häivyttää harjoitustasoittain ja paljastaa vain nykyisen vihjeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sointujen piilotusjärjestystä voi muokata ja valinnat säilyvät versiota vaihtaessa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "koko sanoitus avautuu sointuasetuksista ja toimii molemmilla versioilla",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "Soinnut ja sanat on aluksi suljettu, ja sen saa auki ja kiinni pysäyttämättä soitinta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "soolon aikana ei näytetä väliosan laulunsanoja, vaan vasta seuraavassa lauluosassa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "akustisen kappaleen soinnut seuraavat aikajanaa ja tahtiin voi hypätä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "osio- ja tahtihyppy säilyvät, kun säestys ei vielä voi kelata",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "kertosäkeen ohimenevä basso ja outrossa epävarma Dm erotetaan soinnuista",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sähköisen version osiot, loppukertosäe ja tahtihypyt pysyvät omassa aikajanassa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sointuja voi häivyttää harjoitustasoittain ja paljastaa vain nykyisen vihjeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "sointujen piilotusjärjestystä voi muokata ja valinnat säilyvät versiota vaihtaessa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "koko sanoitus avautuu sointuasetuksista ja toimii molemmilla versioilla",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "Soinnut ja sanat on aluksi suljettu, ja sen saa auki ja kiinni pysäyttämättä soitinta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "soolon aikana ei näytetä väliosan laulunsanoja, vaan vasta seuraavassa lauluosassa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "acoustic: seuraavan osan ensimmäinen sointu näkyy vain edellisen osan viimeisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "normal: seuraavan osan ensimmäinen sointu näkyy vain edellisen osan viimeisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "kelaus, osahyppy ja versionvaihto päivittävät ennakon tahtirajojen mukaan",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "viimeisessä osassa ennakkoa ei ole ilman looppia, loopissa näkyy intron sointu",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "ennakko ei paljasta harjoitustason piilottamaa sointua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "acoustic: seuraavan osan ensimmäinen sointu näkyy vain edellisen osan viimeisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "normal: seuraavan osan ensimmäinen sointu näkyy vain edellisen osan viimeisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "kelaus, osahyppy ja versionvaihto päivittävät ennakon tahtirajojen mukaan",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "viimeisessä osassa ennakkoa ei ole ilman looppia, loopissa näkyy intron sointu",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "ennakko ei paljasta harjoitustason piilottamaa sointua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "acoustic: power-soinnut näkyvät tahtikartassa, soivassa soinnussa ja ennakossa ajoituksen muuttumatta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "normal: power-soinnut näkyvät tahtikartassa, soivassa soinnussa ja ennakossa ajoituksen muuttumatta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-chords.spec.ts",
+"testi": "power-soinnuissa piilotus, vihje, epävarmuusmerkintä, loop-ennakko ja versionvaihto toimivat",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "acoustic: power-soinnut näkyvät tahtikartassa, soivassa soinnussa ja ennakossa ajoituksen muuttumatta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "normal: power-soinnut näkyvät tahtikartassa, soivassa soinnussa ja ennakossa ajoituksen muuttumatta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-chords.spec.ts",
+"testi": "power-soinnuissa piilotus, vihje, epävarmuusmerkintä, loop-ennakko ja versionvaihto toimivat",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2 oletuksena: oppimispoluilta avattu kappale soi ilman parametreja, ja kitaran sekä laulun saa pois katkaisematta toistoa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: versionvaihto pysäyttää ja kelaa alkuun, ei soita ilman painallusta, ja valinta säilyy oppimispolkujen kautta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: sointukartta seuraa soittimen kohtaa, ja osa- ja tahtihyppy kelaavat soittimen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: äänenvoimakkuus 100 / 50 / 0 % muuttaa kaikkien raitojen tasoa ja säilyy, toisto ei katkea",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: MP3-lataus kesken toiston ja mykistettynä ei muuta soittimen tilaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: latauksen aikana tehdyt miksaus- ja loop-muutokset säilyvät käynnistyksessä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "sointukartan tahtimerkinnät täyttävät WCAG AA:n kontrastin myös nykyisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2 oletuksena: oppimispoluilta avattu kappale soi ilman parametreja, ja kitaran sekä laulun saa pois katkaisematta toistoa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: versionvaihto pysäyttää ja kelaa alkuun, ei soita ilman painallusta, ja valinta säilyy oppimispolkujen kautta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: sointukartta seuraa soittimen kohtaa, ja osa- ja tahtihyppy kelaavat soittimen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: äänenvoimakkuus 100 / 50 / 0 % muuttaa kaikkien raitojen tasoa ja säilyy, toisto ei katkea",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: MP3-lataus kesken toiston ja mykistettynä ei muuta soittimen tilaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "D2: latauksen aikana tehdyt miksaus- ja loop-muutokset säilyvät käynnistyksessä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-kaytto.spec.ts",
+"testi": "sointukartan tahtimerkinnät täyttävät WCAG AA:n kontrastin myös nykyisessä tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: pysähtynyt kello tilassa running pysäyttää toiston kohtaan ja Soita palauttaa äänen samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: kolme nopeaa painallusta pysähdyksen jälkeen tekevät yhden palautuksen ja yhden soiton",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: epäonnistunut palautus antaa selkeän viestin, ja seuraava Soita käynnistää soittimen uudelleen samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: sivun piilotus pysäyttää kohtaan, ja paluun jälkeen Soita jatkaa ilman palautusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: versionvaihto kesken palautuksen ei käynnistä vanhaa versiota, uusi versio soi seuraavasta painalluksesta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: pysähtynyt kello tilassa running pysäyttää toiston kohtaan ja Soita palauttaa äänen samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: kolme nopeaa painallusta pysähdyksen jälkeen tekevät yhden palautuksen ja yhden soiton",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: epäonnistunut palautus antaa selkeän viestin, ja seuraava Soita käynnistää soittimen uudelleen samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: sivun piilotus pysäyttää kohtaan, ja paluun jälkeen Soita jatkaa ilman palautusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-lukitus.spec.ts",
+"testi": "D2-lukitus: versionvaihto kesken palautuksen ei käynnistä vanhaa versiota, uusi versio soi seuraavasta painalluksesta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-ilmoitus 48 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 48 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 48 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-ilmoitus 48 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 48 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 48 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 48 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kelaukset 48 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-sovellusvaihto 48 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-ilmoitus 44,1 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 100 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 60 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 40 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 25 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 6 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-verkko 44,1 kHz: purku valmis 2 ms ennen saumaa verkko-odotuksen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-ilmoitus 44,1 kHz: merkittävä katkos näyttää hillityn tilailmoituksen ja ääni jatkuu oikeasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 40 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 12 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-purku 44,1 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 44,1 kHz: loopin alun purku valmis 40 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-loop 44,1 kHz: loopin alun purku valmis 4 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-kelaukset 44,1 kHz: nopeat kelaukset verkko-odotuksen aikana, purku valmis 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-r1.spec.ts",
+"testi": "r1-sovellusvaihto 44,1 kHz: sovellusvaihto ja uusi soitin, verkko-odotus ja purku 12 ms ennen saumaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g3 48 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g5 48 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g7 48 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g1 48 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g2 48 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g3 48 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g4 48 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g5 48 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g6 48 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g7 48 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g8 48 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g5 44,1 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g8 44,1 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g1 44,1 kHz: V1 – kelaus 9,95 s, seuraavan palan purku valmistuu vasta 18 ms ennen saumaa: ei myöhäistä ajastusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g2 44,1 kHz: V2 – kelaus 9,95 s hitaalla purulla (+300 ms) ja kitaran kytkentä odotuksen aikana",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g3 44,1 kHz: toistuvat nopeat kelaukset sekä tauko ja jatko saumojen lähellä – ei alivuotoa, allas ≤ 4 paikkaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g5 44,1 kHz: kappaleen loppu ilman looppia – kelaus 0,05 s ennen loppua soi loppuun ja pysähtyy kehystarkasti",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g6 44,1 kHz: sovellusvaihto juuri ennen saumaa – uusi äänikonteksti jatkaa samasta kohdasta ja todellinen sauma on jatkuva",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g7 44,1 kHz: hidas yhteys – kelaus 9,95 s, kun seuraavan palan tavut puuttuvat: odotus näkyy eikä kohta etene hiljaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumakorjaus.spec.ts",
+"testi": "g8 44,1 kHz: verkkovirhe kelauksen odotuksessa – virhe näkyy, kohta säilyy ja Soita jatkaa saumattomasti",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "L5 varasoitin (?soitin=vanha): toistokohta etenee tasaisesti 10 ja 20 s:n yli eikä palalogiikkaa käytetä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "L5 varasoitin (?soitin=vanha): toistokohta etenee tasaisesti 10 ja 20 s:n yli eikä palalogiikkaa käytetä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d 48 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e2 48 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e3 48 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "a+b 48 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c 48 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d 48 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d2 48 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e1 48 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e2 48 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e3 48 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "f 48 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c 44,1 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d 44,1 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e2 44,1 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e3 44,1 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "a+b 44,1 kHz: saumat 10 s ja 20 s – kehysjatkuvuus, sisältö, renderöity ääni ja toistokohta kaikilla raidoilla",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c 44,1 kHz: kelaus soiton aikana kohtiin 9,95, 10,00 ja 10,05 s ja soitto 1 s",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d 44,1 kHz: tauko ja kelaus tauolla juuri ennen saumaa (9,98 s), jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "d2 44,1 kHz: tauko soiton aikana juuri ennen saumaa (≥ 9,80 s) ja jatko 2 s:n kuluttua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e1 44,1 kHz: hitaasti purkautuva pala ehtii saumaan, kun ennakko on riittävä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e2 44,1 kHz: palan tavut myöhästyvät sauman yli – odotus näkyy, kohta ei etene hiljaa ja jatko alkaa saumasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "e3 44,1 kHz: verkkovirhe palassa k+1 – virhe näkyy, soitin ei jumiudu ja Soita jatkaa samasta kohdasta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "f 44,1 kHz: kitaran ja laulun kytkentä sauman yli ei katkaise toistoa, ja kaikki raidat jatkuvat saumasta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c-kontrolli positiivinen 48 kHz: pysäytetty äänikello laukaisee kellovahdin, ja c-testin esiehto tunnistaa pysäytyksen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-saumat.spec.ts",
+"testi": "c-kontrolli negatiivinen 48 kHz: kohta ei etene ilman kellovahtia (tauko), eikä esiehto peitä etenemisvirhettä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: ilman piiloutumista tauko ja jatko käyttävät samaa kontekstia",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: paluun jälkeen Soita luo uuden kontekstin ja jatkaa samasta kohdasta mykistykset, taso ja looppi säilyttäen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: kymmenen vaihtoa ei kasauta konteksteja, ja jokainen paluu soi kerran",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: ilman piiloutumista tauko ja jatko käyttävät samaa kontekstia",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: paluun jälkeen Soita luo uuden kontekstin ja jatkaa samasta kohdasta mykistykset, taso ja looppi säilyttäen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-sovellusvaihto.spec.ts",
+"testi": "D2-sovellusvaihto: kymmenen vaihtoa ei kasauta konteksteja, ja jokainen paluu soi kerran",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "kelaus lataamattomasta kohdasta takaisin ladattuun soi heti, vaikka lataus ei etene",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "yhteyden katkeaminen kesken soiton: virhe näkyy, kohta säilyy ja uusi Soita jatkaa siitä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "uusin kelaus voittaa latauksen aikana tehdyn kelauksen, kun soitto aloitetaan vasta myöhemmin",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "versionvaihto poistaa edellisen version taustakäyntiohjeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "kelaus lataamattomasta kohdasta takaisin ladattuun soi heti, vaikka lataus ei etene",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "yhteyden katkeaminen kesken soiton: virhe näkyy, kohta säilyy ja uusi Soita jatkaa siitä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "uusin kelaus voittaa latauksen aikana tehdyn kelauksen, kun soitto aloitetaan vasta myöhemmin",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "versionvaihto poistaa edellisen version taustakäyntiohjeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "Peruuta lataus peruu latauksen myös taustakäynnin jälkeen eikä aloita sitä alusta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "sivun piiloutuminen äänen palautuksen aikana ei käynnistä toistoa taustalla",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "epäonnistunut palautus ensimmäisen soiton alla säilyttää latauksen aikana valitun kohdan",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "suljetun vanhan kontekstin myöhäinen keskeytys ei pysäytä eikä uusi nykyistä kontekstia",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "ratkeamaton resume() näyttää ohjeen eikä jätä Soita-painallusta ilman palautetta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "Peruuta lataus peruu latauksen myös taustakäynnin jälkeen eikä aloita sitä alusta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "sivun piiloutuminen äänen palautuksen aikana ei käynnistä toistoa taustalla",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "epäonnistunut palautus ensimmäisen soiton alla säilyttää latauksen aikana valitun kohdan",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "suljetun vanhan kontekstin myöhäinen keskeytys ei pysäytä eikä uusi nykyistä kontekstia",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "ratkeamaton resume() näyttää ohjeen eikä jätä Soita-painallusta ilman palautetta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "diagnostiikka- ja mittausparametrit eivät vaikuta tavalliseen käyttäjään",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "selain, jonka MP3-purkua ei voi kohdistaa, saa virheen ja toimivan linkin vanhaan soittimeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "?lataus=koko lataa kaikki raidat ennen soittoa ja soi",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "diagnostiikka- ja mittausparametrit eivät vaikuta tavalliseen käyttäjään",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "selain, jonka MP3-purkua ei voi kohdistaa, saa virheen ja toimivan linkin vanhaan soittimeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2-tuotantovalmius.spec.ts",
+"testi": "?lataus=koko lataa kaikki raidat ennen soittoa ja soi",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2.spec.ts",
+"testi": "B5 D2: palapurku, toistoallas, saumat ja raitojen synkronointi",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: tauko ja jatko samasta kohdasta, kelaus, loop ja versionvaihto ilman altaan kasvua",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: nopeat kelaukset, versionvaihdot, latauksen peruutus ja tauko/jatko-sarja eivät jätä väärää tilaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: 44,1 kHz:n konteksti kohdistaa palat ruudukkoon ja soi oikeassa tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2-latausnäyttö: katkennut lataus näyttää virheen eikä etenemispalkkia",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2.spec.ts",
+"testi": "B5 D2: palapurku, toistoallas, saumat ja raitojen synkronointi",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: tauko ja jatko samasta kohdasta, kelaus, loop ja versionvaihto ilman altaan kasvua",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: nopeat kelaukset, versionvaihdot, latauksen peruutus ja tauko/jatko-sarja eivät jätä väärää tilaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2: 44,1 kHz:n konteksti kohdistaa palat ruudukkoon ja soi oikeassa tahdissa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-d2.spec.ts",
+"testi": "D2-latausnäyttö: katkennut lataus näyttää virheen eikä etenemispalkkia",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-download.spec.ts",
+"testi": "linkki lataa valitun version alkuperäisen kokonaisen MP3:n",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-download.spec.ts",
+"testi": "lataus toimii kesken toiston ja mykistettynä eikä muuta soittimen tilaa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-download.spec.ts",
+"testi": "ladattavat tiedostot ovat paketin muuttamattomat alkuperäiset",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-download.spec.ts",
+"testi": "linkki lataa valitun version alkuperäisen kokonaisen MP3:n",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-download.spec.ts",
+"testi": "lataus toimii kesken toiston ja mykistettynä eikä muuta soittimen tilaa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-download.spec.ts",
+"testi": "ladattavat tiedostot ovat paketin muuttamattomat alkuperäiset",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "ei kelaa raitoja turhaan ja käynnistää kolme raitaa vasta, kun jokaisella on dataa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "toiston alussa ei tehdä yksittäistä korjauskelausta, mutta todellinen ero korjataan vakiintumisen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "tauon jälkeen pientä eroa ei kelata, ja todellinen ero korjataan ennen kuin raidat käynnistetään",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "ei kelaa raitoja turhaan ja käynnistää kolme raitaa vasta, kun jokaisella on dataa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "toiston alussa ei tehdä yksittäistä korjauskelausta, mutta todellinen ero korjataan vakiintumisen jälkeen",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-start-readiness.spec.ts",
+"testi": "tauon jälkeen pientä eroa ei kelata, ja todellinen ero korjataan ennen kuin raidat käynnistetään",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "säädin muuttaa kaikkia kolmea raitaa toiston aikana ja säilyttää tasapainon, mykistyksen, loopin ja synkronoinnin",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "iOS-tyylisessä selaimessa raidat kulkevat kerran GainNoden kautta käyttäjän painalluksesta",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "säädin muuttaa kaikkia kolmea raitaa toiston aikana ja säilyttää tasapainon, mykistyksen, loopin ja synkronoinnin",
+"tila": "skipped"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "iOS-tyylisessä selaimessa raidat kulkevat kerran GainNoden kautta käyttäjän painalluksesta",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "osio on aluksi suljettu, ei keskeytä toistoa ja näyttää kappaleen asteikot otelaudalla",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "Sormitusboksit ja näyttöasetukset: monivalinta, rajaus ja 5 ↔ 7 boksia toiston jatkuessa",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "osio on aluksi suljettu, ei keskeytä toistoa ja näyttää kappaleen asteikot otelaudalla",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "Sormitusboksit ja näyttöasetukset: monivalinta, rajaus ja 5 ↔ 7 boksia toiston jatkuessa",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "säädin muuttaa todellista ääntä 100 %, 50 % ja 0 %, ja raidat pysyvät tahdissa ja kytkettävinä",
+"tila": "passed"
+},
+{
+"projekti": "desktop",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "jos GainNode-kytkentä epäonnistuu, käyttäjälle kerrotaan eikä virhe jää piiloon",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "säädin muuttaa todellista ääntä 100 %, 50 % ja 0 %, ja raidat pysyvät tahdissa ja kytkettävinä",
+"tila": "passed"
+},
+{
+"projekti": "phone",
+"tiedosto": "song-volume-scales.spec.ts",
+"testi": "jos GainNode-kytkentä epäonnistuu, käyttäjälle kerrotaan eikä virhe jää piiloon",
+"tila": "passed"
+}
+]
+}

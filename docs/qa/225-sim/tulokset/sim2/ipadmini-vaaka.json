@@ -1,0 +1,265 @@
+[
+{
+"polku": "/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/musapelit.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [
+"a.mode-skip -999…-865"
+],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/kitaratreeni.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [
+"a.mode-skip -999…-865"
+],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/soittopakki.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [
+"a.mode-skip -999…-865"
+],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/book/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/asteikot/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/kappaleet/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/kitara/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/korva/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/otelauta/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/rytmi/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 4,
+"alle24esim": [
+"a 153x20 \"Avaa omalla sivullaan\"",
+"a 153x20 \"Avaa omalla sivullaan\"",
+"a 153x20 \"Avaa omalla sivullaan\""
+],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/savelnimet/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/oppi/soinnut/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/kitaraharjoittelija.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/kitaraharjoittelija.html?kappale=yksi-sointu-kaksi-askelta-normaali",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 15,
+"alle24esim": [
+"input:range 728x16 \"Siirry kappaleessa\"",
+"input:checkbox 19x19 \"on\"",
+"input:checkbox 19x19 \"on\""
+],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/riffikaiku.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/savelverkko.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 1,
+"alle24esim": [
+"a 369x19 \"Otelauta ja oktaavimuodot · te\""
+],
+"kontrastiAlle": 6,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/otelautaharjoittelija.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 6,
+"alle24esim": [
+"input:checkbox 16x16 \"1\"",
+"input:checkbox 16x16 \"2\"",
+"input:checkbox 16x16 \"3\""
+],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/pelit/ensikeikka/index.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 0,
+"alle24esim": [],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+},
+{
+"polku": "/book/osa-7.html",
+"vaakavieritys": false,
+"leveys": 1158,
+"ylittavat": [],
+"alle24": 2,
+"alle24esim": [
+"a 558x20 \"OpenEar · Ilmainen korvaharjoi\"",
+"a 442x20 \"Functional Ear Trainer · Ilmai\""
+],
+"kontrastiAlle": 0,
+"jsVirheet": [],
+"rikkinaisetKuvat": [],
+"lataus": "navigate"
+}
+]

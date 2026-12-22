@@ -1,0 +1,55 @@
+| Skenaario | L5: päättymättömiä / lähteitä; irrotettu ennen endediä; kytkettyjä | L5.6: päättymättömiä / lähteitä; irrotettu ennen endediä; kytkettyjä | L5.5: päättymättömiä / lähteitä; irrotettu ennen endediä; kytkettyjä |
+| --- | --- | --- | --- |
+| S1 | 6 / 6; 6; 0 | 0 / 6; 0; 0 | 0 / 6; 0; 6; palasolmuja 9 (kytkettynä 9) |
+| S2 | 18 / 18; 18; 0 | 0 / 18; 0; 0 | 0 / 18; 0; 18; palasolmuja 25 (kytkettynä 25) |
+| S3 | 27 / 27; 27; 0 | 0 / 27; 0; 0 | 0 / 30; 0; 30; palasolmuja 41 (kytkettynä 41) |
+| S4 | 3 / 6; 5; 0 | 0 / 6; 0; 0 | 0 / 6; 0; 6; palasolmuja 9 (kytkettynä 9) |
+| S5 | 6 / 9; 8; 0 | 0 / 9; 0; 0 | 0 / 9; 0; 9; palasolmuja 13 (kytkettynä 9) |
+| S6 | 5 / 6; 6; 0 | 0 / 6; 0; 0 | 0 / 6; 0; 6; palasolmuja 9 (kytkettynä 9) |
+| S7 | 3 / 3; 3; 0 | 0 / 3; 0; 0 | 3 / 3; 0; 3; palasolmuja 5 (kytkettynä 0) |
+| S8 | 6 / 7; 6; 1; orpoja 1 | 0 / 7; 0; 0; orpoja 0 | 0 / 7; 0; 7; orpoja 4; palasolmuja 12 (kytkettynä 12) |
+| S9 | 33 / 33; 33; 0 | 0 / 33; 0; 0 | 0 / 33; 0; 33; palasolmuja 45 (kytkettynä 45) |
+| S10 | 6 / 24; 18; 0 | 0 / 24; 0; 0 | 0 / 24; 0; 24; palasolmuja 33 (kytkettynä 9) |
+| S11 | 6 / 6; 6; 0 | 0 / 6; 0; 0 | 0 / 6; 0; 6; palasolmuja 9 (kytkettynä 9) |
+
+Tapahtumat (paitsi allas-odottaa) ja allas-odottaa-määrä:
+| S1 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S2 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S3 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S4 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S5 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S6 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S7 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S8 | virhe 1; odottaa 0 | virhe 1; odottaa 0 | virhe 1; odottaa 0 |
+| S9 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S10 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+| S11 | –; odottaa 0 | –; odottaa 0 | –; odottaa 0 |
+
+L5.6:n ehdot:
+- TÄYTTYY: H0 (kaikki skenaariot tuottivat mittauksen) – kaikki 11
+- TÄYTTYY: H1 päättymättömiä 0 – S1 0, S2 0, S3 0, S4 0, S5 0, S6 0, S7 0, S8 0, S9 0, S10 0, S11 0
+- TÄYTTYY: H2 irrotettu ennen endediä 0 – S1 0, S2 0, S3 0, S4 0, S5 0, S6 0, S7 0, S8 0, S9 0, S10 0, S11 0
+- TÄYTTYY: H3 elinkaari tyhjä, ei kytkettyjä lähteitä – S1 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S2 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S3 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S4 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S5 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S6 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S7 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S8 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S9 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S10 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}; S11 0/{"retiring":0,"liveSources":0,"leases":0,"missingEnded":0,"forced":0}
+- TÄYTTYY: H4 ei kiellettyjä tapahtumia – S1: –; S2: –; S3: –; S4: –; S5: –; S6: –; S7: –; S8: virhe 1; S9: –; S10: –; S11: –
+- TÄYTTYY: H4b S3 lopun soitto käynnistyi – kohta 81
+- TÄYTTYY: H5 allas – S1 1/11520000, S2 4/46080000, S3 4/46080000, S4 2/23040000, S5 2/23040000, S6 1/11520000, S7 0/0, S8 2/23040000, S9 4/46080000, S10 4/46080000, S11 1/11520000
+- TÄYTTYY: H6 S4 onEnded ja painike – ▶ Soita kappale, kohta 212.1735/212.1735
+- TÄYTTYY: H6 S5 sauma ilman alivuotoja – alivuoto 0
+- TÄYTTYY: H6 S10 sauma, kohta vs. kello < 50 ms – kierroksia 1, ero 0 s, enintään 6 kytkettyä
+- TÄYTTYY: H7 S8 ei orpoja, virhetila, uusi soitto – orpoja 0, tila virhe
+
+Ennusteet:
+- L5 S1: ennuste ≥ 1 päättymätöntä, tulos 6 → toteutui
+- L5 S2: ennuste ≥ 1 päättymätöntä, tulos 18 → toteutui
+- L5 S3: ennuste ≥ 1 päättymätöntä, tulos 27 → toteutui
+- L5 S4: ennuste 0 päättymätöntä, tulos 3 → EI toteutunut
+- L5 S5: ennuste 0 päättymätöntä, tulos 6 → EI toteutunut
+- L5 S6: ennuste ≥ 1 päättymätöntä, tulos 5 → toteutui
+- L5 S7: ennuste ≥ 1 päättymätöntä, tulos 3 → toteutui
+- L5 S8: ennuste 0 päättymätöntä, tulos 6 → EI toteutunut
+- L5 S9: ennuste ≥ 1 päättymätöntä, tulos 33 → toteutui
+- L5 S10: ennuste 0 päättymätöntä, tulos 6 → EI toteutunut
+- L5 S11: ennuste 0 päättymätöntä, tulos 6 → EI toteutunut
+- L5 S8: ennuste orpoja ≥ 1, tulos 1 → toteutui
+- L5.5 S7: ennuste ≥ 1 päättymätöntä, tulos 3 → toteutui
+- L5.5 S8: ennuste orpoja ≥ 1, tulos 4 → toteutui

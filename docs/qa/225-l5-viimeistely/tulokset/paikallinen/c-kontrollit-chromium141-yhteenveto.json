@@ -1,0 +1,32 @@
+[
+ {
+  "raportti": "c-kontrollit-1.json",
+  "stats": {
+   "expected": 8,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 54595.361
+  },
+  "ryhmat": {
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 3
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 3
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 5.2,
+  "virheet": []
+ }
+]
