@@ -4,9 +4,12 @@ Mainin koodi, testit ja dokumentit viittaavat tutkimusaineistoon, joka oli aiemm
 koottu mainiin 22.12.2026, jotta viitteet toimivat haaroista riippumatta.
 
 Aineisto on historiallista: raporttien tila-, rajaus- ja lupamerkinnät kuvaavat kirjoitushetkeä, eivät nykytilaa.
-Kansiot on kopioitu muuttamattomina alla olevista commiteista. Ainoa poikkeus on
-`225-sim/tulokset/sim7/ketju-16pro.jsonl`, jonka viidestä rivistä paikallinen hakemistopolku on korvattu merkinnällä
-`<työpuut>`.
+Kansiot on kopioitu alla olevista commiteista kahta poikkeusta lukuun ottamatta muuttamattomina:
+
+- `225-sim/tulokset/sim7/ketju-16pro.jsonl`: viideltä riviltä on korvattu paikallinen hakemistopolku merkinnällä
+  `<työpuut>`.
+- `scripts/qa/ios-safari/palvelin-tuotanto.py`: tiedostopolun rajaus juureen ja rivinvaihtojen poisto otsakkeista
+  (CodeQL). SIM-225.2 ajettiin alkuperäisellä versiolla `cd092a1a`.
 
 | Kohde | Sisältö | Lähde (commit, haara) | PR |
 | --- | --- | --- | --- |

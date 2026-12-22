@@ -95,7 +95,8 @@ class Handler(BaseHTTPRequestHandler):
     def send(self, status, headers, body=b'', root=''):
         self.send_response(status)
         for k, v in headers.items():
-            self.send_header(k, v)
+            # Pyynnöstä johdettu arvo (Location) ei saa tuoda otsakkeisiin rivinvaihtoja.
+            self.send_header(k, v.replace('\r', '').replace('\n', ''))
         if 'Content-Length' not in headers:
             self.send_header('Content-Length', str(len(body)))
         self.end_headers()
@@ -119,12 +120,14 @@ class Handler(BaseHTTPRequestHandler):
         if path.endswith('.html') and not audio:
             target = path[:-len('index.html')] if path.endswith('/index.html') or path == '/index.html' else path[:-5]
             return self.send(308, {'Location': (target or '/') + query, 'Cache-Control': 'public, max-age=0, must-revalidate'}, b'', root)
-        fs = os.path.join(root, path.lstrip('/'))
+        fs = os.path.normpath(os.path.join(root, path.lstrip('/') + ('index.html' if path.endswith('/') else '')))
+        if not fs.startswith(root + os.sep):
+            return self.send(400, {'Content-Type': 'text/plain'}, b'bad', root)
         # Pages suosii tiedostoa polku.html saman nimisen hakemiston sijaan (H:ssa riffikaiku/ ja riffikaiku.html,
         # tuotannon /riffikaiku palvelee riffikaiku.html:n, tarkistettu 7.12.2026).
         if not path.endswith('/') and not os.path.isfile(fs) and os.path.isfile(fs + '.html'):
             fs = fs + '.html'
-        elif path.endswith('/') or os.path.isdir(fs):
+        elif os.path.isdir(fs):
             fs = os.path.join(fs, 'index.html')
         if not os.path.isfile(fs):
             if audio:
