@@ -1,0 +1,136 @@
+{
+ "macOS": "27.2.1",
+ "xcode": [
+  "Xcode 27.2",
+  "Build version 27B52"
+ ],
+ "runtimet": [
+  {
+   "name": "iOS 27.2",
+   "version": "27.2",
+   "buildversion": "24B91016s",
+   "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
+   "isAvailable": true
+  },
+  {
+   "name": "iOS 27.2",
+   "version": "27.2",
+   "buildversion": "24B8117",
+   "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+   "isAvailable": true
+  }
+ ],
+ "safari": [
+  {
+   "runtime": "24B91016s",
+   "versio": "27.2",
+   "build": "8625.2.8.21.5"
+  },
+  {
+   "runtime": "24B8117",
+   "versio": "27.2",
+   "build": "8625.2.8.10.7"
+  }
+ ],
+ "laitteet": [
+  {
+   "name": "iPhone 18 Pro Max",
+   "udid": "0B3E1CCE-A021-4EFB-BDB4-21823E03BEE8",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 17e – RC 225",
+   "udid": "99E90C89-4B8F-4F87-83A8-2F05BAD2C168",
+   "state": "Booted",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone Air",
+   "udid": "31FFA5E2-8AAC-4CD4-A933-5EDDBE34A3F1",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 16 Pro – 48 regressio",
+   "udid": "A2BCEF57-B187-498A-92BD-59A7BD409538",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 16 Pro – PR179-auditointi",
+   "udid": "024998FD-FF4A-4EF5-A053-B1DDCC674E37",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 16 Pro – RC 225",
+   "udid": "B819BCD4-B185-4A3D-B1F9-C30067FF6D96",
+   "state": "Booted",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 16 Pro – Sävelkorva v2.2 uusinta",
+   "udid": "0BFEADCD-EFC4-48D7-99E9-5680802F7532",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone 16 Pro – Sävelnimet #116",
+   "udid": "AC9ED85E-BC53-4ECD-BA83-13AA296F0D37",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPad mini (A20 Pro)",
+   "udid": "E5E5BDE4-3452-4F44-BD91-CD5C51D72672",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A20-Pro",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPad Pro 13-inch (M5)",
+   "udid": "AE114567-9FC2-4672-A1CD-ABE3185B62D4",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPad Pro 11-inch (M5)",
+   "udid": "BEAEEC98-55D3-48B5-A554-1C10D6AE3BCC",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPad Air 13-inch (M4)",
+   "udid": "FCF01BE1-EF5D-49E4-9CE2-68B426B74CD4",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M4",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPad (A16)",
+   "udid": "244A1B2C-C6D4-47C1-8302-79FCC25008DB",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+  },
+  {
+   "name": "iPhone Duo",
+   "udid": "0BF2B000-4125-492F-AB08-22A746679192",
+   "state": "Shutdown",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4"
+  }
+ ],
+ "safaridriver": "ei toimi simulaattorissa (Etäautomaatio-asetus puuttuu iOS 27.2:sta); käytä tarkastinsiltaa"
+}

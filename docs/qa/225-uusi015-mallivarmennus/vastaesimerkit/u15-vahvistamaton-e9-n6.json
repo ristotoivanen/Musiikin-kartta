@@ -1,0 +1,223 @@
+{
+ "versio": 2,
+ "tunniste": "N6-u15-vahvistamaton-e9",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "N",
+ "skenaario": "N6 transaktion keskeytys perintötilassa",
+ "protokolla": "U15!vahvistamaton",
+ "tila": "nopea",
+ "vaatimus": "E9",
+ "havainto": "tulos [101] ilmoitettiin tallennetuksi, vaikka se ei ole vahvistetussa tilassa",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50,
+    51
+   ],
+   "writeRevision": 3,
+   "writeId": "v12",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "intent": {
+    "revision": 3,
+    "id": "v12"
+   }
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "U15!vahvistamaton",
+   "operaatiot": [
+    "rec",
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {
+  "txabort": 1
+ },
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: avaa välilehden (U15!vahvistamaton)",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 3,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "kuvaus": "T0: julkaisu: ei vahvistettua sisältöä, perintötila luetaan",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "kuvaus": "T0: käyttäjä kirjaa tuloksen 101",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "kuvaus": "T0: vahvistustransaktio keskeytyy, mutta tulos ilmoitetaan tallennetuksi (mutaatio)",
+   "tiivis": "LS {50,51}@3/v12 | IDB intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     51
+    ],
+    "writeRevision": 3,
+    "writeId": "v12",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "N6",
+ "lisaviat": false
+}

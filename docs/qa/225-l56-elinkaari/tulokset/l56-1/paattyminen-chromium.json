@@ -1,0 +1,214 @@
+{
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+ "sampleRate": 48000,
+ "tila": "running",
+ "kierroksia": 3,
+ "k": 20,
+ "tilatToimenpiteessa": [
+  "running",
+  "suspended",
+  "running",
+  "suspended",
+  "running",
+  "suspended"
+ ],
+ "kuviot": {
+  "kaynnissa/N": {
+   "tila": "kaynnissa",
+   "kuvio": "N",
+   "kuvaus": "normaali päättyminen ajastettuun stop()-hetkeen (negatiivinen kontrolli)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 3,
+    "mediaani": 3,
+    "max": 3
+   }
+  },
+  "kaynnissa/S": {
+   "tila": "kaynnissa",
+   "kuvio": "S",
+   "kuvaus": "stop(), kytkentä säilyy",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "kaynnissa/B": {
+   "tila": "kaynnissa",
+   "kuvio": "B",
+   "kuvaus": "stop() + välitön disconnect() (L5 042f78f5)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "kaynnissa/BL": {
+   "tila": "kaynnissa",
+   "kuvio": "BL",
+   "kuvaus": "stop(), disconnect() 100 ms myöhemmin (seinäkello)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "kaynnissa/BE": {
+   "tila": "kaynnissa",
+   "kuvio": "BE",
+   "kuvaus": "stop(), disconnect() vasta ended-tapahtumasta (L5.6)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "kaynnissa/E": {
+   "tila": "kaynnissa",
+   "kuvio": "E",
+   "kuvaus": "stop() ennen ajastettua alkua, kytkentä säilyy",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": -495,
+    "mediaani": -489,
+    "max": -484
+   }
+  },
+  "kaynnissa/EB": {
+   "tila": "kaynnissa",
+   "kuvio": "EB",
+   "kuvaus": "stop() + disconnect() ennen ajastettua alkua",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": -500,
+    "mediaani": -489,
+    "max": -484
+   }
+  },
+  "kaynnissa/D": {
+   "tila": "kaynnissa",
+   "kuvio": "D",
+   "kuvaus": "disconnect(), ajastettu stop() säilyy (positiivinen kontrolli: ended puuttuu WebKit 26.0:ssa)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 8,
+    "mediaani": 8,
+    "max": 8
+   }
+  },
+  "keskeytetty/N": {
+   "tila": "keskeytetty",
+   "kuvio": "N",
+   "kuvaus": "normaali päättyminen ajastettuun stop()-hetkeen (negatiivinen kontrolli)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 3,
+    "mediaani": 3,
+    "max": 3
+   }
+  },
+  "keskeytetty/S": {
+   "tila": "keskeytetty",
+   "kuvio": "S",
+   "kuvaus": "stop(), kytkentä säilyy",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "keskeytetty/B": {
+   "tila": "keskeytetty",
+   "kuvio": "B",
+   "kuvaus": "stop() + välitön disconnect() (L5 042f78f5)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "keskeytetty/BL": {
+   "tila": "keskeytetty",
+   "kuvio": "BL",
+   "kuvaus": "stop(), disconnect() 100 ms myöhemmin (seinäkello)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 3,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "keskeytetty/BE": {
+   "tila": "keskeytetty",
+   "kuvio": "BE",
+   "kuvaus": "stop(), disconnect() vasta ended-tapahtumasta (L5.6)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 0,
+    "mediaani": 5,
+    "max": 5
+   }
+  },
+  "keskeytetty/E": {
+   "tila": "keskeytetty",
+   "kuvio": "E",
+   "kuvaus": "stop() ennen ajastettua alkua, kytkentä säilyy",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": -495,
+    "mediaani": -489,
+    "max": -484
+   }
+  },
+  "keskeytetty/EB": {
+   "tila": "keskeytetty",
+   "kuvio": "EB",
+   "kuvaus": "stop() + disconnect() ennen ajastettua alkua",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": -489,
+    "mediaani": -489,
+    "max": -484
+   }
+  },
+  "keskeytetty/D": {
+   "tila": "keskeytetty",
+   "kuvio": "D",
+   "kuvaus": "disconnect(), ajastettu stop() säilyy (positiivinen kontrolli: ended puuttuu WebKit 26.0:ssa)",
+   "yksikoita": 60,
+   "ended": 60,
+   "viiveMs": {
+    "min": 3,
+    "mediaani": 8,
+    "max": 8
+   }
+  }
+ },
+ "selain": {
+  "nimi": "chromium",
+  "versio": "141.0.7390.37"
+ },
+ "aika": "2026-12-08T20:55:10.897Z"
+}

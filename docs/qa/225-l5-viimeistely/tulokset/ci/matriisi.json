@@ -1,0 +1,356 @@
+{
+ "chromium-jank": {
+  "stats": {
+   "expected": 142,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 858475.357
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   },
+   "phone | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "phone | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 5.9,
+  "virheet": []
+ },
+ "chromium-normaali": {
+  "stats": {
+   "expected": 142,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 803851.7150000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   },
+   "phone | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "phone | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 5.6,
+  "virheet": []
+ },
+ "firefox-jank": {
+  "stats": {
+   "expected": 69,
+   "unexpected": 0,
+   "skipped": 2,
+   "flaky": 0,
+   "duration": 651265.4430000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   },
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   }
+  ],
+  "kestoMediaaniS": 9.0,
+  "virheet": []
+ },
+ "firefox-normaali": {
+  "stats": {
+   "expected": 69,
+   "unexpected": 0,
+   "skipped": 2,
+   "flaky": 0,
+   "duration": 619545.809
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 17,
+    "skipped": 1
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 48 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   },
+   {
+    "projekti": "desktop",
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "syy": [
+     "Tilannekuvakello ei etene saman tehtävän aikana: raitakohtainen tarkistus ei käynnisty."
+    ]
+   }
+  ],
+  "kestoMediaaniS": 8.7,
+  "virheet": []
+ },
+ "webkit-jank": {
+  "stats": {
+   "expected": 142,
+   "unexpected": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 1077469.551
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   },
+   "phone | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "phone | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 6.7,
+  "virheet": []
+ },
+ "webkit-normaali": {
+  "stats": {
+   "expected": 141,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 882821.4460000001
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   },
+   "phone | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "phone | song-d2-r1.spec.ts | 48": {
+    "expected": 17,
+    "unexpected": 1
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 10
+   }
+  },
+  "hylatyt": [
+   {
+    "projekti": "phone",
+    "tiedosto": "song-d2-r1.spec.ts",
+    "testi": "r1-purku 48 kHz: seuraavan palan purku valmis 4 ms ennen saumaa ilman verkko-odotusta",
+    "virhe": "Error: R1: renderöity ääni, sisältö, raidat ja toistokohta\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"r1p: sauma kehyksessä 108118: renderöity ääni poikkeaa ajastetusta 0.2399684637784958 {\\\"track\\\":\\\"guitar\\\",\\\"actual\\\":0.12724126875400543,\\\"model\\\":-0.11272719502449036,\\\"near\\\":[{\\\"F\\\":36832,\\\"E\\\":108832,\\\"o\\\":408000,\\\"L\\\":72000},{\\\"F\\\":108832,\\\"E\\\":588832,\\\"o\\\":0,\\\"L\\\":480000}],\\\"others\\\":[],\\\"around\\\":[0.09901365637779236,0.11634330451488495,0.1271313726902008,0.12724126875400543,0.11436598002910614,0.08911477774381638,0.05504434183239937],\\\"jaannos\\\":{\\\"alku\\\":107808,\\\"loppu\\\":109855,\\\"muut\\\":[{\\\"label\\\":\\\"lammittely\\\",\\\"F\\\":12512,\\\"stoppedAt\\\":25984,\\\"T\\\":0,\\\"jaannosMiinusVanha\\\":0.29242489486932755}]},\\\"ikkuna\\\":{\\\"from\\\":107808,\\\"actual\\\":[-0.0348002091050148,-0.027189496904611588,-0.01901177130639553,-0.010209809988737106,-0.00041788251837715507,0.010350111871957779,0.021448668092489243,0.03171764686703682,0.039744533598423004,0.04434029757976532,0.04515187069773674,0.04295551776885986,0.039487503468990326,0.036846332252025604,0.036912523210048676,0.040927764028310776,0.04901641979813576,0.05982614681124687,0.07102785259485245,0.08035346865653992,0.08630077540874481,0.08818865567445755,0.0861508697271347,0.08112137019634247,0.07451357692480087,0.0676131397485733,0.061078790575265884,0.05465581268072128,0.04740834981203079,0.03852139413356781,0.028007837012410164,0.016741586849093437,0.0060575702227"
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "kellovahtiEsiehto": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 5.8,
+  "virheet": []
+ }
+}

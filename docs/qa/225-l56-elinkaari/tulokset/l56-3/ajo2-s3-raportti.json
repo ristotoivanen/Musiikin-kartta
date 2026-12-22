@@ -1,0 +1,220 @@
+{
+  "config": {
+    "configFile": "<repo>/docs/qa/225-l56-elinkaari/l56-3/playwright.config.ts",
+    "rootDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5",
+        "name": "L5",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5.6",
+        "name": "L5.6",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5.5",
+        "name": "L5.5",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.56.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "vertailu.spec.ts",
+      "file": "vertailu.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5794,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S3 päättymättömiä 27/27 irrotettuEnnen 27 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:33:34.545Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-f669eb6324733004eee6",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5545,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S3 päättymättömiä 0/27 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:33:40.887Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-41496cc4dc5c6780ea9b",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14422,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S3 päättymättömiä 0/30 irrotettuEnnen 0 kytkettyjä 30 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:33:46.914Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-5a60f43d3da751ff385d",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T21:33:33.876Z",
+    "duration": 27655.346,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

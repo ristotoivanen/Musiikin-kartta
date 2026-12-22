@@ -1,0 +1,488 @@
+
+Running 33 tests using 1 worker
+
+[1A[2K[1/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+[l56] L5 S1 päättymättömiä 6/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[2/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+[l56] L5 S2 päättymättömiä 18/18 irrotettuEnnen 18 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[3/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat
+
+
+
+
+
+
+
+
+
+[1A[2K  1) [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+
+    TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.
+
+      127 | async function play(page: Page) {
+      128 |   await playButton(page).click();
+    > 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });
+          |              ^
+      130 | }
+      131 | async function pause(page: Page) {
+      132 |   await playButton(page).click();
+        at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)
+        at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3
+
+    Error Context: test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5/error-context.md
+
+
+[1A[2K[4/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+[l56] L5 S4 päättymättömiä 3/6 irrotettuEnnen 5 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[5/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+[l56] L5 S5 päättymättömiä 6/9 irrotettuEnnen 8 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[6/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+[l56] L5 S6 päättymättömiä 5/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[7/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+[l56] L5 S7 päättymättömiä 3/3 irrotettuEnnen 3 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[8/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+[l56] L5 S8 päättymättömiä 6/7 irrotettuEnnen 6 kytkettyjä 1 orpoja 1 tapahtumat {"virhe":1,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[9/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+[l56] L5 S9 päättymättömiä 33/33 irrotettuEnnen 33 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[10/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+[l56] L5 S10 päättymättömiä 6/24 irrotettuEnnen 18 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[11/33] [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+[l56] L5 S11 päättymättömiä 6/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[12/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+[l56] L5.6 S1 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[13/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+[l56] L5.6 S2 päättymättömiä 0/18 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[14/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat
+
+
+
+
+
+
+
+
+[1A[2K  2) [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+
+    TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.
+
+      127 | async function play(page: Page) {
+      128 |   await playButton(page).click();
+    > 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });
+          |              ^
+      130 | }
+      131 | async function pause(page: Page) {
+      132 |   await playButton(page).click();
+        at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)
+        at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3
+
+    Error Context: test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5-6/error-context.md
+
+
+[1A[2K[15/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+[l56] L5.6 S4 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[16/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+[l56] L5.6 S5 päättymättömiä 0/9 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[17/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+[l56] L5.6 S6 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[18/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+[l56] L5.6 S7 päättymättömiä 0/3 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[19/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+[l56] L5.6 S8 päättymättömiä 0/7 irrotettuEnnen 0 kytkettyjä 0 orpoja 0 tapahtumat {"virhe":1,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[20/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+[l56] L5.6 S9 päättymättömiä 0/33 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[21/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+[l56] L5.6 S10 päättymättömiä 0/24 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[22/33] [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+[l56] L5.6 S11 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[23/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:169:1 › S1 tauko ja jatko
+[l56] L5.5 S1 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[24/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:178:1 › S2 toistuvat kelaukset
+[l56] L5.5 S2 päättymättömiä 0/18 irrotettuEnnen 0 kytkettyjä 18 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[25/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat
+
+
+
+
+
+
+
+
+
+
+[1A[2K  3) [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+
+    TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.
+
+      127 | async function play(page: Page) {
+      128 |   await playButton(page).click();
+    > 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });
+          |              ^
+      130 | }
+      131 | async function pause(page: Page) {
+      132 |   await playButton(page).click();
+        at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)
+        at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3
+
+    Error Context: test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5-5/error-context.md
+
+
+[1A[2K[26/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:213:1 › S4 luonnollinen päättyminen
+[l56] L5.5 S4 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[27/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:226:1 › S5 loopin sauma
+[l56] L5.5 S5 päättymättömiä 0/9 irrotettuEnnen 0 kytkettyjä 9 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[28/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:241:1 › S6 AudioContextin suspend ja resume
+[l56] L5.5 S6 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[29/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:260:1 › S7 soittimen dispose ilman kontekstin sulkemista
+[l56] L5.5 S7 päättymättömiä 3/3 irrotettuEnnen 0 kytkettyjä 3 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[30/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:270:1 › S8 osittainen lähteiden alustuksen epäonnistuminen
+[l56] L5.5 S8 päättymättömiä 0/7 irrotettuEnnen 0 kytkettyjä 7 orpoja 7 tapahtumat {"virhe":1,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[31/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:288:1 › S9 puskurialtaan uudelleenkäyttö
+[l56] L5.5 S9 päättymättömiä 0/33 irrotettuEnnen 0 kytkettyjä 33 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[32/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:297:1 › S10 pitkäkestoinen soitto
+[l56] L5.5 S10 päättymättömiä 0/24 irrotettuEnnen 0 kytkettyjä 24 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K[33/33] [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+
+
+
+
+
+
+
+
+
+
+[1A[2K[L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:329:1 › S11 mikrofonin ja kappalesoittimen vuorottelu
+[l56] L5.5 S11 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {"virhe":0,"alivuoto":0,"pala-lyhyt":0,"allas-taynna":0,"allas-odottaa":0,"ended-puuttuu":0,"elinkaari-pakotettu":0,"kalibrointi-epaonnistui":0}
+
+[1A[2K  3 failed
+    [L5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+    [L5.6] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+    [L5.5] › docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:187:1 › S3 nopeat play/pause/seek-sarjat 
+  30 passed (8.6m)
+exit=1

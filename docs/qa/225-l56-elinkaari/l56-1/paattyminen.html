@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#225 L5.6 / L56-1 – lähteiden päättyminen pysäytystavoittain</title>
+<style>body { font: 15px/1.45 system-ui, sans-serif; margin: 1rem; } pre { background: #f4f4f4; padding: .75rem; white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>L56-1: päättymistapahtuma pysäytystavoittain</h1>
+<p>Laskee ended-tapahtumat kuvioittain. Pohja: L5.5:n vapautumiskoe (docs/qa/225-l55-kiertotapa/vapautuminen/). Uutta:
+kuviot BE (irrotus vasta ended-tapahtumasta, L5.6:n periaate), E ja EB (pysäytys ennen ajastettua alkua) sekä
+kierrokset, joissa toimenpide tehdään keskeytetyssä kontekstissa (suspend → toimenpide → resume).
+Parametrit: <code>k</code> (yksiköitä kuviota kohti kierroksella, oletus 20), <code>kierroksia</code> (oletus 3),
+<code>rate</code> (oletus 48000).</p>
+<button id="aja">Aja</button>
+<pre id="out"></pre>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const K = Number(params.get('k') ?? 20);
+const ROUNDS = Number(params.get('kierroksia') ?? 3);
+const out = document.getElementById('out');
+const print = text => { out.textContent += text + '\n'; };
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const phase = text => { window.__vaihe = text; };
+const within = (promise, ms) => Promise.race([promise, sleep(ms).then(() => 'aikakatkaisu')]);
+
+// Yksikkö: AudioBufferSourceNode väylään. Ajastus: alku t0 (E-kuvioissa t0 + 1,0), ajastettu loppu t0 + 1,5,
+// toimenpide t0 + 0,5 (E-kuvioissa siis ennen alkua). stops: toimenpide pysäyttää lähteen.
+// BE:n irrotus tehdään kuvion omassa ended-kuuntelijassa; mittauksen kuuntelija lisätään erikseen addEventListenerilla.
+const PATTERNS = {
+  N:  { early: null, kuvaus: 'normaali päättyminen ajastettuun stop()-hetkeen (negatiivinen kontrolli)' },
+  S:  { stops: true, early: u => u.src.stop(), kuvaus: 'stop(), kytkentä säilyy' },
+  B:  { stops: true, early: u => { u.src.stop(); u.src.disconnect(); }, kuvaus: 'stop() + välitön disconnect() (L5 042f78f5)' },
+  BL: { stops: true, early: u => { u.src.stop(); setTimeout(() => u.src.disconnect(), 100); }, kuvaus: 'stop(), disconnect() 100 ms myöhemmin (seinäkello)' },
+  BE: { stops: true, early: u => { u.src.onended = () => u.src.disconnect(); u.src.stop(); }, kuvaus: 'stop(), disconnect() vasta ended-tapahtumasta (L5.6)' },
+  E:  { late: true, stops: true, early: u => u.src.stop(), kuvaus: 'stop() ennen ajastettua alkua, kytkentä säilyy' },
+  EB: { late: true, stops: true, early: u => { u.src.stop(); u.src.disconnect(); }, kuvaus: 'stop() + disconnect() ennen ajastettua alkua' },
+  D:  { early: u => u.src.disconnect(), kuvaus: 'disconnect(), ajastettu stop() säilyy (positiivinen kontrolli: ended puuttuu WebKit 26.0:ssa)' },
+};
+const MODES = ['kaynnissa', 'keskeytetty'];
+
+function stats(values) {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b);
+  return { min: s[0], mediaani: s[Math.floor(s.length / 2)], max: s[s.length - 1] };
+}
+
+async function run() {
+  const ctx = new AudioContext({ sampleRate: Number(params.get('rate') ?? 48000) });
+  phase('resume');
+  if (ctx.state !== 'running' && await within(ctx.resume(), 5000) === 'aikakatkaisu') {
+    const tila = ctx.state; ctx.close().catch(() => {});
+    return { virhe: 'resume() ei valmistunut 5 s:ssa', tila };
+  }
+  phase('kello');
+  const t = ctx.currentTime;
+  for (let i = 0; i < 250 && ctx.currentTime === t; i++) await sleep(20);
+  if (ctx.currentTime === t) { const tila = ctx.state; ctx.close().catch(() => {}); return { virhe: 'kontekstin kello ei etene 5 s:ssa', tila }; }
+  const rate = ctx.sampleRate;
+  const bus = ctx.createGain();
+  bus.gain.value = 0.001;
+  bus.connect(ctx.destination);
+  const buffer = ctx.createBuffer(2, Math.round(2.5 * rate), rate);
+  for (let c = 0; c < 2; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < data.length; i++) data[i] = 0.5 * Math.sin(2 * Math.PI * 220 * i / rate);
+  }
+  const cells = {};
+  for (const mode of MODES) for (const name of Object.keys(PATTERNS)) cells[mode + '/' + name] = { yksikoita: 0, ended: 0, viiveMs: [] };
+  const tilat = [];
+  for (let r = 0; r < ROUNDS; r++) {
+    for (const mode of MODES) {
+      phase(`kierros ${r + 1} ${mode}`);
+      const t0 = ctx.currentTime + 0.3, tStop = t0 + 1.5, tEarly = t0 + 0.5;
+      const units = [];
+      for (const [name, p] of Object.entries(PATTERNS)) {
+        const cell = cells[mode + '/' + name];
+        for (let i = 0; i < K; i++) {
+          const u = { name, p, expected: tStop };
+          u.src = ctx.createBufferSource();
+          u.src.buffer = buffer;
+          u.src.connect(bus);
+          cell.yksikoita++;
+          u.src.addEventListener('ended', () => {
+            cell.ended++;
+            cell.viiveMs.push(Math.round((ctx.currentTime - u.expected) * 1000));
+          });
+          u.src.start(p.late ? t0 + 1.0 : t0);
+          u.src.stop(tStop);
+          units.push(u);
+        }
+      }
+      while (ctx.currentTime < tEarly) await sleep(10);
+      if (mode === 'keskeytetty') {
+        if (await within(ctx.suspend(), 5000) === 'aikakatkaisu') return { virhe: 'suspend() ei valmistunut', tila: ctx.state };
+      }
+      const at = ctx.currentTime;
+      // Odotettu päättyminen: pysäyttävissä kuvioissa toimenpiteen hetki, E-kuvioissa ajastettu alku (lähde ei ole
+      // alkanut, joten se voi päättyä aikaisintaan siinä), muissa ajastettu loppu.
+      for (const u of units) if (u.p.early) { if (u.p.stops) u.expected = u.p.late ? t0 + 1.0 : at; u.p.early(u); }
+      tilat.push(ctx.state);
+      if (mode === 'keskeytetty') {
+        await sleep(300);
+        if (await within(ctx.resume(), 5000) === 'aikakatkaisu') return { virhe: 'resume() ei valmistunut', tila: ctx.state };
+      }
+      while (ctx.currentTime < tStop + 2.5) await sleep(50);
+      units.length = 0;
+    }
+  }
+  const result = { userAgent: navigator.userAgent, sampleRate: rate, tila: ctx.state, kierroksia: ROUNDS, k: K, tilatToimenpiteessa: tilat, kuviot: {} };
+  for (const [key, c] of Object.entries(cells)) {
+    const [mode, name] = key.split('/');
+    result.kuviot[key] = { tila: mode, kuvio: name, kuvaus: PATTERNS[name].kuvaus, yksikoita: c.yksikoita, ended: c.ended, viiveMs: stats(c.viiveMs) };
+  }
+  phase('valmis');
+  setTimeout(() => ctx.close().catch(() => {}), 0);
+  return result;
+}
+
+document.getElementById('aja').addEventListener('click', async () => {
+  try {
+    const result = await run();
+    window.__tulos = result;
+    if (result.virhe) print('Virhe: ' + result.virhe + ' (tila ' + result.tila + ')');
+    for (const [key, e] of Object.entries(result.kuviot ?? {})) print(`${key.padEnd(16)} ended ${e.ended}/${e.yksikoita} viive ${JSON.stringify(e.viiveMs)} – ${e.kuvaus}`);
+  } catch (error) {
+    window.__tulos = { virhe: String(error) };
+    print('Virhe: ' + error);
+  }
+});
+</script>
+</body>
+</html>

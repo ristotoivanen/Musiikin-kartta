@@ -1,0 +1,294 @@
+{
+ "versio": 2,
+ "tunniste": "U-kaksivaihe-u15-ls-kesto",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "U",
+ "skenaario": "Keskeytys talletuksen ja peilin korvauksen välissä",
+ "protokolla": "U15",
+ "tila": "perusteellinen",
+ "vaatimus": "LS-kesto",
+ "havainto": "H:n tulos 100 katosi kaatumisessa ennen levylle vientiä",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50
+   ],
+   "writeRevision": 1,
+   "writeId": "a1",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "confirmed": {
+    "revision": 1,
+    "id": "a1",
+    "raw": {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": 1,
+     "writeId": "a1",
+     "replacedAt": null
+    },
+    "predecessor": {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": null,
+     "writeId": null,
+     "replacedAt": null
+    },
+    "mirrored": true
+   },
+   "known": [
+    {
+     "tyyppi": "tieto",
+     "tulokset": [
+      50
+     ],
+     "writeRevision": null,
+     "writeId": null,
+     "replacedAt": null
+    }
+   ]
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "H",
+   "operaatiot": [
+    "hrec"
+   ]
+  },
+  {
+   "tunnus": "T1",
+   "protokolla": "U15",
+   "operaatiot": [
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {
+  "close": 1,
+  "crash": 1,
+  "txabort": 1
+ },
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: H: avaa välilehden ja lataa muistitilan",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "kuvaus": "T0: H: tallentaa tuloksen 100 koko muistitilan päälle",
+   "tiivis": "LS {50,100} | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     100
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "kuvaus": "T1: avaa välilehden (U15)",
+   "tiivis": "LS {50,100} | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     100
+    ],
+    "writeRevision": null,
+    "writeId": null,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "kuvaus": "selainprosessi kaatuu (LocalStorage palaa levyn arvoon)",
+   "tiivis": "LS {50}@1/a1 | IDB conf={50}@1/a1",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 1,
+    "writeId": "a1",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 1,
+     "id": "a1",
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 1,
+      "writeId": "a1",
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     }
+    ]
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "U-kaksivaihe",
+ "lisaviat": false
+}

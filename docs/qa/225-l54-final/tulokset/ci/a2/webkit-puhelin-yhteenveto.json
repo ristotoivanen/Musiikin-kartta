@@ -1,0 +1,299 @@
+{
+ "ennen": {
+  "tiedostot": 10,
+  "testit": 120,
+  "lapi": 119,
+  "hylatty": 1,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": null,
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": {
+   "n": 80,
+   "min": 53.90249433106601,
+   "mediaani": 56.015873015872785,
+   "max": 62.00907029478458
+  },
+  "ensimmainenAloitusF": {
+   "n": 120,
+   "min": 47438,
+   "mediaani": 111822,
+   "max": 164765
+  },
+  "allasTavut": {
+   "n": 120,
+   "min": 23040000,
+   "mediaani": 46080000,
+   "max": 46080000
+  },
+  "purkuMs": {
+   "n": 720,
+   "min": 28,
+   "mediaani": 54,
+   "max": 1575
+  },
+  "ennenAukkoaVerrattu": {
+   "n": 62,
+   "min": 3840,
+   "mediaani": 3840,
+   "max": 3840
+  },
+  "r1": {
+   "kello": {
+    "suora": 120
+   },
+   "purske": {
+    "128": 116,
+    "256": 3,
+    "384": 1
+   },
+   "luokka": {
+    "saumaton": 58,
+    "ilmoitettu alivuoto": 61,
+    "muu": 1
+   },
+   "alivuodot": {
+    "0": 58,
+    "1": 62
+   },
+   "ensimmainenEnnakko": {
+    "n": 120,
+    "min": 2332.999999999985,
+    "mediaani": 2338.0000000000073,
+    "max": 2646.0000000000023
+   },
+   "aukot": {
+    "n": 120,
+    "min": 0,
+    "mediaani": 2213,
+    "max": 8052
+   }
+  },
+  "kestoS": {
+   "mediaani": 10.32,
+   "max": 20.17
+  },
+  "tapaukset": [],
+  "muut": [
+   {
+    "tiedosto": "ennen-9.json",
+    "tila": "failed",
+    "tapaukset": [
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "aukon jälkeen",
+      "kehys": 182184,
+      "leikkaus": null,
+      "ennenLoppua": null,
+      "raita": "backing",
+      "amplitudi": 0.014560433418242895,
+      "jattama": {
+       "backing": 3321,
+       "guitar": 0
+      },
+      "jattamaMs": {
+       "backing": 75.31,
+       "guitar": 0.0
+      },
+      "jaannos": {
+       "backing": 0.009778392203407723,
+       "guitar": 8.869738797601112e-10
+      },
+      "hiljaiset": [
+       "vocals"
+      ],
+      "B1": 0.014560433418242895,
+      "B1ok": false,
+      "B2": 0.014560433418242895,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 11,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 112590,
+        "E": 178740,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       },
+       {
+        "F": 181161,
+        "E": 232905,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     },
+     {
+      "luokka": "muu-ikkuna",
+      "ikkuna": "loppu",
+      "kehys": 232502,
+      "leikkaus": 232905,
+      "ennenLoppua": 403,
+      "raita": "backing",
+      "amplitudi": 0.08372103357311601,
+      "jattama": {
+       "backing": 128,
+       "guitar": 0,
+       "vocals": 0
+      },
+      "jattamaMs": {
+       "backing": 2.9,
+       "guitar": 0.0,
+       "vocals": 0.0
+      },
+      "jaannos": {
+       "backing": 4.25743419685265e-09,
+       "guitar": 2.4328549730334714e-09,
+       "vocals": 2.154075286198154e-09
+      },
+      "hiljaiset": [],
+      "B1": 0.08372103357311601,
+      "B1ok": false,
+      "B2": 0.08372103357311601,
+      "B2ok": false,
+      "numerointi": {
+       "jaksot": 17,
+       "poikkeavat": 0,
+       "siirrot": [
+        0
+       ]
+      },
+      "sisaltoAnalyysissa": [
+       {
+        "F": 181161,
+        "E": 232905,
+        "backing": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "guitar": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        },
+        "vocals": {
+         "alku": 0,
+         "loppu": 0,
+         "myohemmat": 0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "jalkeen": {
+  "tiedostot": 10,
+  "testit": 120,
+  "lapi": 120,
+  "hylatty": 0,
+  "muut_tilat": {},
+  "A3": 0,
+  "jattamat": {},
+  "esilatausMs": {
+   "n": 120,
+   "min": 71.99999999999994,
+   "max": 342
+  },
+  "lahteitaEnnenEsilatausta": 0,
+  "aloitusviiveMs": {
+   "n": 80,
+   "min": 53.902494331065554,
+   "mediaani": 54.925170068027,
+   "max": 60.804988662131564
+  },
+  "ensimmainenAloitusF": {
+   "n": 120,
+   "min": 46622,
+   "mediaani": 112414,
+   "max": 188445
+  },
+  "allasTavut": {
+   "n": 120,
+   "min": 23040000,
+   "mediaani": 46080000,
+   "max": 46080000
+  },
+  "purkuMs": {
+   "n": 720,
+   "min": 29,
+   "mediaani": 53,
+   "max": 1555
+  },
+  "ennenAukkoaVerrattu": {
+   "n": 61,
+   "min": 3840,
+   "mediaani": 3840,
+   "max": 3840
+  },
+  "r1": {
+   "kello": {
+    "suora": 120
+   },
+   "purske": {
+    "128": 119,
+    "256": 1
+   },
+   "luokka": {
+    "ilmoitettu alivuoto": 61,
+    "saumaton": 59
+   },
+   "alivuodot": {
+    "1": 61,
+    "0": 59
+   },
+   "ensimmainenEnnakko": {
+    "n": 120,
+    "min": 2333.0000000000045,
+    "mediaani": 2338.0000000000073,
+    "max": 3101.000000000001
+   },
+   "aukot": {
+    "n": 120,
+    "min": 0,
+    "mediaani": 2153,
+    "max": 6540
+   }
+  },
+  "kestoS": {
+   "mediaani": 10.46,
+   "max": 13.64
+  },
+  "tapaukset": [],
+  "muut": []
+ }
+}

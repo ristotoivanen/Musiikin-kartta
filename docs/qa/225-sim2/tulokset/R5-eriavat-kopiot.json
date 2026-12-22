@@ -1,0 +1,16 @@
+{
+  "type": "eriavat-selaintallenteet",
+  "key": "musiikin-kartta:harjoittelu",
+  "exportedAt": 1796680031684,
+  "copies": [
+    {
+      "reason": "eriava",
+      "at": 1796680022513,
+      "revision": 2,
+      "digest": "23db46bc2f7539e415ce863f614ea1bb258cf78f253ffc9ee5c249b867b6dd44",
+      "raw": "{\"version\":3,\"settings\":{\"mode\":\"notes\",\"strings\":[0,1,2,3,4,5],\"min\":0,\"max\":5,\"accidentals\":false,\"flats\":false,\"check\":\"class\",\"input\":\"board\",\"rounds\":10,\"weak\":true,\"root\":9,\"scale\":\"mp\",\"box\":0,\"order\":\"random\",\"chord\":\"maj\",\"chordTone\":\"build\",\"shape\":\"E\",\"intervals\":[3,4,7],\"direction\":\"both\",\"hints\":\"off\",\"activity\":\"play\",\"advance\":true,\"reference\":true,\"minRms\":0.01,\"clarity\":0.94,\"stability\":240,\"cents\":35,\"device\":\"\"},\"stats\":{\"board:class:solo:notes:5:0\":{\"attempts\":3,\"correct\":3,\"errors\":0,\"totalMs\":331,\"lastSeen\":1796680000925,\"ema\":1,\"emaMs\":110.38000000000001}},\"recent\":[{\"id\":\"54fe324c-4566-473c-823d-c011c0e2a355:1\",\"item\":\"notes:5:0\",\"mode\":\"notes\",\"input\":\"board\",\"check\":\"class\",\"expected\":40,\"played\":40,\"first\":true,\"errors\":0,\"ms\":109,\"hint\":false,\"hintLevel\":0,\"mismatches\":0,\"at\":1796679965810,\"position\":\"5:0\"},{\"id\":\"6136f8ae-4455-48ed-abc1-10f144f6a4c9:1\",\"item\":\"notes:5:0\",\"mode\":\"notes\",\"input\":\"board\",\"check\":\"class\",\"expected\":40,\"played\":40,\"first\":true,\"errors\":0,\"ms\":107,\"hint\":false,\"hintLevel\":0,\"mismatches\":0,\"at\":1796679967196,\"position\":\"5:0\"},{\"id\":\"0b1dea87-e4c0-4e15-ac4a-7011fefab9e7:1\",\"item\":\"notes:5:0\",\"mode\":\"notes\",\"input\":\"board\",\"check\":\"class\",\"expected\":40,\"played\":40,\"first\":true,\"errors\":0,\"ms\":115,\"hint\":false,\"hintLevel\":0,\"mismatches\":0,\"at\":1796680000925,\"position\":\"5:0\"}],\"sessions\":[{\"id\":\"54fe324c-4566-473c-823d-c011c0e2a355\",\"mode\":\"notes\",\"count\":1,\"first\":1,\"ms\":109,\"solo\":1,\"soloFirst\":1,\"hints\":\"off\",\"at\":1796679965915,\"complete\":false},{\"id\":\"6136f8ae-4455-48ed-abc1-10f144f6a4c9\",\"mode\":\"notes\",\"count\":1,\"first\":1,\"ms\":107,\"solo\":1,\"soloFirst\":1,\"hints\":\"off\",\"at\":1796679967299,\"complete\":false},{\"id\":\"0b1dea87-e4c0-4e15-ac4a-7011fefab9e7\",\"mode\":\"notes\",\"count\":1,\"first\":1,\"ms\":115,\"solo\":1,\"soloFirst\":1,\"hints\":\"off\",\"at\":1796680001027,\"complete\":false}]}"
+    }
+  ],
+  "ambiguous": null,
+  "current": null
+}

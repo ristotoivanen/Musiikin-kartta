@@ -1,0 +1,73 @@
+[
+ {
+  "raportti": "matriisi.json",
+  "stats": {
+   "expected": 137,
+   "unexpected": 1,
+   "skipped": 0,
+   "flaky": 0,
+   "duration": 1155457.41
+  },
+  "ryhmat": {
+   "desktop | song-d2-r1.spec.ts | 44,1": {
+    "expected": 17,
+    "unexpected": 1
+   },
+   "desktop | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "desktop | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "desktop | song-d2-saumat.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-r1.spec.ts | 44,1": {
+    "expected": 18
+   },
+   "phone | song-d2-r1.spec.ts | 48": {
+    "expected": 18
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumakorjaus.spec.ts | 48": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | -": {
+    "expected": 1
+   },
+   "phone | song-d2-saumat.spec.ts | 44,1": {
+    "expected": 8
+   },
+   "phone | song-d2-saumat.spec.ts | 48": {
+    "expected": 8
+   }
+  },
+  "hylatyt": [
+   {
+    "tila": "unexpected",
+    "projekti": "desktop",
+    "tiedosto": "song-d2-r1.spec.ts",
+    "testi": "r1-kilpailu 44,1 kHz: kello etenee kesken jatkopalan start()-kutsujen – ei toistoa, raidat samassa kehyksessä",
+    "virhe": "Error: esiehto: jatkopala ajastettiin ja valjas odotti sen ensimmäisen raidan jälkeen (ei tuoretta aloitusta)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 0",
+    "liitteet": [
+     {}
+    ]
+   }
+  ],
+  "esiehtoHylkaykset": 0,
+  "ohitetut": [],
+  "kestoMediaaniS": 7.6,
+  "virheet": []
+ }
+]

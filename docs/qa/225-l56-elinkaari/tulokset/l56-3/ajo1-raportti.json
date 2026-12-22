@@ -1,0 +1,1438 @@
+{
+  "config": {
+    "configFile": "<repo>/docs/qa/225-l56-elinkaari/l56-3/playwright.config.ts",
+    "rootDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5",
+        "name": "L5",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5.6",
+        "name": "L5.6",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "<repo>/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "L5.5",
+        "name": "L5.5",
+        "testDir": "<repo>/docs/qa/225-l56-elinkaari/l56-3",
+        "testIgnore": [],
+        "testMatch": [
+          "vertailu.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.56.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "vertailu.spec.ts",
+      "file": "vertailu.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S1 tauko ja jatko",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6319,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S1 päättymättömiä 6/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:24:28.582Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-485303ef6fe98f18b017",
+          "file": "vertailu.spec.ts",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "S2 toistuvat kelaukset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6510,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S2 päättymättömiä 18/18 irrotettuEnnen 18 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:24:35.067Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-5f86a4e04f1c6676c447",
+          "file": "vertailu.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 22128,
+                  "error": {
+                    "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.",
+                    "stack": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3",
+                    "location": {
+                      "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                      "column": 14,
+                      "line": 129
+                    },
+                    "snippet": "  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                        "column": 14,
+                        "line": 129
+                      },
+                      "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n\n  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:24:41.588Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<repo>/test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                    "column": 14,
+                    "line": 129
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-f669eb6324733004eee6",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "S4 luonnollinen päättyminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6273,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S4 päättymättömiä 3/6 irrotettuEnnen 5 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:04.016Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-67f7d170883343c5cebb",
+          "file": "vertailu.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "S5 loopin sauma",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7046,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S5 päättymättömiä 6/9 irrotettuEnnen 8 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:10.452Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-edede659e0d859291b85",
+          "file": "vertailu.spec.ts",
+          "line": 226,
+          "column": 1
+        },
+        {
+          "title": "S6 AudioContextin suspend ja resume",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4848,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S6 päättymättömiä 5/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:17.508Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-6daef03589c139b01ec4",
+          "file": "vertailu.spec.ts",
+          "line": 241,
+          "column": 1
+        },
+        {
+          "title": "S7 soittimen dispose ilman kontekstin sulkemista",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5403,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S7 päättymättömiä 3/3 irrotettuEnnen 3 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:22.368Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-438ce4495fb3cef649b5",
+          "file": "vertailu.spec.ts",
+          "line": 260,
+          "column": 1
+        },
+        {
+          "title": "S8 osittainen lähteiden alustuksen epäonnistuminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13993,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S8 päättymättömiä 6/7 irrotettuEnnen 6 kytkettyjä 1 orpoja 1 tapahtumat {\"virhe\":1,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:27.785Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-5516616514041efe7b59",
+          "file": "vertailu.spec.ts",
+          "line": 270,
+          "column": 1
+        },
+        {
+          "title": "S9 puskurialtaan uudelleenkäyttö",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7110,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S9 päättymättömiä 33/33 irrotettuEnnen 33 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:41.787Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-4e901b29b247e4256e2c",
+          "file": "vertailu.spec.ts",
+          "line": 288,
+          "column": 1
+        },
+        {
+          "title": "S10 pitkäkestoinen soitto",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 63596,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S10 päättymättömiä 6/24 irrotettuEnnen 18 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:25:48.907Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-3a8101061ad5b2ea5566",
+          "file": "vertailu.spec.ts",
+          "line": 297,
+          "column": 1
+        },
+        {
+          "title": "S11 mikrofonin ja kappalesoittimen vuorottelu",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5",
+              "projectName": "L5",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6588,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5 S11 päättymättömiä 6/6 irrotettuEnnen 6 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:26:52.518Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-05173b3c9e4a6d00af29",
+          "file": "vertailu.spec.ts",
+          "line": 329,
+          "column": 1
+        },
+        {
+          "title": "S1 tauko ja jatko",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6309,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S1 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:26:59.438Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-8c98021901af25dfc877",
+          "file": "vertailu.spec.ts",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "S2 toistuvat kelaukset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6888,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S2 päättymättömiä 0/18 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:05.904Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-56a3b99cd1aeb709de6a",
+          "file": "vertailu.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 22481,
+                  "error": {
+                    "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.",
+                    "stack": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3",
+                    "location": {
+                      "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                      "column": 14,
+                      "line": 129
+                    },
+                    "snippet": "  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                        "column": 14,
+                        "line": 129
+                      },
+                      "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n\n  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:12.806Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<repo>/test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5-6/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                    "column": 14,
+                    "line": 129
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-41496cc4dc5c6780ea9b",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "S4 luonnollinen päättyminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6235,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S4 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:35.640Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-147dc8abfda4f674aa77",
+          "file": "vertailu.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "S5 loopin sauma",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7038,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S5 päättymättömiä 0/9 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:42.033Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-a0ec49d6e52fc1153889",
+          "file": "vertailu.spec.ts",
+          "line": 226,
+          "column": 1
+        },
+        {
+          "title": "S6 AudioContextin suspend ja resume",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4800,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S6 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:49.085Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-0a7ba201c134949c7ca5",
+          "file": "vertailu.spec.ts",
+          "line": 241,
+          "column": 1
+        },
+        {
+          "title": "S7 soittimen dispose ilman kontekstin sulkemista",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5375,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S7 päättymättömiä 0/3 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:53.896Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-45559c20b63d1b775459",
+          "file": "vertailu.spec.ts",
+          "line": 260,
+          "column": 1
+        },
+        {
+          "title": "S8 osittainen lähteiden alustuksen epäonnistuminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5095,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S8 päättymättömiä 0/7 irrotettuEnnen 0 kytkettyjä 0 orpoja 0 tapahtumat {\"virhe\":1,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:27:59.283Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-1c9338efbb76f7180b48",
+          "file": "vertailu.spec.ts",
+          "line": 270,
+          "column": 1
+        },
+        {
+          "title": "S9 puskurialtaan uudelleenkäyttö",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7101,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S9 päättymättömiä 0/33 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:28:04.386Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-0a48c3df7b0633f9109b",
+          "file": "vertailu.spec.ts",
+          "line": 288,
+          "column": 1
+        },
+        {
+          "title": "S10 pitkäkestoinen soitto",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 63577,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S10 päättymättömiä 0/24 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:28:11.500Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-e24a82998abbc6b58102",
+          "file": "vertailu.spec.ts",
+          "line": 297,
+          "column": 1
+        },
+        {
+          "title": "S11 mikrofonin ja kappalesoittimen vuorottelu",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.6",
+              "projectName": "L5.6",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6548,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.6 S11 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 0 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:29:15.085Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-6f671c8fb10d94b1cb85",
+          "file": "vertailu.spec.ts",
+          "line": 329,
+          "column": 1
+        },
+        {
+          "title": "S1 tauko ja jatko",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13257,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S1 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:29:21.948Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-8307b5b1349e0cc15cc0",
+          "file": "vertailu.spec.ts",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "S2 toistuvat kelaukset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16017,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S2 päättymättömiä 0/18 irrotettuEnnen 0 kytkettyjä 18 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:29:35.372Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-dc70388e9fc4d7de03ad",
+          "file": "vertailu.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "S3 nopeat play/pause/seek-sarjat",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 22146,
+                  "error": {
+                    "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.",
+                    "stack": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3",
+                    "location": {
+                      "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                      "column": 14,
+                      "line": 129
+                    },
+                    "snippet": "  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                        "column": 14,
+                        "line": 129
+                      },
+                      "message": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\n\n  127 | async function play(page: Page) {\n  128 |   await playButton(page).click();\n> 129 |   await page.waitForFunction(() => (window as unknown as L56Window).__kappaleD1?.player.playing === true, null, { timeout: 20000 });\n      |              ^\n  130 | }\n  131 | async function pause(page: Page) {\n  132 |   await playButton(page).click();\n    at play (<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:129:14)\n    at <repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts:206:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:29:51.403Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<repo>/test-results/vertailu-S3-nopeat-play-pause-seek-sarjat-L5-5/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<repo>/docs/qa/225-l56-elinkaari/l56-3/vertailu.spec.ts",
+                    "column": 14,
+                    "line": 129
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-5a60f43d3da751ff385d",
+          "file": "vertailu.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "S4 luonnollinen päättyminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12699,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S4 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:30:13.856Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-8afb75a216ba5a4e6049",
+          "file": "vertailu.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "S5 loopin sauma",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15037,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S5 päättymättömiä 0/9 irrotettuEnnen 0 kytkettyjä 9 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:30:26.721Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-a87e7e9f33dc4498796e",
+          "file": "vertailu.spec.ts",
+          "line": 226,
+          "column": 1
+        },
+        {
+          "title": "S6 AudioContextin suspend ja resume",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12789,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S6 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:30:41.764Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-17f04a2fa51a028641d3",
+          "file": "vertailu.spec.ts",
+          "line": 241,
+          "column": 1
+        },
+        {
+          "title": "S7 soittimen dispose ilman kontekstin sulkemista",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12391,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S7 päättymättömiä 3/3 irrotettuEnnen 0 kytkettyjä 3 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:30:54.561Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-e3ae48c0893707808446",
+          "file": "vertailu.spec.ts",
+          "line": 260,
+          "column": 1
+        },
+        {
+          "title": "S8 osittainen lähteiden alustuksen epäonnistuminen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14161,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S8 päättymättömiä 0/7 irrotettuEnnen 0 kytkettyjä 7 orpoja 7 tapahtumat {\"virhe\":1,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:31:06.963Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-818c1a6e67ffb9ad8062",
+          "file": "vertailu.spec.ts",
+          "line": 270,
+          "column": 1
+        },
+        {
+          "title": "S9 puskurialtaan uudelleenkäyttö",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16839,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S9 päättymättömiä 0/33 irrotettuEnnen 0 kytkettyjä 33 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:31:21.141Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-fa6217f08405e7bf3388",
+          "file": "vertailu.spec.ts",
+          "line": 288,
+          "column": 1
+        },
+        {
+          "title": "S10 pitkäkestoinen soitto",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 73092,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S10 päättymättömiä 0/24 irrotettuEnnen 0 kytkettyjä 24 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:31:37.988Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-e595943cc355c72b9057",
+          "file": "vertailu.spec.ts",
+          "line": 297,
+          "column": 1
+        },
+        {
+          "title": "S11 mikrofonin ja kappalesoittimen vuorottelu",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "L5.5",
+              "projectName": "L5.5",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14552,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[l56] L5.5 S11 päättymättömiä 0/6 irrotettuEnnen 0 kytkettyjä 6 orpoja null tapahtumat {\"virhe\":0,\"alivuoto\":0,\"pala-lyhyt\":0,\"allas-taynna\":0,\"allas-odottaa\":0,\"ended-puuttuu\":0,\"elinkaari-pakotettu\":0,\"kalibrointi-epaonnistui\":0}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T21:32:51.090Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "298680bf06b7b20a8261-4c29b44a9783288fc0d8",
+          "file": "vertailu.spec.ts",
+          "line": 329,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T21:24:27.988Z",
+    "duration": 517696.023,
+    "expected": 30,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

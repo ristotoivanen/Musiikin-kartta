@@ -1,0 +1,1099 @@
+{
+ "versio": 2,
+ "tunniste": "U-poisto-aie-u14-v-poisto",
+ "lahde": "tools/tallennusmalli2 (#225, riippumaton tilakonemalli, versio 2)",
+ "perhe": "U",
+ "skenaario": "Poisto vanhentuneesta ilmoituksesta, kun orpo aie merkitään epäselväksi välissä",
+ "protokolla": "U14",
+ "tila": "perusteellinen",
+ "vaatimus": "V-poisto",
+ "havainto": "poisto poisti epäselvän aikeen, jota ei näytetty käyttäjälle",
+ "oletukset": {
+  "web_locks": true,
+  "localstorage_luku_ja_kirjoitus_samassa_tehtavassa": false,
+  "viivastynyt_vanha_kirjoitus": null,
+  "kept_raja": 3,
+  "known_raja": 16
+ },
+ "alkutila": {
+  "localStorage": {
+   "tyyppi": "tieto",
+   "tulokset": [
+    50
+   ],
+   "writeRevision": 2,
+   "writeId": "v11",
+   "replacedAt": null
+  },
+  "indexedDB": {
+   "kept": [
+    {
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       64
+      ],
+      "writeRevision": null,
+      "writeId": null,
+      "replacedAt": null
+     },
+     "reason": "eriava"
+    }
+   ],
+   "intent": {
+    "revision": 3,
+    "id": "v12"
+   }
+  }
+ },
+ "merkinnat": "tiivis: {tulokset}@revisio/writeId, R = replacedAt, * = mirrored false, ?x = tuntematon versio, ∅ = puuttuu; T<n> = välilehden indeksi valilehdet-listassa",
+ "valilehdet": [
+  {
+   "tunnus": "T0",
+   "protokolla": "U14",
+   "operaatiot": [
+    "forget"
+   ]
+  },
+  {
+   "tunnus": "T1",
+   "protokolla": "U14",
+   "operaatiot": [
+    "rec"
+   ]
+  }
+ ],
+ "vikabudjetti": {},
+ "polku": [
+  {
+   "n": 1,
+   "kuvaus": "T0: avaa välilehden (U14)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 3,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "kuvaus": "T0: julkaisu: ei vahvistettua sisältöä, perintötila luetaan",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "kuvaus": "T1: avaa välilehden (U14)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "kuvaus": "T1: saa Web Locks -vuoron",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "kuvaus": "T1: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "kuvaus": "T1: julkaisu: ei vahvistettua sisältöä, perintötila luetaan",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "kuvaus": "T1: käyttäjä kirjaa tuloksen 102",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 10,
+   "kuvaus": "T0: käyttäjä poistaa eriävät kopiot",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 11,
+   "kuvaus": "T1: saa Web Locks -vuoron",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 12,
+   "kuvaus": "T1: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 13,
+   "kuvaus": "T1: vahvistustransaktio: vanha aie tai kuittaus ei vastaa näkymää → odottaa näkyvyysrajaa",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 14,
+   "kuvaus": "T1: aikaa kuluu yli näkyvyysrajan (2 s)",
+   "tiivis": "LS {50}@2/v11 | IDB kept=[{50,64}] intent=@3/v12",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "intent": {
+     "revision": 3,
+     "id": "v12"
+    }
+   }
+  },
+  {
+   "n": 15,
+   "kuvaus": "T1: vahvistustransaktio: rec vahvistuu IndexedDB:hen (rev 4)",
+   "tiivis": "LS {50}@2/v11 | IDB conf={50,102}@4/103* kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 16,
+   "kuvaus": "T1: julkaisu: peili luokiteltu korjattavaksi, setItem seuraa",
+   "tiivis": "LS {50}@2/v11 | IDB conf={50,102}@4/103* kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50
+    ],
+    "writeRevision": 2,
+    "writeId": "v11",
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 17,
+   "kuvaus": "T1: julkaisu: localStorage.setItem(vahvistettu arvo)",
+   "tiivis": "LS {50,102}@4/103 | IDB conf={50,102}@4/103* kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     102
+    ],
+    "writeRevision": 4,
+    "writeId": 103,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": false
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 18,
+   "kuvaus": "T1: julkaisutransaktio vahvistuu (mirrored = true)",
+   "tiivis": "LS {50,102}@4/103 | IDB conf={50,102}@4/103 kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     102
+    ],
+    "writeRevision": 4,
+    "writeId": 103,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 19,
+   "kuvaus": "T0: saa Web Locks -vuoron",
+   "tiivis": "LS {50,102}@4/103 | IDB conf={50,102}@4/103 kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     102
+    ],
+    "writeRevision": 4,
+    "writeId": 103,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 20,
+   "kuvaus": "T0: avaa IndexedDB-yhteyden (versio 2)",
+   "tiivis": "LS {50,102}@4/103 | IDB conf={50,102}@4/103 kept=[{50,64}] amb=aie@3",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     102
+    ],
+    "writeRevision": 4,
+    "writeId": 103,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ],
+    "kept": [
+     {
+      "raw": {
+       "tyyppi": "tieto",
+       "tulokset": [
+        50,
+        64
+       ],
+       "writeRevision": null,
+       "writeId": null,
+       "replacedAt": null
+      },
+      "reason": "eriava"
+     }
+    ],
+    "ambiguous": {
+     "kind": "aie",
+     "revision": 3,
+     "id": "v12",
+     "mirror": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    }
+   }
+  },
+  {
+   "n": 21,
+   "kuvaus": "T0: forgetKept: kopiot ja epäselvä aie poistetaan",
+   "tiivis": "LS {50,102}@4/103 | IDB conf={50,102}@4/103",
+   "localStorage": {
+    "tyyppi": "tieto",
+    "tulokset": [
+     50,
+     102
+    ],
+    "writeRevision": 4,
+    "writeId": 103,
+    "replacedAt": null
+   },
+   "indexedDB": {
+    "confirmed": {
+     "revision": 4,
+     "id": 103,
+     "raw": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50,
+       102
+      ],
+      "writeRevision": 4,
+      "writeId": 103,
+      "replacedAt": null
+     },
+     "predecessor": {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     },
+     "mirrored": true
+    },
+    "known": [
+     {
+      "tyyppi": "tieto",
+      "tulokset": [
+       50
+      ],
+      "writeRevision": 2,
+      "writeId": "v11",
+      "replacedAt": null
+     }
+    ]
+   }
+  }
+ ],
+ "kokoonpano": "lukot",
+ "skenaario_tunnus": "U-poisto-aie",
+ "lisaviat": false
+}

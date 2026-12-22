@@ -1,0 +1,5 @@
+firefox 142.0.1 Detector self-test: OK
+referenced: renders 60, source-seconds 14372, drops 0, other anomalies 0, wrappers collected 0/1440
+unreferenced: renders 60, source-seconds 14372, drops 0, other anomalies 0, wrappers collected 0/1440
+listener: renders 60, source-seconds 14372, drops 0, other anomalies 0, wrappers collected 0/1440
+retention check (referenced arm): OK (0/1440 collected)

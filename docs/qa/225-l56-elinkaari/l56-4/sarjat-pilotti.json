@@ -1,0 +1,21 @@
+[
+ {
+  "koe": "analyysitesti",
+  "sarja": "analyysitesti"
+ },
+ {
+  "koe": "offline",
+  "sarja": "pilotti",
+  "rate": 48000,
+  "lahteet": 24,
+  "sekunnit": 10,
+  "ryhmia": 5,
+  "renderointeja": 3,
+  "kuorma": "alloc",
+  "haarat": [
+   "L5",
+   "L5.6",
+   "ei"
+  ]
+ }
+]

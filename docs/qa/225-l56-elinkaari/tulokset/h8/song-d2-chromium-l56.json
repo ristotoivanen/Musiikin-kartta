@@ -1,0 +1,12 @@
+{
+ "komento": "npx playwright test tests/e2e/song-d2 --workers=1 (playwright.config.ts: desktop Chromium, phone iPhone 13 / chromium)",
+ "commit": "55bcb010",
+ "stats": {
+  "startTime": "2026-12-09T06:07:26.972Z",
+  "duration": 946945.837,
+  "expected": 212,
+  "skipped": 0,
+  "unexpected": 0,
+  "flaky": 0
+ }
+}

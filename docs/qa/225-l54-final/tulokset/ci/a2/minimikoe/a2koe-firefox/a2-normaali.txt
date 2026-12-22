@@ -1,0 +1,210 @@
+{"r":0,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":864,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":110689,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":0,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":864,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":110689,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":0,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":109025,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":0,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":1,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":1,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":1,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":116450,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":1,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":109026,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":2,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":2,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":858,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.2265625,"firstStep":133.47894287109375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5834013605442177,"slipChanges":[[27936,12,11],[27937,11,9],[27938,9,7],[27939,7,6],[27940,6,7],[27941,7,6]],"measured":109922,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":2,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":2,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":109026,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":3,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":3,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":3,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":108001,"loadRounds":0,"spBuffers":106,"shiftAt":null}
+{"r":3,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":109025,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":4,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":4,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":4,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":116450,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":4,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":109026,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":5,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":5,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":5,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":132.3968994140625,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":116066,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":5,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":6,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108257,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":6,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":851,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109025,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":6,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":6,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":7,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":7,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":7,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":116450,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":7,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":8,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108257,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":8,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":8,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":8,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":9,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":9,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":9,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":116322,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":9,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":109025,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":10,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":10,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":10,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":10,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":109026,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":11,"rate":44100,"mode":"pitka","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":914,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":117089,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":11,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":11,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":11,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":124.46909179687499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108898,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":12,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":845,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":10.234375,"firstStep":122.79488525390624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108257,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":12,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":12,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":116322,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":12,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":127.9359375,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5659863945578232,"slipChanges":[[27168,10,12],[27169,12,13],[27171,13,12],[27172,12,10],[27173,10,7],[27174,7,6]],"measured":108257,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":13,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":13,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":13,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":13,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":14,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":851,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109025,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":14,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":14,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":108001,"loadRounds":0,"spBuffers":106,"shiftAt":null}
+{"r":14,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":108130,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":15,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":15,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":851,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109025,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":15,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":116322,"loadRounds":0,"spBuffers":119,"shiftAt":null}
+{"r":15,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":16,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":16,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":16,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":16,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":17,"rate":44100,"mode":"pitka","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":844,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":108129,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":17,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":863,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":110561,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":17,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5282539682539683,"slipChanges":[[25504,6,7],[25505,7,9],[25506,9,11],[25507,11,12],[25509,12,10],[25510,10,8]],"measured":108001,"loadRounds":0,"spBuffers":106,"shiftAt":null}
+{"r":17,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":18,"rate":44100,"mode":"pitka","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":914,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":117089,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":18,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":851,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109025,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":18,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5485714285714286,"slipChanges":[[26399,9,11],[26400,11,12],[26401,12,13],[26402,13,11],[26403,11,9],[26404,9,7]],"measured":116322,"loadRounds":0,"spBuffers":118,"shiftAt":null}
+{"r":18,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{"r":19,"rate":44100,"mode":"pitka","addMs":0,"slips":[[39,2450],[31,2446],[20,2444],[29,2444]],"cfChecked":914,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":11.234375,"firstStep":127.08178710937499,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":117089,"loadRounds":0,"spBuffers":0,"shiftAt":null}
+{"r":19,"rate":44100,"mode":"kuormitus","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":857,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":4.234375,"firstStep":121.94791259765624,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.603718820861678,"slipChanges":[[28832,6,8],[28833,8,10],[28834,10,12],[28835,12,13],[28836,13,12],[28837,12,11]],"measured":109793,"loadRounds":21,"spBuffers":0,"shiftAt":null}
+{"r":19,"rate":44100,"mode":"pitka-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":0,"spBuffers":107,"shiftAt":null}
+{"r":19,"rate":44100,"mode":"kuormitus-sp","addMs":0,"slips":[[31,2446],[20,2444],[29,2444],[34,2444]],"cfChecked":0,"cfOff":0,"cfJumps":0,"jumps":[],"pilotAt":null,"firstStep":122.2475830078125,"preloadBeforeA":null,"baseLatency":0,"beforeAdd":0.5456689342403628,"slipChanges":[[26271,6,7],[26272,7,6],[26273,6,8],[26274,8,10],[26275,10,12],[26276,12,13]],"measured":108258,"loadRounds":21,"spBuffers":107,"shiftAt":null}
+{
+ "selain": "firefox",
+ "versio": "142.0.1",
+ "jank": false,
+ "raskas": 0,
+ "summary": {
+  "44100 pitka": {
+   "kokeet": 20,
+   "jattamat": {
+    "31": 17,
+    "39": 3
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   },
+   "jattamaKesken": 20,
+   "nollastaPoikkeava": 20,
+   "mitattujaNaytteitaMin": 108129,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus": {
+   "kokeet": 20,
+   "jattamat": {
+    "31": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   },
+   "jattamaKesken": 20,
+   "nollastaPoikkeava": 20,
+   "mitattujaNaytteitaMin": 109025,
+   "kuormaKierroksetMin": 21
+  },
+  "44100 pitka-sp": {
+   "kokeet": 20,
+   "jattamat": {
+    "31": 12,
+    "39": 8
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   },
+   "jattamaKesken": 20,
+   "nollastaPoikkeava": 20,
+   "mitattujaNaytteitaMin": 108001,
+   "kuormaKierroksetMin": 0
+  },
+  "44100 kuormitus-sp": {
+   "kokeet": 20,
+   "jattamat": {
+    "31": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "44100": 20
+   },
+   "jattamaKesken": 20,
+   "nollastaPoikkeava": 20,
+   "mitattujaNaytteitaMin": 108130,
+   "kuormaKierroksetMin": 21
+  },
+  "48000 pitka": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 117791,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 119583,
+   "kuormaKierroksetMin": 21
+  },
+  "48000 pitka-sp": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 117151,
+   "kuormaKierroksetMin": 0
+  },
+  "48000 kuormitus-sp": {
+   "kokeet": 20,
+   "jattamat": {
+    "0": 20
+   },
+   "nauhurinHypyt": 0,
+   "esilatausEnnenA": 0,
+   "todellinenTaajuus": {
+    "48000": 20
+   },
+   "jattamaKesken": 0,
+   "nollastaPoikkeava": 0,
+   "mitattujaNaytteitaMin": 118175,
+   "kuormaKierroksetMin": 21
+  }
+ }
+}

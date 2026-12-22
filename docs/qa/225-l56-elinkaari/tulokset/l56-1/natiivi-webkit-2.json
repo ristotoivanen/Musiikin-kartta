@@ -1,0 +1,335 @@
+{
+ "koe": "natiivi",
+ "selain": {
+  "nimi": "webkit",
+  "versio": "26.0"
+ },
+ "k": 100,
+ "rivit": [
+  {
+   "kuvio": "X0",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 23528528,
+   "M1": 25069104,
+   "M2": 24413744,
+   "kasvuMt": 1.5,
+   "sulkeminenVapauttiMt": 0.6,
+   "yksikoitaVastaa": 1,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 327,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 311,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 324,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 316,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "N",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 23725160,
+   "M1": 23578232,
+   "M2": 23299704,
+   "kasvuMt": -0.1,
+   "sulkeminenVapauttiMt": 0.3,
+   "yksikoitaVastaa": 0,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 330,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 310,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 310,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 315,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "S",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 21611552,
+   "M1": 21497392,
+   "M2": 21202480,
+   "kasvuMt": -0.1,
+   "sulkeminenVapauttiMt": 0.3,
+   "yksikoitaVastaa": 0,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 327,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 315,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 317,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 324,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "B",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 21414944,
+   "M1": 98453040,
+   "M2": 21104176,
+   "kasvuMt": 73.5,
+   "sulkeminenVapauttiMt": 73.8,
+   "yksikoitaVastaa": 101,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 326,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 323,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 329,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 331,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "BL",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 21431304,
+   "M1": 23299584,
+   "M2": 22939136,
+   "kasvuMt": 1.8,
+   "sulkeminenVapauttiMt": 0.3,
+   "yksikoitaVastaa": 0,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 438,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 425,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     },
+     {
+      "kierroksia": 439,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 357,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "BE",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 23708944,
+   "M1": 24069512,
+   "M2": 23528840,
+   "kasvuMt": 0.3,
+   "sulkeminenVapauttiMt": 0.5,
+   "yksikoitaVastaa": 1,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 328,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 313,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 435,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 437,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "E",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 22955016,
+   "M1": 23496456,
+   "M2": 24823560,
+   "kasvuMt": 0.5,
+   "sulkeminenVapauttiMt": -1.3,
+   "yksikoitaVastaa": -2,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 343,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 339,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 325,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 328,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "EB",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 22512672,
+   "M1": 99862064,
+   "M2": 23840304,
+   "kasvuMt": 73.8,
+   "sulkeminenVapauttiMt": 72.5,
+   "yksikoitaVastaa": 99,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 326,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 310,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 315,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 334,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  },
+  {
+   "kuvio": "D",
+   "k": 100,
+   "tavutYksikko": 768000,
+   "M0": 23004216,
+   "M1": 100501184,
+   "M2": 22873792,
+   "kasvuMt": 73.9,
+   "sulkeminenVapauttiMt": 74,
+   "yksikoitaVastaa": 101,
+   "keratty": {
+    "ennen": {
+     "kierroksia": 439,
+     "kerattyLahteita": 0,
+     "kerattyPuskureita": 0
+    },
+    "vaiheenJalkeen": [
+     {
+      "kierroksia": 325,
+      "kerattyLahteita": 0,
+      "kerattyPuskureita": 0
+     },
+     {
+      "kierroksia": 320,
+      "kerattyLahteita": 100,
+      "kerattyPuskureita": 100
+     }
+    ],
+    "sulkemisenJalkeen": {
+     "kierroksia": 333,
+     "kerattyLahteita": 100,
+     "kerattyPuskureita": 100
+    }
+   },
+   "suljettu": true
+  }
+ ],
+ "aika": "2026-12-08T21:02:44.872Z"
+}

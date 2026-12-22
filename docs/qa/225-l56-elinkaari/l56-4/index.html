@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>#225 L5.6 / L56-4 – A1/A2 ja lähteiden elinkaari (kontrolloitu renderöintikoe)</title>
+</head>
+<body>
+<p>#225 L5.6 / L56-4: muuttaako L5.6:n elinkaarikorjaus A1/A2-tapahtumien (yhden renderöintijakson pudotus) esiintymistä?
+OfflineAudioContext, PCM-rampit ja analyysi kuten L5.5:n E3a:ssa (docs/qa/225-l55-webkit-a2/koe/index.html, funktiot
+kopioitu muuttamattomina). Ei sovelluskoodia, ei AudioWorkletia, ei ScriptProcessoria eikä mittauksen ended-kuuntelijoita.</p>
+<button id="aloita" type="button">Aloita</button>
+<pre id="tila"></pre>
+<script>
+'use strict';
+// ---- L5.5:n E3a-koesivulta muuttamattomina (rivit 36–141 ja 222–242): SCALE, ramp, gcProbe, stress, analyse, analyysitesti ----
+const SCALE = 2 ** 21;   // ramppi r(i) = (i + 1) / 2^21 on tarkka Float32-arvo, kun i < 2^24
+const Q = 128;           // renderöintijakso
+const say = text => { document.getElementById('tila').textContent += text + '\n'; };
+
+function ramp(length, sign = 1) {
+  const a = new Float32Array(length);
+  for (let i = 0; i < length; i++) a[i] = sign * (i + 1) / SCALE;
+  return a;
+}
+
+// Roskienkeruun anturi: 10 ms välein uusi WeakRef tuoreeseen olioon; kierros, jolla jokin aiempi kohde on kerätty,
+// lasketaan GC-havainnoksi (alaraja: enintään yksi havainto kierrosta kohti). FinalizationRegistry ei kelvannut
+// (Chromium ei kutsunut sitä lainkaan 12 s:n kuormassa).
+function gcProbe() {
+  const pending = [];
+  let seen = 0, checks = 0;
+  const timer = setInterval(() => {
+    checks++;
+    let cleared = false;
+    for (let i = pending.length - 1; i >= 0; i--) if (pending[i].deref() === undefined) { pending.splice(i, 1); cleared = true; }
+    if (cleared) seen++;
+    if (pending.length < 64) pending.push(new WeakRef({ t: checks }));
+  }, 10);
+  return () => { clearInterval(timer); return { gcHavaittu: seen, gcTarkistuksia: checks }; };
+}
+
+// Pääsäikeen kuorma. Tilat:
+//  ei                  – ei kuormaa
+//  cpu                 – laskentaa ilman allokointia (ei roskienkeruuta)
+//  alloc               – lyhytikäisiä olioita (eden-roskienkeruu); lähdekääreisiin ei kosketa
+//  alloc-kosketus-gain – alloc + uusi olio GainNode-kääreiden ominaisuuteen (kirjoitusesto → kääre käydään uudelleen läpi)
+//  alloc-kosketus      – alloc + uusi olio AudioBufferSourceNode-kääreiden ominaisuuteen
+// workMs työtä, sitten idleMs taukoa (0: vain viestijonon kautta). Palauttaa pysäytysfunktion.
+function stress(mode, targets, workMs, idleMs) {
+  let running = mode !== 'ei', rounds = 0, keep = null;
+  const channel = new MessageChannel();
+  const touch = mode === 'alloc-kosketus' || mode === 'alloc-kosketus-gain';
+  const round = () => {
+    if (!running) return;
+    const until = performance.now() + workMs;
+    if (mode === 'cpu') {
+      let x = 0;
+      while (performance.now() < until) for (let i = 1; i < 2000; i++) x += Math.sqrt(i);
+      keep = x;
+    } else {
+      while (performance.now() < until) {
+        let list = null;
+        for (let i = 0; i < 1000; i++) list = { i, next: list, pair: [i, -i] };
+        keep = list;
+        if (touch) for (const node of targets()) node.__l55 = { kierros: rounds };
+      }
+    }
+    rounds++;
+    if (idleMs > 0) setTimeout(round, idleMs); else channel.port2.postMessage(0);
+  };
+  channel.port1.onmessage = round;
+  if (running) round();
+  return () => {
+    running = false;
+    channel.port1.onmessage = null;
+    channel.port1.close();
+    return { kierrokset: rounds, sailytetty: keep === null ? 0 : 1 };
+  };
+}
+
+// E1: kanavan luokittelu. Odotus: ensimmäinen ääninäyte kohdassa aloitus ± 1 ja sen jälkeen yksi jakso, jonka jättämä
+// on vakio. A-tapahtuma: tarkkojen nollien jakso, joka alkaa jaksorajalta ja on 128·m pitkä, ja jonka jälkeen jättämä
+// on kasvanut tasan 128·m. Alkuviive: lähde on ohittanut ensimmäisen jaksonsa (jättämä 128 − aloitus mod 128).
+function analyse(out, start, k, result) {
+  let f0 = -1;
+  for (let f = Math.max(0, start - 2); f < out.length; f++) if (out[f] !== 0) { f0 = f; break; }
+  if (f0 < 0) { result.poikkeamia++; result.poikkeamat.push({ k, laji: 'ei ääntä' }); return; }
+  if (f0 > start + 1) result.alkuviiveet.push({ k, aloitus: start, ensimmainen: f0, viive: f0 - start, aloitusJaksossa: start % Q });
+  const keyAt = f => {
+    const x = out[f];
+    if (x === 0) return 'Z';
+    const v = x * SCALE, r = Math.round(v);
+    if (Math.abs(v - r) > 1e-3) return 'X';
+    return (f - start) - (r - 1);
+  };
+  const runs = [];
+  let key = null, from = f0;
+  for (let f = f0; f <= out.length; f++) {
+    const current = f < out.length ? keyAt(f) : null;
+    if (current !== key) {
+      if (key !== null) runs.push([key, from, f - from]);
+      key = current; from = f;
+    }
+  }
+  let lag = runs[0][0];
+  if (typeof lag !== 'number') { result.poikkeamia++; result.poikkeamat.push({ k, laji: 'alku ' + lag, kehys: f0 }); return; }
+  result.alkujattamat[lag] = (result.alkujattamat[lag] || 0) + 1;
+  for (let i = 1; i < runs.length; i++) {
+    const [current, at, len] = runs[i];
+    const after = runs[i + 1];
+    if (current === 'Z' && after && typeof after[0] === 'number' && after[0] - lag === len && len % Q === 0 && at % Q === 0) {
+      result.tapahtumat.push({ k, kehys: at, pituus: len, jattamaEnnen: lag, jattamaJalkeen: after[0], soitostaKehyksia: at - start });
+      lag = after[0];
+      i++;
+    } else {
+      result.poikkeamia++;
+      if (result.poikkeamat.length < 20) result.poikkeamat.push({ k, laji: String(current), kehys: at, pituus: len, jattama: lag, seuraava: after ?? null });
+      if (typeof current === 'number') lag = current;
+    }
+  }
+}
+function analyysitesti() {
+  const length = 16384, result = { koe: 'analyysitesti', tapahtumat: [], alkuviiveet: [], alkujattamat: {}, poikkeamat: [], poikkeamia: 0 };
+  const make = (start, drops, skipFirst) => {
+    const out = new Float32Array(length);
+    const firstQuantumEnd = Math.ceil((start + 1) / Q) * Q;
+    for (let f = start; f < length; f++) {
+      if (skipFirst && f < firstQuantumEnd) continue;
+      if (drops.includes(Math.floor(f / Q) * Q)) continue;
+      const lag = drops.filter(d => d + Q <= f).length * Q + (skipFirst ? firstQuantumEnd - start : 0);
+      out[f] = (f - start - lag + 1) / SCALE;
+    }
+    return out;
+  };
+  const start = 4 * Q + 37;
+  analyse(make(start, [], false), start, 0, result);
+  analyse(make(start, [4096], false), start, 1, result);
+  analyse(make(start, [4096, 8192], false), start, 2, result);
+  analyse(make(start, [], true), start, 3, result);
+  result.odotus = 'tapahtumat: k1@4096, k2@4096, k2@8192 (pituus 128, jättämä +128); alkuviive k3 = ' + (Math.ceil((start + 1) / Q) * Q - start);
+  return result;
+}
+// ---- L56-4 ----
+
+// Haarat: lähteiden elinkaari kelauksessa. Kaikissa haaroissa sama graafi, sama sisältö, samat ajat ja sama kuorma.
+//  L5   – kuten L5:n soitin: kelauksen ryhmän lähteet taulukossa (JS-viite), ended-kuuntelija joka kolmannella lähteellä
+//         (raita 0); kelauksessa stop() + välitön disconnect(), kuuntelijat pois, viitteet pois.
+//  L5.6 – kuten L5.6: viitteet taulukossa, ended-kuuntelija jokaisella lähteellä; kelauksessa stop(), irrotus ja viitteen
+//         poisto vasta lähteen omasta ended-tapahtumasta.
+//  ei   – vertailu (E3a 'ei'): ei viitteitä eikä kuuntelijoita; lähteen loppu ajastetaan luonnissa seuraavaan kelaukseen.
+// Kuuntelijat ovat haarojen omaa elinkaarta, eivät mittausta: mittaus on pelkkä PCM-analyysi.
+const lifecycle = { retired: 0, endedAfterStop: 0 };
+// live: renderöinnin JS-viitteet lähteisiin (Set); group: ryhmän lähteet pysäytystä varten (vapautetaan kelauksessa).
+function createGroup(ctx, merger, buffer, n, rate, arm, startFrame, stopFrame, live, group) {
+  const starts = [];
+  for (let k = 0; k < n; k++) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(merger, 0, k);
+    const start = startFrame + 37 * k;
+    source.start(start / rate);
+    starts.push(start);
+    if (arm === 'ei') { source.stop(stopFrame / rate); continue; }
+    live.add(source);
+    group.push(source);
+    if (arm === 'L5' && k % 3 === 0) source.onended = () => { live.delete(source); };
+    if (arm === 'L5.6') source.onended = () => { source.onended = null; source.disconnect(); live.delete(source); lifecycle.endedAfterStop++; };
+  }
+  return starts;
+}
+function stopGroup(arm, group, live) {
+  for (const source of group) {
+    if (arm === 'L5') { source.onended = null; try { source.stop(); } catch {} source.disconnect(); live.delete(source); }
+    else if (arm === 'L5.6') { try { source.stop(); } catch {} lifecycle.retired++; }
+  }
+  group.length = 0;
+}
+
+// Yksi renderöinti: G kelausryhmää (oletus 5 × 2 s), n lähdettä kanavilleen. Kelaus = OfflineAudioContext.suspend(t):
+// edellinen ryhmä pysäytetään haaran tavalla ja uusi ryhmä ajastetaan 50 ms päähän. Analyysi ryhmän alusta sen
+// kelauskohtaa edeltävään jaksorajaan (yksi jakso marginaalia).
+async function renderOnce(p, arm, content, stopProbe) {
+  const rate = p.rate, n = p.lahteet ?? 24, seconds = p.sekunnit ?? 10, groups = p.ryhmia ?? 5;
+  const length = Math.round(seconds * rate);
+  const ctx = new OfflineAudioContext({ numberOfChannels: n, length, sampleRate: rate });
+  const merger = ctx.createChannelMerger(n);
+  merger.connect(ctx.destination);
+  const buffer = ctx.createBuffer(1, length, rate);
+  buffer.copyToChannel(content, 0);
+  const span = Math.floor(length / groups / Q) * Q;
+  const segments = [];
+  const live = new Set();
+  let current = [];
+  const seekFrames = Array.from({ length: groups - 1 }, (_, g) => (g + 1) * span);
+  const lead = Math.round(0.05 * rate);
+  const first = createGroup(ctx, merger, buffer, n, rate, arm, 4 * Q, seekFrames[0], live, current);
+  segments.push({ starts: first, end: seekFrames[0] - Q });
+  for (let g = 0; g < seekFrames.length; g++) {
+    const at = seekFrames[g];
+    const nextStop = g + 1 < seekFrames.length ? seekFrames[g + 1] : length;
+    ctx.suspend(at / rate).then(() => {
+      // L5.6: pysäytetyt pysyvät live-joukossa ended-tapahtumaansa asti; L5: pois heti.
+      stopGroup(arm, current, live);
+      const next = [];
+      const starts = createGroup(ctx, merger, buffer, n, rate, arm, at + lead, nextStop, live, next);
+      segments.push({ starts, end: nextStop === length ? length : nextStop - Q });
+      current = next;
+      ctx.resume();
+    });
+  }
+  const t0 = performance.now();
+  const rendered = await ctx.startRendering();
+  const ms = Math.round(performance.now() - t0);
+  return { rendered, segments, ms, n, rate, kept: live.size };
+}
+
+async function offline(p) {
+  const rate = p.rate, n = p.lahteet ?? 24, renders = p.renderointeja ?? 30, arms = p.haarat ?? ['L5', 'L5.6', 'ei'];
+  const length = Math.round((p.sekunnit ?? 10) * rate);
+  const content = ramp(length);
+  const result = { koe: 'l56-4', rate, lahteet: n, renderointeja: renders, kuorma: p.kuorma, tapahtumat: [], alkuviiveet: [], alkujattamat: {},
+    poikkeamat: [], poikkeamia: 0, renderMs: [] };
+  const perArm = Object.fromEntries(arms.map(arm => [arm, { renderointeja: 0, lahdesekunteja: 0, tapahtumia: 0, alkuviiveita: 0, poikkeamia: 0 }]));
+  let targets = [];
+  const stopProbe = gcProbe();
+  const stop = stress(p.kuorma, () => targets, p.tyoMs ?? 2, 0);
+  const offset = p.alkuhaara ?? 0;
+  for (let r = 0; r < renders; r++) {
+    const arm = arms[(r + offset) % arms.length];
+    const { rendered, segments, ms } = await renderOnce(p, arm, content);
+    result.renderMs.push(ms);
+    const before = result.tapahtumat.length, delaysBefore = result.alkuviiveet.length, anomaliesBefore = result.poikkeamia;
+    let seconds = 0;
+    for (const [g, seg] of segments.entries()) {
+      for (let k = 0; k < n; k++) {
+        const out = rendered.getChannelData(k).subarray(0, seg.end);
+        const sub = { tapahtumat: [], alkuviiveet: [], alkujattamat: result.alkujattamat, poikkeamat: [], poikkeamia: 0 };
+        analyse(out, seg.starts[k], k, sub);
+        for (const e of sub.tapahtumat) result.tapahtumat.push({ ...e, ryhma: g, renderointi: r, haara: arm, kelauksesta: g > 0 ? e.kehys - (seg.starts[0] - Math.round(0.05 * rate)) : null });
+        for (const e of sub.alkuviiveet) result.alkuviiveet.push({ ...e, ryhma: g, renderointi: r, haara: arm });
+        result.poikkeamia += sub.poikkeamia;
+        for (const e of sub.poikkeamat) if (result.poikkeamat.length < 30) result.poikkeamat.push({ ...e, ryhma: g, renderointi: r, haara: arm });
+        seconds += Math.max(0, seg.end - seg.starts[k]) / rate;
+      }
+    }
+    const cell = perArm[arm];
+    cell.renderointeja++;
+    cell.lahdesekunteja += seconds;
+    cell.tapahtumia += result.tapahtumat.length - before;
+    cell.alkuviiveita += result.alkuviiveet.length - delaysBefore;
+    cell.poikkeamia += result.poikkeamia - anomaliesBefore;
+  }
+  Object.assign(result, stop(), stopProbe());
+  for (const cell of Object.values(perArm)) cell.lahdesekunteja = Math.round(cell.lahdesekunteja);
+  result.haarat = perArm;
+  result.elinkaari = { ...lifecycle };
+  return result;
+}
+
+document.getElementById('aloita').addEventListener('click', () => {
+  const p = window.__param ?? { koe: 'analyysitesti' };
+  say('aloitus ' + JSON.stringify(p));
+  const run = p.koe === 'analyysitesti' ? Promise.resolve(analyysitesti()) : offline(p);
+  run.then(r => { window.__tulos = r; say('valmis'); }, e => { window.__tulos = { virhe: String((e && e.stack) || e), param: p }; say('virhe ' + e); });
+});
+</script>
+</body>
+</html>

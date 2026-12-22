@@ -1,0 +1,5 @@
+HEAD: 1fd03db70778d656eb78b3a1ceccbfc48a8ba56a
+Git-puu: a3a4e8130fcb1d761921c17cb8a7ab227aa14719
+Playwright: 1.56.1
+{"name":"firefox","revision":"1495","installByDefault":true,"browserVersion":"142.0.1"}
+Runner: ubuntu24 20261129.29.1 Linux x86_64

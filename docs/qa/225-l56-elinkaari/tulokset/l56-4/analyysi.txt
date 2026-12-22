@@ -1,0 +1,36 @@
+== docs/qa/225-l56-elinkaari/tulokset/l56-4/paa-webkit.jsonl
+1. Kelpoisuus: analyysitestit (tapahtumia, alkuviiveitä, poikkeamia): [(3, 1, 0)] → täyttyy
+   Muut poikkeamat kokeessa: 0
+   L5: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 30, 'alkuviiveita': 0, 'poikkeamia': 0}
+   L5.6: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 27, 'alkuviiveita': 0, 'poikkeamia': 0}
+   ei: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+2. Herkkyys: ei 0 vs. L5 30, yksisuuntainen p = 9.31e-10 → H-GC toistuu tällä koneella
+3. L5.6 vs. L5: 27/16824 s vs. 30/16824 s, kaksisuuntainen p = 0.791, taajuussuhde 0.9 (95 % LV 0.515–1.57) → eroa ei havaittu
+4. Tapahtumat ensimmäisten 200 ms aikana kelauksesta haaroittain: {'L5': 1, 'L5.6': 1, 'ei': 0} ; kaikki tapahtumat: {'L5': 30, 'L5.6': 27, 'ei': 0}
+== docs/qa/225-l56-elinkaari/tulokset/l56-4/laajennus-webkit.jsonl
+1. Kelpoisuus: analyysitestit (tapahtumia, alkuviiveitä, poikkeamia): [(3, 1, 0)] → täyttyy
+   Muut poikkeamat kokeessa: 1
+   L5: {'renderointeja': 900, 'lahdesekunteja': 210300, 'tapahtumia': 333, 'alkuviiveita': 1, 'poikkeamia': 0}
+   L5.6: {'renderointeja': 900, 'lahdesekunteja': 210300, 'tapahtumia': 258, 'alkuviiveita': 1, 'poikkeamia': 1}
+   ei: {'renderointeja': 900, 'lahdesekunteja': 210300, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+2. Herkkyys: ei 0 vs. L5 333, yksisuuntainen p = 5.71e-101 → H-GC toistuu tällä koneella
+3. L5.6 vs. L5: 258/210300 s vs. 333/210300 s, kaksisuuntainen p = 0.00231, taajuussuhde 0.775 (95 % LV 0.656–0.914) → vähentää
+4. Tapahtumat ensimmäisten 200 ms aikana kelauksesta haaroittain: {'L5': 12, 'L5.6': 11, 'ei': 0} ; kaikki tapahtumat: {'L5': 333, 'L5.6': 258, 'ei': 0}
+== yhdistetty (pää + laajennus)
+1. Kelpoisuus: analyysitestit (tapahtumia, alkuviiveitä, poikkeamia): [(3, 1, 0), (3, 1, 0)] → täyttyy
+   Muut poikkeamat kokeessa: 1
+   L5: {'renderointeja': 972, 'lahdesekunteja': 227124, 'tapahtumia': 363, 'alkuviiveita': 1, 'poikkeamia': 0}
+   L5.6: {'renderointeja': 972, 'lahdesekunteja': 227124, 'tapahtumia': 285, 'alkuviiveita': 1, 'poikkeamia': 1}
+   ei: {'renderointeja': 972, 'lahdesekunteja': 227124, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+2. Herkkyys: ei 0 vs. L5 363, yksisuuntainen p = 5.32e-110 → H-GC toistuu tällä koneella
+3. L5.6 vs. L5: 285/227124 s vs. 363/227124 s, kaksisuuntainen p = 0.00246, taajuussuhde 0.785 (95 % LV 0.67–0.919) → vähentää
+4. Tapahtumat ensimmäisten 200 ms aikana kelauksesta haaroittain: {'L5': 13, 'L5.6': 12, 'ei': 0} ; kaikki tapahtumat: {'L5': 363, 'L5.6': 285, 'ei': 0}
+== docs/qa/225-l56-elinkaari/tulokset/l56-4/paa-chromium.jsonl
+1. Kelpoisuus: analyysitestit (tapahtumia, alkuviiveitä, poikkeamia): [(3, 1, 0)] → täyttyy
+   Muut poikkeamat kokeessa: 0
+   L5: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+   L5.6: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+   ei: {'renderointeja': 72, 'lahdesekunteja': 16824, 'tapahtumia': 0, 'alkuviiveita': 0, 'poikkeamia': 0}
+2. Herkkyys: ei 0 vs. L5 0, yksisuuntainen p = 1 → EI herkkä (L5 vs. L5.6 -nollatulos tehoton)
+3. L5.6 vs. L5: 0 vs. 0 (yhteensä 0 < 10) → riittämätön
+4. Tapahtumat ensimmäisten 200 ms aikana kelauksesta haaroittain: {'L5': 0, 'L5.6': 0, 'ei': 0} ; kaikki tapahtumat: {'L5': 0, 'L5.6': 0, 'ei': 0}

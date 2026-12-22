@@ -1,0 +1,33 @@
+147212827869	a4 webkit desktop jank	success	2026-12-08T04:50:48Z	2026-12-08T05:01:24Z
+147212827502	a4 webkit desktop normaali	success	2026-12-08T04:37:06Z	2026-12-08T04:50:46Z
+147212827765	matriisi chromium jank	success	2026-12-08T04:37:05Z	2026-12-08T04:53:43Z
+147212827813	matriisi chromium normaali	success	2026-12-08T04:37:04Z	2026-12-08T04:52:21Z
+147212827816	matriisi firefox jank	success	2026-12-08T04:37:05Z	2026-12-08T04:50:01Z
+147212827986	matriisi firefox normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:49:35Z
+147212827802	matriisi webkit jank	success	2026-12-08T04:37:06Z	2026-12-08T04:57:46Z
+147212827831	matriisi webkit normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:54:21Z
+147212828343	negatiivinen chromium M-L5-1 normaali	success	2026-12-08T04:43:22Z	2026-12-08T04:49:17Z
+147212828449	negatiivinen chromium M-L5-2b normaali	success	2026-12-08T04:45:01Z	2026-12-08T04:51:45Z
+147212828333	negatiivinen chromium M-L5-3 normaali	success	2026-12-08T04:47:07Z	2026-12-08T04:53:18Z
+147212828406	negatiivinen chromium M-L5-4 normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:43:20Z
+147212828271	negatiivinen chromium M-L5.2-0 normaali	success	2026-12-08T04:43:04Z	2026-12-08T04:48:42Z
+147212828308	negatiivinen chromium M-L5.2-a normaali	success	2026-12-08T04:46:01Z	2026-12-08T04:51:58Z
+147212828297	negatiivinen chromium M-L5.2-b normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:42:47Z
+147212827984	negatiivinen chromium M-L5.2-d normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:42:11Z
+147212828236	negatiivinen chromium M-L5.3-0 normaali	success	2026-12-08T04:42:13Z	2026-12-08T04:49:26Z
+147212828248	negatiivinen chromium M-L5.3-c normaali	success	2026-12-08T04:45:06Z	2026-12-08T04:50:58Z
+147212828314	negatiivinen chromium M-L5.3-e normaali	success	2026-12-08T04:42:49Z	2026-12-08T04:47:04Z
+147212828349	negatiivinen chromium M-L5.3-f normaali	success	2026-12-08T04:45:12Z	2026-12-08T04:51:24Z
+147212828341	negatiivinen chromium kontrolli normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:46:00Z
+147212828380	negatiivinen firefox M-L5.3-0 jank	success	2026-12-08T04:46:03Z	2026-12-08T04:55:12Z
+147212827713	negatiivinen firefox M-L5.3-0 normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:45:59Z
+147212827759	negatiivinen firefox M-L5.3-a normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:44:59Z
+147212827694	negatiivinen firefox M-L5.3-b jank	success	2026-12-08T04:37:04Z	2026-12-08T04:45:04Z
+147212827852	negatiivinen firefox M-L5.3-d normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:43:02Z
+147212827722	negatiivinen firefox M-L5.3-g normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:45:10Z
+147212828158	negatiivinen firefox kontrolli jank	success	2026-12-08T04:37:05Z	2026-12-08T04:50:27Z
+147212827754	negatiivinen firefox kontrolli normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:49:22Z
+147212827855	negatiivinen webkit M-L5.3-c normaali	success	2026-12-08T04:37:07Z	2026-12-08T04:46:28Z
+147212827934	negatiivinen webkit M-L5.3-e normaali	success	2026-12-08T04:51:07Z	2026-12-08T05:02:07Z
+147212827905	negatiivinen webkit M-L5.3-f normaali	success	2026-12-08T04:46:30Z	2026-12-08T04:54:54Z
+147212827791	negatiivinen webkit kontrolli normaali	success	2026-12-08T04:37:05Z	2026-12-08T04:51:04Z

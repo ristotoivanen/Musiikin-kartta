@@ -1,0 +1,170 @@
+[
+ {
+  "lahde": "raaka/47728984553/l53-regressio-webkit-phone-normaali/qa225l53/regressio-webkit-phone-normaali.json",
+  "testi": "r1-verkko 44,1 kHz: purku valmis 12 ms ennen saumaa verkko-odotuksen jälkeen",
+  "ikkuna": "ennen aukkoa",
+  "raita": "guitar",
+  "pahin": 0.22037686453187905,
+  "pahinKehys": 144608,
+  "from": 143790,
+  "to": 145070,
+  "leikkausE": 144814,
+  "EmodRenderjakso": 46,
+  "jattamanAlku": null,
+  "jattamanAlkuModRenderjakso": null,
+  "jattamaAlkoiEnnenIkkunaa": true,
+  "pudotusmalliJaannos": 2.6539999999769526e-08,
+  "segmentit": [
+   [
+    "128",
+    143790,
+    144813,
+    1024
+   ],
+   [
+    "0",
+    144814,
+    145069,
+    256
+   ]
+  ],
+  "hiljaisetJaksot": [],
+  "puhdasSiirrosJaannos": 0.0972427344,
+  "leikkausmalliJaannos": 2.6539999999769526e-08,
+  "raitakohtainenJattama": null
+ },
+ {
+  "lahde": "raaka/47728984553/l53-regressio-webkit-desktop-normaali/qa225l53/regressio-webkit-desktop-normaali.json",
+  "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 40 ms ennen saumaa",
+  "ikkuna": "loppu",
+  "raita": "vocals",
+  "pahin": 0.0774057631216434,
+  "pahinKehys": 227605,
+  "from": 226984,
+  "to": 229032,
+  "leikkausE": 228008,
+  "EmodRenderjakso": 40,
+  "jattamanAlku": null,
+  "jattamanAlkuModRenderjakso": null,
+  "jattamaAlkoiEnnenIkkunaa": true,
+  "pudotusmalliJaannos": 2.1000000002824315e-09,
+  "segmentit": [
+   [
+    "128",
+    226984,
+    228007,
+    1024
+   ],
+   [
+    "0",
+    228008,
+    229031,
+    1024
+   ]
+  ],
+  "hiljaisetJaksot": [],
+  "puhdasSiirrosJaannos": 0.000523426665,
+  "leikkausmalliJaannos": 2.1000000002824315e-09,
+  "raitakohtainenJattama": null
+ },
+ {
+  "lahde": "ennen-ennen-9-1.json",
+  "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+  "ikkuna": "aukon jälkeen",
+  "raita": "backing",
+  "pahin": 0.014560433418242895,
+  "pahinKehys": 182184,
+  "from": 180905,
+  "to": 182185,
+  "leikkausE": null,
+  "EmodRenderjakso": null,
+  "jattamanAlku": 182016,
+  "jattamanAlkuModRenderjakso": 0,
+  "jattamaAlkoiEnnenIkkunaa": false,
+  "pudotusmalliJaannos": 5.000000014715456e-10,
+  "segmentit": [
+   [
+    "0",
+    180905,
+    182015,
+    1111
+   ],
+   [
+    "Z",
+    182016,
+    182143,
+    128
+   ],
+   [
+    "128",
+    182144,
+    182184,
+    41
+   ]
+  ],
+  "hiljaisetJaksot": [
+   [
+    182016,
+    128,
+    0
+   ]
+  ],
+  "puhdasSiirrosJaannos": 0.00531463631,
+  "leikkausmalliJaannos": 0.00531463631,
+  "raitakohtainenJattama": {
+   "backing": 3321,
+   "guitar": 0,
+   "vocals": 0
+  }
+ },
+ {
+  "lahde": "ennen-ennen-9-1.json",
+  "testi": "r1-loppu 44,1 kHz: viimeisen palan purku valmis 4 ms ennen saumaa",
+  "ikkuna": "loppu",
+  "raita": "backing",
+  "pahin": 0.08372103357311601,
+  "pahinKehys": 232502,
+  "from": 231881,
+  "to": 233929,
+  "leikkausE": 232905,
+  "EmodRenderjakso": 73,
+  "jattamanAlku": null,
+  "jattamanAlkuModRenderjakso": null,
+  "jattamaAlkoiEnnenIkkunaa": true,
+  "pudotusmalliJaannos": 4.199999986687075e-09,
+  "segmentit": [
+   [
+    "128",
+    231881,
+    232804,
+    924
+   ],
+   [
+    "128",
+    232806,
+    232815,
+    10
+   ],
+   [
+    "128",
+    232817,
+    232904,
+    88
+   ],
+   [
+    "0",
+    232905,
+    233928,
+    1024
+   ]
+  ],
+  "hiljaisetJaksot": [],
+  "puhdasSiirrosJaannos": 0.00031330365,
+  "leikkausmalliJaannos": 4.199999986687075e-09,
+  "raitakohtainenJattama": {
+   "backing": 128,
+   "guitar": 0,
+   "vocals": 0
+  }
+ }
+]

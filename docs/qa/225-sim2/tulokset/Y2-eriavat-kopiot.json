@@ -1,0 +1,16 @@
+{
+  "type": "eriavat-selaintallenteet",
+  "key": "musiikin-kartta:harjoittelu",
+  "exportedAt": 1796681034728,
+  "copies": [
+    {
+      "reason": "tuntematon",
+      "at": 1796681016629,
+      "revision": 8,
+      "digest": "441e743033c4fb5d3370296d45bdd3f0f35affa106106e25147876907529126a",
+      "raw": "{\"version\":99,\"tulevaisuus\":true,\"recent\":[{\"id\":\"uusi-versio-1\",\"ms\":1}]}"
+    }
+  ],
+  "ambiguous": null,
+  "current": null
+}

@@ -1,0 +1,88 @@
+[
+ {
+  "lahde": "ajo 47987931527, negatiivinen webkit kontrolli normaali",
+  "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+  "ikkuna": "g4 alku",
+  "raita": "vocals",
+  "pahin": 0.00881047972611014,
+  "pahinKehys": 181923,
+  "from": 181022,
+  "to": 182046,
+  "leikkausE": null,
+  "EmodRenderjakso": null,
+  "jattamanAlku": 181120,
+  "jattamanAlkuModRenderjakso": 0,
+  "jattamaAlkoiEnnenIkkunaa": false,
+  "pudotusmalliJaannos": 2.3999999990836907e-10,
+  "segmentit": [
+   [
+    "0",
+    181022,
+    181119,
+    98
+   ],
+   [
+    "128",
+    181120,
+    181149,
+    30
+   ],
+   [
+    "Z",
+    181150,
+    181247,
+    98
+   ],
+   [
+    "128",
+    181248,
+    182045,
+    798
+   ]
+  ],
+  "hiljaisetJaksot": [
+   [
+    181150,
+    98,
+    30
+   ]
+  ],
+  "puhdasSiirrosJaannos": 0.00354937057,
+  "leikkausmalliJaannos": 0.00354937057,
+  "raitakohtainenJattama": null
+ },
+ {
+  "lahde": "ajo 47987931527, negatiivinen webkit kontrolli normaali",
+  "testi": "g4 44,1 kHz: loopin raja – kelaus 0,05 s ennen kappaleen loppua, loopin alku ei altaassa, hidas purku",
+  "ikkuna": "g4 sauma",
+  "raita": "vocals",
+  "pahin": 0.07740576312161439,
+  "pahinKehys": 182824,
+  "from": 182203,
+  "to": 184251,
+  "leikkausE": 183227,
+  "EmodRenderjakso": 59,
+  "jattamanAlku": null,
+  "jattamanAlkuModRenderjakso": null,
+  "jattamaAlkoiEnnenIkkunaa": true,
+  "pudotusmalliJaannos": 2.1000000002824315e-09,
+  "segmentit": [
+   [
+    "128",
+    182203,
+    183226,
+    1024
+   ],
+   [
+    "0",
+    183227,
+    184250,
+    1024
+   ]
+  ],
+  "hiljaisetJaksot": [],
+  "puhdasSiirrosJaannos": 0.0005230836197989999,
+  "leikkausmalliJaannos": 2.1000000002824315e-09,
+  "raitakohtainenJattama": null
+ }
+]
